@@ -1,0 +1,27 @@
+{
+  "name": "Wizard", "edition": "2024 PHB (paraphrased, verify against book)", "hitDie": 6, "maxLevel": 4,
+  "asiLevels": [4], "subclassLevel": 3,
+  "cantrips": {"1": 3, "2": 3, "3": 3, "4": 4},
+  "spellbookGain": {"1": 6, "2": 2, "3": 2, "4": 2},
+  "slots": {"1": [2], "2": [3], "3": [4, 2], "4": [4, 3]},
+  "features": {
+    "1": [
+      {"name": "Spellcasting", "text": "Cast with Intelligence. Prepare spells from your spellbook after a long rest. Arcane focus allowed."},
+      {"name": "Ritual Adept", "text": "Cast any spellbook spell with the Ritual tag as a ritual, no slot or preparation needed."},
+      {"name": "Arcane Recovery", "uses": "1 / long rest", "text": "On a short rest, recover spell slots with combined level up to half your Wizard level (rounded up). None of 6th level or higher."}
+    ],
+    "2": [{"name": "Scholar", "text": "Gain Expertise in one: Arcana, History, Investigation, Medicine, Nature, or Religion (that you are proficient in)."}],
+    "3": [], "4": []
+  },
+  "subclasses": {
+    "evocation": {
+      "name": "Evoker",
+      "features": {
+        "3": [
+          {"name": "Evocation Savant", "text": "Add two Wizard Evocation spells (level 2 or lower) to your spellbook for free. Copying future Evocation spells costs half."},
+          {"name": "Potent Cantrip", "text": "When a creature succeeds on a save against your cantrip, it still takes half the cantrip's damage (no other effect)."}
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+[
+ {"name":"Burning Hands","school":"Evocation","time":"1A","range":"Self (15ft cone)","duration":"Instant","text":"Dex save, 3d6 fire, half on save."},
+ {"name":"Detect Magic","school":"Divination","time":"1A (ritual)","range":"Self","duration":"10 Min","text":"Sense magic within 30 ft."},
+ {"name":"Mage Armor","school":"Abjuration","time":"1A","range":"Touch","duration":"8 Hours","text":"Target's AC becomes 13 + Dex."},
+ {"name":"Magic Missile","school":"Evocation","time":"1A","range":"120ft","duration":"Instant","text":"3 darts, 1d4+1 force each, auto-hit."},
+ {"name":"Shield","school":"Abjuration","time":"1R","range":"Self","duration":"1 Round","text":"+5 AC and no Magic Missile damage."},
+ {"name":"Thunderwave","school":"Evocation","time":"1A","range":"Self (15ft cube)","duration":"Instant","text":"Con save, 2d8 thunder, pushed 10 ft."}
+]

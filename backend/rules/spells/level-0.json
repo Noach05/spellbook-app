@@ -1,0 +1,8 @@
+[
+ {"name":"Fire Bolt","school":"Evocation","time":"1A","range":"120ft","duration":"Instant","text":"Ranged spell attack, 1d10 fire."},
+ {"name":"Light","school":"Evocation","time":"1A","range":"Touch","duration":"1 Hour","text":"Object sheds bright light 20 ft."},
+ {"name":"Mage Hand","school":"Conjuration","time":"1A","range":"30ft","duration":"1 Min","text":"Spectral hand manipulates objects."},
+ {"name":"Prestidigitation","school":"Transmutation","time":"1A","range":"10ft","duration":"1 Hour","text":"Minor magical tricks."},
+ {"name":"Ray of Frost","school":"Evocation","time":"1A","range":"60ft","duration":"Instant","text":"Ranged attack, 1d8 cold, -10 ft speed."},
+ {"name":"Shocking Grasp","school":"Evocation","time":"1A","range":"Touch","duration":"Instant","text":"Melee attack, 1d8 lightning, no reactions."}
+]

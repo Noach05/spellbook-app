@@ -1,0 +1,5 @@
+[
+ {"name":"Misty Step","school":"Conjuration","time":"1BA","range":"Self","duration":"Instant","text":"Teleport up to 30 ft."},
+ {"name":"Scorching Ray","school":"Evocation","time":"1A","range":"120ft","duration":"Instant","text":"3 ranged attacks, 2d6 fire each."},
+ {"name":"Shatter","school":"Evocation","time":"1A","range":"60ft","duration":"Instant","text":"Con save, 3d8 thunder, 10 ft sphere."}
+]

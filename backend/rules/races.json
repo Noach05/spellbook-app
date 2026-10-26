@@ -1,0 +1,16 @@
+[
+ {"name":"Human","size":"Medium or Small","speed":30,"traits":[
+  {"name":"Resourceful","text":"Gain Heroic Inspiration after every long rest."},
+  {"name":"Skillful","text":"Proficiency in one skill of your choice."},
+  {"name":"Versatile","text":"Gain one Origin feat of your choice."}]},
+ {"name":"Elf","size":"Medium","speed":30,"traits":[
+  {"name":"Darkvision","text":"See in dim light within 60 ft as bright, darkness as dim."},
+  {"name":"Fey Ancestry","text":"Advantage on saves to avoid or end Charmed."},
+  {"name":"Keen Senses","text":"Proficiency in Insight, Perception, or Survival."},
+  {"name":"Trance","uses":"long rest","text":"Meditate 4 hours instead of sleeping; no magic can put you to sleep."}]},
+ {"name":"Dwarf","size":"Medium","speed":30,"traits":[
+  {"name":"Darkvision","text":"See in dim light within 120 ft as bright."},
+  {"name":"Dwarven Resilience","text":"Resistance to Poison damage; advantage on saves vs Poisoned."},
+  {"name":"Dwarven Toughness","text":"+1 max HP per level (not yet automated in the prototype)."},
+  {"name":"Stonecunning","uses":"PB / long rest","text":"Bonus action: Tremorsense 60 ft for 10 min on stone."}]}
+]
