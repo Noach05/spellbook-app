@@ -1,0 +1,20 @@
+:root{--bg:#1e1e1e;--panel:#2b2b2b;--ink:#eee;--dim:#999;--line:#555;--accent:#e8743b}
+*{box-sizing:border-box}body{margin:0;background:#111;color:var(--ink);font:400 15px Poppins,sans-serif}
+.app{max-width:440px;margin:0 auto;min-height:100vh;background:var(--bg)}
+header{padding:12px 16px;border-bottom:1px solid var(--line)}header h1{margin:0;font-size:18px;font-weight:400}header small{color:var(--dim);font-size:11px}
+.row{display:flex;gap:8px;align-items:center}.col{display:flex;flex-direction:column;gap:10px}.pad{padding:16px}
+button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#111;font-weight:600}button:disabled{opacity:.4}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent)}
+button.sel{border-color:var(--accent);background:#3a2a22}
+input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px}
+.tabs{display:flex;border-bottom:1px solid var(--line)}.tabs button{flex:1;border:0;border-radius:0;background:none;padding:12px}
+.tabs .on{border-bottom:2px solid var(--accent)}
+.hero{background:#111;border-radius:0 0 50% 50%/0 0 70px 70px;padding:18px 16px 70px;display:flex;justify-content:space-around;align-items:center;text-align:center;margin-bottom:-40px}
+.hero b{font-size:22px;display:block}.hero span{font-size:10px;color:var(--dim)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:56px 16px 16px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;text-align:center;padding:8px}
+.stat b{font-size:24px;display:block}.stat small{font-size:11px;color:var(--dim)}.stat i{font-style:normal;font-size:12px;color:var(--dim)}
+.card{background:var(--panel);border-radius:10px;padding:10px 12px}.card b{display:block}.card small{color:var(--dim)}
+.prog{height:4px;background:var(--panel)}.prog div{height:4px;background:var(--accent)}
+h2{font-weight:400;margin:0}
