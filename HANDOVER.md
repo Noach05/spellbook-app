@@ -1,10 +1,10 @@
-# Handover: D&D Wizard Companion (prototype v0.1)
+# Handover: D&D Wizard Companion (prototype v0.2)
 
 ## Goal
 Replacement for D&D Beyond's character manager: simpler, PWA (web + phone), Java backend. Scope for now: **Wizard only, Evocation only, levels 1-4**. Designs: Figma "Android Compact" frames (character sheet with AC/HP/initiative hero + 6 ability tiles; level-up banner; spell table modal; spell card with Cast; spell list rows).
 
 ## Decisions
-- **Frontend: React + Vite.** Clear-cut choice: largest ecosystem, plain PWA support (manifest + service worker), easy later wrap with Capacitor if store apps are wanted. Alternatives (Svelte, Vue) are fine but give no real advantage here, so no question was asked.
+- **Frontend: React + Vite + Material UI (v0.2, user request; dark theme in `App.jsx`).** Clear-cut choice: largest ecosystem, plain PWA support (manifest + service worker), easy later wrap with Capacitor if store apps are wanted. Alternatives (Svelte, Vue) are fine but give no real advantage here, so no question was asked.
 - **Backend: Spring Boot 3 / Java 21**, REST under `/api`. Rules and characters are plain JSON, so the backend is thin.
 - **Rules ruleset = 2024 PHB assumed** (subclass at level 3, feat at 4, Scholar at 2). Spell/feature text is *paraphrased by the AI from memory*, and spell lists are partial. **Verify against the book before relying on it.**
 - **Rules storage:** JSON (not markdown) in `backend/rules/`: `classes/<class>.json` (one per class), `races.json`, `feats.json`, `spells/level-N.json`. `GET /api/rules` returns all of them keyed by path (`classes/wizard`, `spells/level-1`...). Add a class by dropping a file in; the frontend still hardcodes `classes/wizard` (see TODO).
@@ -13,12 +13,18 @@ Replacement for D&D Beyond's character manager: simpler, PWA (web + phone), Java
 - **Creator** reuses level-up: creates a level-0 character (name, race, standard array) then runs level-up 1..N (N = 1 or 3). Saves after every level.
 - **Abilities tab** merges race traits, class features, subclass features and feats; shows only `name`, optional `uses`, and a short action-relevant `text` (no lore).
 
+## v0.2 changes
+- **Spells:** 19 user-supplied 2024 PHB markdown files converted by script to `rules/spells/level-0..3.json` (Wizard-list only: Animal Friendship and Command were skipped). Schema: name, level, school, ritual, time, range, components, duration, concentration, text, higher, classes[]. Entries with `"unverified": true` are old hand-written v0.1 fillers (no components/higher text), kept so levels 2-4 have enough spells; replace them when real files arrive. Level-up/spell lists filter by `classes` containing the class name.
+- **Prepared spells + Cast card:** `prepared` array on the character; limit from `prepared` map in class JSON. Spells tab has a prepare dialog; tapping a spell opens a card with slot-level picker, ritual option, Cast (spends slot).
+- **Generalised class:** characters carry `class`; sheet/level-up read `classes/<class>.json` (`spellAbility`, `prepared`, `slots`...). Creator has a class dropdown (only Wizard exists).
+- **DB store:** `JdbcCharacterStore` (H2 file DB). `store=file|db` in `application.properties`. Characters are JSON in one clob column.
+- **PWA icons** added (generated placeholders).
+
 ## Not done / known gaps
-- **Nothing has been compiled or run** (sandbox had no network). Expect small build fixes. Run: `cd backend && mvn spring-boot:run`; `cd frontend && npm i && npm run dev`.
-- No PWA icons (manifest `icons` empty, required for installability); service worker is a minimal shell cache.
-- Prepared-spell selection (only spellbook + slot tracking exist), "Cast" button/spell card art, spell-table modal, concentration, skills/saves/proficiencies, equipment, backgrounds, multi-class, racial ASI/HP bonuses (e.g. Dwarven Toughness), rulesets beyond Wizard, auth.
-- Race choice effects (extra skills/feats from Human) are text only, not applied.
-- Visuals only loosely follow Figma (no character portrait, fonts: Poppins, dark theme).
+- Never compiled or run (sandbox has no network); MUI and Spring changes are untested. Run: `cd backend && mvn spring-boot:run`; `cd frontend && npm i && npm run dev`. Java 17+ is fine (set `java.version` in pom).
+- **Rules data for levels 5-20 not filled in**: needs source material (user can supply markdown like the spells). Prototype max level is 4 (`maxLevel`).
+- Not built: spell-table modal from Figma, skills/saves/proficiencies, equipment, backgrounds, multiclass, racial HP bonuses, class-feature-choice step, auth, Evocation Savant free spells, remaining spells in the book.
+- Old v0.1 characters lack `class`/`prepared`; code falls back to wizard / empty.
 
 ## Next steps
-1. Build and fix; add icons. 2. Prepared spells + Cast card. 3. Generalise `classes/wizard` hardcoding to the character's class. 4. Fill rules data from the books (levels 1-20). 5. DB `CharacterStore`.
+1. Build and fix. 2. Supply/convert remaining spells and levels 5-20 (reuse conversion approach: parse markdown -> JSON). 3. Figma spell table modal and portrait. 4. Skills, saves, equipment. 5. Class-choice step; second class to prove generalisation.
