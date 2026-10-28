@@ -1,0 +1,50 @@
+[
+ {
+  "name": "Counterspell",
+  "level": 3,
+  "school": "Abjuration",
+  "ritual": false,
+  "time": "1 Reaction",
+  "range": "60 feet",
+  "components": "S",
+  "duration": "Instantaneous",
+  "concentration": false,
+  "text": "You attempt to interrupt a creature in the process of casting a spell. The creature makes a Constitution saving throw. On a failed save, the spell dissipates with no effect, and the action, Bonus Action, or Reaction used to cast it is wasted. If that spell was cast with a spell slot, the slot isn't expended.",
+  "higher": "",
+  "classes": [
+   "Wizard"
+  ]
+ },
+ {
+  "name": "Fireball",
+  "level": 3,
+  "school": "Evocation",
+  "ritual": false,
+  "time": "1 Action",
+  "range": "150 feet",
+  "components": "V, S, M (a ball of bat guano and sulfur)",
+  "duration": "Instantaneous",
+  "concentration": false,
+  "text": "A bright streak flashes from you to a point you choose within range and then blossoms with a low roar into a fiery explosion. Each creature in a 20-foot-radius Sphere centered on that point makes a Dexterity saving throw, taking 8d6 Fire damage on a failed save or half as much damage on a successful one.\n\nFlammable objects in the area that aren't being worn or carried start burning.\n\n**Using a Higher-Level Spell Slot.** The damage increases by 1d6 for each spell slot level above 3.",
+  "higher": "",
+  "classes": [
+   "Wizard"
+  ]
+ },
+ {
+  "name": "Leomund's Tiny Hut",
+  "level": 3,
+  "school": "Evocation",
+  "ritual": true,
+  "time": "1 minute unless cast as a ritual",
+  "range": "Self (10-foot Emanation)",
+  "components": "V, S, M (a crystal bead)",
+  "duration": "8 hours",
+  "concentration": false,
+  "text": "A 10-foot Emanation springs into existence around you and remains stationary for the duration. The spell fails when you cast it if the Emanation isn't big enough to fully encapsulate all creatures in its area.\n\nCreatures and objects within the Emanation when you cast the spell can move through it freely. All other creatures and objects are barred from passing through it. Spells of level 3 or lower can't be cast through it, and the effects of such spells can't extend into it.\n\nThe atmosphere inside the Emanation is comfortable and dry, regardless of the weather outside. Until the spell ends, you can command the interior to have Dim Light or Darkness (no action required). The Emanation is opaque from the outside and of any color you choose, but it's transparent from the inside.\n\nThe spell ends early if you leave the Emanation or if you cast it again.",
+  "higher": "",
+  "classes": [
+   "Wizard"
+  ]
+ }
+]

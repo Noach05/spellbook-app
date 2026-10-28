@@ -1,8 +1,135 @@
 [
- {"name":"Fire Bolt","school":"Evocation","time":"1A","range":"120ft","duration":"Instant","text":"Ranged spell attack, 1d10 fire."},
- {"name":"Light","school":"Evocation","time":"1A","range":"Touch","duration":"1 Hour","text":"Object sheds bright light 20 ft."},
- {"name":"Mage Hand","school":"Conjuration","time":"1A","range":"30ft","duration":"1 Min","text":"Spectral hand manipulates objects."},
- {"name":"Prestidigitation","school":"Transmutation","time":"1A","range":"10ft","duration":"1 Hour","text":"Minor magical tricks."},
- {"name":"Ray of Frost","school":"Evocation","time":"1A","range":"60ft","duration":"Instant","text":"Ranged attack, 1d8 cold, -10 ft speed."},
- {"name":"Shocking Grasp","school":"Evocation","time":"1A","range":"Touch","duration":"Instant","text":"Melee attack, 1d8 lightning, no reactions."}
+ {
+  "name": "Acid Splash",
+  "level": 0,
+  "school": "Evocation",
+  "ritual": false,
+  "time": "1 Action",
+  "range": "60 feet",
+  "components": "V, S",
+  "duration": "Instantaneous",
+  "concentration": false,
+  "text": "You create an acidic bubble at a point within range, where it explodes in a 5-foot-radius Sphere. Each creature in that Sphere must succeed on a Dexterity saving throw or take 1d6 Acid damage.\n\n**Cantrip Upgrade.** The damage increases by 1d6 when you reach levels 5 (2d6), 11 (3d6), and 17 (4d6).",
+  "higher": "",
+  "classes": [
+   "Wizard"
+  ]
+ },
+ {
+  "name": "Chill Touch",
+  "level": 0,
+  "school": "Necromancy",
+  "ritual": false,
+  "time": "1 Action",
+  "range": "Touch",
+  "components": "V, S",
+  "duration": "Instantaneous",
+  "concentration": false,
+  "text": "Channeling the chill of the grave, make a melee spell attack against a target within reach. On a hit, the target takes 1d10 Necrotic damage, and it can't regain Hit Points until the end of your next turn.\n\n**Cantrip Upgrade.** The damage increases by 1d10 when you reach levels 5 (2d10), 11 (3d10), and 17 (4d10).",
+  "higher": "",
+  "classes": [
+   "Wizard"
+  ]
+ },
+ {
+  "name": "Fire Bolt",
+  "level": 0,
+  "school": "Evocation",
+  "ritual": false,
+  "time": "1A",
+  "range": "120ft",
+  "components": "",
+  "duration": "Instant",
+  "concentration": false,
+  "text": "Ranged spell attack, 1d10 fire.",
+  "higher": "",
+  "classes": [
+   "Wizard"
+  ],
+  "unverified": true
+ },
+ {
+  "name": "Light",
+  "level": 0,
+  "school": "Evocation",
+  "ritual": false,
+  "time": "1 Action",
+  "range": "Touch",
+  "components": "V, M (a firefly or phosphorescent moss)",
+  "duration": "1 hour",
+  "concentration": false,
+  "text": "You touch one Large or smaller object that isn't being worn or carried by someone else. Until the spell ends, the object sheds Bright Light in a 20-foot radius and Dim Light for an additional 20 feet. The light can be colored as you like.\n\nCovering the object with something opaque blocks the light. The spell ends if you cast it again.",
+  "higher": "",
+  "classes": [
+   "Wizard"
+  ]
+ },
+ {
+  "name": "Mage Hand",
+  "level": 0,
+  "school": "Conjuration",
+  "ritual": false,
+  "time": "1A",
+  "range": "30ft",
+  "components": "",
+  "duration": "1 Min",
+  "concentration": false,
+  "text": "Spectral hand manipulates objects.",
+  "higher": "",
+  "classes": [
+   "Wizard"
+  ],
+  "unverified": true
+ },
+ {
+  "name": "Prestidigitation",
+  "level": 0,
+  "school": "Transmutation",
+  "ritual": false,
+  "time": "1A",
+  "range": "10ft",
+  "components": "",
+  "duration": "1 Hour",
+  "concentration": false,
+  "text": "Minor magical tricks.",
+  "higher": "",
+  "classes": [
+   "Wizard"
+  ],
+  "unverified": true
+ },
+ {
+  "name": "Ray of Frost",
+  "level": 0,
+  "school": "Evocation",
+  "ritual": false,
+  "time": "1A",
+  "range": "60ft",
+  "components": "",
+  "duration": "Instant",
+  "concentration": false,
+  "text": "Ranged attack, 1d8 cold, -10 ft speed.",
+  "higher": "",
+  "classes": [
+   "Wizard"
+  ],
+  "unverified": true
+ },
+ {
+  "name": "Shocking Grasp",
+  "level": 0,
+  "school": "Evocation",
+  "ritual": false,
+  "time": "1A",
+  "range": "Touch",
+  "components": "",
+  "duration": "Instant",
+  "concentration": false,
+  "text": "Melee attack, 1d8 lightning, no reactions.",
+  "higher": "",
+  "classes": [
+   "Wizard"
+  ],
+  "unverified": true
+ }
 ]

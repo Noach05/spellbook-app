@@ -1,8 +1,199 @@
 [
- {"name":"Burning Hands","school":"Evocation","time":"1A","range":"Self (15ft cone)","duration":"Instant","text":"Dex save, 3d6 fire, half on save."},
- {"name":"Detect Magic","school":"Divination","time":"1A (ritual)","range":"Self","duration":"10 Min","text":"Sense magic within 30 ft."},
- {"name":"Mage Armor","school":"Abjuration","time":"1A","range":"Touch","duration":"8 Hours","text":"Target's AC becomes 13 + Dex."},
- {"name":"Magic Missile","school":"Evocation","time":"1A","range":"120ft","duration":"Instant","text":"3 darts, 1d4+1 force each, auto-hit."},
- {"name":"Shield","school":"Abjuration","time":"1R","range":"Self","duration":"1 Round","text":"+5 AC and no Magic Missile damage."},
- {"name":"Thunderwave","school":"Evocation","time":"1A","range":"Self (15ft cube)","duration":"Instant","text":"Con save, 2d8 thunder, pushed 10 ft."}
+ {
+  "name": "Alarm",
+  "level": 1,
+  "school": "Abjuration",
+  "ritual": true,
+  "time": "1 minute unless cast as a ritual",
+  "range": "30 feet",
+  "components": "V, S, M (a bell and silver wire)",
+  "duration": "8 hours",
+  "concentration": false,
+  "text": "You set an alarm against intrusion. Choose a door, a window, or an area within range that is no larger than a 20-foot Cube. Until the spell ends, an alarm alerts you whenever a creature touches or enters the warded area. When you cast the spell, you can designate creatures that won't set off the alarm. You also choose whether the alarm is audible or mental:\n\n- **Audible Alarm.** The alarm produces the sound of a handbell for 10 seconds within 60 feet of the warded area.  \n- **Mental Alarm.** You are alerted by a mental ping if you are within 1 mile of the warded area. This ping awakens you if you're asleep.",
+  "higher": "",
+  "classes": [
+   "Wizard"
+  ]
+ },
+ {
+  "name": "Burning Hands",
+  "level": 1,
+  "school": "Evocation",
+  "ritual": false,
+  "time": "1A",
+  "range": "Self (15ft cone)",
+  "components": "",
+  "duration": "Instant",
+  "concentration": false,
+  "text": "Dex save, 3d6 fire, half on save.",
+  "higher": "",
+  "classes": [
+   "Wizard"
+  ],
+  "unverified": true
+ },
+ {
+  "name": "Chromatic Orb",
+  "level": 1,
+  "school": "Evocation",
+  "ritual": false,
+  "time": "1 Action",
+  "range": "90 feet",
+  "components": "V, S, M (a diamond worth 50+ GP)",
+  "duration": "Instantaneous",
+  "concentration": false,
+  "text": "You hurl an orb of energy at a target within range. Choose Acid, Cold, Fire, Lightning, Poison, or Thunder for the type of orb you create, and then make a ranged spell attack against the target. On a hit, the target takes 3d8 damage of the chosen type.\n\nIf you roll the same number on two or more of the d8s, the orb leaps to a different target of your choice within 30 feet of the target. Make an attack roll against the new target, and make a new damage roll. The orb can't leap again unless you cast the spell with a level 2+ spell slot.\n\n**Using a Higher-Level Spell Slot.** The damage increases by 1d8 for each spell slot level above 1. The orb can leap a maximum number of times equal to the level of the slot expended, and a creature can be targeted only once by each casting of this spell.",
+  "higher": "",
+  "classes": [
+   "Wizard"
+  ]
+ },
+ {
+  "name": "Detect Magic",
+  "level": 1,
+  "school": "Divination",
+  "ritual": true,
+  "time": "1A (ritual)",
+  "range": "Self",
+  "components": "",
+  "duration": "10 Min",
+  "concentration": false,
+  "text": "Sense magic within 30 ft.",
+  "higher": "",
+  "classes": [
+   "Wizard"
+  ],
+  "unverified": true
+ },
+ {
+  "name": "Feather Fall",
+  "level": 1,
+  "school": "Transmutation",
+  "ritual": false,
+  "time": "1 Reaction",
+  "range": "60 feet",
+  "components": "V, M (a small feather or piece of down)",
+  "duration": "1 minute",
+  "concentration": false,
+  "text": "Choose up to five falling creatures within range. A falling creature's rate of descent slows to 60 feet per round until the spell ends. If a creature lands before the spell ends, the creature takes no damage from the fall, and the spell ends for that creature.",
+  "higher": "",
+  "classes": [
+   "Wizard"
+  ]
+ },
+ {
+  "name": "Grease",
+  "level": 1,
+  "school": "Conjuration",
+  "ritual": false,
+  "time": "1 Action",
+  "range": "60 feet",
+  "components": "V, S, M (a bit of pork rind or butter)",
+  "duration": "1 minute",
+  "concentration": false,
+  "text": "Nonflammable grease covers the ground in a 10-foot square centered on a point within range and turns it into Difficult Terrain for the duration.\n\nWhen the grease appears, each creature standing in its area must succeed on a Dexterity saving throw or have the Prone condition. A creature that enters the area or ends its turn there must also succeed on that save or fall Prone.",
+  "higher": "",
+  "classes": [
+   "Wizard"
+  ]
+ },
+ {
+  "name": "Identify",
+  "level": 1,
+  "school": "Divination",
+  "ritual": true,
+  "time": "1 minute unless cast as a ritual",
+  "range": "Touch",
+  "components": "V, S, M (a pearl worth 100+ GP)",
+  "duration": "Instantaneous",
+  "concentration": false,
+  "text": "You touch an object throughout the spell's casting. If the object is a magic item or some other magical object, you learn its properties and how to use them, whether it requires Attunement, and how many charges it has, if any. You learn whether any ongoing spells are affecting the item and what they are. If the item was created by a spell, you learn that spell's name.\n\nIf you instead touch a creature throughout the casting, you learn which ongoing spells, if any, are currently affecting it.",
+  "higher": "",
+  "classes": [
+   "Wizard"
+  ]
+ },
+ {
+  "name": "Jump",
+  "level": 1,
+  "school": "Transmutation",
+  "ritual": false,
+  "time": "1 Bonus Action",
+  "range": "Touch",
+  "components": "V, S, M (a grasshopper's hind leg)",
+  "duration": "1 minute",
+  "concentration": false,
+  "text": "You touch a willing creature. Once on each of its turns until the spell ends, that creature can jump up to 30 feet by spending 10 feet of movement.\n\n**Using a Higher-Level Spell Slot.** You can target one additional creature for each spell slot level above 1.",
+  "higher": "",
+  "classes": [
+   "Wizard"
+  ]
+ },
+ {
+  "name": "Mage Armor",
+  "level": 1,
+  "school": "Abjuration",
+  "ritual": false,
+  "time": "1 Action",
+  "range": "Touch",
+  "components": "V, S, M (a piece of cured leather)",
+  "duration": "8 hours",
+  "concentration": false,
+  "text": "You touch a willing creature who isn't wearing armor. Until the spell ends, the target's base AC becomes 13 plus its Dexterity modifier. The spell ends early if the target dons armor.",
+  "higher": "",
+  "classes": [
+   "Wizard"
+  ]
+ },
+ {
+  "name": "Magic Missile",
+  "level": 1,
+  "school": "Evocation",
+  "ritual": false,
+  "time": "1A",
+  "range": "120ft",
+  "components": "",
+  "duration": "Instant",
+  "concentration": false,
+  "text": "3 darts, 1d4+1 force each, auto-hit.",
+  "higher": "",
+  "classes": [
+   "Wizard"
+  ],
+  "unverified": true
+ },
+ {
+  "name": "Shield",
+  "level": 1,
+  "school": "Abjuration",
+  "ritual": false,
+  "time": "1R",
+  "range": "Self",
+  "components": "",
+  "duration": "1 Round",
+  "concentration": false,
+  "text": "+5 AC and no Magic Missile damage.",
+  "higher": "",
+  "classes": [
+   "Wizard"
+  ],
+  "unverified": true
+ },
+ {
+  "name": "Thunderwave",
+  "level": 1,
+  "school": "Evocation",
+  "ritual": false,
+  "time": "1A",
+  "range": "Self (15ft cube)",
+  "components": "",
+  "duration": "Instant",
+  "concentration": false,
+  "text": "Con save, 2d8 thunder, pushed 10 ft.",
+  "higher": "",
+  "classes": [
+   "Wizard"
+  ],
+  "unverified": true
+ }
 ]
