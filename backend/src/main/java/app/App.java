@@ -18,8 +18,11 @@ public class App {
   public static void main(String[] a) { SpringApplication.run(App.class, a); }
 
   private final ObjectMapper om = new ObjectMapper();
-  // SWAP POINT: replace with a database-backed CharacterStore later.
-  private final CharacterStore store = new FileCharacterStore(Path.of("data/characters"), om);
+  // Storage chosen by property: store=file (default) or store=db (H2 file database)
+  private final CharacterStore store;
+  public App(@org.springframework.beans.factory.annotation.Value("${store:file}") String mode, org.springframework.jdbc.core.JdbcTemplate jdbc) {
+    store = mode.equals("db") ? new JdbcCharacterStore(jdbc, om) : new FileCharacterStore(Path.of("data/characters"), om);
+  }
   private final Path rulesDir = Path.of("rules");
 
   /** All rule files as one map, keyed by relative path without extension, e.g. "classes/wizard", "spells/level-1". */
