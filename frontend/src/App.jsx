@@ -79,6 +79,12 @@ function Create({ R, onStart }) {
   const setM = m => { if (!m) return; setMethod(m); setAs({ str: 0, dex: 1, con: 2, int: 3, wis: 4, cha: 5 })
     setPool(m === 'array' ? STD : m === 'roll' ? Array.from({ length: 6 }, roll4d6) : [10, 10, 10, 10, 10, 10]) }
   const pickBg = i => { setBgI(i); setP2(BG[i].abilities[0]); setP1(BG[i].abilities[1]) }
+  // Picking a value another ability already holds swaps the two abilities' values (duplicate rolls are matched by value)
+  const assign = (k, v) => {
+    const i = pool.findIndex((x, j) => x === v && j !== as[k]), o = AB.find(x => x !== k && as[x] === i)
+    if (i < 0 || !o) return
+    setAs({ ...as, [k]: i, [o]: as[k] })
+  }
   const bonus = bm === 'two' ? { [p2]: 2, [p1]: 1 } : Object.fromEntries(bg.abilities.map(k => [k, 1]))
   const ok = name && new Set(Object.values(as)).size === 6 && pool.every(v => v >= 3 && v <= 20) && (bm === 'three' || p1 !== p2)
   const ab = Object.fromEntries(AB.map(k => [k, Math.min(20, pool[as[k]] + (bonus[k] || 0))]))
@@ -96,9 +102,9 @@ function Create({ R, onStart }) {
     {method === 'manual' && <><Typography variant="body2" color="text.secondary">Enter the six totals you rolled at the table (3–20).</Typography>
       <Stack direction="row" spacing={1}>{pool.map((v, i) => <TextField key={i} size="small" type="number" value={v} inputProps={{ min: 3, max: 20 }}
         onChange={e => setPool(p => p.map((x, j) => (j === i ? +e.target.value : x)))} />)}</Stack></>}
-    <Typography variant="body2" color="text.secondary">Assign each value to an ability (use each once).</Typography>
-    {AB.map(k => <TextField key={k} select size="small" label={AB_NAME[k]} value={as[k]} onChange={e => setAs({ ...as, [k]: +e.target.value })}>
-      {pool.map((v, i) => <MenuItem key={i} value={i}>{v}</MenuItem>)}</TextField>)}
+    <Typography variant="body2" color="text.secondary">Assign values to abilities. Picking a value that is already used swaps the two.</Typography>
+    {AB.map(k => <TextField key={k} select size="small" label={AB_NAME[k]} value={pool[as[k]]} onChange={e => assign(k, +e.target.value)}>
+      {[...new Set(pool)].sort((a, b) => b - a).map(v => <MenuItem key={v} value={v}>{v}</MenuItem>)}</TextField>)}
     <Section>Background</Section>
     <TextField select label="Background" value={bgI} onChange={e => pickBg(+e.target.value)}>{BG.map((b, i) => <MenuItem key={b.name} value={i}>{b.name}</MenuItem>)}</TextField>
     <Typography variant="body2" color="text.secondary">Skills: {bg.skills.join(', ')} · Feat: {bg.feat}</Typography>

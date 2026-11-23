@@ -1,4 +1,4 @@
-# Handover: D&D Wizard Companion (prototype v0.5)
+# Handover: D&D Wizard Companion (prototype v0.6)
 
 ## Goal
 Replacement for D&D Beyond's character manager: simpler, PWA (web + phone), Java backend. Scope for now: **Wizard only, Evocation only, levels 1-4**. Designs: Figma "Android Compact" frames (character sheet with AC/HP/initiative hero + 6 ability tiles; level-up banner; spell table modal; spell card with Cast; spell list rows).
@@ -34,6 +34,8 @@ Replacement for D&D Beyond's character manager: simpler, PWA (web + phone), Java
 - **Delete characters:** Delete button + confirm dialog on the character list (`DELETE /api/characters/{id}`).
 - **Learn spells from scrolls/books:** Spells tab dialog; cost 2 h and 50 gp per spell level, halved for schools matching a subclass `grant` (Evocation Savant). No gold tracking yet. Gated by `"spellbook": true` in class JSON.
 - Characters made before v0.4 lack `skills`/`background`; delete them (the Scholar expertise step cannot complete without skills).
+
+- **v0.6:** ability assignment dropdowns swap values when you pick one already used (`assign` in `Create`; state `as` is always a permutation of pool indexes, so duplicates cannot occur; duplicate rolled values are matched by value).
 
 ## Not done / known gaps
 - Never compiled or run (sandbox has no network); MUI and Spring changes are untested. Run: `cd backend && mvn spring-boot:run`; `cd frontend && npm i && npm run dev`. Java 17+ is fine (set `java.version` in pom).
