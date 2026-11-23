@@ -1,1 +1,38 @@
-[{"name":"Ability Score Improvement","minLevel":4,"asi":true,"text":"Increase one ability score by 2 (max 20)."},{"name":"Alert","minLevel":4,"text":"Add Proficiency Bonus to Initiative; swap initiative with an ally."},{"name":"Magic Initiate","minLevel":4,"text":"Learn two cantrips and one level 1 spell from a chosen class list."}]
+[
+ {
+  "name": "Ability Score Improvement",
+  "minLevel": 4,
+  "asi": true,
+  "text": "Increase one ability score by 2 (max 20)."
+ },
+ {
+  "name": "Alert",
+  "minLevel": 4,
+  "text": "Add Proficiency Bonus to Initiative; swap initiative with an ally."
+ },
+ {
+  "name": "Magic Initiate",
+  "minLevel": 4,
+  "text": "Learn two cantrips and one level 1 spell from a chosen class list."
+ },
+ {
+  "name": "Magic Initiate (Cleric)",
+  "origin": true,
+  "text": "Two cantrips and one level 1 spell from the Cleric list (spell choices not yet modelled)."
+ },
+ {
+  "name": "Magic Initiate (Wizard)",
+  "origin": true,
+  "text": "Two cantrips and one level 1 spell from the Wizard list (spell choices not yet modelled)."
+ },
+ {
+  "name": "Skilled",
+  "origin": true,
+  "text": "Proficiency in any combination of three skills or tools (not yet modelled)."
+ },
+ {
+  "name": "Savage Attacker",
+  "origin": true,
+  "text": "Once per turn, roll weapon damage dice twice and use either result."
+ }
+]
