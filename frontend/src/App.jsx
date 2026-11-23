@@ -118,14 +118,20 @@ function LevelUp({ R, char, onDone }) {
   const gainC = (W.cantrips[lvl] || 0) - (W.cantrips[lvl - 1] || 0), gainS = W.spellbookGain[lvl] || 0, maxSL = W.slots[lvl].length
   const feat = R.feats.find(f => f.name === d.feat), sub = d.subclass || char.subclass
   const auto = [...(W.features[lvl] || []), ...(sub ? W.subclasses[sub]?.features[lvl] || [] : [])]
-  const gr = auto.find(f => f.grant)?.grant   // generic "savant"-style free spellbook spells
+  // Savant-style subclass grant: `initial` free spellbook spells when the feature is gained, then `perNewSlotLevel`
+  // each time a new spell slot level is reached (levels 5, 7, 9...). Spell level is capped by the highest slot level.
+  const gEntry = sub ? Object.entries(W.subclasses[sub].features).filter(([l]) => +l <= lvl).find(([, fs]) => fs.some(f => f.grant)) : null
+  const gFeat = gEntry?.[1].find(f => f.grant), gr = gFeat?.grant
+  const newSlotLvl = maxSL > (W.slots[lvl - 1]?.length || 0)
+  const grantItems = gr ? all.filter(s => s.school === gr.school && s.level > 0 && s.level <= maxSL && !char.spellbook.includes(s.name)) : []
+  const grantCount = gr ? Math.min(+gEntry[0] === lvl ? gr.initial : newSlotLvl ? gr.perNewSlotLevel : 0, grantItems.length) : 0
   const cs = char.skills || [], owned = [...cs, ...d.cls, ...d.rsk], ch = auto.find(f => f.choice)?.choice
   const rg = (R.races.find(r => r.name === char.race)?.traits || []).find(t => t.skillGrant), rgc = rg?.skillGrant, skAll = R.skills.map(s => s.name)
-  const steps = ['hp', lvl === 1 && W.skillChoices && 'skills', W.asiLevels.includes(lvl) && 'feat', ch && 'expertise', lvl === W.subclassLevel && 'subclass', gr && 'grant', (gainC || gainS) && 'spells', 'summary'].filter(Boolean)
+  const steps = ['hp', lvl === 1 && W.skillChoices && 'skills', W.asiLevels.includes(lvl) && 'feat', ch && 'expertise', lvl === W.subclassLevel && 'subclass', grantCount > 0 && 'grant', (gainC || gainS) && 'spells', 'summary'].filter(Boolean)
   const [i, setI] = useState(0), step = steps[i]
   const hpGain = lvl === 1 ? W.hitDie + conM : Math.max(1, (d.roll ?? 0) + conM)
   const toggle = (k, n, lim) => setD(x => ({ ...x, [k]: x[k].includes(n) ? x[k].filter(y => y !== n) : x[k].length < lim ? [...x[k], n] : x[k] }))
-  const can = { hp: lvl === 1 || d.roll != null, skills: d.cls.length === (W.skillChoices?.count || 0) && d.rsk.length === (rgc?.count || 0), expertise: d.exp.length === ch?.count, feat: d.feat && (!feat?.asi || d.asi), subclass: d.subclass, grant: gr && d.grant.length === gr.count,
+  const can = { hp: lvl === 1 || d.roll != null, skills: d.cls.length === (W.skillChoices?.count || 0) && d.rsk.length === (rgc?.count || 0), expertise: d.exp.length === ch?.count, feat: d.feat && (!feat?.asi || d.asi), subclass: d.subclass, grant: d.grant.length === grantCount,
     spells: d.cantrips.length === gainC && d.spells.length === gainS, summary: true }[step]
   const apply = () => {
     const abilities = { ...char.abilities }
@@ -142,7 +148,6 @@ function LevelUp({ R, char, onDone }) {
     <Section>{lvlName(l)}</Section>{items.filter(s => s.level === l).map(s => <Button key={s.name} variant={on(k, s.name) ? 'contained' : 'outlined'} color={on(k, s.name) ? 'primary' : 'inherit'}
       onClick={() => toggle(k, s.name, lim)} sx={{ justifyContent: 'space-between' }}>{s.name}<Typography variant="caption">{s.school} · {s.range}</Typography></Button>)}</Stack>)
   const card = (t, b) => <Paper key={t + b} sx={{ p: 1.5 }}><Typography fontWeight={600}>{t}</Typography><Typography variant="body2" color="text.secondary">{b}</Typography></Paper>
-  const grantItems = gr ? all.filter(s => s.school === gr.school && s.level > 0 && s.level <= Math.min(gr.maxSpellLevel, maxSL) && !char.spellbook.includes(s.name)) : []
   return <Box>
     <LinearProgress variant="determinate" value={((i + 1) / steps.length) * 100} />
     <Stack spacing={2} p={2}>
@@ -168,7 +173,7 @@ function LevelUp({ R, char, onDone }) {
         {feat?.asi && <TextField select label="+2 to…" value={d.asi || ''} onChange={e => setD({ ...d, asi: e.target.value })}>{AB.map(k => <MenuItem key={k} value={k}>{AB_NAME[k]}</MenuItem>)}</TextField>}</>}
       {step === 'subclass' && <><Typography>Choose your subclass.</Typography>
         {Object.keys(W.subclasses).map(k => <Button key={k} variant={d.subclass === k ? 'contained' : 'outlined'} color={d.subclass === k ? 'primary' : 'inherit'} onClick={() => setD({ ...d, subclass: k })}>{k[0].toUpperCase() + k.slice(1)}</Button>)}</>}
-      {step === 'grant' && <><Typography>{auto.find(f => f.grant).name}: add {gr.count} {gr.school} spell(s) to your spellbook for free ({d.grant.length}/{gr.count}).</Typography>{pick(grantItems, 'grant', gr.count)}</>}
+      {step === 'grant' && <><Typography>{gFeat.name}: add {grantCount} {gr.school} spell(s) of level {maxSL} or lower to your spellbook for free ({d.grant.length}/{grantCount}).</Typography>{pick(grantItems, 'grant', grantCount)}</>}
       {step === 'spells' && <>
         {gainC > 0 && <><Typography>Cantrips: {d.cantrips.length}/{gainC}</Typography>{pick(all.filter(s => s.level === 0 && !char.cantrips.includes(s.name)), 'cantrips', gainC)}</>}
         {gainS > 0 && <><Typography>Spellbook (up to level {maxSL}): {d.spells.length}/{gainS}</Typography>{pick(all.filter(s => s.level > 0 && s.level <= maxSL && !char.spellbook.includes(s.name) && !d.grant.includes(s.name)), 'spells', gainS)}</>}</>}

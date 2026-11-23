@@ -80,12 +80,12 @@
     "3": [
      {
       "name": "Evocation Savant",
-      "text": "Add two Wizard Evocation spells (level 2 or lower) to your spellbook for free. Copying future Evocation spells costs half.",
+      "text": "Add two Wizard Evocation spells to your spellbook for free. Add one more free whenever you gain a new level of spell slots (levels 5, 7, 9...). Spell level can't exceed your highest slot level. Copying Evocation spells costs half.",
       "grant": {
        "type": "spellbook",
-       "count": 2,
        "school": "Evocation",
-       "maxSpellLevel": 2
+       "initial": 2,
+       "perNewSlotLevel": 1
       }
      },
      {

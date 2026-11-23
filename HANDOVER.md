@@ -1,4 +1,4 @@
-# Handover: D&D Wizard Companion (prototype v0.4)
+# Handover: D&D Wizard Companion (prototype v0.5)
 
 ## Goal
 Replacement for D&D Beyond's character manager: simpler, PWA (web + phone), Java backend. Scope for now: **Wizard only, Evocation only, levels 1-4**. Designs: Figma "Android Compact" frames (character sheet with AC/HP/initiative hero + 6 ability tiles; level-up banner; spell table modal; spell card with Cast; spell list rows).
@@ -24,7 +24,7 @@ Replacement for D&D Beyond's character manager: simpler, PWA (web + phone), Java
 - **Look:** DnD Beyond-style charcoal panels, red accent `#d9482b`, Roboto Condensed uppercase headings, section dividers, bordered ability tiles (theme at top of `App.jsx`; font link in `index.html`).
 - **Spells tab grouped by level** (header shows slots left); level-up spell pickers also grouped.
 - **Arcane Recovery:** feature has `"action":"arcaneRecovery"` in class JSON; Abilities-tab button opens a slot-recovery dialog (budget ceil(level/2), max 5th level); once per long rest via `featureUses`.
-- **Savant abstraction:** a feature may carry `"grant":{"type":"spellbook","count":2,"school":"Evocation","maxSpellLevel":2}`; level-up adds a "grant" step and puts the picks in the spellbook. Other savants only need JSON.
+- **Savant abstraction (v0.5):** a subclass feature may carry `"grant":{"type":"spellbook","school":"Evocation","initial":2,"perNewSlotLevel":1}`. `initial` free spells are picked in a level-up "grant" step at the level the feature is gained; after that `perNewSlotLevel` more are granted whenever a level reaches a new spell slot level (computed by comparing `slots[lvl]` and `slots[lvl-1]` lengths; 5, 7, 9... for a full caster). Spell level is capped at the highest slot level; the count is capped by available spells in the data. Other wizard subclasses (Abjurer, Diviner, Illusionist) only need their own subclass entry with the same grant using their school. **The 5+ behaviour is untested because the data stops at level 4 (`maxLevel`).** Copy cost halving in the scroll dialog uses the same `school`.
 - **HP:** roll for me / average / enter your own roll; CON modifier added every level; a CON increase (feat) is applied retroactively to all levels.
 - **Stats:** standard array, 4d6-drop-lowest rolled for you, or your own six rolls; then assign to abilities.
 
