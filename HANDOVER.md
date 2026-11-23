@@ -1,4 +1,4 @@
-# Handover: D&D Wizard Companion (prototype v0.2)
+# Handover: D&D Wizard Companion (prototype v0.3)
 
 ## Goal
 Replacement for D&D Beyond's character manager: simpler, PWA (web + phone), Java backend. Scope for now: **Wizard only, Evocation only, levels 1-4**. Designs: Figma "Android Compact" frames (character sheet with AC/HP/initiative hero + 6 ability tiles; level-up banner; spell table modal; spell card with Cast; spell list rows).
@@ -19,6 +19,14 @@ Replacement for D&D Beyond's character manager: simpler, PWA (web + phone), Java
 - **Generalised class:** characters carry `class`; sheet/level-up read `classes/<class>.json` (`spellAbility`, `prepared`, `slots`...). Creator has a class dropdown (only Wizard exists).
 - **DB store:** `JdbcCharacterStore` (H2 file DB). `store=file|db` in `application.properties`. Characters are JSON in one clob column.
 - **PWA icons** added (generated placeholders).
+
+## v0.3 changes
+- **Look:** DnD Beyond-style charcoal panels, red accent `#d9482b`, Roboto Condensed uppercase headings, section dividers, bordered ability tiles (theme at top of `App.jsx`; font link in `index.html`).
+- **Spells tab grouped by level** (header shows slots left); level-up spell pickers also grouped.
+- **Arcane Recovery:** feature has `"action":"arcaneRecovery"` in class JSON; Abilities-tab button opens a slot-recovery dialog (budget ceil(level/2), max 5th level); once per long rest via `featureUses`.
+- **Savant abstraction:** a feature may carry `"grant":{"type":"spellbook","count":2,"school":"Evocation","maxSpellLevel":2}`; level-up adds a "grant" step and puts the picks in the spellbook. Other savants only need JSON.
+- **HP:** roll for me / average / enter your own roll; CON modifier added every level; a CON increase (feat) is applied retroactively to all levels.
+- **Stats:** standard array, 4d6-drop-lowest rolled for you, or your own six rolls; then assign to abilities.
 
 ## Not done / known gaps
 - Never compiled or run (sandbox has no network); MUI and Spring changes are untested. Run: `cd backend && mvn spring-boot:run`; `cd frontend && npm i && npm run dev`. Java 17+ is fine (set `java.version` in pom).

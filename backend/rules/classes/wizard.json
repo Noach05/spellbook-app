@@ -48,7 +48,8 @@
    {
     "name": "Arcane Recovery",
     "uses": "1 / long rest",
-    "text": "On a short rest, recover spell slots with combined level up to half your Wizard level (rounded up). None of 6th level or higher."
+    "text": "On a short rest, recover spell slots with combined level up to half your Wizard level (rounded up). None of 6th level or higher.",
+    "action": "arcaneRecovery"
    }
   ],
   "2": [
@@ -67,7 +68,13 @@
     "3": [
      {
       "name": "Evocation Savant",
-      "text": "Add two Wizard Evocation spells (level 2 or lower) to your spellbook for free. Copying future Evocation spells costs half."
+      "text": "Add two Wizard Evocation spells (level 2 or lower) to your spellbook for free. Copying future Evocation spells costs half.",
+      "grant": {
+       "type": "spellbook",
+       "count": 2,
+       "school": "Evocation",
+       "maxSpellLevel": 2
+      }
      },
      {
       "name": "Potent Cantrip",
