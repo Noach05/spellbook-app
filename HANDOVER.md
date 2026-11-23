@@ -1,4 +1,4 @@
-# Handover: D&D Wizard Companion (prototype v0.3)
+# Handover: D&D Wizard Companion (prototype v0.4)
 
 ## Goal
 Replacement for D&D Beyond's character manager: simpler, PWA (web + phone), Java backend. Scope for now: **Wizard only, Evocation only, levels 1-4**. Designs: Figma "Android Compact" frames (character sheet with AC/HP/initiative hero + 6 ability tiles; level-up banner; spell table modal; spell card with Cast; spell list rows).
@@ -27,6 +27,13 @@ Replacement for D&D Beyond's character manager: simpler, PWA (web + phone), Java
 - **Savant abstraction:** a feature may carry `"grant":{"type":"spellbook","count":2,"school":"Evocation","maxSpellLevel":2}`; level-up adds a "grant" step and puts the picks in the spellbook. Other savants only need JSON.
 - **HP:** roll for me / average / enter your own roll; CON modifier added every level; a CON increase (feat) is applied retroactively to all levels.
 - **Stats:** standard array, 4d6-drop-lowest rolled for you, or your own six rolls; then assign to abilities.
+
+## v0.4 changes
+- **Skills/saves/expertise:** `rules/skills.json`; class JSON has `saveProficiencies`, `skillChoices`; a feature with `"choice":{"type":"expertise",...}` (Scholar) adds an expertise step at level-up. Stats tab shows saves and all 18 skills (proficiency marks and bonuses). Races may carry `skillGrant` on a trait (Human Skillful, Elf Keen Senses).
+- **Backgrounds:** `rules/backgrounds.json` (5 only, 2024 style: ability options, origin feat, 2 skills; paraphrased from memory, VERIFY). Creator applies +2/+1 or +1/+1/+1, adds skills and origin feat. Feats with `"origin":true` are excluded from level-up feat choices. Origin-feat spell/skill choices (Magic Initiate, Skilled) not modelled.
+- **Delete characters:** Delete button + confirm dialog on the character list (`DELETE /api/characters/{id}`).
+- **Learn spells from scrolls/books:** Spells tab dialog; cost 2 h and 50 gp per spell level, halved for schools matching a subclass `grant` (Evocation Savant). No gold tracking yet. Gated by `"spellbook": true` in class JSON.
+- Characters made before v0.4 lack `skills`/`background`; delete them (the Scholar expertise step cannot complete without skills).
 
 ## Not done / known gaps
 - Never compiled or run (sandbox has no network); MUI and Spring changes are untested. Run: `cd backend && mvn spring-boot:run`; `cd frontend && npm i && npm run dev`. Java 17+ is fine (set `java.version` in pom).

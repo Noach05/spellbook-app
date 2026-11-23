@@ -39,38 +39,49 @@ export default function App() {
   const save = c => API('/characters/' + c.id, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(c) })
     .then(() => { setCur(c); setChars(cs => [...cs.filter(x => x.id !== c.id), c]) })
   const finishLevel = async c => { await save(c); setView(c.level < goal ? 'levelup' : 'sheet') }
+  const remove = id => fetch('/api/characters/' + id, { method: 'DELETE' }).then(() => { setChars(cs => cs.filter(c => c.id !== id)); if (cur?.id === id) setCur(null) })
   const home = R && cur && view !== 'list'
   return <ThemeProvider theme={theme}><CssBaseline />
     <Container maxWidth="xs" disableGutters sx={{ minHeight: '100vh', bgcolor: 'background.default' }}>
       <AppBar position="static" color="default" elevation={0} sx={{ borderBottom: '3px solid', borderColor: 'primary.main', bgcolor: '#111' }}>
         <Toolbar sx={{ flexDirection: 'column', alignItems: 'flex-start', py: 1 }}>
           <Typography variant="h6" sx={{ cursor: 'pointer' }} onClick={() => setView('list')}>{home ? cur.name || 'New character' : 'Spellbook'}</Typography>
-          <Typography variant="caption" color="text.secondary">{home ? `${cur.race} ${classOf(R, cur)?.name} ${cur.level}${cur.subclass ? ' (' + cur.subclass + ')' : ''}` : 'Characters'}</Typography>
+          <Typography variant="caption" color="text.secondary">{home ? `${cur.race} ${classOf(R, cur)?.name} ${cur.level}${cur.subclass ? ' (' + cur.subclass + ')' : ''}${cur.background ? ' · ' + cur.background : ''}` : 'Characters'}</Typography>
         </Toolbar></AppBar>
       {!R ? <Alert severity="info" sx={{ m: 2 }}>Loading rules… is the backend running on :8080?</Alert> : <>
-        {view === 'list' && <List chars={chars} R={R} onOpen={c => { setCur(c); setView('sheet') }} onNew={() => setView('create')} />}
+        {view === 'list' && <List chars={chars} R={R} onOpen={c => { setCur(c); setView('sheet') }} onNew={() => setView('create')} onDelete={remove} />}
         {view === 'create' && <Create R={R} onStart={(c, lvl) => { setCur(c); setGoal(lvl); setView('levelup') }} />}
         {view === 'levelup' && <LevelUp key={cur.level} R={R} char={cur} onDone={finishLevel} />}
         {view === 'sheet' && <Sheet R={R} char={cur} onSave={save} onLevelUp={() => { setGoal(cur.level + 1); setView('levelup') }} />}</>}
     </Container></ThemeProvider>
 }
 
-function List({ chars, R, onOpen, onNew }) {
+function List({ chars, R, onOpen, onNew, onDelete }) {
+  const [del, setDel] = useState(null)
   return <Stack spacing={1.5} p={2}>
     {chars.length === 0 && <Typography>No characters yet. Create your first one.</Typography>}
-    {chars.map(c => <Button key={c.id} variant="outlined" color="inherit" onClick={() => onOpen(c)}>{c.name} — {c.race} {classOf(R, c)?.name} {c.level}</Button>)}
-    <Button variant="contained" onClick={onNew}>New character</Button></Stack>
+    {chars.map(c => <Stack key={c.id} direction="row" spacing={1}>
+      <Button fullWidth variant="outlined" color="inherit" onClick={() => onOpen(c)}>{c.name} — {c.race} {classOf(R, c)?.name} {c.level}</Button>
+      <Button color="error" variant="outlined" onClick={() => setDel(c)}>Delete</Button></Stack>)}
+    <Button variant="contained" onClick={onNew}>New character</Button>
+    <Dialog open={!!del} onClose={() => setDel(null)}><DialogTitle>Delete {del?.name}?</DialogTitle>
+      <DialogContent><Typography variant="body2">This permanently removes the character and cannot be undone.</Typography></DialogContent>
+      <DialogActions><Button onClick={() => setDel(null)}>Cancel</Button>
+        <Button color="error" variant="contained" onClick={() => { onDelete(del.id); setDel(null) }}>Delete</Button></DialogActions></Dialog></Stack>
 }
 
 function Create({ R, onStart }) {
-  const ids = classIds(R)
+  const ids = classIds(R), BG = R.backgrounds
   const [name, setName] = useState(''), [race, setRace] = useState(R.races[0].name), [lvl, setLvl] = useState(1), [cls, setCls] = useState(ids[0])
   const [method, setMethod] = useState('array'), [pool, setPool] = useState(STD)
   const [as, setAs] = useState({ str: 5, dex: 1, con: 2, int: 0, wis: 3, cha: 4 })
+  const [bgI, setBgI] = useState(0), bg = BG[bgI], [bm, setBm] = useState('two'), [p2, setP2] = useState(BG[0].abilities[0]), [p1, setP1] = useState(BG[0].abilities[1])
   const setM = m => { if (!m) return; setMethod(m); setAs({ str: 0, dex: 1, con: 2, int: 3, wis: 4, cha: 5 })
     setPool(m === 'array' ? STD : m === 'roll' ? Array.from({ length: 6 }, roll4d6) : [10, 10, 10, 10, 10, 10]) }
-  const ok = name && new Set(Object.values(as)).size === 6 && pool.every(v => v >= 3 && v <= 20)
-  const ab = Object.fromEntries(AB.map(k => [k, pool[as[k]]]))
+  const pickBg = i => { setBgI(i); setP2(BG[i].abilities[0]); setP1(BG[i].abilities[1]) }
+  const bonus = bm === 'two' ? { [p2]: 2, [p1]: 1 } : Object.fromEntries(bg.abilities.map(k => [k, 1]))
+  const ok = name && new Set(Object.values(as)).size === 6 && pool.every(v => v >= 3 && v <= 20) && (bm === 'three' || p1 !== p2)
+  const ab = Object.fromEntries(AB.map(k => [k, Math.min(20, pool[as[k]] + (bonus[k] || 0))]))
   return <Stack spacing={2} p={2}>
     <Typography variant="h6">New character</Typography>
     <TextField label="Character name" value={name} onChange={e => setName(e.target.value)} />
@@ -88,33 +99,45 @@ function Create({ R, onStart }) {
     <Typography variant="body2" color="text.secondary">Assign each value to an ability (use each once).</Typography>
     {AB.map(k => <TextField key={k} select size="small" label={AB_NAME[k]} value={as[k]} onChange={e => setAs({ ...as, [k]: +e.target.value })}>
       {pool.map((v, i) => <MenuItem key={i} value={i}>{v}</MenuItem>)}</TextField>)}
-    <Button variant="contained" disabled={!ok} onClick={() => onStart({ id: crypto.randomUUID(), name, race, class: cls, level: 0, abilities: ab, hp: { max: 0, current: 0 },
-      subclass: null, feats: [], cantrips: [], spellbook: [], prepared: [], slotsUsed: [], featureUses: {} }, lvl)}>Continue</Button></Stack>
+    <Section>Background</Section>
+    <TextField select label="Background" value={bgI} onChange={e => pickBg(+e.target.value)}>{BG.map((b, i) => <MenuItem key={b.name} value={i}>{b.name}</MenuItem>)}</TextField>
+    <Typography variant="body2" color="text.secondary">Skills: {bg.skills.join(', ')} · Feat: {bg.feat}</Typography>
+    <ToggleButtonGroup exclusive fullWidth size="small" value={bm} onChange={(_, m) => m && setBm(m)}><ToggleButton value="two">+2 / +1</ToggleButton><ToggleButton value="three">+1 / +1 / +1</ToggleButton></ToggleButtonGroup>
+    {bm === 'two' && <Stack direction="row" spacing={1}>
+      <TextField select fullWidth size="small" label="+2 to" value={p2} onChange={e => setP2(e.target.value)}>{bg.abilities.map(k => <MenuItem key={k} value={k}>{AB_NAME[k]}</MenuItem>)}</TextField>
+      <TextField select fullWidth size="small" label="+1 to" value={p1} error={p1 === p2} onChange={e => setP1(e.target.value)}>{bg.abilities.map(k => <MenuItem key={k} value={k}>{AB_NAME[k]}</MenuItem>)}</TextField></Stack>}
+    {bm === 'three' && <Typography variant="body2" color="text.secondary">+1 to {bg.abilities.map(k => AB_NAME[k]).join(', ')}</Typography>}
+    <Typography variant="body2">Final: {AB.map(k => `${k.toUpperCase()} ${ab[k]}`).join(' · ')}</Typography>
+    <Button variant="contained" disabled={!ok} onClick={() => onStart({ id: crypto.randomUUID(), name, race, class: cls, background: bg.name, level: 0, abilities: ab, hp: { max: 0, current: 0 },
+      subclass: null, feats: [bg.feat], skills: [...bg.skills], expertise: [], cantrips: [], spellbook: [], prepared: [], slotsUsed: [], featureUses: {} }, lvl)}>Continue</Button></Stack>
 }
 
 function LevelUp({ R, char, onDone }) {
   const W = classOf(R, char), lvl = char.level + 1, all = spellsOf(R, W), conM = mod(char.abilities.con)
-  const [d, setD] = useState({ roll: null, own: '', feat: null, asi: null, subclass: null, grant: [], cantrips: [], spells: [] })
+  const [d, setD] = useState({ roll: null, own: '', feat: null, asi: null, subclass: null, grant: [], cls: [], rsk: [], exp: [], cantrips: [], spells: [] })
   const gainC = (W.cantrips[lvl] || 0) - (W.cantrips[lvl - 1] || 0), gainS = W.spellbookGain[lvl] || 0, maxSL = W.slots[lvl].length
   const feat = R.feats.find(f => f.name === d.feat), sub = d.subclass || char.subclass
   const auto = [...(W.features[lvl] || []), ...(sub ? W.subclasses[sub]?.features[lvl] || [] : [])]
   const gr = auto.find(f => f.grant)?.grant   // generic "savant"-style free spellbook spells
-  const steps = ['hp', W.asiLevels.includes(lvl) && 'feat', lvl === W.subclassLevel && 'subclass', gr && 'grant', (gainC || gainS) && 'spells', 'summary'].filter(Boolean)
+  const cs = char.skills || [], owned = [...cs, ...d.cls, ...d.rsk], ch = auto.find(f => f.choice)?.choice
+  const rg = (R.races.find(r => r.name === char.race)?.traits || []).find(t => t.skillGrant), rgc = rg?.skillGrant, skAll = R.skills.map(s => s.name)
+  const steps = ['hp', lvl === 1 && W.skillChoices && 'skills', W.asiLevels.includes(lvl) && 'feat', ch && 'expertise', lvl === W.subclassLevel && 'subclass', gr && 'grant', (gainC || gainS) && 'spells', 'summary'].filter(Boolean)
   const [i, setI] = useState(0), step = steps[i]
   const hpGain = lvl === 1 ? W.hitDie + conM : Math.max(1, (d.roll ?? 0) + conM)
   const toggle = (k, n, lim) => setD(x => ({ ...x, [k]: x[k].includes(n) ? x[k].filter(y => y !== n) : x[k].length < lim ? [...x[k], n] : x[k] }))
-  const can = { hp: lvl === 1 || d.roll != null, feat: d.feat && (!feat?.asi || d.asi), subclass: d.subclass, grant: gr && d.grant.length === gr.count,
+  const can = { hp: lvl === 1 || d.roll != null, skills: d.cls.length === (W.skillChoices?.count || 0) && d.rsk.length === (rgc?.count || 0), expertise: d.exp.length === ch?.count, feat: d.feat && (!feat?.asi || d.asi), subclass: d.subclass, grant: gr && d.grant.length === gr.count,
     spells: d.cantrips.length === gainC && d.spells.length === gainS, summary: true }[step]
   const apply = () => {
     const abilities = { ...char.abilities }
     if (feat?.asi) abilities[d.asi] = Math.min(20, abilities[d.asi] + 2)
     const retro = (mod(abilities.con) - conM) * lvl   // CON modifier rise applies to every level
     const gain = hpGain + retro
-    onDone({ ...char, level: lvl, abilities, subclass: sub, feats: d.feat ? [...char.feats, d.feat] : char.feats,
+    onDone({ ...char, level: lvl, abilities, subclass: sub, skills: owned, expertise: [...(char.expertise || []), ...d.exp], feats: d.feat ? [...char.feats, d.feat] : char.feats,
       hp: { max: char.hp.max + gain, current: char.hp.current + gain }, cantrips: [...char.cantrips, ...d.cantrips],
       spellbook: [...char.spellbook, ...d.grant, ...d.spells], slotsUsed: [] })
   }
   const on = (k, n) => d[k].includes(n)
+  const simple = (names, k, lim) => <Stack spacing={1}>{names.map(n => <Button key={n} variant={on(k, n) ? 'contained' : 'outlined'} color={on(k, n) ? 'primary' : 'inherit'} onClick={() => toggle(k, n, lim)}>{n}</Button>)}</Stack>
   const pick = (items, k, lim) => [...new Set(items.map(s => s.level))].sort().map(l => <Stack key={l} spacing={1}>
     <Section>{lvlName(l)}</Section>{items.filter(s => s.level === l).map(s => <Button key={s.name} variant={on(k, s.name) ? 'contained' : 'outlined'} color={on(k, s.name) ? 'primary' : 'inherit'}
       onClick={() => toggle(k, s.name, lim)} sx={{ justifyContent: 'space-between' }}>{s.name}<Typography variant="caption">{s.school} · {s.range}</Typography></Button>)}</Stack>)
@@ -132,8 +155,15 @@ function LevelUp({ R, char, onDone }) {
         <TextField size="small" type="number" label={`I rolled it myself (1–${W.hitDie})`} value={d.own} inputProps={{ min: 1, max: W.hitDie }}
           onChange={e => { const v = +e.target.value; setD({ ...d, own: e.target.value, roll: v >= 1 && v <= W.hitDie ? v : null }) }} />
         {d.roll != null && <Typography>Roll {d.roll} {sg(conM)} CON = <b>+{hpGain} HP</b></Typography>}</>)}
+      {step === 'skills' && <>
+        <Typography>Choose {W.skillChoices.count} class skills: {d.cls.length}/{W.skillChoices.count}</Typography>
+        {simple(W.skillChoices.from.filter(n => !cs.includes(n) && !d.rsk.includes(n)), 'cls', W.skillChoices.count)}
+        {rgc && <><Typography>{rg.name}: choose {rgc.count} skill(s): {d.rsk.length}/{rgc.count}</Typography>
+          {simple((rgc.from === 'any' ? skAll : rgc.from).filter(n => !cs.includes(n) && !d.cls.includes(n)), 'rsk', rgc.count)}</>}</>}
+      {step === 'expertise' && <><Typography>{auto.find(f => f.choice).name}: choose {ch.count} skill(s) for Expertise (double proficiency): {d.exp.length}/{ch.count}</Typography>
+        {simple(ch.from.filter(n => owned.includes(n) && !(char.expertise || []).includes(n)), 'exp', ch.count)}</>}
       {step === 'feat' && <><Typography>Choose a feat.</Typography>
-        {R.feats.filter(f => f.minLevel <= lvl).map(f => <Button key={f.name} variant={d.feat === f.name ? 'contained' : 'outlined'} color={d.feat === f.name ? 'primary' : 'inherit'}
+        {R.feats.filter(f => !f.origin && f.minLevel <= lvl).map(f => <Button key={f.name} variant={d.feat === f.name ? 'contained' : 'outlined'} color={d.feat === f.name ? 'primary' : 'inherit'}
           onClick={() => setD({ ...d, feat: f.name, asi: null })} sx={{ flexDirection: 'column', alignItems: 'flex-start' }}>{f.name}<Typography variant="caption">{f.text}</Typography></Button>)}
         {feat?.asi && <TextField select label="+2 to…" value={d.asi || ''} onChange={e => setD({ ...d, asi: e.target.value })}>{AB.map(k => <MenuItem key={k} value={k}>{AB_NAME[k]}</MenuItem>)}</TextField>}</>}
       {step === 'subclass' && <><Typography>Choose your subclass.</Typography>
@@ -147,6 +177,7 @@ function LevelUp({ R, char, onDone }) {
         {auto.map(f => card(f.name + ' (automatic)', f.text))}
         {card('Spell slots', W.slots[lvl].map((n, j) => `L${j + 1}: ${n}`).join('  '))}
         {W.prepared && card('Prepared spells', `You can prepare ${W.prepared[lvl]}. Do this on the Spells tab.`)}
+        {d.cls.length + d.rsk.length > 0 && card('New skill proficiencies', [...d.cls, ...d.rsk].join(', '))}{d.exp.length > 0 && card('Expertise', d.exp.join(', '))}
         {d.subclass && card('Subclass', d.subclass)}{d.feat && card('Feat', d.feat + (d.asi ? ` (+2 ${AB_NAME[d.asi]})` : ''))}
         {d.cantrips.length > 0 && card('New cantrips', d.cantrips.join(', '))}
         {d.grant.length > 0 && card('Free spellbook spells', d.grant.join(', '))}{d.spells.length > 0 && card('New spellbook spells', d.spells.join(', '))}</Stack>}
@@ -158,7 +189,7 @@ function LevelUp({ R, char, onDone }) {
 
 function Sheet({ R, char, onSave, onLevelUp }) {
   const [tab, setTab] = useState(0), [cast, setCast] = useState(null), [lvl, setLvl] = useState(1), [prep, setPrep] = useState(false), [draft, setDraft] = useState([])
-  const [arc, setArc] = useState(null)
+  const [arc, setArc] = useState(null), [learn, setLearn] = useState(false), [ls, setLs] = useState(null)
   const W = classOf(R, char), A = char.abilities, all = spellsOf(R, W)
   const race = R.races.find(r => r.name === char.race), sub = char.subclass && W.subclasses[char.subclass]
   const slots = W.slots[char.level] || [], used = char.slotsUsed || [], prepared = char.prepared || [], limit = W.prepared?.[char.level] || 0
@@ -178,6 +209,12 @@ function Sheet({ R, char, onSave, onLevelUp }) {
   const budget = Math.ceil(char.level / 2), recTotal = (arc || []).reduce((t, n, j) => t + n * (j + 1), 0)
   const canRec = j => j + 1 <= 5 && arc[j] < spent[j] && recTotal + j + 1 <= budget
   const byName = n => all.find(s => s.name === n)
+  const pb = prof(char.level), skills = char.skills || [], exp = char.expertise || []
+  const mark = n => (exp.includes(n) ? '◉' : skills.includes(n) ? '●' : '○')
+  const bonusOf = (k, p) => mod(A[k]) + pb * p
+  const halved = s => !!sub && upTo(sub.features).some(f => f.grant?.school === s.school)
+  const cost = s => ({ hours: (2 * s.level) / (halved(s) ? 2 : 1), gp: (50 * s.level) / (halved(s) ? 2 : 1) })
+  const learnable = all.filter(s => s.level > 0 && s.level <= slots.length && !char.spellbook.includes(s.name))
   const spell = s => <Paper key={s.name} sx={{ p: 1.5, cursor: 'pointer' }} onClick={() => openCast(s)}>
     <Stack direction="row" justifyContent="space-between"><Typography fontWeight={600}>{s.name}</Typography>
       <Typography variant="caption" color="text.secondary">{s.time} · {s.range}</Typography></Stack>
@@ -196,6 +233,15 @@ function Sheet({ R, char, onSave, onLevelUp }) {
       <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 1.5, px: 2 }}>{AB.map(k => <Paper key={k} sx={{ p: 1, textAlign: 'center', border: '2px solid #4a4a4a' }}>
         <Typography variant="overline" sx={{ lineHeight: 1.6, display: 'block' }}>{AB_NAME[k]}</Typography><Typography variant="h4">{sg(mod(A[k]))}</Typography>
         <Chip size="small" label={A[k]} sx={{ mt: 0.5, bgcolor: '#111' }} /></Paper>)}</Box>
+      <Stack spacing={0.5} px={2} pt={2}>
+        <Section right={`Proficiency +${pb}`}>Saving throws</Section>
+        {AB.map(k => { const p = W.saveProficiencies?.includes(k); return <Stack key={k} direction="row" justifyContent="space-between">
+          <Typography variant="body2">{p ? '●' : '○'} {AB_NAME[k]}</Typography><Typography variant="body2" fontWeight={600}>{sg(bonusOf(k, p ? 1 : 0))}</Typography></Stack> })}
+        <Section>Skills</Section>
+        <Typography variant="caption" color="text.secondary">○ none · ● proficient · ◉ expertise</Typography>
+        {R.skills.map(sk => <Stack key={sk.name} direction="row" justifyContent="space-between">
+          <Typography variant="body2">{mark(sk.name)} {sk.name} <Typography component="span" variant="caption" color="text.secondary">{sk.ability.toUpperCase()}</Typography></Typography>
+          <Typography variant="body2" fontWeight={600}>{sg(bonusOf(sk.ability, exp.includes(sk.name) ? 2 : skills.includes(sk.name) ? 1 : 0))}</Typography></Stack>)}</Stack>
       <Box p={2}>{char.level < W.maxLevel ? <Button fullWidth variant="contained" onClick={onLevelUp}>Level up</Button> : <Typography variant="caption">Prototype max level is {W.maxLevel}.</Typography>}</Box></Box>}
     {tab === 1 && <Stack spacing={1} p={2}>{abilities.map((a, j) => <Paper key={j} sx={{ p: 1.5 }}>
       <Typography fontWeight={600}>{a.name} <Typography component="span" variant="caption" color="text.secondary">{a.src}{a.uses ? ' · ' + a.uses : ''}</Typography></Typography>
@@ -215,6 +261,7 @@ function Sheet({ R, char, onSave, onLevelUp }) {
         <Typography variant="caption" color="text.secondary" display="block" mt={1}>Filled dot = slot available. Casting uses a slot automatically. Long rest restores all.</Typography>
         <Typography variant="caption" color="text.secondary">Save DC {8 + prof(char.level) + sa} · Attack {sg(prof(char.level) + sa)}</Typography></Paper>
       <Button variant={prepared.length === limit ? 'outlined' : 'contained'} onClick={() => { setDraft(prepared); setPrep(true) }}>Prepared spells {prepared.length}/{limit}</Button>
+      {W.spellbook && <Button variant="outlined" onClick={() => { setLs(null); setLearn(true) }}>Learn spell from scroll or book</Button>}
       {[...new Set(known.map(s => s.level))].sort().map(l => <Stack key={l} spacing={1}>
         <Section right={l > 0 ? `${left(l - 1)} / ${slots[l - 1]} slots` : null}>{lvlName(l)}</Section>{known.filter(s => s.level === l).map(spell)}</Stack>)}</Stack>}
 
@@ -234,6 +281,15 @@ function Sheet({ R, char, onSave, onLevelUp }) {
         control={<Checkbox checked={draft.includes(s.name)} disabled={!draft.includes(s.name) && draft.length >= limit}
           onChange={() => setDraft(d => d.includes(s.name) ? d.filter(x => x !== s.name) : [...d, s.name])} />} />)}</DialogContent>
       <DialogActions><Button onClick={() => setPrep(false)}>Cancel</Button><Button variant="contained" onClick={() => { onSave({ ...char, prepared: draft }); setPrep(false) }}>Save</Button></DialogActions></Dialog>
+
+    <Dialog open={learn} onClose={() => setLearn(false)} fullWidth maxWidth="xs"><DialogTitle>Copy a spell into your spellbook
+      <Typography variant="body2" color="text.secondary">Per spell level: 2 hours and 50 gp. Halved for schools covered by your subclass savant feature.</Typography></DialogTitle>
+      <DialogContent><Stack spacing={1}>{learnable.length === 0 && <Typography variant="body2">No more spells at your slot levels in the current data.</Typography>}
+        {[...new Set(learnable.map(s => s.level))].sort().map(l => <Stack key={l} spacing={1}><Section>{lvlName(l)}</Section>
+          {learnable.filter(s => s.level === l).map(s => <Button key={s.name} variant={ls === s.name ? 'contained' : 'outlined'} color={ls === s.name ? 'primary' : 'inherit'}
+            onClick={() => setLs(s.name)} sx={{ justifyContent: 'space-between' }}>{s.name}<Typography variant="caption">{cost(s).hours} h · {cost(s).gp} gp</Typography></Button>)}</Stack>)}</Stack></DialogContent>
+      <DialogActions><Button onClick={() => setLearn(false)}>Cancel</Button>
+        <Button variant="contained" disabled={!ls} onClick={() => { onSave({ ...char, spellbook: [...char.spellbook, ls] }); setLearn(false) }}>Add to spellbook</Button></DialogActions></Dialog>
 
     <Dialog open={!!arc} onClose={() => setArc(null)} fullWidth maxWidth="xs">{arc && <>
       <DialogTitle>Arcane Recovery<Typography variant="body2" color="text.secondary">Recover spent slots with combined level up to {budget} (none above 5th). Chosen: {recTotal}/{budget}.</Typography></DialogTitle>
