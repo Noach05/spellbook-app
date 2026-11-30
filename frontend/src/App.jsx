@@ -64,6 +64,7 @@ function List({ chars, R, onOpen, onNew, onDelete }) {
       <Button fullWidth variant="outlined" color="inherit" onClick={() => onOpen(c)}>{c.name} — {c.race} {classOf(R, c)?.name} {c.level}</Button>
       <Button color="error" variant="outlined" onClick={() => setDel(c)}>Delete</Button></Stack>)}
     <Button variant="contained" onClick={onNew}>New character</Button>
+    {(R._packs || []).filter(pk => pk.attribution).map(pk => <Typography key={pk.id} variant="caption" color="text.secondary">{pk.attribution}</Typography>)}
     <Dialog open={!!del} onClose={() => setDel(null)}><DialogTitle>Delete {del?.name}?</DialogTitle>
       <DialogContent><Typography variant="body2">This permanently removes the character and cannot be undone.</Typography></DialogContent>
       <DialogActions><Button onClick={() => setDel(null)}>Cancel</Button>
@@ -178,7 +179,7 @@ function LevelUp({ R, char, onDone }) {
           onClick={() => setD({ ...d, feat: f.name, asi: null })} sx={{ flexDirection: 'column', alignItems: 'flex-start' }}>{f.name}<Typography variant="caption">{f.text}</Typography></Button>)}
         {feat?.asi && <TextField select label="+2 to…" value={d.asi || ''} onChange={e => setD({ ...d, asi: e.target.value })}>{AB.map(k => <MenuItem key={k} value={k}>{AB_NAME[k]}</MenuItem>)}</TextField>}</>}
       {step === 'subclass' && <><Typography>Choose your subclass.</Typography>
-        {Object.keys(W.subclasses).map(k => <Button key={k} variant={d.subclass === k ? 'contained' : 'outlined'} color={d.subclass === k ? 'primary' : 'inherit'} onClick={() => setD({ ...d, subclass: k })}>{k[0].toUpperCase() + k.slice(1)}</Button>)}</>}
+        {Object.entries(W.subclasses).map(([k, sc]) => <Button key={k} variant={d.subclass === k ? 'contained' : 'outlined'} color={d.subclass === k ? 'primary' : 'inherit'} onClick={() => setD({ ...d, subclass: k })}>{sc.name}</Button>)}</>}
       {step === 'grant' && <><Typography>{gFeat.name}: add {grantCount} {gr.school} spell(s) of level {maxSL} or lower to your spellbook for free ({d.grant.length}/{grantCount}).</Typography>{pick(grantItems, 'grant', grantCount)}</>}
       {step === 'spells' && <>
         {gainC > 0 && <><Typography>Cantrips: {d.cantrips.length}/{gainC}</Typography>{pick(all.filter(s => s.level === 0 && !char.cantrips.includes(s.name)), 'cantrips', gainC)}</>}
@@ -230,7 +231,7 @@ function Sheet({ R, char, onSave, onLevelUp }) {
     <Stack direction="row" justifyContent="space-between"><Typography fontWeight={600}>{s.name}</Typography>
       <Typography variant="caption" color="text.secondary">{s.time} · {s.range}</Typography></Stack>
     <Stack direction="row" spacing={0.5} mt={0.5}><Chip size="small" label={s.school} />
-      {s.concentration && <Chip size="small" label="Conc." />}{s.ritual && <Chip size="small" label="Ritual" />}</Stack></Paper>
+      {s.concentration && <Chip size="small" label="Conc." />}{s.ritual && <Chip size="small" label="Ritual" />}{s.pack && s.pack !== 'srd' && <Chip size="small" color="warning" variant="outlined" label="Expanded" />}</Stack></Paper>
   const known = [...char.cantrips, ...prepared].map(byName).filter(Boolean)
   return <Box>
     <Tabs value={tab} onChange={(_, v) => setTab(v)} variant="fullWidth">{['Stats', 'Abilities', 'Spells'].map(t => <Tab key={t} label={t} />)}</Tabs>

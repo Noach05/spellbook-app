@@ -20,23 +20,17 @@ public class App {
   private final ObjectMapper om = new ObjectMapper();
   // Storage chosen by property: store=file (default) or store=db (H2 file database)
   private final CharacterStore store;
-  public App(@org.springframework.beans.factory.annotation.Value("${store:file}") String mode, org.springframework.jdbc.core.JdbcTemplate jdbc) {
+  private final RulesLoader loader;
+  public App(@org.springframework.beans.factory.annotation.Value("${store:file}") String mode,
+             @org.springframework.beans.factory.annotation.Value("${rules.packs:srd,expanded}") String packs,
+             org.springframework.jdbc.core.JdbcTemplate jdbc) {
     store = mode.equals("db") ? new JdbcCharacterStore(jdbc, om) : new FileCharacterStore(Path.of("data/characters"), om);
+    loader = new RulesLoader(Path.of("rules"), om, Arrays.asList(packs.split("\s*,\s*")));
   }
-  private final Path rulesDir = Path.of("rules");
 
-  /** All rule files as one map, keyed by relative path without extension, e.g. "classes/wizard", "spells/level-1". */
+  /** Merged rules from all configured packs (see rules/SCHEMA.md). */
   @GetMapping("/rules")
-  public Map<String, JsonNode> rules() throws IOException {
-    Map<String, JsonNode> out = new TreeMap<>();
-    try (Stream<Path> s = Files.walk(rulesDir)) {
-      for (Path p : s.filter(f -> f.toString().endsWith(".json")).toList()) {
-        String key = rulesDir.relativize(p).toString().replace('\\', '/').replaceAll("\\.json$", "");
-        out.put(key, om.readTree(p.toFile()));
-      }
-    }
-    return out;
-  }
+  public Map<String, JsonNode> rules() throws IOException { return loader.load(); }
 
   @GetMapping("/characters") public List<JsonNode> list() { return store.all(); }
 

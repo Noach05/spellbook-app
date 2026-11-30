@@ -1,4 +1,4 @@
-# Handover: D&D Wizard Companion (prototype v0.6)
+# Handover: D&D Wizard Companion (prototype v0.7)
 
 ## Goal
 Replacement for D&D Beyond's character manager: simpler, PWA (web + phone), Java backend. Scope for now: **Wizard only, Evocation only, levels 1-4**. Designs: Figma "Android Compact" frames (character sheet with AC/HP/initiative hero + 6 ability tiles; level-up banner; spell table modal; spell card with Cast; spell list rows).
@@ -36,6 +36,15 @@ Replacement for D&D Beyond's character manager: simpler, PWA (web + phone), Java
 - Characters made before v0.4 lack `skills`/`background`; delete them (the Scholar expertise step cannot complete without skills).
 
 - **v0.6:** ability assignment dropdowns swap values when you pick one already used (`assign` in `Create`; state `as` is always a permutation of pool indexes, so duplicates cannot occur; duplicate rolled values are matched by value).
+
+## v0.7 changes: rule packs (SRD / expanded)
+- Rules now live in packs under `backend/rules/`: `srd/` (distributable, CC-BY-4.0, shows attribution on the character list) and `expanded/` (private, git-ignored, never distribute). Folders per pack: `class`, `subclass`, `spells`, `races`, `feats`, `backgrounds`, `skills`, plus `pack.json`. Full schema and templates: `backend/rules/SCHEMA.md`.
+- `RulesLoader` (Java) merges the packs listed in `rules.packs` (default `srd,expanded`; set `srd` for an SRD-only build) and serves the same keys as before (`classes/wizard`, `spells/level-N`, `races`...) plus `_packs`, so the frontend barely changed. Every record gets a `pack` field; a later pack replaces a record with the same name.
+- Subclasses are now separate files (`subclass/wizard-evocation.json`, `id` stays `evocation`) and attach to their class at load time, so other subclasses are just new files.
+- Split done: Expanded has Blade Ward, Cloud of Daggers, Knock, Lucky, Resilient and the Noble background. Everything else is in SRD. **This split is from memory and from the SRD labels on the user's spell files; verify against the official SRD 5.2** (also: SRD record texts marked `unverified`).
+- `tools/import_spells.py` converts markdown spell files into a pack (tested: reproduces the 17 existing spells exactly).
+- Frontend: Expanded chip on non-SRD spells, subclass picker shows the subclass `name`, SRD attribution footer on the list. Old `backend/rules/{classes,spells,*.json}` must be deleted (the loader ignores them).
+- Not compiled by the agent. The loader logic is untested in Java.
 
 ## Not done / known gaps
 - Never compiled or run (sandbox has no network); MUI and Spring changes are untested. Run: `cd backend && mvn spring-boot:run`; `cd frontend && npm i && npm run dev`. Java 17+ is fine (set `java.version` in pom).
