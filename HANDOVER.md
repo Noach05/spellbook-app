@@ -1,4 +1,4 @@
-# Handover: D&D Wizard Companion (prototype v0.7)
+# Handover: D&D Wizard Companion (prototype v0.8)
 
 ## Goal
 Replacement for D&D Beyond's character manager: simpler, PWA (web + phone), Java backend. Scope for now: **Wizard only, Evocation only, levels 1-4**. Designs: Figma "Android Compact" frames (character sheet with AC/HP/initiative hero + 6 ability tiles; level-up banner; spell table modal; spell card with Cast; spell list rows).
@@ -45,6 +45,12 @@ Replacement for D&D Beyond's character manager: simpler, PWA (web + phone), Java
 - `tools/import_spells.py` converts markdown spell files into a pack (tested: reproduces the 17 existing spells exactly).
 - Frontend: Expanded chip on non-SRD spells, subclass picker shows the subclass `name`, SRD attribution footer on the list. Old `backend/rules/{classes,spells,*.json}` must be deleted (the loader ignores them).
 - Not compiled by the agent. The loader logic is untested in Java.
+
+## v0.8 changes
+- **Inventory + currency** (new "Items" tab): `frontend/src/logic.js` holds the pure logic (pay with change, convert, tidy, weights, `normalizeChar`), tested with `npm test` (node test runner, 10 tests). Characters now have `inventory`, `currency`, `schemaVersion: 2`; old characters are normalised on load.
+- **Race/origin feats function:** Versatile (`featGrant`), Dwarven Toughness (`hpPerLevel`), Skilled (feat `choice` of type `skills`), plus existing Skillful/Keen Senses (`skillGrant`). Level 1 has new "racefeat" and extended "skills" steps. **Magic Initiate spell choices are still not implemented.**
+- Docs: `docs/ANDROID_PREREQUISITES.md` (checklist), `docs/CHARACTER_SCHEMA.md`, `docs/API.md`.
+- Coin facts used: 1 gp = 10 sp = 100 cp, 1 ep = 5 sp, 1 pp = 10 gp, 50 coins = 1 lb (SRD 5.2 coin table, checked via web search). Carry capacity = 15 x STR (from memory, VERIFY). Change is never given in electrum.
 
 ## Not done / known gaps
 - Never compiled or run (sandbox has no network); MUI and Spring changes are untested. Run: `cd backend && mvn spring-boot:run`; `cd frontend && npm i && npm run dev`. Java 17+ is fine (set `java.version` in pom).

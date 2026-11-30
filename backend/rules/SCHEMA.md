@@ -48,7 +48,9 @@ rules/
   "action": "arcaneRecovery",                                       // optional: adds a use button (hard-coded handler)
   "choice": { "type": "expertise", "count": 1, "from": ["Arcana"] },  // optional: adds a level-up step
   "grant":  { "type": "spellbook", "school": "Evocation", "initial": 2, "perNewSlotLevel": 1 },   // savant-style free spells
-  "skillGrant": { "count": 1, "from": "any" } }                    // races only; "from" is "any" or a list
+  "skillGrant": { "count": 1, "from": "any" },                     // races only; "from" is "any" or a list
+  "featGrant":  { "origin": true, "count": 1 },                    // races only: pick an origin feat (Versatile)
+  "hpPerLevel": 1 }                                                // races only: extra HP every level (Dwarven Toughness)
 ```
 ## subclass/<class>-<id>.json
 ```json
@@ -66,6 +68,7 @@ rules/
 ```json
 { "name": "Elf", "size": "Medium", "speed": 30, "traits": [ FEATURE ] }
 { "name": "Alert", "minLevel": 4, "origin": false, "asi": false, "text": "..." }   // origin feats are hidden from level-up choices
+{ "name": "Skilled", "origin": true, "choice": { "type": "skills", "count": 3, "from": "any" }, "text": "..." }   // feat that grants skill picks
 { "name": "Sage", "abilities": ["con", "int", "wis"], "feat": "Magic Initiate (Wizard)", "skills": ["Arcana", "History"] }
 { "name": "Arcana", "ability": "int" }
 ```

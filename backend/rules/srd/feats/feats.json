@@ -28,7 +28,12 @@
  {
   "name": "Skilled",
   "origin": true,
-  "text": "Proficiency in any combination of three skills or tools (not yet modelled)."
+  "text": "Gain proficiency in any three skills of your choice (tool proficiencies are not modelled yet).",
+  "choice": {
+   "type": "skills",
+   "count": 3,
+   "from": "any"
+  }
  },
  {
   "name": "Savage Attacker",

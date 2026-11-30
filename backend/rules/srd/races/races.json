@@ -18,7 +18,11 @@
    },
    {
     "name": "Versatile",
-    "text": "Gain one Origin feat of your choice."
+    "text": "Gain one Origin feat of your choice.",
+    "featGrant": {
+     "origin": true,
+     "count": 1
+    }
    }
   ]
  },
@@ -69,7 +73,8 @@
    },
    {
     "name": "Dwarven Toughness",
-    "text": "+1 max HP per level (not yet automated in the prototype)."
+    "text": "Your hit point maximum increases by 1, and by 1 again every time you gain a level.",
+    "hpPerLevel": 1
    },
    {
     "name": "Stonecunning",

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { COINS, COIN_CP, COIN_NAME, totalCp, fmtGp, gain, pay, convert, consolidate, coinWeightLb, itemsWeightLb, carryCapacityLb, normalizeChar } from './logic.js'
 import { ThemeProvider, createTheme, CssBaseline, Container, AppBar, Toolbar, Typography, Tabs, Tab, Button, Stack, Paper, Chip, TextField,
   MenuItem, LinearProgress, Dialog, DialogTitle, DialogContent, DialogActions, Box, Checkbox, FormControlLabel, Alert, ToggleButton, ToggleButtonGroup } from '@mui/material'
 
@@ -35,7 +36,7 @@ const Section = ({ children, right }) => <Stack direction="row" alignItems="cent
 export default function App() {
   const [R, setR] = useState(null), [chars, setChars] = useState([])
   const [cur, setCur] = useState(null), [view, setView] = useState('list'), [goal, setGoal] = useState(0)
-  useEffect(() => { API('/rules').then(setR); API('/characters').then(setChars) }, [])
+  useEffect(() => { API('/rules').then(setR); API('/characters').then(cs => setChars(cs.map(normalizeChar))) }, [])
   const save = c => API('/characters/' + c.id, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(c) })
     .then(() => { setCur(c); setChars(cs => [...cs.filter(x => x.id !== c.id), c]) })
   const finishLevel = async c => { await save(c); setView(c.level < goal ? 'levelup' : 'sheet') }
@@ -115,13 +116,13 @@ function Create({ R, onStart }) {
       <TextField select fullWidth size="small" label="+1 to" value={p1} error={p1 === p2} onChange={e => setP1(e.target.value)}>{bg.abilities.map(k => <MenuItem key={k} value={k}>{AB_NAME[k]}</MenuItem>)}</TextField></Stack>}
     {bm === 'three' && <Typography variant="body2" color="text.secondary">+1 to {bg.abilities.map(k => AB_NAME[k]).join(', ')}</Typography>}
     <Typography variant="body2">Final: {AB.map(k => `${k.toUpperCase()} ${ab[k]}`).join(' · ')}</Typography>
-    <Button variant="contained" disabled={!ok} onClick={() => onStart({ id: crypto.randomUUID(), name, race, class: cls, background: bg.name, level: 0, abilities: ab, hp: { max: 0, current: 0 },
-      subclass: null, feats: [bg.feat], skills: [...bg.skills], expertise: [], cantrips: [], spellbook: [], prepared: [], slotsUsed: [], featureUses: {} }, lvl)}>Continue</Button></Stack>
+    <Button variant="contained" disabled={!ok} onClick={() => onStart(normalizeChar({ id: crypto.randomUUID(), name, race, class: cls, background: bg.name, level: 0, abilities: ab, hp: { max: 0, current: 0 },
+      subclass: null, feats: [bg.feat], skills: [...bg.skills], expertise: [], cantrips: [], spellbook: [], prepared: [], slotsUsed: [], featureUses: {} }), lvl)}>Continue</Button></Stack>
 }
 
 function LevelUp({ R, char, onDone }) {
   const W = classOf(R, char), lvl = char.level + 1, all = spellsOf(R, W), conM = mod(char.abilities.con)
-  const [d, setD] = useState({ roll: null, own: '', feat: null, asi: null, subclass: null, grant: [], cls: [], rsk: [], exp: [], cantrips: [], spells: [] })
+  const [d, setD] = useState({ roll: null, own: '', feat: null, asi: null, subclass: null, grant: [], cls: [], rsk: [], exp: [], rfeat: [], fsk: [], cantrips: [], spells: [] })
   const gainC = (W.cantrips[lvl] || 0) - (W.cantrips[lvl - 1] || 0), gainS = W.spellbookGain[lvl] || 0, maxSL = W.slots[lvl].length
   const feat = R.feats.find(f => f.name === d.feat), sub = d.subclass || char.subclass
   const auto = [...(W.features[lvl] || []), ...(sub ? W.subclasses[sub]?.features[lvl] || [] : [])]
@@ -132,20 +133,23 @@ function LevelUp({ R, char, onDone }) {
   const newSlotLvl = maxSL > (W.slots[lvl - 1]?.length || 0)
   const grantItems = gr ? all.filter(s => s.school === gr.school && s.level > 0 && s.level <= maxSL && !char.spellbook.includes(s.name)) : []
   const grantCount = gr ? Math.min(+gEntry[0] === lvl ? gr.initial : newSlotLvl ? gr.perNewSlotLevel : 0, grantItems.length) : 0
-  const cs = char.skills || [], owned = [...cs, ...d.cls, ...d.rsk], ch = auto.find(f => f.choice)?.choice
+  const cs = char.skills || [], owned = [...cs, ...d.cls, ...d.rsk, ...d.fsk], ch = auto.find(f => f.choice)?.choice
+  const traits = R.races.find(r => r.name === char.race)?.traits || [], rf = traits.find(t => t.featGrant), rfc = rf?.featGrant
+  const hpBonus = traits.reduce((t, x) => t + (x.hpPerLevel || 0), 0)   // e.g. Dwarven Toughness
+  const fsc = lvl === 1 ? [...char.feats, ...d.rfeat].map(n => R.feats.find(f => f.name === n)).filter(f => f?.choice?.type === 'skills').reduce((t, f) => t + f.choice.count, 0) : 0
   const rg = (R.races.find(r => r.name === char.race)?.traits || []).find(t => t.skillGrant), rgc = rg?.skillGrant, skAll = R.skills.map(s => s.name)
-  const steps = ['hp', lvl === 1 && W.skillChoices && 'skills', W.asiLevels.includes(lvl) && 'feat', ch && 'expertise', lvl === W.subclassLevel && 'subclass', grantCount > 0 && 'grant', (gainC || gainS) && 'spells', 'summary'].filter(Boolean)
+  const steps = ['hp', lvl === 1 && rfc && 'racefeat', lvl === 1 && (W.skillChoices || fsc > 0) && 'skills', W.asiLevels.includes(lvl) && 'feat', ch && 'expertise', lvl === W.subclassLevel && 'subclass', grantCount > 0 && 'grant', (gainC || gainS) && 'spells', 'summary'].filter(Boolean)
   const [i, setI] = useState(0), step = steps[i]
-  const hpGain = lvl === 1 ? W.hitDie + conM : Math.max(1, (d.roll ?? 0) + conM)
+  const hpGain = (lvl === 1 ? W.hitDie + conM : Math.max(1, (d.roll ?? 0) + conM)) + hpBonus
   const toggle = (k, n, lim) => setD(x => ({ ...x, [k]: x[k].includes(n) ? x[k].filter(y => y !== n) : x[k].length < lim ? [...x[k], n] : x[k] }))
-  const can = { hp: lvl === 1 || d.roll != null, skills: d.cls.length === (W.skillChoices?.count || 0) && d.rsk.length === (rgc?.count || 0), expertise: d.exp.length === ch?.count, feat: d.feat && (!feat?.asi || d.asi), subclass: d.subclass, grant: d.grant.length === grantCount,
+  const can = { hp: lvl === 1 || d.roll != null, racefeat: d.rfeat.length === rfc?.count, skills: d.cls.length === (W.skillChoices?.count || 0) && d.rsk.length === (rgc?.count || 0) && d.fsk.length === fsc, expertise: d.exp.length === ch?.count, feat: d.feat && (!feat?.asi || d.asi), subclass: d.subclass, grant: d.grant.length === grantCount,
     spells: d.cantrips.length === gainC && d.spells.length === gainS, summary: true }[step]
   const apply = () => {
     const abilities = { ...char.abilities }
     if (feat?.asi) abilities[d.asi] = Math.min(20, abilities[d.asi] + 2)
     const retro = (mod(abilities.con) - conM) * lvl   // CON modifier rise applies to every level
     const gain = hpGain + retro
-    onDone({ ...char, level: lvl, abilities, subclass: sub, skills: owned, expertise: [...(char.expertise || []), ...d.exp], feats: d.feat ? [...char.feats, d.feat] : char.feats,
+    onDone({ ...char, level: lvl, abilities, subclass: sub, skills: owned, expertise: [...(char.expertise || []), ...d.exp], feats: [...char.feats, ...(d.feat ? [d.feat] : []), ...d.rfeat],
       hp: { max: char.hp.max + gain, current: char.hp.current + gain }, cantrips: [...char.cantrips, ...d.cantrips],
       spellbook: [...char.spellbook, ...d.grant, ...d.spells], slotsUsed: [] })
   }
@@ -167,11 +171,16 @@ function LevelUp({ R, char, onDone }) {
         <TextField size="small" type="number" label={`I rolled it myself (1–${W.hitDie})`} value={d.own} inputProps={{ min: 1, max: W.hitDie }}
           onChange={e => { const v = +e.target.value; setD({ ...d, own: e.target.value, roll: v >= 1 && v <= W.hitDie ? v : null }) }} />
         {d.roll != null && <Typography>Roll {d.roll} {sg(conM)} CON = <b>+{hpGain} HP</b></Typography>}</>)}
+      {step === 'racefeat' && <><Typography>{rf.name}: choose an origin feat ({d.rfeat.length}/{rfc.count}).</Typography>
+        {R.feats.filter(f => f.origin && !char.feats.includes(f.name)).map(f => <Button key={f.name} variant={on('rfeat', f.name) ? 'contained' : 'outlined'} color={on('rfeat', f.name) ? 'primary' : 'inherit'}
+          onClick={() => toggle('rfeat', f.name, rfc.count)} sx={{ flexDirection: 'column', alignItems: 'flex-start' }}>{f.name}<Typography variant="caption">{f.text}</Typography></Button>)}</>}
       {step === 'skills' && <>
-        <Typography>Choose {W.skillChoices.count} class skills: {d.cls.length}/{W.skillChoices.count}</Typography>
-        {simple(W.skillChoices.from.filter(n => !cs.includes(n) && !d.rsk.includes(n)), 'cls', W.skillChoices.count)}
+        {W.skillChoices && <><Typography>Choose {W.skillChoices.count} class skills: {d.cls.length}/{W.skillChoices.count}</Typography>
+          {simple(W.skillChoices.from.filter(n => !cs.includes(n) && !d.rsk.includes(n) && !d.fsk.includes(n)), 'cls', W.skillChoices.count)}</>}
         {rgc && <><Typography>{rg.name}: choose {rgc.count} skill(s): {d.rsk.length}/{rgc.count}</Typography>
-          {simple((rgc.from === 'any' ? skAll : rgc.from).filter(n => !cs.includes(n) && !d.cls.includes(n)), 'rsk', rgc.count)}</>}</>}
+          {simple((rgc.from === 'any' ? skAll : rgc.from).filter(n => !cs.includes(n) && !d.cls.includes(n) && !d.fsk.includes(n)), 'rsk', rgc.count)}</>}
+        {fsc > 0 && <><Typography>Skilled feat: choose {fsc} skills: {d.fsk.length}/{fsc}</Typography>
+          {simple(skAll.filter(n => !cs.includes(n) && !d.cls.includes(n) && !d.rsk.includes(n)), 'fsk', fsc)}</>}</>}
       {step === 'expertise' && <><Typography>{auto.find(f => f.choice).name}: choose {ch.count} skill(s) for Expertise (double proficiency): {d.exp.length}/{ch.count}</Typography>
         {simple(ch.from.filter(n => owned.includes(n) && !(char.expertise || []).includes(n)), 'exp', ch.count)}</>}
       {step === 'feat' && <><Typography>Choose a feat.</Typography>
@@ -185,11 +194,12 @@ function LevelUp({ R, char, onDone }) {
         {gainC > 0 && <><Typography>Cantrips: {d.cantrips.length}/{gainC}</Typography>{pick(all.filter(s => s.level === 0 && !char.cantrips.includes(s.name)), 'cantrips', gainC)}</>}
         {gainS > 0 && <><Typography>Spellbook (up to level {maxSL}): {d.spells.length}/{gainS}</Typography>{pick(all.filter(s => s.level > 0 && s.level <= maxSL && !char.spellbook.includes(s.name) && !d.grant.includes(s.name)), 'spells', gainS)}</>}</>}
       {step === 'summary' && <Stack spacing={1}>
-        {card('Hit points', `+${hpGain} (${lvl === 1 ? 'max die' : 'roll ' + d.roll}, CON ${sg(conM)})${feat?.asi && d.asi === 'con' ? ' plus retroactive CON bonus' : ''}`)}
+        {card('Hit points', `+${hpGain} (${lvl === 1 ? 'max die' : 'roll ' + d.roll}, CON ${sg(conM)})${feat?.asi && d.asi === 'con' ? ' plus retroactive CON bonus' : ''}${hpBonus ? ', racial +' + hpBonus : ''}`)}
         {auto.map(f => card(f.name + ' (automatic)', f.text))}
         {card('Spell slots', W.slots[lvl].map((n, j) => `L${j + 1}: ${n}`).join('  '))}
         {W.prepared && card('Prepared spells', `You can prepare ${W.prepared[lvl]}. Do this on the Spells tab.`)}
-        {d.cls.length + d.rsk.length > 0 && card('New skill proficiencies', [...d.cls, ...d.rsk].join(', '))}{d.exp.length > 0 && card('Expertise', d.exp.join(', '))}
+        {d.rfeat.length > 0 && card('Origin feat', d.rfeat.join(', '))}
+        {d.cls.length + d.rsk.length + d.fsk.length > 0 && card('New skill proficiencies', [...d.cls, ...d.rsk, ...d.fsk].join(', '))}{d.exp.length > 0 && card('Expertise', d.exp.join(', '))}
         {d.subclass && card('Subclass', d.subclass)}{d.feat && card('Feat', d.feat + (d.asi ? ` (+2 ${AB_NAME[d.asi]})` : ''))}
         {d.cantrips.length > 0 && card('New cantrips', d.cantrips.join(', '))}
         {d.grant.length > 0 && card('Free spellbook spells', d.grant.join(', '))}{d.spells.length > 0 && card('New spellbook spells', d.spells.join(', '))}</Stack>}
@@ -234,7 +244,7 @@ function Sheet({ R, char, onSave, onLevelUp }) {
       {s.concentration && <Chip size="small" label="Conc." />}{s.ritual && <Chip size="small" label="Ritual" />}{s.pack && s.pack !== 'srd' && <Chip size="small" color="warning" variant="outlined" label="Expanded" />}</Stack></Paper>
   const known = [...char.cantrips, ...prepared].map(byName).filter(Boolean)
   return <Box>
-    <Tabs value={tab} onChange={(_, v) => setTab(v)} variant="fullWidth">{['Stats', 'Abilities', 'Spells'].map(t => <Tab key={t} label={t} />)}</Tabs>
+    <Tabs value={tab} onChange={(_, v) => setTab(v)} variant="fullWidth">{['Stats', 'Abilities', 'Spells', 'Items'].map(t => <Tab key={t} label={t} />)}</Tabs>
     {tab === 0 && <Box>
       <Paper square sx={{ bgcolor: '#111', border: 0, borderRadius: '0 0 50% 50% / 0 0 60px 60px', py: 2, pb: 6, display: 'flex', justifyContent: 'space-around', textAlign: 'center' }}>
         {[['Armour class', 10 + mod(A.dex)], ['Hit points', `${char.hp.current}/${char.hp.max}`], ['Initiative', sg(mod(A.dex))]].map(([l, v]) =>
@@ -277,6 +287,8 @@ function Sheet({ R, char, onSave, onLevelUp }) {
       {[...new Set(known.map(s => s.level))].sort().map(l => <Stack key={l} spacing={1}>
         <Section right={l > 0 ? `${left(l - 1)} / ${slots[l - 1]} slots` : null}>{lvlName(l)}</Section>{known.filter(s => s.level === l).map(spell)}</Stack>)}</Stack>}
 
+    {tab === 3 && <Inventory char={char} onSave={onSave} />}
+
     <Dialog open={!!cast} onClose={() => setCast(null)} fullWidth maxWidth="xs">{cast && <>
       <DialogTitle>{cast.name}<Typography variant="body2" color="text.secondary">{cast.level ? `Level ${cast.level}` : 'Cantrip'} {cast.school}{cast.ritual ? ' (ritual)' : ''}</Typography></DialogTitle>
       <DialogContent><Typography variant="body2" color="text.secondary" gutterBottom>{cast.time} · {cast.range} · {cast.duration}{cast.components ? ' · ' + cast.components : ''}</Typography>
@@ -313,4 +325,55 @@ function Sheet({ R, char, onSave, onLevelUp }) {
       <DialogActions><Button onClick={() => setArc(null)}>Cancel</Button>
         <Button variant="contained" disabled={recTotal === 0} onClick={() => { onSave({ ...char, slotsUsed: spent.map((n, j) => n - arc[j]), featureUses: { ...char.featureUses, arcaneRecovery: true } }); setArc(null) }}>Recover</Button></DialogActions></>}</Dialog>
   </Box>
+}
+
+function Inventory({ char, onSave }) {
+  const wallet = char.currency, items = char.inventory
+  const [dlg, setDlg] = useState(null), [amt, setAmt] = useState(''), [coin, setCoin] = useState('gp'), [to, setTo] = useState('sp')
+  const [nm, setNm] = useState(''), [q, setQ] = useState(1), [wt, setWt] = useState('')
+  const set = patch => onSave({ ...char, ...patch })
+  const n = Math.max(0, Math.floor(+amt) || 0)
+  const next = dlg === 'gain' ? gain(wallet, n, coin) : dlg === 'pay' ? pay(wallet, n * COIN_CP[coin]) : dlg === 'convert' ? convert(wallet, coin, to, n) : null
+  const open = d => { setAmt(''); setDlg(d) }
+  const apply = () => { if (next && n > 0) set({ currency: next }); setDlg(null) }
+  const coinSelect = (label, v, f) => <TextField select size="small" label={label} value={v} onChange={e => f(e.target.value)}>{COINS.map(k => <MenuItem key={k} value={k}>{COIN_NAME[k]} ({k})</MenuItem>)}</TextField>
+  const patchItem = (id, p) => set({ inventory: items.map(i => (i.id === id ? { ...i, ...p } : i)) })
+  const weight = itemsWeightLb(items) + coinWeightLb(wallet), cap = carryCapacityLb(char.abilities.str)
+  const shown = w => COINS.filter(k => w[k]).map(k => `${w[k]} ${k}`).join(' · ') || 'no coins'
+  return <Stack spacing={1} p={2}>
+    <Section right={fmtGp(totalCp(wallet))}>Currency</Section>
+    <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(5,1fr)', gap: 1 }}>{COINS.map(k => <Paper key={k} sx={{ p: 1, textAlign: 'center' }}>
+      <Typography variant="overline">{k}</Typography><Typography variant="h6">{wallet[k]}</Typography></Paper>)}</Box>
+    <Stack direction="row" spacing={1}>
+      <Button fullWidth variant="outlined" onClick={() => open('gain')}>Gain</Button><Button fullWidth variant="outlined" onClick={() => open('pay')}>Pay</Button>
+      <Button fullWidth variant="outlined" onClick={() => open('convert')}>Convert</Button>
+      <Button fullWidth variant="outlined" color="inherit" onClick={() => set({ currency: consolidate(wallet) })}>Tidy</Button></Stack>
+    <Typography variant="caption" color="text.secondary">Pay spends small coins first and gives change. Tidy converts everything into the fewest coins (no electrum).</Typography>
+    <Section right={`${weight.toFixed(1)} / ${cap} lb`}>Inventory</Section>
+    {items.length === 0 && <Typography variant="body2" color="text.secondary">Nothing carried yet.</Typography>}
+    {items.map(i => <Paper key={i.id} sx={{ p: 1, display: 'flex', alignItems: 'center', gap: 1 }}>
+      <Checkbox size="small" checked={!!i.equipped} onChange={e => patchItem(i.id, { equipped: e.target.checked })} />
+      <Box sx={{ flex: 1, minWidth: 0 }}><Typography>{i.name}</Typography>{i.weight > 0 && <Typography variant="caption" color="text.secondary">{i.weight} lb each</Typography>}</Box>
+      <Button size="small" variant="outlined" onClick={() => patchItem(i.id, { qty: Math.max(1, i.qty - 1) })}>−</Button><Typography sx={{ width: 24, textAlign: 'center' }}>{i.qty}</Typography>
+      <Button size="small" variant="outlined" onClick={() => patchItem(i.id, { qty: i.qty + 1 })}>+</Button>
+      <Button size="small" color="error" onClick={() => set({ inventory: items.filter(x => x.id !== i.id) })}>×</Button></Paper>)}
+    <Button variant="contained" onClick={() => { setNm(''); setQ(1); setWt(''); setDlg('item') }}>Add item</Button>
+    <Typography variant="caption" color="text.secondary">Tick the box for equipped items. Weight includes {coinWeightLb(wallet).toFixed(1)} lb of coins. Capacity is 15 × Strength.</Typography>
+
+    <Dialog open={dlg === 'gain' || dlg === 'pay' || dlg === 'convert'} onClose={() => setDlg(null)} fullWidth maxWidth="xs">
+      <DialogTitle>{dlg === 'gain' ? 'Gain coins' : dlg === 'pay' ? 'Pay' : 'Convert coins'}</DialogTitle>
+      <DialogContent><Stack spacing={2} mt={1}>
+        <TextField size="small" type="number" label={dlg === 'convert' ? 'How many coins to convert' : 'Amount'} value={amt} onChange={e => setAmt(e.target.value)} inputProps={{ min: 0 }} />
+        {coinSelect(dlg === 'convert' ? 'From' : 'Coin', coin, setCoin)}{dlg === 'convert' && coinSelect('To', to, setTo)}
+        {n > 0 && <Typography variant="body2" color={next ? 'text.secondary' : 'error'}>{next ? `You will have: ${shown(next)}` : dlg === 'convert' ? 'Not possible: you need enough coins, and the result must be at least one whole coin.' : 'Not enough money.'}</Typography>}</Stack></DialogContent>
+      <DialogActions><Button onClick={() => setDlg(null)}>Cancel</Button><Button variant="contained" disabled={!next || n <= 0} onClick={apply}>Confirm</Button></DialogActions></Dialog>
+
+    <Dialog open={dlg === 'item'} onClose={() => setDlg(null)} fullWidth maxWidth="xs"><DialogTitle>Add item</DialogTitle>
+      <DialogContent><Stack spacing={2} mt={1}>
+        <TextField size="small" label="Name" value={nm} onChange={e => setNm(e.target.value)} />
+        <Stack direction="row" spacing={1}><TextField size="small" type="number" label="Quantity" value={q} onChange={e => setQ(Math.max(1, +e.target.value || 1))} />
+          <TextField size="small" type="number" label="Weight each (lb)" value={wt} onChange={e => setWt(e.target.value)} /></Stack></Stack></DialogContent>
+      <DialogActions><Button onClick={() => setDlg(null)}>Cancel</Button>
+        <Button variant="contained" disabled={!nm.trim()} onClick={() => { set({ inventory: [...items, { id: crypto.randomUUID(), name: nm.trim(), qty: q, weight: +wt || 0, equipped: false }] }); setDlg(null) }}>Add</Button></DialogActions></Dialog>
+  </Stack>
 }
