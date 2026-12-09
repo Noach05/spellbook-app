@@ -14,9 +14,11 @@ data class LevelUpDraft(
     val featSkills: List<String> = emptyList(),
     val cantrips: List<String> = emptyList(),
     val spells: List<String> = emptyList(),
+    /** Picks for spellChoice features, by key. */
+    val featureSpells: Map<String, List<String>> = emptyMap(),
 )
 
-enum class Step { HP, RACE_FEAT, SKILLS, FEAT, EXPERTISE, SUBCLASS, GRANT, SPELLS, SUMMARY }
+enum class Step { HP, RACE_FEAT, SKILLS, FEAT, EXPERTISE, SUBCLASS, GRANT, SPELLS, SPELL_CHOICE, SUMMARY }
 
 /** Add or remove [name]; adding is ignored once [limit] items are picked. */
 fun toggle(list: List<String>, name: String, limit: Int): List<String> = when {
@@ -62,6 +64,9 @@ class LevelUpInfo(val rules: Rules, val char: Character, val d: LevelUpDraft) {
         grantOptions.size,
     )
 
+    /** Features that pick spells from the spellbook at this level (Spell Mastery, Signature Spells). */
+    val spellChoiceFeatures: List<Feature> = autoFeatures.filter { it.spellChoice != null }
+
     val ownedSkills: List<String> = char.skills + d.classSkills + d.raceSkills + d.featSkills
     val choiceFeature: Feature? = autoFeatures.find { it.choice != null }
     val choice: Choice? = choiceFeature?.choice
@@ -86,6 +91,7 @@ class LevelUpInfo(val rules: Rules, val char: Character, val d: LevelUpDraft) {
         if (lvl == cls.subclassLevel) add(Step.SUBCLASS)
         if (grantCount > 0) add(Step.GRANT)
         if (gainCantrips > 0 || gainSpells > 0) add(Step.SPELLS)
+        if (spellChoiceFeatures.isNotEmpty()) add(Step.SPELL_CHOICE)
         add(Step.SUMMARY)
     }
 
@@ -103,10 +109,25 @@ class LevelUpInfo(val rules: Rules, val char: Character, val d: LevelUpDraft) {
         .filter { it !in char.skills && it !in d.classSkills && it !in d.raceSkills }
     val expertiseOptions: List<String> get() = (choice?.options(allSkills) ?: emptyList())
         .filter { it in ownedSkills && it !in char.expertise }
-    val featOptions: List<Feat> get() = rules.feats.filter { !it.origin && it.minLevel <= lvl }
+    val featOptions: List<Feat> get() = rules.feats.filter { !it.origin && it.minLevel <= lvl && (it.repeatable || it.name !in char.feats) }
     val subclassOptions: Map<String, Subclass> get() = cls.subclasses
     val cantripOptions: List<Spell> get() = all.filter { it.level == 0 && it.name !in char.cantrips }
     val spellOptions: List<Spell> get() = all.filter { it.level in 1..maxSlotLevel && it.name !in char.spellbook && it.name !in d.grant }
+
+    // The rules data may have fewer spells than the class gains (no spells above level 3 yet): ask only for what exists.
+    val needCantrips: Int get() = minOf(gainCantrips, cantripOptions.size)
+    val needSpells: Int get() = minOf(gainSpells, spellOptions.size)
+
+    /** Spellbook spells (including this level's new ones) that [pick] can choose. */
+    fun spellChoiceOptions(sc: SpellChoice, pick: SpellPick): List<Spell> {
+        val book = char.spellbook + d.grant + d.spells
+        return all.filter { it.name in book && it.level == pick.level && (!sc.actionOnly || it.isAction) }
+    }
+    fun spellChoiceNeed(sc: SpellChoice, pick: SpellPick): Int = minOf(pick.count, spellChoiceOptions(sc, pick).size)
+    fun spellChoicePicked(sc: SpellChoice, pick: SpellPick): List<String> {
+        val opts = spellChoiceOptions(sc, pick).map { it.name }
+        return (d.featureSpells[sc.key] ?: emptyList()).filter { it in opts }
+    }
 
     fun canAdvance(step: Step): Boolean = when (step) {
         Step.HP -> lvl == 1 || d.roll != null
@@ -116,7 +137,11 @@ class LevelUpInfo(val rules: Rules, val char: Character, val d: LevelUpDraft) {
         Step.FEAT -> d.feat != null && (feat?.asi != true || d.asi != null)
         Step.SUBCLASS -> d.subclass != null
         Step.GRANT -> d.grant.size == grantCount
-        Step.SPELLS -> d.cantrips.size == gainCantrips && d.spells.size == gainSpells
+        Step.SPELLS -> d.cantrips.size == needCantrips && d.spells.size == needSpells
+        Step.SPELL_CHOICE -> spellChoiceFeatures.all { f ->
+            val sc = f.spellChoice!!
+            sc.picks.all { p -> spellChoicePicked(sc, p).size == spellChoiceNeed(sc, p) }
+        }
         Step.SUMMARY -> true
     }
 
@@ -138,6 +163,8 @@ class LevelUpInfo(val rules: Rules, val char: Character, val d: LevelUpDraft) {
             cantrips = char.cantrips + d.cantrips,
             spellbook = char.spellbook + d.grant + d.spells,
             slotsUsed = emptyList(),
+            featureSpells = char.featureSpells + spellChoiceFeatures.map { it.spellChoice!! }
+                .associate { sc -> sc.key to sc.picks.flatMap { spellChoicePicked(sc, it) } },
         )
     }
 }

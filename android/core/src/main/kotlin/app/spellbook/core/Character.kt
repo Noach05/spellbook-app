@@ -55,6 +55,10 @@ data class Character(
     val featureUses: Map<String, Boolean> = emptyMap(),
     val currency: Wallet = Wallet(),
     val inventory: List<Item> = emptyList(),
+    /** Spells picked by a feature's `spellChoice`, by its key (spellMastery, signatureSpells). Always prepared. */
+    val featureSpells: Map<String, List<String>> = emptyMap(),
+    /** Unused Portent rolls (Diviner). Cleared on a long rest. */
+    val portent: List<Int> = emptyList(),
 ) {
     fun ability(k: String): Int = abilities[k] ?: 10
 }

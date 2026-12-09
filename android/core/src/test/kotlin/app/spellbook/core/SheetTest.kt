@@ -22,7 +22,7 @@ class SheetTest {
         assertEquals(6, s.skillBonus(Skill("History", "int")))  // expertise
         assertEquals(4, s.skillBonus(Skill("Arcana", "int")))   // proficient
         assertEquals(-1, s.skillBonus(Skill("Deception", "cha")))
-        assertFalse(s.canLevelUp)            // prototype max level 4
+        assertTrue(s.canLevelUp)             // max level is 20 since v0.9
     }
 
     @Test fun `abilities tab lists race, class, subclass and feats`() {
@@ -72,6 +72,50 @@ class SheetTest {
         val shield = Spell("Shield", level = 1, school = "Abjuration")
         assertEquals(CopyCost(1.0, 25.0), s.copyCost(fireball))
         assertEquals(CopyCost(2.0, 50.0), s.copyCost(shield))
+    }
+
+    @Test fun `spell mastery and signature spells cast without a slot`() {
+        val c20 = c.copy(level = 20, featureSpells = mapOf("spellMastery" to listOf("Shield", "Shatter"), "signatureSpells" to listOf("Fireball")))
+        val s20 = SheetInfo(r, c20)
+        assertTrue(s20.known.any { it.name == "Fireball" })   // always prepared without being in `prepared`
+        val fireball = r.spells.first { it.name == "Fireball" }
+        val shield = r.spells.first { it.name == "Shield" }
+        assertTrue(s20.canCastFree(fireball))
+        val after = c20.castFree(s20, fireball)
+        assertFalse(SheetInfo(r, after).canCastFree(fireball))   // once per rest
+        assertTrue(SheetInfo(r, after.shortRest(SheetInfo(r, after))).canCastFree(fireball))
+        assertEquals(c20, c20.castFree(s20, shield))               // mastery: at will, nothing to track
+        assertTrue(SheetInfo(r, c20.castFree(s20, shield)).canCastFree(shield))
+    }
+
+    @Test fun `portent dice and expert divination`() {
+        if (!Fixtures.hasExpanded) return
+        val div = c.copy(level = 6, subclass = "divination")
+        val s6 = SheetInfo(r, div)
+        assertEquals(2, s6.portentDice)
+        val rolled = div.rollPortent(2, kotlin.random.Random(3))
+        assertEquals(2, rolled.portent.size)
+        assertTrue(rolled.portent.all { it in 1..20 })
+        assertEquals(1, rolled.usePortent(0).portent.size)
+        assertEquals(emptyList(), rolled.longRest().portent)
+        // Divination spell cast with a level 2 slot gets a spent level 1 slot back
+        val spent = div.copy(slotsUsed = listOf(2, 0, 0))
+        val detect = r.spells.first { it.school == "Divination" && it.level == 1 }
+        val after = spent.cast(SheetInfo(r, spent), detect, 2, ritual = false)
+        assertEquals(listOf(1, 1, 0), after.slotsUsed)
+        // ...but not with a level 1 slot
+        assertEquals(listOf(3, 0, 0), spent.cast(SheetInfo(r, spent), detect, 1, ritual = false).slotsUsed)
+    }
+
+    @Test fun `limited features reset on the right rest`() {
+        if (!Fixtures.hasExpanded) return
+        val div = c.copy(level = 10, subclass = "divination")
+        val s10 = SheetInfo(r, div)
+        val eye = s10.features.first { it.name == "The Third Eye" }
+        val used = div.toggleUse(eye, true)
+        assertTrue(SheetInfo(r, used).used(eye))
+        assertFalse(SheetInfo(r, used.shortRest(SheetInfo(r, used))).used(eye))
+        assertTrue(used.shortRest(SheetInfo(r, used)).featureUses["arcaneRecovery"] == true) // long rest only
     }
 
     @Test fun `hp and long rest`() {

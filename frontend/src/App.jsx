@@ -143,7 +143,9 @@ function LevelUp({ R, char, onDone }) {
   const hpGain = (lvl === 1 ? W.hitDie + conM : Math.max(1, (d.roll ?? 0) + conM)) + hpBonus
   const toggle = (k, n, lim) => setD(x => ({ ...x, [k]: x[k].includes(n) ? x[k].filter(y => y !== n) : x[k].length < lim ? [...x[k], n] : x[k] }))
   const can = { hp: lvl === 1 || d.roll != null, racefeat: d.rfeat.length === rfc?.count, skills: d.cls.length === (W.skillChoices?.count || 0) && d.rsk.length === (rgc?.count || 0) && d.fsk.length === fsc, expertise: d.exp.length === ch?.count, feat: d.feat && (!feat?.asi || d.asi), subclass: d.subclass, grant: d.grant.length === grantCount,
-    spells: d.cantrips.length === gainC && d.spells.length === gainS, summary: true }[step]
+    // Ask only for spells that exist in the data (none above level 3 yet)
+    spells: d.cantrips.length === Math.min(gainC, all.filter(s => s.level === 0 && !char.cantrips.includes(s.name)).length) &&
+      d.spells.length === Math.min(gainS, all.filter(s => s.level > 0 && s.level <= maxSL && !char.spellbook.includes(s.name) && !d.grant.includes(s.name)).length), summary: true }[step]
   const apply = () => {
     const abilities = { ...char.abilities }
     if (feat?.asi) abilities[d.asi] = Math.min(20, abilities[d.asi] + 2)

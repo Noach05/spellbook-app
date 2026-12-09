@@ -116,12 +116,31 @@ fun LevelUpScreen(rules: Rules, char: Character, onDone: (Character) -> Unit) {
 
                 Step.SPELLS -> {
                     if (info.gainCantrips > 0) {
-                        Text("Cantrips: ${d.cantrips.size}/${info.gainCantrips}")
-                        SpellPicker(info.cantripOptions, d.cantrips, { n -> d = d.copy(cantrips = toggle(d.cantrips, n, info.gainCantrips)) })
+                        Text("Cantrips: ${d.cantrips.size}/${info.needCantrips}")
+                        if (info.needCantrips < info.gainCantrips) MutedText("Only ${info.needCantrips} new cantrip(s) in the current rules data.")
+                        SpellPicker(info.cantripOptions, d.cantrips, { n -> d = d.copy(cantrips = toggle(d.cantrips, n, info.needCantrips)) })
                     }
                     if (info.gainSpells > 0) {
-                        Text("Spellbook (up to level ${info.maxSlotLevel}): ${d.spells.size}/${info.gainSpells}")
-                        SpellPicker(info.spellOptions, d.spells, { n -> d = d.copy(spells = toggle(d.spells, n, info.gainSpells)) })
+                        Text("Spellbook (up to level ${info.maxSlotLevel}): ${d.spells.size}/${info.needSpells}")
+                        if (info.needSpells < info.gainSpells) MutedText("Only ${info.needSpells} new spell(s) up to level ${info.maxSlotLevel} in the current rules data. Import more spells to fill your book.")
+                        SpellPicker(info.spellOptions, d.spells, { n -> d = d.copy(spells = toggle(d.spells, n, info.needSpells)) })
+                    }
+                }
+
+                Step.SPELL_CHOICE -> for (f in info.spellChoiceFeatures) {
+                    val sc = f.spellChoice!!
+                    Text(f.name, fontWeight = FontWeight.Bold)
+                    f.text?.let { MutedText(it) }
+                    for (p in sc.picks) {
+                        val opts = info.spellChoiceOptions(sc, p)
+                        val need = info.spellChoiceNeed(sc, p)
+                        val picked = info.spellChoicePicked(sc, p)
+                        Text("Level ${p.level}: ${picked.size}/$need")
+                        if (opts.isEmpty()) MutedText("No eligible level ${p.level} spell in your spellbook.")
+                        SpellPicker(opts, picked, { n ->
+                            val others = (d.featureSpells[sc.key] ?: emptyList()) - picked.toSet()
+                            d = d.copy(featureSpells = d.featureSpells + (sc.key to others + toggle(picked, n, need)))
+                        })
                     }
                 }
 
@@ -156,6 +175,11 @@ private fun Summary(info: LevelUpInfo) {
         if (d.cantrips.isNotEmpty()) InfoCard("New cantrips", d.cantrips.joinToString(", "))
         if (d.grant.isNotEmpty()) InfoCard("Free spellbook spells", d.grant.joinToString(", "))
         if (d.spells.isNotEmpty()) InfoCard("New spellbook spells", d.spells.joinToString(", "))
+        for (f in info.spellChoiceFeatures) {
+            val sc = f.spellChoice!!
+            val picked = sc.picks.flatMap { info.spellChoicePicked(sc, it) }
+            if (picked.isNotEmpty()) InfoCard(f.name, picked.joinToString(", "))
+        }
     }
 }
 

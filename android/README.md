@@ -36,6 +36,7 @@ Game logic lives only in `core` and has tests (`core/src/test`). `CurrencyTest` 
 `expanded` contains private content: keep it on your own phone. Set `rulesPacks=srd` for any APK you share.
 
 ## Known differences from the PWA
+- Android has the 1-20 mechanics the PWA lacks: Spell Mastery / Signature Spells picks and free casts, Portent dice, Expert Divination slot refund, short-rest Use buttons, Short rest button.
 - Fonts: headings use the system condensed font (Roboto Condensed on most phones); Poppins is not bundled yet.
 - The header shows the subclass name (Evoker) instead of its id.
 - The level-up draft clears dependent picks when you change an earlier one (for example Skilled skills when you change

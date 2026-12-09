@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -46,6 +47,11 @@ import app.spellbook.core.adjustHp
 import app.spellbook.core.adjustSlot
 import app.spellbook.core.canRecover
 import app.spellbook.core.cast
+import app.spellbook.core.castFree
+import app.spellbook.core.rollPortent
+import app.spellbook.core.shortRest
+import app.spellbook.core.toggleUse
+import app.spellbook.core.usePortent
 import app.spellbook.core.fmtNum
 import app.spellbook.core.learn
 import app.spellbook.core.levelName
@@ -92,10 +98,11 @@ private fun StatsTab(rules: Rules, s: SheetInfo, onSave: (Character) -> Unit, on
                 }
             }
         }
-        Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
-            OutlinedButton({ onSave(c.adjustHp(-1)) }) { Text("−1 HP") }
-            OutlinedButton({ onSave(c.adjustHp(1)) }) { Text("+1 HP") }
-            OutlinedButton({ onSave(c.longRest()) }) { Text("Long rest") }
+        Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)) {
+            OutlinedButton({ onSave(c.adjustHp(-1)) }, contentPadding = PaddingValues(horizontal = 12.dp)) { Text("−1 HP") }
+            OutlinedButton({ onSave(c.adjustHp(1)) }, contentPadding = PaddingValues(horizontal = 12.dp)) { Text("+1 HP") }
+            OutlinedButton({ onSave(c.shortRest(s)) }, contentPadding = PaddingValues(horizontal = 12.dp)) { Text("Short rest") }
+            OutlinedButton({ onSave(c.longRest()) }, contentPadding = PaddingValues(horizontal = 12.dp)) { Text("Long rest") }
         }
         // Ability tiles, 3 per row
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -124,7 +131,7 @@ private fun StatsTab(rules: Rules, s: SheetInfo, onSave: (Character) -> Unit, on
             }
             Gap()
             if (s.canLevelUp) Button(onLevelUp, Modifier.fillMaxWidth()) { Text("Level up") }
-            else MutedText("Prototype max level is ${s.cls.maxLevel}.")
+            else MutedText("Maximum level (${s.cls.maxLevel}).")
         }
     }
 }
@@ -156,6 +163,25 @@ private fun AbilitiesTab(s: SheetInfo, onSave: (Character) -> Unit) {
                     { arc = s.slots.map { 0 } },
                     enabled = !s.arcaneRecoveryUsed && s.anySpent,
                 )
+            }
+            if (a.limit != null) {
+                Gap(4)
+                val used = s.used(a)
+                SmallButton(
+                    if (used) "Used (tap to undo; resets on ${a.limit} rest)" else "Use",
+                    { onSave(s.char.toggleUse(a, !used)) },
+                    color = if (used) Muted else Red,
+                )
+            }
+            if (a.action == "portent") {
+                Gap(4)
+                if (s.char.portent.isEmpty()) SmallButton("Roll ${s.portentDice} d20 (after a long rest)", { onSave(s.char.rollPortent(s.portentDice)) })
+                else {
+                    MutedText("Foretold rolls. Tap one when you use it:")
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        s.char.portent.forEachIndexed { j, v -> SmallButton("$v", { onSave(s.char.usePortent(j)) }) }
+                    }
+                }
             }
         }
     }
@@ -215,16 +241,16 @@ private fun SpellsTab(s: SheetInfo, onSave: (Character) -> Unit) {
         if (s.cls.spellbook) OutlinedButton({ learnOpen = true }, Modifier.fillMaxWidth()) { Text("Learn spell from scroll or book") }
         for (l in s.known.map { it.level }.distinct().sorted()) {
             Section(levelName(l), if (l > 0 && l <= s.slots.size) "${s.left(l - 1)} / ${s.slots[l - 1]} slots" else null)
-            for (sp in s.known.filter { it.level == l }) SpellRow(sp) { cast = sp }
+            for (sp in s.known.filter { it.level == l }) SpellRow(sp, s.freeCasts[sp.name]?.label) { cast = sp }
         }
     }
-    cast?.let { sp -> CastDialog(s, sp, { cast = null }) { lvl, ritual -> onSave(c.cast(s, sp, lvl, ritual)); cast = null } }
+    cast?.let { sp -> CastDialog(s, sp, { cast = null }, onFree = { onSave(c.castFree(s, sp)); cast = null }) { lvl, ritual -> onSave(c.cast(s, sp, lvl, ritual)); cast = null } }
     prep?.let { draft -> PrepareDialog(s, draft, { prep = it }, { prep = null }) { onSave(c.copy(prepared = draft)); prep = null } }
     if (learnOpen) LearnDialog(s, { learnOpen = false }) { onSave(c.learn(it)); learnOpen = false }
 }
 
 @Composable
-private fun SpellRow(sp: Spell, onClick: () -> Unit) = Panel(onClick = onClick) {
+private fun SpellRow(sp: Spell, free: String?, onClick: () -> Unit) = Panel(onClick = onClick) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(sp.name, Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
         Text("${sp.time} · ${sp.range}", style = MaterialTheme.typography.labelSmall, color = Muted)
@@ -234,12 +260,13 @@ private fun SpellRow(sp: Spell, onClick: () -> Unit) = Panel(onClick = onClick) 
         Tag(sp.school)
         if (sp.concentration) Tag("Conc.")
         if (sp.ritual) Tag("Ritual")
+        if (free != null) Tag(free, Red, outlined = true)
         if (sp.expanded) Tag("Expanded", Warn, outlined = true)
     }
 }
 
 @Composable
-private fun CastDialog(s: SheetInfo, sp: Spell, onDismiss: () -> Unit, onCast: (Int, Boolean) -> Unit) {
+private fun CastDialog(s: SheetInfo, sp: Spell, onDismiss: () -> Unit, onFree: () -> Unit, onCast: (Int, Boolean) -> Unit) {
     val levels = s.castLevels(sp)
     var lvl by remember(sp) { mutableStateOf(s.defaultCastLevel(sp)) }
     AlertDialog(
@@ -266,6 +293,9 @@ private fun CastDialog(s: SheetInfo, sp: Spell, onDismiss: () -> Unit, onCast: (
             Row {
                 TextButton(onDismiss) { Text("Cancel") }
                 if (sp.ritual) TextButton({ onCast(lvl, true) }) { Text("Cast as ritual") }
+                s.freeCasts[sp.name]?.let { fc ->
+                    TextButton(onFree, enabled = s.canCastFree(sp)) { Text(if (s.canCastFree(sp)) "Cast free (${fc.label})" else "Free cast used") }
+                }
             }
         },
         confirmButton = { Button({ onCast(lvl, false) }, enabled = sp.level == 0 || lvl in levels) { Text("Cast") } },

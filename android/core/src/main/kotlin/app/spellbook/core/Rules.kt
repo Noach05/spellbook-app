@@ -29,6 +29,17 @@ data class Grant(val type: String = "", val school: String = "", val initial: In
 data class FeatGrant(val origin: Boolean = false, val count: Int = 1)
 
 @Serializable
+data class SpellPick(val level: Int, val count: Int)
+
+/**
+ * Choose spells from your own spellbook that become always prepared (Spell Mastery, Signature Spells).
+ * Stored on the character under `featureSpells[key]`. [free]: "atWill" (cast at lowest level without a slot) or
+ * "shortRest" (once without a slot per short or long rest). [actionOnly]: only spells with a casting time of an Action.
+ */
+@Serializable
+data class SpellChoice(val key: String, val picks: List<SpellPick> = emptyList(), val actionOnly: Boolean = false, val free: String = "")
+
+@Serializable
 data class Feature(
     val name: String,
     val uses: String? = null,
@@ -39,6 +50,13 @@ data class Feature(
     val skillGrant: Choice? = null,
     val featGrant: FeatGrant? = null,
     val hpPerLevel: Int = 0,
+    val spellChoice: SpellChoice? = null,
+    /** Portent dice (the highest value among your features counts). */
+    val dice: Int = 0,
+    /** "short" or "long": a limited use tracked with a Use button, reset by that rest. */
+    val limit: String? = null,
+    /** School for school-specific actions (expertDivination). */
+    val school: String? = null,
 )
 
 @Serializable
@@ -82,6 +100,9 @@ data class Spell(
     val pack: String? = null,
 ) {
     val expanded: Boolean get() = pack != null && pack != "srd"
+
+    /** Casting time of an Action ("1 Action", "1A"), not a bonus action or reaction. */
+    val isAction: Boolean get() = Regex("^1 ?(A|Action)(\\b|$)", RegexOption.IGNORE_CASE).containsMatchIn(time)
 }
 
 @Serializable
@@ -93,6 +114,9 @@ data class Feat(
     val minLevel: Int = 1,
     val origin: Boolean = false,
     val asi: Boolean = false,
+    /** Can be taken more than once (Ability Score Improvement). */
+    val repeatable: Boolean = false,
+    val uses: String? = null,
     val text: String = "",
     val choice: Choice? = null,
     val pack: String? = null,

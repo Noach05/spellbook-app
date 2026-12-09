@@ -6,7 +6,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class LevelUpTest {
-    private val r = Fixtures.srd
+    private var r = Fixtures.srd // a test may switch to Fixtures.all (expanded content)
 
     private fun newChar(race: String = "Human", bg: String = "Sage"): Character {
         val b = r.background(bg)!!
@@ -23,7 +23,9 @@ class LevelUpTest {
             val inf = info()
             val step = inf.steps[i]
             if (step == Step.SUMMARY) return inf.apply()
-            if (step != Step.HP || inf.lvl > 1) assertFalse(inf.canAdvance(step), "$step should need a choice")
+            val optional = step == Step.SPELLS && inf.needCantrips + inf.needSpells == 0 ||
+                step == Step.SPELL_CHOICE && inf.spellChoiceFeatures.all { f -> f.spellChoice!!.picks.all { inf.spellChoiceNeed(f.spellChoice!!, it) == 0 } }
+            if ((step != Step.HP || inf.lvl > 1) && !optional) assertFalse(inf.canAdvance(step), "$step should need a choice")
             d = when (step) {
                 Step.HP -> d.copy(roll = roll)
                 Step.RACE_FEAT -> d.copy(raceFeats = listOf(raceFeat))
@@ -37,9 +39,12 @@ class LevelUpTest {
                 Step.SUBCLASS -> d.copy(subclass = subclass)
                 Step.GRANT -> d.copy(grant = inf.grantOptions.take(inf.grantCount).map { it.name })
                 Step.SPELLS -> d.copy(
-                    cantrips = inf.cantripOptions.take(inf.gainCantrips).map { it.name },
-                    spells = inf.spellOptions.take(inf.gainSpells).map { it.name },
+                    cantrips = inf.cantripOptions.take(inf.needCantrips).map { it.name },
+                    spells = inf.spellOptions.take(inf.needSpells).map { it.name },
                 )
+                Step.SPELL_CHOICE -> d.copy(featureSpells = inf.spellChoiceFeatures.map { it.spellChoice!! }.associate { sc ->
+                    sc.key to sc.picks.flatMap { p -> inf.spellChoiceOptions(sc, p).take(p.count).map { it.name } }
+                })
                 Step.SUMMARY -> d
             }
             assertTrue(info().canAdvance(step), "$step should be complete")
@@ -117,6 +122,62 @@ class LevelUpTest {
         val d = LevelUpDraft(roll = 4, feat = "Ability Score Improvement", asi = "con") // CON 16: +1 mod
         val c4 = LevelUpInfo(r, c3, d).apply()
         assertEquals(before + (4 + 2) + 4, c4.hp.max) // roll + old mod, plus 1 for each of 4 levels
+    }
+
+    private fun levelTo(target: Int, subclass: String): Character {
+        var c = newChar()
+        while (c.level < target) c = levelUp(c, subclass = subclass)
+        return c
+    }
+
+    @Test fun `evoker levels 1 to 20`() {
+        val c = levelTo(20, "evocation")
+        assertEquals(20, c.level)
+        assertEquals(5, c.cantrips.size)
+        assertEquals(listOf(4, 3, 3, 3, 3, 2, 2, 1, 1), r.classes.getValue("wizard").slots[20])
+        // HP: 6 + 2 at level 1, then roll 4 + CON 2 for 19 levels
+        assertEquals(8 + 19 * 6, c.hp.max)
+        // Feats at 4, 8, 12, 16, 19 (origin feats from background and Versatile come first)
+        assertEquals(2 + 5, c.feats.size)
+        assertEquals(20, c.ability("int"))
+        // The data has no spells above level 3, so the spellbook holds every wizard spell it can
+        assertEquals(r.spellsFor(r.classes.getValue("wizard")).count { it.level > 0 }, c.spellbook.size)
+        // Spell Mastery picks a level 1 and level 2 Action spell; Signature Spells two level 3 spells
+        val mastery = c.featureSpells.getValue("spellMastery").map { n -> r.spells.first { it.name == n } }
+        assertEquals(listOf(1, 2), mastery.map { it.level })
+        assertTrue(mastery.all { it.isAction })
+        assertEquals(2, c.featureSpells.getValue("signatureSpells").size)
+    }
+
+    @Test fun `savant grants a free spell at each new slot level`() {
+        r = Fixtures.all
+        val c4 = levelTo(4, "evocation")
+        val inf5 = LevelUpInfo(r, c4, LevelUpDraft())
+        assertTrue(inf5.newSlotLevel)
+        assertEquals(1, inf5.grantCount)
+        assertTrue(Step.GRANT in inf5.steps)
+        val inf6 = LevelUpInfo(r, levelUp(c4), LevelUpDraft())
+        assertFalse(inf6.newSlotLevel)
+        assertEquals(0, inf6.grantCount)
+    }
+
+    @Test fun `diviner levels 1 to 20`() {
+        if (!Fixtures.hasExpanded) return
+        r = Fixtures.all
+        val c = levelTo(20, "divination")
+        assertEquals("divination", c.subclass)
+        val s = SheetInfo(r, c)
+        assertEquals(3, s.portentDice)          // Greater Portent at 14
+        assertEquals("Divination", s.expertSchool)
+        assertTrue(s.features.any { it.name == "The Third Eye" && it.limit == "short" })
+        assertEquals(2, SheetInfo(r, levelTo(3, "divination")).portentDice)
+    }
+
+    @Test fun `feats are not offered twice except ability score improvement`() {
+        val c4 = levelTo(4, "evocation").copy(feats = listOf("Alert", "Ability Score Improvement"))
+        val opts = LevelUpInfo(r, c4.copy(level = 7), LevelUpDraft()).featOptions.map { it.name }
+        assertTrue("Ability Score Improvement" in opts)
+        assertFalse("Alert" in opts)
     }
 
     @Test fun `toggle respects the limit`() {

@@ -15,8 +15,10 @@ Stored as one JSON object per character (`backend/data/characters/<id>.json` or 
 | `feats`, `skills`, `expertise` | string[] | names; origin feats from background and race are in `feats` |
 | `cantrips`, `spellbook`, `prepared` | string[] | spell names; `prepared` is a subset of `spellbook` |
 | `slotsUsed` | number[] | spent slots per slot level (index 0 = level 1) |
-| `featureUses` | `{ [key]: boolean }` | e.g. `arcaneRecovery`; cleared on long rest |
+| `featureUses` | `{ [key]: boolean }` | `arcaneRecovery`, `use:<feature>` (limited features), `free:<spell>` (Signature Spells); long rest clears all, short rest clears `free:` and `limit: "short"` ones |
 | `currency` | `{ pp, gp, ep, sp, cp }` | whole coin counts; 1 gp = 10 sp = 100 cp, 1 ep = 5 sp, 1 pp = 10 gp |
 | `inventory` | `{ id, name, qty, weight, equipped }[]` | `weight` in lb per item; coins weigh 50 per lb |
+| `featureSpells` | `{ [key]: string[] }` | spells picked by a `spellChoice` feature (`spellMastery`, `signatureSpells`); always prepared. Android only so far |
+| `portent` | number[] | unused Portent d20 rolls (Diviner); cleared on long rest. Android only so far |
 
 Not modelled yet: tool proficiencies, Magic Initiate spells, equipment catalogue, gold tracking for spell copying, multiclassing.
