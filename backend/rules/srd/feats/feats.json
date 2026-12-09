@@ -3,6 +3,7 @@
   "name": "Ability Score Improvement",
   "minLevel": 4,
   "asi": true,
+  "repeatable": true,
   "text": "Increase one ability score by 2 (max 20)."
  },
  {
@@ -39,5 +40,18 @@
   "name": "Savage Attacker",
   "origin": true,
   "text": "Once per turn, roll weapon damage dice twice and use either result."
+ },
+ {
+  "name": "Boon of Fate",
+  "minLevel": 19,
+  "unverified": true,
+  "uses": "1 / short rest",
+  "text": "+1 to one ability (max 30, not applied by the app). When you or a creature within 60 ft succeeds or fails a D20 Test, roll 2d4 and add or subtract it."
+ },
+ {
+  "name": "Boon of Spell Recall",
+  "minLevel": 19,
+  "unverified": true,
+  "text": "+1 to INT, WIS or CHA (max 30, not applied by the app). Once per long rest, cast a prepared spell with a level 1-4 slot without spending the slot."
  }
 ]

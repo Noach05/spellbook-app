@@ -50,7 +50,12 @@ rules/
   "grant":  { "type": "spellbook", "school": "Evocation", "initial": 2, "perNewSlotLevel": 1 },   // savant-style free spells
   "skillGrant": { "count": 1, "from": "any" },                     // races only; "from" is "any" or a list
   "featGrant":  { "origin": true, "count": 1 },                    // races only: pick an origin feat (Versatile)
-  "hpPerLevel": 1 }                                                // races only: extra HP every level (Dwarven Toughness)
+  "hpPerLevel": 1,                                                // races only: extra HP every level (Dwarven Toughness)
+  "spellChoice": { "key": "spellMastery", "picks": [{ "level": 1, "count": 1 }], "actionOnly": true, "free": "atWill" },
+                                    // pick spellbook spells at level-up; always prepared; "free": "atWill" or "shortRest" (Android only)
+  "limit": "short",                 // "short" or "long": Use button, reset by that rest (Android only)
+  "action": "portent", "dice": 2,   // Portent dice; a later feature with a higher "dice" (Greater Portent) raises it (Android only)
+  "action": "expertDivination", "school": "Divination" }   // casting that school with a 2+ slot refunds a lower slot (Android only)
 ```
 ## subclass/<class>-<id>.json
 ```json
@@ -68,6 +73,7 @@ rules/
 ```json
 { "name": "Elf", "size": "Medium", "speed": 30, "traits": [ FEATURE ] }
 { "name": "Alert", "minLevel": 4, "origin": false, "asi": false, "text": "..." }   // origin feats are hidden from level-up choices
+{ "name": "Ability Score Improvement", "minLevel": 4, "asi": true, "repeatable": true, "text": "..." }   // other feats are offered only once (Android); "uses" is shown on the Abilities tab
 { "name": "Skilled", "origin": true, "choice": { "type": "skills", "count": 3, "from": "any" }, "text": "..." }   // feat that grants skill picks
 { "name": "Sage", "abilities": ["con", "int", "wis"], "feat": "Magic Initiate (Wizard)", "skills": ["Arcana", "History"] }
 { "name": "Arcana", "ability": "int" }

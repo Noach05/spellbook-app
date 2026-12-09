@@ -2,6 +2,7 @@
  "class": "wizard",
  "id": "evocation",
  "name": "Evoker",
+ "unverified": true,
  "features": {
   "3": [
    {
@@ -17,6 +18,26 @@
    {
     "name": "Potent Cantrip",
     "text": "When a creature succeeds on a save against your cantrip, it still takes half the cantrip's damage (no other effect)."
+   }
+  ],
+  "6": [
+   {
+    "name": "Sculpt Spells",
+    "text": "When you cast an Evocation spell that affects creatures you can see, choose up to 1 + the spell's level of them. They automatically succeed on its saves and take no damage if they would take half on a success."
+   }
+  ],
+  "10": [
+   {
+    "name": "Empowered Evocation",
+    "text": "Add your Intelligence modifier to one damage roll of any Wizard Evocation spell you cast."
+   }
+  ],
+  "14": [
+   {
+    "name": "Overchannel",
+    "uses": "free once / long rest",
+    "limit": "long",
+    "text": "When you cast a Wizard spell of level 1-5 that deals damage, it deals maximum damage on the turn you cast it. Using it again before a long rest: take 2d12 Necrotic per spell level (+1d12 per level for each further use), which ignores resistance and immunity."
    }
   ]
  }
