@@ -1,4 +1,4 @@
-# Handover: D&D Wizard Companion (prototype v0.8)
+# Handover: D&D Wizard Companion (prototype v0.9)
 
 ## Goal
 Replacement for D&D Beyond's character manager: simpler, PWA (web + phone), Java backend. Scope for now: **Wizard only, Evocation only, levels 1-4**. Designs: Figma "Android Compact" frames (character sheet with AC/HP/initiative hero + 6 ability tiles; level-up banner; spell table modal; spell card with Cast; spell list rows).
@@ -60,3 +60,12 @@ Replacement for D&D Beyond's character manager: simpler, PWA (web + phone), Java
 
 ## Next steps
 1. Build and fix. 2. Supply/convert remaining spells and levels 5-20 (reuse conversion approach: parse markdown -> JSON). 3. Figma spell table modal and portrait. 4. Skills, saves, equipment. 5. Class-choice step; second class to prove generalisation.
+
+## v0.9 changes: native Android app (`android/`)
+- **Kotlin + Jetpack Compose**, two Gradle modules (details and commands in `android/README.md`):
+  - `core/`: plain Kotlin, no Android dependencies (Kotlin Multiplatform stays possible). Port of `logic.js` (currency, weights, `normalizeChar`), a Kotlin port of `RulesLoader.java`, the character schema v2 (`Character`, same JSON field names, e.g. `"class"`), and logic that was inside React components before: creator ability assignment and background bonus, the whole level-up step computation (`LevelUpInfo`), sheet values (`SheetInfo`: AC, saves, skills, DC, slots, cast levels, Arcane Recovery budget, copy cost). 47 JVM tests: `CurrencyTest` is a 1:1 port of `logic.test.js`, plus loader, creation, a level 1 to 4 play-through, and a golden-character sheet test.
+  - `app/`: Compose screens matching the PWA: List (delete with confirm, SRD attribution, storage setting), Create, LevelUp, Sheet tabs Stats / Abilities / Spells / Items with the cast, prepare, copy-spell, Arcane Recovery, coin and add-item dialogs. Dark theme with the design tokens (primary `#d9482b`).
+- **Storage:** default "on this phone" (JSON files in app storage, rules bundled from `backend/rules` at build time by the `copyRules` task, packs set by `rulesPacks` in `android/gradle.properties`). Optional "backend server" mode uses the existing REST API.
+- **Licensing:** the default APK bundles `expanded` (private). Build with `rulesPacks=srd` before sharing an APK.
+- The repo had v0.7 files; the v0.8 changes zip was applied first (the Android logic and tests need its race/feat data).
+- `android/tools/install-sdk.ps1` installs the Android SDK without Android Studio.

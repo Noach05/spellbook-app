@@ -17,7 +17,7 @@
 - [ ] **Send sample markdown files** for classes, races, feats, backgrounds and equipment so the import script can cover them. Spells are done; the other types are blocked on samples. (This is the "content to JSON" card.)
 - [ ] **Save 2 or 3 golden characters** (for example a level 1 creation, a level 3 Evoker, a level 4 with a feat) by copying files from `backend/data/characters/` into `docs/golden/`. The Kotlin version must load them and show the same numbers.
 - [ ] **Put the project in git** and commit this state (`backend/rules/expanded/` is already git-ignored).
-- [ ] **Android setup**: install Android Studio, create an emulator, enable USB debugging on your phone, and get a Compose hello world running on it.
+- [ ] **Android setup** (project exists in `android/`; SDK via `android/tools/install-sdk.ps1` or Android Studio): install Android Studio, create an emulator, enable USB debugging on your phone, and get a Compose hello world running on it.
 - [ ] **Distribution decision**: sideload for yourself, or Play Store (12 testers for 14 days on a new personal account). Check whether the free limited-distribution account is live.
 
 ## C. Recommended before or during the port
