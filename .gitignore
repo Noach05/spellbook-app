@@ -36,3 +36,6 @@ backend/data/
 
 # Private, non-SRD rules content. Never commit or distribute.
 backend/rules/expanded/
+
+# The Gradle wrapper is needed to build
+!gradle-wrapper.jar
