@@ -1,0 +1,93 @@
+package app.spellbook.core
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+/** Golden character: a level 4 Human Acolyte Evoker saved by the PWA backend. The numbers must match the PWA sheet. */
+class SheetTest {
+    private val r = Fixtures.all
+    private val c = Fixtures.golden("level4-evoker.json")
+    private val s = SheetInfo(r, c)
+
+    @Test fun `stats tab numbers`() {
+        assertEquals(12, s.armourClass)      // 10 + DEX 14
+        assertEquals(2, s.initiative)
+        assertEquals(2, s.pb)
+        assertEquals(12, s.saveDc)           // 8 + 2 + INT 14
+        assertEquals(4, s.spellAttack)
+        assertEquals(4, s.saveBonus("int"))  // proficient
+        assertEquals(2, s.saveBonus("str"))  // not proficient
+        assertEquals(6, s.skillBonus(Skill("History", "int")))  // expertise
+        assertEquals(4, s.skillBonus(Skill("Arcana", "int")))   // proficient
+        assertEquals(-1, s.skillBonus(Skill("Deception", "cha")))
+        assertFalse(s.canLevelUp)            // prototype max level 4
+    }
+
+    @Test fun `abilities tab lists race, class, subclass and feats`() {
+        assertEquals(3 + 4 + 2 + 2, s.features.size)
+        assertEquals("arcaneRecovery", s.features.first { it.name == "Arcane Recovery" }.action)
+        assertEquals("Evoker", s.features.first { it.name == "Potent Cantrip" }.src)
+    }
+
+    @Test fun `spells tab`() {
+        assertEquals(listOf(4, 3), s.slots)
+        assertEquals(7, s.preparedLimit)
+        if (Fixtures.hasExpanded) assertEquals(4 + 7, s.known.size) // Knock is expanded content
+        assertTrue(s.learnable.none { it.name in c.spellbook || it.level > 2 })
+    }
+
+    @Test fun `casting spends the chosen slot, rituals and cantrips are free`() {
+        val missile = r.spells.first { it.name == "Magic Missile" }
+        assertEquals(listOf(1, 2), s.castLevels(missile))
+        val after = c.cast(s, missile, 2, ritual = false)
+        assertEquals(listOf(0, 1), after.slotsUsed)
+        assertEquals(c, c.cast(s, missile, 1, ritual = true))
+        assertEquals(c, c.cast(s, r.spells.first { it.level == 0 }, 1, ritual = false))
+
+        // With all level 1 slots spent, the default slot is level 2
+        val spent1 = c.copy(slotsUsed = listOf(4, 0))
+        assertEquals(2, SheetInfo(r, spent1).defaultCastLevel(missile))
+    }
+
+    @Test fun `arcane recovery budget and limits`() {
+        val spent = c.copy(slotsUsed = listOf(2, 1), featureUses = emptyMap())
+        val si = SheetInfo(r, spent)
+        assertEquals(2, si.recoveryBudget) // ceil(4 / 2)
+        assertTrue(canRecover(listOf(0, 0), 1, si.spent, si.budget()))
+        assertFalse(canRecover(listOf(0, 1), 0, si.spent, si.budget())) // budget used up
+        assertTrue(canRecover(listOf(1, 0), 0, si.spent, si.budget()))
+        assertFalse(canRecover(listOf(2, 0), 0, si.spent, si.budget())) // only 2 spent
+        val rec = spent.recover(si, listOf(2, 0))
+        assertEquals(listOf(0, 1), rec.slotsUsed)
+        assertTrue(SheetInfo(r, rec).arcaneRecoveryUsed)
+        assertFalse(SheetInfo(r, rec.longRest()).arcaneRecoveryUsed)
+    }
+
+    private fun SheetInfo.budget() = recoveryBudget
+
+    @Test fun `copy cost is halved for the savant school`() {
+        val fireball = Spell("Burning Hands", level = 1, school = "Evocation")
+        val shield = Spell("Shield", level = 1, school = "Abjuration")
+        assertEquals(CopyCost(1.0, 25.0), s.copyCost(fireball))
+        assertEquals(CopyCost(2.0, 50.0), s.copyCost(shield))
+    }
+
+    @Test fun `hp and long rest`() {
+        val hurt = c.adjustHp(-30)
+        assertEquals(0, hurt.hp.current)
+        assertEquals(23, hurt.adjustHp(100).hp.current)
+        assertEquals(23, hurt.copy(slotsUsed = listOf(1, 1)).longRest().hp.current)
+    }
+
+    @Test fun `inventory and weight`() {
+        val withRope = c.addItem("i1", " Rope ", 2, 10.0).copy(currency = Wallet(gp = 50))
+        assertEquals("Rope", withRope.inventory.single().name)
+        assertEquals(21.0, withRope.totalWeightLb())
+        val equipped = withRope.patchItem("i1") { it.copy(equipped = true) }
+        assertTrue(equipped.inventory.single().equipped)
+        assertEquals(emptyList(), equipped.removeItem("i1").inventory)
+        assertEquals(225, carryCapacityLb(c.ability("str")))
+    }
+}

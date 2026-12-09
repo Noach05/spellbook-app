@@ -1,0 +1,31 @@
+{
+  "id" : "163003f1-622d-44a1-b6b4-dd9bd02db3c3",
+  "name" : "asd",
+  "race" : "Human",
+  "class" : "wizard",
+  "background" : "Acolyte",
+  "level" : 4,
+  "abilities" : {
+    "str" : 15,
+    "dex" : 14,
+    "con" : 13,
+    "int" : 14,
+    "wis" : 11,
+    "cha" : 8
+  },
+  "hp" : {
+    "max" : 23,
+    "current" : 23
+  },
+  "subclass" : "evocation",
+  "feats" : [ "Magic Initiate (Cleric)", "Lucky" ],
+  "skills" : [ "Insight", "Religion", "Arcana", "History", "Animal Handling" ],
+  "expertise" : [ "History" ],
+  "cantrips" : [ "Ray of Frost", "Shocking Grasp", "Prestidigitation", "Mage Hand" ],
+  "spellbook" : [ "Grease", "Identify", "Jump", "Mage Armor", "Magic Missile", "Shield", "Detect Magic", "Feather Fall", "Shatter", "Scorching Ray", "Misty Step", "Knock", "Burning Hands", "Blur", "Thunderwave" ],
+  "prepared" : [ "Knock", "Misty Step", "Shatter", "Feather Fall", "Magic Missile", "Jump", "Grease" ],
+  "slotsUsed" : [ 0, 0 ],
+  "featureUses" : {
+    "arcaneRecovery" : true
+  }
+}

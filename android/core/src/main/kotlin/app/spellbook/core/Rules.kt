@@ -1,0 +1,163 @@
+package app.spellbook.core
+
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.decodeFromJsonElement
+import kotlinx.serialization.json.jsonObject
+
+// Typed view of the merged rules (the JSON from GET /api/rules, or RulesLoader). Schema: backend/rules/SCHEMA.md.
+
+/** A pick of `count` items. `from` is "any" (all skills) or a list of names. Used by `choice`, `skillChoices`, `skillGrant`. */
+@Serializable
+data class Choice(val type: String = "", val count: Int = 0, val from: JsonElement? = null) {
+    fun options(all: List<String>): List<String> = when (val f = from) {
+        is JsonArray -> f.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
+        is JsonPrimitive -> if (f.contentOrNull == "any") all else emptyList()
+        else -> emptyList()
+    }
+}
+
+@Serializable
+data class Grant(val type: String = "", val school: String = "", val initial: Int = 0, val perNewSlotLevel: Int = 0)
+
+@Serializable
+data class FeatGrant(val origin: Boolean = false, val count: Int = 1)
+
+@Serializable
+data class Feature(
+    val name: String,
+    val uses: String? = null,
+    val text: String? = null,
+    val action: String? = null,
+    val choice: Choice? = null,
+    val grant: Grant? = null,
+    val skillGrant: Choice? = null,
+    val featGrant: FeatGrant? = null,
+    val hpPerLevel: Int = 0,
+)
+
+@Serializable
+data class Subclass(val name: String, val features: Map<Int, List<Feature>> = emptyMap(), val pack: String? = null)
+
+@Serializable
+data class ClassDef(
+    val id: String = "",
+    val name: String,
+    val hitDie: Int,
+    val maxLevel: Int = 20,
+    val spellAbility: String = "int",
+    val spellbook: Boolean = false,
+    val saveProficiencies: List<String> = emptyList(),
+    val skillChoices: Choice? = null,
+    val asiLevels: List<Int> = emptyList(),
+    val subclassLevel: Int? = null,
+    val cantrips: Map<Int, Int> = emptyMap(),
+    val spellbookGain: Map<Int, Int> = emptyMap(),
+    val prepared: Map<Int, Int>? = null,
+    val slots: Map<Int, List<Int>> = emptyMap(),
+    val features: Map<Int, List<Feature>> = emptyMap(),
+    val subclasses: Map<String, Subclass> = emptyMap(),
+    val pack: String? = null,
+)
+
+@Serializable
+data class Spell(
+    val name: String,
+    val level: Int = -1,
+    val school: String = "",
+    val ritual: Boolean = false,
+    val time: String = "",
+    val range: String = "",
+    val components: String = "",
+    val duration: String = "",
+    val concentration: Boolean = false,
+    val text: String = "",
+    val higher: String = "",
+    val classes: List<String> = emptyList(),
+    val pack: String? = null,
+) {
+    val expanded: Boolean get() = pack != null && pack != "srd"
+}
+
+@Serializable
+data class Race(val name: String, val size: String = "", val speed: Int = 30, val traits: List<Feature> = emptyList())
+
+@Serializable
+data class Feat(
+    val name: String,
+    val minLevel: Int = 1,
+    val origin: Boolean = false,
+    val asi: Boolean = false,
+    val text: String = "",
+    val choice: Choice? = null,
+    val pack: String? = null,
+)
+
+@Serializable
+data class Background(val name: String, val abilities: List<String>, val feat: String, val skills: List<String>)
+
+@Serializable
+data class Skill(val name: String, val ability: String)
+
+@Serializable
+data class Pack(
+    val id: String,
+    val name: String? = null,
+    val license: String? = null,
+    val distributable: Boolean = false,
+    val attribution: String? = null,
+)
+
+class Rules(
+    val classes: Map<String, ClassDef>,
+    /** All spells, ordered by level then pack order. */
+    val spells: List<Spell>,
+    val races: List<Race>,
+    val feats: List<Feat>,
+    val backgrounds: List<Background>,
+    val skills: List<Skill>,
+    val packs: List<Pack>,
+) {
+    fun classOf(c: Character): ClassDef? = classes[c.cls]
+    fun spellsFor(cls: ClassDef): List<Spell> = spells.filter { cls.name in it.classes }
+    fun race(name: String?): Race? = races.find { it.name == name }
+    fun feat(name: String?): Feat? = feats.find { it.name == name }
+    fun background(name: String?): Background? = backgrounds.find { it.name == name }
+    val skillNames: List<String> get() = skills.map { it.name }
+
+    companion object {
+        val json = Json { ignoreUnknownKeys = true; coerceInputValues = true; isLenient = true }
+
+        fun parse(text: String): Rules = from(json.parseToJsonElement(text).jsonObject)
+
+        /** Builds the typed model from the merged-rules JSON object (keys: classes/<id>, spells/level-N, races, ...). */
+        fun from(o: JsonObject): Rules {
+            fun <T> list(key: String, f: (JsonElement) -> T): List<T> = (o[key] as? JsonArray)?.map(f) ?: emptyList()
+            val classes = o.filterKeys { it.startsWith("classes/") }.map { (k, v) ->
+                val id = k.removePrefix("classes/")
+                val c = json.decodeFromJsonElement<ClassDef>(v)
+                id to c.copy(id = c.id.ifEmpty { id })
+            }.toMap()
+            val spells = o.keys.filter { it.startsWith("spells/level-") }
+                .sortedBy { it.removePrefix("spells/level-").toIntOrNull() ?: 0 }
+                .flatMap { k ->
+                    val lvl = k.removePrefix("spells/level-").toIntOrNull() ?: 0
+                    list(k) { json.decodeFromJsonElement<Spell>(it) }.map { s -> if (s.level < 0) s.copy(level = lvl) else s }
+                }
+            return Rules(
+                classes = classes,
+                spells = spells,
+                races = list("races") { json.decodeFromJsonElement<Race>(it) },
+                feats = list("feats") { json.decodeFromJsonElement<Feat>(it) },
+                backgrounds = list("backgrounds") { json.decodeFromJsonElement<Background>(it) },
+                skills = list("skills") { json.decodeFromJsonElement<Skill>(it) },
+                packs = list("_packs") { json.decodeFromJsonElement<Pack>(it) },
+            )
+        }
+    }
+}
