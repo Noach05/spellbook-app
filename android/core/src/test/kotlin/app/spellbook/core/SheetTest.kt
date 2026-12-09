@@ -51,6 +51,20 @@ class SheetTest {
         assertEquals(2, SheetInfo(r, spent1).defaultCastLevel(missile))
     }
 
+    @Test fun `ritual adept lists unprepared ritual spells from the spellbook`() {
+        // Identify and Detect Magic are in the book but not prepared
+        assertEquals(listOf("Identify", "Detect Magic"), s.ritualOnly.map { it.name })
+        assertTrue(s.ritualOnly.none { it in s.known })
+        // Preparing one moves it to the normal list
+        val prepped = SheetInfo(r, c.copy(prepared = c.prepared + "Identify"))
+        assertEquals(listOf("Detect Magic"), prepped.ritualOnly.map { it.name })
+        // A class without a ritualCasting feature (any future class) gets none
+        val wiz = r.classes.getValue(c.cls)
+        val plain = wiz.copy(features = wiz.features.mapValues { (_, fs) -> fs.map { it.copy(ritualCasting = null) } })
+        val noRitual = Rules(r.classes + (c.cls to plain), r.spells, r.races, r.feats, r.backgrounds, r.skills, r.packs)
+        assertTrue(SheetInfo(noRitual, c).ritualOnly.isEmpty())
+    }
+
     @Test fun `arcane recovery budget and limits`() {
         val spent = c.copy(slotsUsed = listOf(2, 1), featureUses = emptyMap())
         val si = SheetInfo(r, spent)

@@ -57,6 +57,8 @@ data class Feature(
     val limit: String? = null,
     /** School for school-specific actions (expertDivination). */
     val school: String? = null,
+    /** "spellbook": cast ritual spells from the spellbook without preparing them (Wizard Ritual Adept). */
+    val ritualCasting: String? = null,
 )
 
 @Serializable

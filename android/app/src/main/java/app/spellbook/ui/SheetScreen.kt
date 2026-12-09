@@ -243,8 +243,13 @@ private fun SpellsTab(s: SheetInfo, onSave: (Character) -> Unit) {
             Section(levelName(l), if (l > 0 && l <= s.slots.size) "${s.left(l - 1)} / ${s.slots[l - 1]} slots" else null)
             for (sp in s.known.filter { it.level == l }) SpellRow(sp, s.freeCasts[sp.name]?.label) { cast = sp }
         }
+        if (s.ritualOnly.isNotEmpty()) {
+            Section("Rituals", "from spellbook")
+            MutedText("Not prepared, but you can cast these as rituals (+10 minutes, no slot).")
+            for (sp in s.ritualOnly) SpellRow(sp, null) { cast = sp }
+        }
     }
-    cast?.let { sp -> CastDialog(s, sp, { cast = null }, onFree = { onSave(c.castFree(s, sp)); cast = null }) { lvl, ritual -> onSave(c.cast(s, sp, lvl, ritual)); cast = null } }
+    cast?.let { sp -> CastDialog(s, sp, ritualOnly = sp in s.ritualOnly, onDismiss = { cast = null }, onFree = { onSave(c.castFree(s, sp)); cast = null }) { lvl, ritual -> onSave(c.cast(s, sp, lvl, ritual)); cast = null } }
     prep?.let { draft -> PrepareDialog(s, draft, { prep = it }, { prep = null }) { onSave(c.copy(prepared = draft)); prep = null } }
     if (learnOpen) LearnDialog(s, { learnOpen = false }) { onSave(c.learn(it)); learnOpen = false }
 }
@@ -266,7 +271,7 @@ private fun SpellRow(sp: Spell, free: String?, onClick: () -> Unit) = Panel(onCl
 }
 
 @Composable
-private fun CastDialog(s: SheetInfo, sp: Spell, onDismiss: () -> Unit, onFree: () -> Unit, onCast: (Int, Boolean) -> Unit) {
+private fun CastDialog(s: SheetInfo, sp: Spell, ritualOnly: Boolean, onDismiss: () -> Unit, onFree: () -> Unit, onCast: (Int, Boolean) -> Unit) {
     val levels = s.castLevels(sp)
     var lvl by remember(sp) { mutableStateOf(s.defaultCastLevel(sp)) }
     AlertDialog(
@@ -283,7 +288,8 @@ private fun CastDialog(s: SheetInfo, sp: Spell, onDismiss: () -> Unit, onFree: (
                 MutedText(listOf(sp.time, sp.range, sp.duration).joinToString(" · ") + (if (sp.components.isNotBlank()) " · ${sp.components}" else ""))
                 Text(plainText(sp.text), style = MaterialTheme.typography.bodyMedium)
                 if (sp.higher.isNotBlank()) Text("Higher levels: ${plainText(sp.higher)}", style = MaterialTheme.typography.bodyMedium)
-                if (sp.level > 0) {
+                if (ritualOnly) MutedText("Not prepared: you can only cast it as a ritual.")
+                else if (sp.level > 0) {
                     if (levels.isEmpty()) Text("No slots left of level ${sp.level} or higher.", color = Danger, style = MaterialTheme.typography.bodySmall)
                     else SelectField("Slot level", lvl.takeIf { it in levels }, levels, { "Level $it (${s.left(it - 1)} left)" }, { lvl = it }, Modifier.fillMaxWidth())
                 }
@@ -292,13 +298,16 @@ private fun CastDialog(s: SheetInfo, sp: Spell, onDismiss: () -> Unit, onFree: (
         dismissButton = {
             Row {
                 TextButton(onDismiss) { Text("Cancel") }
-                if (sp.ritual) TextButton({ onCast(lvl, true) }) { Text("Cast as ritual") }
-                s.freeCasts[sp.name]?.let { fc ->
+                if (sp.ritual && !ritualOnly) TextButton({ onCast(lvl, true) }) { Text("Cast as ritual") }
+                if (!ritualOnly) s.freeCasts[sp.name]?.let { fc ->
                     TextButton(onFree, enabled = s.canCastFree(sp)) { Text(if (s.canCastFree(sp)) "Cast free (${fc.label})" else "Free cast used") }
                 }
             }
         },
-        confirmButton = { Button({ onCast(lvl, false) }, enabled = sp.level == 0 || lvl in levels) { Text("Cast") } },
+        confirmButton = {
+            if (ritualOnly) Button({ onCast(sp.level, true) }) { Text("Cast as ritual") }
+            else Button({ onCast(lvl, false) }, enabled = sp.level == 0 || lvl in levels) { Text("Cast") }
+        },
     )
 }
 

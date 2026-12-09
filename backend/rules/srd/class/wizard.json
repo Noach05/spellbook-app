@@ -56,7 +56,8 @@
    },
    {
     "name": "Ritual Adept",
-    "text": "Cast any spellbook spell with the Ritual tag as a ritual, no slot or preparation needed."
+    "text": "Cast any spellbook spell with the Ritual tag as a ritual, no slot or preparation needed.",
+    "ritualCasting": "spellbook"
    },
    {
     "name": "Arcane Recovery",

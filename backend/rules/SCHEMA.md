@@ -55,6 +55,7 @@ rules/
                                     // pick spellbook spells at level-up; always prepared; "free": "atWill" or "shortRest" (Android only)
   "limit": "short",                 // "short" or "long": Use button, reset by that rest (Android only)
   "action": "portent", "dice": 2,   // Portent dice; a later feature with a higher "dice" (Greater Portent) raises it (Android only)
+  "ritualCasting": "spellbook",     // cast unprepared ritual spells from the spellbook as rituals (Wizard Ritual Adept; Android only)
   "action": "expertDivination", "school": "Divination" }   // casting that school with a 2+ slot refunds a lower slot (Android only)
 ```
 ## subclass/<class>-<id>.json

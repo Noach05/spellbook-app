@@ -73,6 +73,11 @@ class SheetInfo(val rules: Rules, val char: Character) {
     fun used(f: SheetFeature): Boolean = char.featureUses[f.useKey] == true
     val spellbookSpells: List<Spell> = char.spellbook.mapNotNull(::spell)
 
+    /** Ritual spells in the spellbook that are not prepared: castable only as rituals. Empty unless a feature has `ritualCasting: "spellbook"`. */
+    val ritualOnly: List<Spell> =
+        if (ownFeatures.none { it.ritualCasting == "spellbook" }) emptyList()
+        else spellbookSpells.filter { it.ritual && it.level > 0 && known.none { k -> k.name == it.name } }
+
     /** Spells that can be copied into the spellbook (up to the highest slot level). */
     val learnable: List<Spell> = all.filter { it.level in 1..slots.size && it.name !in char.spellbook }
 

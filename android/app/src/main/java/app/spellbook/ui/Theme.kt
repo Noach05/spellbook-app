@@ -1,9 +1,12 @@
 package app.spellbook.ui
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.DeviceFontFamilyName
@@ -56,6 +59,9 @@ private val typography = Typography().let { t ->
     )
 }
 
+/** Always dark, whatever the phone setting. The root Surface sets white as the default text colour (without it Text falls back to black). */
 @Composable
 fun SpellbookTheme(content: @Composable () -> Unit) =
-    MaterialTheme(colorScheme = colors, typography = typography, content = content)
+    MaterialTheme(colorScheme = colors, typography = typography) {
+        Surface(Modifier.fillMaxSize(), color = Bg, contentColor = Color.White, content = content)
+    }
