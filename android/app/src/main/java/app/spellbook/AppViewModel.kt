@@ -1,0 +1,141 @@
+package app.spellbook
+
+import android.app.Application
+import android.content.Context
+import android.content.res.AssetManager
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import app.spellbook.core.Character
+import app.spellbook.core.CharacterStore
+import app.spellbook.core.FileCharacterStore
+import app.spellbook.core.RemoteBackend
+import app.spellbook.core.RuleSource
+import app.spellbook.core.Rules
+import app.spellbook.core.RulesLoader
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
+
+/** Rule packs bundled by the build (app/build.gradle.kts, copyRules) under assets/rules/<pack>/. */
+class AssetRuleSource(private val assets: AssetManager, private val root: String = "rules") : RuleSource {
+    override fun list(path: String): List<String> =
+        runCatching { assets.list(if (path.isEmpty()) root else "$root/$path")?.toList() }.getOrNull() ?: emptyList()
+
+    override fun read(path: String): String? =
+        runCatching { assets.open("$root/$path").bufferedReader().use { it.readText() } }.getOrNull()
+}
+
+enum class Screen { LIST, CREATE, LEVEL_UP, SHEET }
+
+/** Where characters (and rules) come from. LOCAL works offline; SERVER uses the Spring Boot backend like the PWA. */
+enum class StorageMode { LOCAL, SERVER }
+
+data class Settings(val mode: StorageMode, val serverUrl: String)
+
+/** App state: the same pieces as the PWA's top-level App component (rules, characters, current character, view, level goal). */
+class AppViewModel(app: Application) : AndroidViewModel(app) {
+    private val prefs = app.getSharedPreferences("settings", Context.MODE_PRIVATE)
+
+    var settings by mutableStateOf(
+        Settings(
+            mode = runCatching { StorageMode.valueOf(prefs.getString("mode", null) ?: "LOCAL") }.getOrDefault(StorageMode.LOCAL),
+            // 10.0.2.2 is the PC running the emulator. On a real phone use the PC's Wi-Fi address.
+            serverUrl = prefs.getString("serverUrl", null) ?: "http://10.0.2.2:8080",
+        ),
+    )
+        private set
+    var rules by mutableStateOf<Rules?>(null)
+        private set
+    var chars by mutableStateOf<List<Character>>(emptyList())
+        private set
+    var cur by mutableStateOf<Character?>(null)
+        private set
+    var screen by mutableStateOf(Screen.LIST)
+        private set
+    var loading by mutableStateOf(true)
+        private set
+    /** Message shown in a banner (load or save failures). */
+    var error by mutableStateOf<String?>(null)
+    private var goal = 0
+
+    private var store: CharacterStore = makeStore(settings)
+
+    init { load() }
+
+    private fun makeStore(s: Settings): CharacterStore = when (s.mode) {
+        StorageMode.LOCAL -> FileCharacterStore(File(getApplication<Application>().filesDir, "characters"))
+        StorageMode.SERVER -> RemoteBackend(s.serverUrl)
+    }
+
+    fun load() {
+        loading = true
+        error = null
+        viewModelScope.launch {
+            try {
+                val (r, cs) = withContext(Dispatchers.IO) {
+                    val s = store
+                    val r = if (s is RemoteBackend) Rules.parse(s.rulesJson())
+                    else RulesLoader(AssetRuleSource(getApplication<Application>().assets), BuildConfig.RULES_PACKS.split(",")).load()
+                    r to s.all()
+                }
+                rules = r
+                chars = cs
+            } catch (e: Exception) {
+                error = when (settings.mode) {
+                    StorageMode.SERVER -> "Could not reach the backend at ${settings.serverUrl}. Is it running? (${e.message})"
+                    StorageMode.LOCAL -> "Could not load rules or characters: ${e.message}"
+                }
+            } finally {
+                loading = false
+            }
+        }
+    }
+
+    fun updateSettings(s: Settings) {
+        prefs.edit().putString("mode", s.mode.name).putString("serverUrl", s.serverUrl).apply()
+        settings = s
+        store = makeStore(s)
+        cur = null
+        screen = Screen.LIST
+        rules = null
+        chars = emptyList()
+        load()
+    }
+
+    /** Shows the change at once and writes it in the background. */
+    fun save(c: Character) {
+        cur = c
+        chars = (chars.filter { it.id != c.id } + c)
+        val s = store
+        viewModelScope.launch {
+            try { withContext(Dispatchers.IO) { s.save(c) } } catch (e: Exception) { error = "Saving failed: ${e.message}" }
+        }
+    }
+
+    fun delete(id: String) {
+        chars = chars.filter { it.id != id }
+        if (cur?.id == id) cur = null
+        val s = store
+        viewModelScope.launch {
+            try { withContext(Dispatchers.IO) { s.delete(id) } } catch (e: Exception) { error = "Deleting failed: ${e.message}" }
+        }
+    }
+
+    fun open(c: Character) { cur = c; screen = Screen.SHEET }
+    fun goList() { screen = Screen.LIST }
+    fun newCharacter() { screen = Screen.CREATE }
+
+    /** From the creator: a level 0 character, then level-up runs 1..[level]. Nothing is saved until level 1 is done. */
+    fun startCreated(c: Character, level: Int) { cur = c; goal = level; screen = Screen.LEVEL_UP }
+
+    fun levelUp() { val c = cur ?: return; goal = c.level + 1; screen = Screen.LEVEL_UP }
+
+    fun finishLevel(c: Character) {
+        save(c)
+        screen = if (c.level < goal) Screen.LEVEL_UP else Screen.SHEET
+    }
+}

@@ -1,0 +1,326 @@
+package app.spellbook.ui
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import app.spellbook.core.ABILITIES
+import app.spellbook.core.ABILITY_NAME
+import app.spellbook.core.Character
+import app.spellbook.core.Rules
+import app.spellbook.core.SheetInfo
+import app.spellbook.core.Spell
+import app.spellbook.core.adjustHp
+import app.spellbook.core.adjustSlot
+import app.spellbook.core.canRecover
+import app.spellbook.core.cast
+import app.spellbook.core.fmtNum
+import app.spellbook.core.learn
+import app.spellbook.core.levelName
+import app.spellbook.core.longRest
+import app.spellbook.core.mod
+import app.spellbook.core.recover
+import app.spellbook.core.recoveryTotal
+import app.spellbook.core.signed
+
+@Composable
+fun SheetScreen(rules: Rules, char: Character, onSave: (Character) -> Unit, onLevelUp: () -> Unit) {
+    var tab by rememberSaveable { mutableStateOf(0) }
+    val s = SheetInfo(rules, char)
+    Column(Modifier.fillMaxSize()) {
+        TabRow(selectedTabIndex = tab, containerColor = Bg, contentColor = Red) {
+            listOf("Stats", "Abilities", "Spells", "Items").forEachIndexed { j, t ->
+                Tab(selected = tab == j, onClick = { tab = j }, text = { Text(t.uppercase(), style = MaterialTheme.typography.titleSmall) },
+                    unselectedContentColor = Muted)
+            }
+        }
+        Box(Modifier.weight(1f)) {
+            when (tab) {
+                0 -> StatsTab(rules, s, onSave, onLevelUp)
+                1 -> AbilitiesTab(s, onSave)
+                2 -> SpellsTab(s, onSave)
+                else -> InventoryTab(char, onSave)
+            }
+        }
+    }
+}
+
+@Composable
+private fun StatsTab(rules: Rules, s: SheetInfo, onSave: (Character) -> Unit, onLevelUp: () -> Unit) {
+    val c = s.char
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        // Hero: AC, HP, initiative
+        Surface(color = Bar, shape = RoundedCornerShape(bottomStart = 60.dp, bottomEnd = 60.dp), modifier = Modifier.fillMaxWidth()) {
+            Row(Modifier.padding(top = 16.dp, bottom = 36.dp), horizontalArrangement = Arrangement.SpaceAround) {
+                for ((label, value) in listOf("Armour class" to "${s.armourClass}", "Hit points" to "${c.hp.current}/${c.hp.max}", "Initiative" to signed(s.initiative))) {
+                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(label.uppercase(), style = MaterialTheme.typography.labelSmall, color = Muted)
+                        Text(value, style = MaterialTheme.typography.headlineSmall)
+                    }
+                }
+            }
+        }
+        Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
+            OutlinedButton({ onSave(c.adjustHp(-1)) }) { Text("−1 HP") }
+            OutlinedButton({ onSave(c.adjustHp(1)) }) { Text("+1 HP") }
+            OutlinedButton({ onSave(c.longRest()) }) { Text("Long rest") }
+        }
+        // Ability tiles, 3 per row
+        Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            for (row in ABILITIES.chunked(3)) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                for (k in row) Surface(
+                    Modifier.weight(1f), shape = RoundedCornerShape(8.dp), color = Paper, border = BorderStroke(2.dp, Divider),
+                ) {
+                    Column(Modifier.padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(ABILITY_NAME.getValue(k).uppercase(), style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                        Text(signed(mod(c.ability(k))), style = MaterialTheme.typography.headlineMedium)
+                        Surface(shape = RoundedCornerShape(12.dp), color = Bar) {
+                            Text("${c.ability(k)}", Modifier.padding(horizontal = 10.dp, vertical = 2.dp), style = MaterialTheme.typography.labelMedium)
+                        }
+                    }
+                }
+            }
+        }
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Section("Saving throws", "Proficiency +${s.pb}")
+            for (k in ABILITIES) StatRow("${if (s.saveProficient(k)) "●" else "○"} ${ABILITY_NAME[k]}", null, signed(s.saveBonus(k)))
+            Section("Skills")
+            MutedText("○ none · ● proficient · ◉ expertise")
+            for (sk in rules.skills) {
+                val mark = when (s.skillRank(sk.name)) { 2 -> "◉"; 1 -> "●"; else -> "○" }
+                StatRow("$mark ${sk.name}", sk.ability.uppercase(), signed(s.skillBonus(sk)))
+            }
+            Gap()
+            if (s.canLevelUp) Button(onLevelUp, Modifier.fillMaxWidth()) { Text("Level up") }
+            else MutedText("Prototype max level is ${s.cls.maxLevel}.")
+        }
+    }
+}
+
+@Composable
+private fun StatRow(label: String, tag: String?, value: String) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, style = MaterialTheme.typography.bodyMedium)
+        if (tag != null) Text("  $tag", style = MaterialTheme.typography.labelSmall, color = Muted)
+        Box(Modifier.weight(1f))
+        Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+    }
+}
+
+@Composable
+private fun AbilitiesTab(s: SheetInfo, onSave: (Character) -> Unit) {
+    var arc by remember { mutableStateOf<List<Int>?>(null) }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        for (a in s.features) Panel {
+            Row(verticalAlignment = Alignment.Bottom) {
+                Text(a.name, fontWeight = FontWeight.SemiBold)
+                Text("  ${a.src}${a.uses?.let { " · $it" } ?: ""}", style = MaterialTheme.typography.labelSmall, color = Muted)
+            }
+            a.text?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Muted) }
+            if (a.action == "arcaneRecovery") {
+                Gap(4)
+                SmallButton(
+                    if (s.arcaneRecoveryUsed) "Used (resets on long rest)" else "Use (after a short rest)",
+                    { arc = s.slots.map { 0 } },
+                    enabled = !s.arcaneRecoveryUsed && s.anySpent,
+                )
+            }
+        }
+    }
+    arc?.let { a -> ArcaneRecoveryDialog(s, a, { arc = it }, { arc = null }) { onSave(s.char.recover(s, a)); arc = null } }
+}
+
+@Composable
+private fun ArcaneRecoveryDialog(s: SheetInfo, arc: List<Int>, onChange: (List<Int>) -> Unit, onDismiss: () -> Unit, onRecover: () -> Unit) {
+    val total = recoveryTotal(arc)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Arcane Recovery") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                MutedText("Recover spent slots with combined level up to ${s.recoveryBudget} (none above 5th). Chosen: $total/${s.recoveryBudget}.")
+                for (j in s.slots.indices) Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Level ${j + 1}", Modifier.weight(1f))
+                    Text("(${s.spent[j]} spent)  ", style = MaterialTheme.typography.labelSmall, color = Muted)
+                    SmallButton("−", { onChange(arc.mapIndexed { x, n -> if (x == j) n - 1 else n }) }, enabled = arc[j] > 0)
+                    Text("${arc[j]}", Modifier.width(28.dp), textAlign = TextAlign.Center)
+                    SmallButton("+", { onChange(arc.mapIndexed { x, n -> if (x == j) n + 1 else n }) },
+                        enabled = canRecover(arc, j, s.spent, s.recoveryBudget))
+                }
+            }
+        },
+        dismissButton = { TextButton(onDismiss) { Text("Cancel") } },
+        confirmButton = { Button(onRecover, enabled = total > 0) { Text("Recover") } },
+    )
+}
+
+@Composable
+private fun SpellsTab(s: SheetInfo, onSave: (Character) -> Unit) {
+    val c = s.char
+    var cast by remember { mutableStateOf<Spell?>(null) }
+    var prep by remember { mutableStateOf<List<String>?>(null) }
+    var learnOpen by remember { mutableStateOf(false) }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Panel {
+            Text("SPELL SLOTS", style = MaterialTheme.typography.titleSmall)
+            Gap(4)
+            for ((j, n) in s.slots.withIndex()) Row(Modifier.padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("Level ${j + 1}", Modifier.width(58.dp), style = MaterialTheme.typography.bodyMedium)
+                Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(4.dp)) { repeat(n) { x -> Dot(x < s.left(j)) } }
+                Text("${s.left(j)} / $n  ", style = MaterialTheme.typography.bodyMedium)
+                SmallButton("Use", { onSave(c.adjustSlot(s, j, 1)) }, enabled = s.left(j) > 0)
+                Box(Modifier.width(4.dp))
+                SmallButton("Undo", { onSave(c.adjustSlot(s, j, -1)) }, enabled = s.left(j) < n, color = Color.White)
+            }
+            Gap(4)
+            MutedText("Filled dot = slot available. Casting uses a slot automatically. Long rest restores all.")
+            MutedText("Save DC ${s.saveDc} · Attack ${signed(s.spellAttack)}")
+        }
+        val full = c.prepared.size == s.preparedLimit
+        val prepLabel = "Prepared spells ${c.prepared.size}/${s.preparedLimit}"
+        if (full) OutlinedButton({ prep = c.prepared }, Modifier.fillMaxWidth()) { Text(prepLabel) }
+        else Button({ prep = c.prepared }, Modifier.fillMaxWidth()) { Text(prepLabel) }
+        if (s.cls.spellbook) OutlinedButton({ learnOpen = true }, Modifier.fillMaxWidth()) { Text("Learn spell from scroll or book") }
+        for (l in s.known.map { it.level }.distinct().sorted()) {
+            Section(levelName(l), if (l > 0 && l <= s.slots.size) "${s.left(l - 1)} / ${s.slots[l - 1]} slots" else null)
+            for (sp in s.known.filter { it.level == l }) SpellRow(sp) { cast = sp }
+        }
+    }
+    cast?.let { sp -> CastDialog(s, sp, { cast = null }) { lvl, ritual -> onSave(c.cast(s, sp, lvl, ritual)); cast = null } }
+    prep?.let { draft -> PrepareDialog(s, draft, { prep = it }, { prep = null }) { onSave(c.copy(prepared = draft)); prep = null } }
+    if (learnOpen) LearnDialog(s, { learnOpen = false }) { onSave(c.learn(it)); learnOpen = false }
+}
+
+@Composable
+private fun SpellRow(sp: Spell, onClick: () -> Unit) = Panel(onClick = onClick) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(sp.name, Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
+        Text("${sp.time} · ${sp.range}", style = MaterialTheme.typography.labelSmall, color = Muted)
+    }
+    Gap(4)
+    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Tag(sp.school)
+        if (sp.concentration) Tag("Conc.")
+        if (sp.ritual) Tag("Ritual")
+        if (sp.expanded) Tag("Expanded", Warn, outlined = true)
+    }
+}
+
+@Composable
+private fun CastDialog(s: SheetInfo, sp: Spell, onDismiss: () -> Unit, onCast: (Int, Boolean) -> Unit) {
+    val levels = s.castLevels(sp)
+    var lvl by remember(sp) { mutableStateOf(s.defaultCastLevel(sp)) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Column {
+                Text(sp.name)
+                Text("${if (sp.level > 0) "Level ${sp.level}" else "Cantrip"} ${sp.school}${if (sp.ritual) " (ritual)" else ""}",
+                    style = MaterialTheme.typography.bodyMedium, color = Muted)
+            }
+        },
+        text = {
+            Column(Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                MutedText(listOf(sp.time, sp.range, sp.duration).joinToString(" · ") + (if (sp.components.isNotBlank()) " · ${sp.components}" else ""))
+                Text(plainText(sp.text), style = MaterialTheme.typography.bodyMedium)
+                if (sp.higher.isNotBlank()) Text("Higher levels: ${plainText(sp.higher)}", style = MaterialTheme.typography.bodyMedium)
+                if (sp.level > 0) {
+                    if (levels.isEmpty()) Text("No slots left of level ${sp.level} or higher.", color = Danger, style = MaterialTheme.typography.bodySmall)
+                    else SelectField("Slot level", lvl.takeIf { it in levels }, levels, { "Level $it (${s.left(it - 1)} left)" }, { lvl = it }, Modifier.fillMaxWidth())
+                }
+            }
+        },
+        dismissButton = {
+            Row {
+                TextButton(onDismiss) { Text("Cancel") }
+                if (sp.ritual) TextButton({ onCast(lvl, true) }) { Text("Cast as ritual") }
+            }
+        },
+        confirmButton = { Button({ onCast(lvl, false) }, enabled = sp.level == 0 || lvl in levels) { Text("Cast") } },
+    )
+}
+
+/** Spell text from the markdown import: drop the ** bold markers, keep line breaks. */
+private fun plainText(t: String) = t.replace("**", "").replace("  \n", "\n")
+
+@Composable
+private fun PrepareDialog(s: SheetInfo, draft: List<String>, onChange: (List<String>) -> Unit, onDismiss: () -> Unit, onSave: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Prepare spells (${draft.size}/${s.preparedLimit})") },
+        text = {
+            Column(Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState())) {
+                for (sp in s.spellbookSpells) {
+                    val on = sp.name in draft
+                    val enabled = on || draft.size < s.preparedLimit
+                    Row(Modifier.fillMaxWidth().clickable(enabled = enabled) { onChange(if (on) draft - sp.name else draft + sp.name) },
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(on, null, enabled = enabled)
+                        Text("${sp.name} (L${sp.level})", color = if (enabled) Color.White else Muted)
+                    }
+                }
+            }
+        },
+        dismissButton = { TextButton(onDismiss) { Text("Cancel") } },
+        confirmButton = { Button(onSave) { Text("Save") } },
+    )
+}
+
+@Composable
+private fun LearnDialog(s: SheetInfo, onDismiss: () -> Unit, onLearn: (String) -> Unit) {
+    var pick by remember { mutableStateOf<String?>(null) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Column {
+                Text("Copy a spell into your spellbook")
+                Text("Per spell level: 2 hours and 50 gp. Halved for schools covered by your subclass savant feature.",
+                    style = MaterialTheme.typography.bodySmall, color = Muted)
+            }
+        },
+        text = {
+            Column(Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (s.learnable.isEmpty()) Text("No more spells at your slot levels in the current data.", style = MaterialTheme.typography.bodyMedium)
+                SpellPicker(s.learnable, listOfNotNull(pick), { pick = it }) { sp ->
+                    val cost = s.copyCost(sp)
+                    "${fmtNum(cost.hours)} h · ${fmtNum(cost.gp)} gp"
+                }
+            }
+        },
+        dismissButton = { TextButton(onDismiss) { Text("Cancel") } },
+        confirmButton = { Button({ pick?.let(onLearn) }, enabled = pick != null) { Text("Add to spellbook") } },
+    )
+}
+

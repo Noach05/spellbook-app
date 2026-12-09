@@ -1,0 +1,8 @@
+<resources>
+    <!-- Window theme only (status bar, background while starting). The app's look is in ui/Theme.kt. -->
+    <style name="Theme.Spellbook" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/background</item>
+        <item name="android:statusBarColor">@color/bar</item>
+        <item name="android:navigationBarColor">@color/background</item>
+    </style>
+</resources>

@@ -1,0 +1,64 @@
+plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.kotlin.compose)
+}
+
+// Rule packs bundled as assets/rules/<pack>/..., set by rulesPacks in gradle.properties (like rules.packs in the backend).
+// The app merges them on the phone with the same loader as the backend, so it works without a server.
+val rulesPacks = (findProperty("rulesPacks") as String? ?: "srd").split(",").map { it.trim() }.filter { it.isNotEmpty() }
+
+android {
+    namespace = "app.spellbook"
+    compileSdk = 35
+
+    defaultConfig {
+        applicationId = "app.spellbook"
+        minSdk = 26
+        targetSdk = 35
+        versionCode = 1
+        versionName = "0.9"
+        buildConfigField("String", "RULES_PACKS", "\"${rulesPacks.joinToString(",")}\"")
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = false
+        }
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    kotlinOptions {
+        jvmTarget = "17"
+    }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
+    sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("generated/rulesAssets"))
+}
+
+val copyRules by tasks.registering(Sync::class) {
+    from(rootProject.file("../backend/rules")) {
+        rulesPacks.forEach { include("$it/**") }
+        exclude("**/_*", "**/*.md")
+    }
+    into(layout.buildDirectory.dir("generated/rulesAssets/rules"))
+    inputs.property("packs", rulesPacks)
+}
+tasks.named("preBuild") { dependsOn(copyRules) }
+
+dependencies {
+    implementation(project(":core"))
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(platform(libs.compose.bom))
+    implementation(libs.compose.ui)
+    implementation(libs.compose.ui.tooling.preview)
+    implementation(libs.compose.material3)
+    debugImplementation(libs.compose.ui.tooling)
+}
