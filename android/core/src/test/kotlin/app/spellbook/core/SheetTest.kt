@@ -126,10 +126,50 @@ class SheetTest {
         val div = c.copy(level = 10, subclass = "divination")
         val s10 = SheetInfo(r, div)
         val eye = s10.features.first { it.name == "The Third Eye" }
-        val used = div.toggleUse(eye, true)
+        val used = div.copy(featureUses = mapOf("arcaneRecovery" to true)).spendUse(eye)
         assertTrue(SheetInfo(r, used).used(eye))
         assertFalse(SheetInfo(r, used.shortRest(SheetInfo(r, used))).used(eye))
         assertTrue(used.shortRest(SheetInfo(r, used)).featureUses["arcaneRecovery"] == true) // long rest only
+    }
+
+    @Test fun `lucky has proficiency bonus luck points, reset on a long rest only`() {
+        if (!Fixtures.hasExpanded) return
+        val lucky = c // the golden character took Lucky
+        val f = SheetInfo(r, lucky).features.first { it.name == "Lucky" }
+        assertEquals(2, f.max) // PB at level 4
+        var x = lucky.spendUse(f).spendUse(f).spendUse(f) // can't go below 0
+        assertEquals(0, SheetInfo(r, x).usesLeft(f))
+        assertEquals(1, SheetInfo(r, x.spendUse(f, -1)).usesLeft(f))
+        x = x.shortRest(SheetInfo(r, x))
+        assertEquals(0, SheetInfo(r, x).usesLeft(f))
+        assertEquals(2, SheetInfo(r, x.longRest()).usesLeft(f))
+        // At level 17 PB is 6
+        assertEquals(6, SheetInfo(r, lucky.copy(level = 17)).features.first { it.name == "Lucky" }.max)
+    }
+
+    @Test fun `stonecunning and boon of fate counters`() {
+        val dwarf = c.copy(race = "Dwarf", level = 9, feats = c.feats + "Boon of Fate")
+        val s = SheetInfo(r, dwarf)
+        assertEquals(4, s.features.first { it.name == "Stonecunning" }.max)
+        val fate = s.features.first { it.name == "Boon of Fate" }
+        assertEquals(1 to "short", fate.max to fate.limit)
+        val used = dwarf.spendUse(fate)
+        assertEquals(1, SheetInfo(r, used.shortRest(SheetInfo(r, used))).usesLeft(fate))
+    }
+
+    @Test fun `humans regain heroic inspiration on a long rest`() {
+        val human = SheetInfo(r, c.copy(race = "Human"))
+        assertTrue(human.inspirationOnLongRest)
+        assertTrue(human.char.longRest(human).heroicInspiration)
+        val elf = SheetInfo(r, c.copy(race = "Elf"))
+        assertFalse(elf.char.longRest(elf).heroicInspiration)
+        assertTrue(elf.char.setInspiration(true).longRest(elf).heroicInspiration) // a DM award stays until used
+    }
+
+    @Test fun `old single-use keys move to featureCounts`() {
+        val old = normalizeChar(c.copy(featureUses = mapOf("use:Overchannel" to true, "arcaneRecovery" to true)))
+        assertEquals(mapOf("Overchannel" to 1), old.featureCounts)
+        assertEquals(mapOf("arcaneRecovery" to true), old.featureUses)
     }
 
     @Test fun `hp and long rest`() {

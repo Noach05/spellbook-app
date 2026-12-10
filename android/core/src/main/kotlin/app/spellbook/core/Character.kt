@@ -59,12 +59,26 @@ data class Character(
     val featureSpells: Map<String, List<String>> = emptyMap(),
     /** Unused Portent rolls (Diviner). Cleared on a long rest. */
     val portent: List<Int> = emptyList(),
+    /** Spent uses of limited features and feats, by name (Lucky, Stonecunning, Overchannel). Reset by the matching rest. */
+    val featureCounts: Map<String, Int> = emptyMap(),
+    /** Saving throw proficiencies on top of the class ones (Resilient). */
+    val saveProficiencies: List<String> = emptyList(),
+    /** Heroic Inspiration: reroll one die, then it is gone. Humans regain it on a long rest (Resourceful). */
+    val heroicInspiration: Boolean = false,
 ) {
     fun ability(k: String): Int = abilities[k] ?: 10
 }
 
 /** Fill in fields that older saved characters do not have (missing fields already get defaults when decoding). */
-fun normalizeChar(c: Character): Character = c.copy(schemaVersion = SCHEMA_VERSION)
+/** Fill in fields from older saves. v0.9 test builds stored single feature uses as `featureUses["use:Name"]`: moved to [Character.featureCounts]. */
+fun normalizeChar(c: Character): Character {
+    val old = c.featureUses.filterKeys { it.startsWith("use:") }
+    return c.copy(
+        schemaVersion = SCHEMA_VERSION,
+        featureUses = c.featureUses - old.keys,
+        featureCounts = c.featureCounts + old.filterValues { it }.keys.associate { it.removePrefix("use:") to 1 },
+    )
+}
 
 object CharacterJson {
     val json = Json {

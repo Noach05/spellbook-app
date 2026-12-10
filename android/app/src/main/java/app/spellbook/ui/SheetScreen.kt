@@ -50,7 +50,8 @@ import app.spellbook.core.cast
 import app.spellbook.core.castFree
 import app.spellbook.core.rollPortent
 import app.spellbook.core.shortRest
-import app.spellbook.core.toggleUse
+import app.spellbook.core.spendUse
+import app.spellbook.core.setInspiration
 import app.spellbook.core.usePortent
 import app.spellbook.core.fmtNum
 import app.spellbook.core.learn
@@ -102,7 +103,12 @@ private fun StatsTab(rules: Rules, s: SheetInfo, onSave: (Character) -> Unit, on
             OutlinedButton({ onSave(c.adjustHp(-1)) }, contentPadding = PaddingValues(horizontal = 12.dp)) { Text("−1 HP") }
             OutlinedButton({ onSave(c.adjustHp(1)) }, contentPadding = PaddingValues(horizontal = 12.dp)) { Text("+1 HP") }
             OutlinedButton({ onSave(c.shortRest(s)) }, contentPadding = PaddingValues(horizontal = 12.dp)) { Text("Short rest") }
-            OutlinedButton({ onSave(c.longRest()) }, contentPadding = PaddingValues(horizontal = 12.dp)) { Text("Long rest") }
+            OutlinedButton({ onSave(c.longRest(s)) }, contentPadding = PaddingValues(horizontal = 12.dp)) { Text("Long rest") }
+        }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("Heroic Inspiration", Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
+            if (c.heroicInspiration) SmallButton("Have it · tap to use", { onSave(c.setInspiration(false)) })
+            else SmallButton(if (s.inspirationOnLongRest) "None (back on long rest) · gain" else "None · gain", { onSave(c.setInspiration(true)) }, color = Muted)
         }
         // Ability tiles, 3 per row
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -166,12 +172,17 @@ private fun AbilitiesTab(s: SheetInfo, onSave: (Character) -> Unit) {
             }
             if (a.limit != null) {
                 Gap(4)
-                val used = s.used(a)
-                SmallButton(
-                    if (used) "Used (tap to undo; resets on ${a.limit} rest)" else "Use",
-                    { onSave(s.char.toggleUse(a, !used)) },
-                    color = if (used) Muted else Red,
-                )
+                val left = s.usesLeft(a)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (a.max > 1) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { repeat(a.max) { x -> Dot(x < left) } }
+                        Text("  $left / ${a.max}  ", style = MaterialTheme.typography.bodyMedium)
+                    }
+                    SmallButton(if (left > 0) "Use" else "Used up", { onSave(s.char.spendUse(a)) }, enabled = left > 0)
+                    Box(Modifier.width(4.dp))
+                    SmallButton("Undo", { onSave(s.char.spendUse(a, -1)) }, enabled = left < a.max, color = Color.White)
+                }
+                MutedText("Resets on a ${a.limit} rest${if (a.limit == "short") " or long rest" else ""}.")
             }
             if (a.action == "portent") {
                 Gap(4)

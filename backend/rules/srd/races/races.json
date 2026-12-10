@@ -6,7 +6,8 @@
   "traits": [
    {
     "name": "Resourceful",
-    "text": "Gain Heroic Inspiration after every long rest."
+    "action": "heroicInspiration",
+    "text": "Gain Heroic Inspiration after every long rest (set automatically on the Stats tab)."
    },
    {
     "name": "Skillful",
@@ -53,7 +54,6 @@
    },
    {
     "name": "Trance",
-    "uses": "long rest",
     "text": "Meditate 4 hours instead of sleeping; no magic can put you to sleep."
    }
   ]
@@ -79,6 +79,8 @@
    {
     "name": "Stonecunning",
     "uses": "PB / long rest",
+    "limit": "long",
+    "count": "pb",
     "text": "Bonus action: Tremorsense 60 ft for 10 min on stone."
    }
   ]

@@ -14,6 +14,12 @@ class LevelUpTest {
         return newCharacter("t-1", "Test", race, "wizard", b, ab) // INT 17, CON 14
     }
 
+    /** Two +1s, INT first, never above 20. */
+    private fun asiPoints(c: Character): List<String> {
+        val a = c.abilities.toMutableMap()
+        return List(2) { listOf("int", "con", "dex", "wis", "cha", "str").first { (a[it] ?: 10) < 20 }.also { k -> a[k] = (a[k] ?: 10) + 1 } }
+    }
+
     /** Makes every choice the level needs (first options), checking each step can't be skipped. */
     private fun levelUp(c: Character, roll: Int = 4, subclass: String = "evocation", raceFeat: String = "Skilled"): Character {
         var d = LevelUpDraft()
@@ -24,17 +30,17 @@ class LevelUpTest {
             val step = inf.steps[i]
             if (step == Step.SUMMARY) return inf.apply()
             val optional = step == Step.SPELLS && inf.needCantrips + inf.needSpells == 0 ||
-                step == Step.SPELL_CHOICE && inf.spellChoiceFeatures.all { f -> f.spellChoice!!.picks.all { inf.spellChoiceNeed(f.spellChoice!!, it) == 0 } }
+                step == Step.SPELL_CHOICE && inf.spellChoiceFeatures.all { f -> f.spellChoice.picks.all { inf.spellChoiceNeed(f.spellChoice, it) == 0 } }
             if ((step != Step.HP || inf.lvl > 1) && !optional) assertFalse(inf.canAdvance(step), "$step should need a choice")
             d = when (step) {
                 Step.HP -> d.copy(roll = roll)
                 Step.RACE_FEAT -> d.copy(raceFeats = listOf(raceFeat))
                 Step.SKILLS -> {
-                    var x = d.copy(classSkills = info().classSkillOptions.take(inf.classSkillCount))
-                    d = x; x = x.copy(raceSkills = info().raceSkillOptions.take(inf.raceSkillCount))
-                    d = x; x.copy(featSkills = info().featSkillOptions.take(info().featSkillCount))
+                    var x = d.copy(classSkills = info().classSkillOptions.take(inf.classSkillsNeeded))
+                    d = x; x = x.copy(raceSkills = info().raceSkillOptions.take(inf.raceSkillsNeeded))
+                    d = x; x.copy(featSkills = info().featSkillOptions.take(info().featSkillsNeeded))
                 }
-                Step.FEAT -> d.copy(feat = "Ability Score Improvement", asi = "int")
+                Step.FEAT -> d.copy(feat = "Ability Score Improvement", asi = asiPoints(c))
                 Step.EXPERTISE -> d.copy(expertise = inf.expertiseOptions.take(inf.choice!!.count))
                 Step.SUBCLASS -> d.copy(subclass = subclass)
                 Step.GRANT -> d.copy(grant = inf.grantOptions.take(inf.grantCount).map { it.name })
@@ -42,7 +48,7 @@ class LevelUpTest {
                     cantrips = inf.cantripOptions.take(inf.needCantrips).map { it.name },
                     spells = inf.spellOptions.take(inf.needSpells).map { it.name },
                 )
-                Step.SPELL_CHOICE -> d.copy(featureSpells = inf.spellChoiceFeatures.map { it.spellChoice!! }.associate { sc ->
+                Step.SPELL_CHOICE -> d.copy(featureSpells = inf.spellChoiceFeatures.map { it.spellChoice }.associate { sc ->
                     sc.key to sc.picks.flatMap { p -> inf.spellChoiceOptions(sc, p).take(p.count).map { it.name } }
                 })
                 Step.SUMMARY -> d
@@ -55,7 +61,7 @@ class LevelUpTest {
     @Test fun `level 1 human sage`() {
         val c0 = newChar()
         val inf = LevelUpInfo(r, c0, LevelUpDraft())
-        assertEquals(listOf(Step.HP, Step.RACE_FEAT, Step.SKILLS, Step.SPELLS, Step.SUMMARY), inf.steps)
+        assertEquals(listOf(Step.HP, Step.RACE_FEAT, Step.SKILLS, Step.SPELLS, Step.SPELL_CHOICE, Step.SUMMARY), inf.steps)
         assertEquals(6 + 2, inf.hpGain) // max hit die + CON
         val c1 = levelUp(c0)
         assertEquals(1, c1.level)
@@ -66,9 +72,16 @@ class LevelUpTest {
         assertEquals(c1.skills.size, c1.skills.toSet().size)
         assertEquals(3, c1.cantrips.size)
         assertEquals(6, c1.spellbook.size)
+        // Magic Initiate (Wizard) from Sage: 2 more cantrips and a level 1 spell, always prepared, free once per long rest
+        val mi = c1.featureSpells.getValue("magicInitiateWizard")
+        assertEquals(3, mi.size)
+        assertTrue(mi.none { it in c1.cantrips })
+        val s1 = SheetInfo(r, c1)
+        assertEquals(5, s1.known.count { it.level == 0 })
+        assertEquals(setOf(mi.last()), s1.freeCasts.keys)
     }
 
-    @Test fun `skilled feat adds skill picks only at level 1`() {
+    @Test fun `skilled feat adds skill picks when taken`() {
         val c0 = newChar()
         assertEquals(3, LevelUpInfo(r, c0, LevelUpDraft(raceFeats = listOf("Skilled"))).featSkillCount)
         assertEquals(0, LevelUpInfo(r, c0, LevelUpDraft(raceFeats = listOf("Savage Attacker"))).featSkillCount)
@@ -113,13 +126,13 @@ class LevelUpTest {
     @Test fun `dwarven toughness adds 1 hp per level`() {
         val c0 = newChar(race = "Dwarf")
         assertEquals(6 + 2 + 1, LevelUpInfo(r, c0, LevelUpDraft()).hpGain)
-        assertEquals(listOf(Step.HP, Step.SKILLS, Step.SPELLS, Step.SUMMARY), LevelUpInfo(r, c0, LevelUpDraft()).steps)
+        assertEquals(listOf(Step.HP, Step.SKILLS, Step.SPELLS, Step.SPELL_CHOICE, Step.SUMMARY), LevelUpInfo(r, c0, LevelUpDraft()).steps)
     }
 
     @Test fun `con increase applies to every level`() {
         val c3 = levelUp(levelUp(levelUp(newChar()))) // CON 14
         val before = c3.hp.max
-        val d = LevelUpDraft(roll = 4, feat = "Ability Score Improvement", asi = "con") // CON 16: +1 mod
+        val d = LevelUpDraft(roll = 4, feat = "Ability Score Improvement", asi = listOf("con", "con")) // CON 16: +1 mod
         val c4 = LevelUpInfo(r, c3, d).apply()
         assertEquals(before + (4 + 2) + 4, c4.hp.max) // roll + old mod, plus 1 for each of 4 levels
     }
@@ -135,8 +148,9 @@ class LevelUpTest {
         assertEquals(20, c.level)
         assertEquals(5, c.cantrips.size)
         assertEquals(listOf(4, 3, 3, 3, 3, 2, 2, 1, 1), r.classes.getValue("wizard").slots[20])
-        // HP: 6 + 2 at level 1, then roll 4 + CON 2 for 19 levels
-        assertEquals(8 + 19 * 6, c.hp.max)
+        // HP: 6 + 2 at level 1, then roll 4 + CON 2 for 19 levels; spare ASI points raise CON 14 to 20 (+3 per level, retroactive)
+        assertEquals(20, c.ability("con"))
+        assertEquals(8 + 19 * 6 + 3 * 20, c.hp.max)
         // Feats at 4, 8, 12, 16, 19 (origin feats from background and Versatile come first)
         assertEquals(2 + 5, c.feats.size)
         assertEquals(20, c.ability("int"))
@@ -178,6 +192,62 @@ class LevelUpTest {
         val opts = LevelUpInfo(r, c4.copy(level = 7), LevelUpDraft()).featOptions.map { it.name }
         assertTrue("Ability Score Improvement" in opts)
         assertFalse("Alert" in opts)
+    }
+
+    @Test fun `origin feats are offered at feat levels, and skilled then asks for skills`() {
+        val c3 = levelTo(3, "evocation")
+        val opts = LevelUpInfo(r, c3, LevelUpDraft()).featOptions.map { it.name }
+        assertTrue("Alert" in opts && "Ability Score Improvement" in opts)
+        assertTrue("Skilled" in opts) // repeatable, although taken at level 1
+        val d = LevelUpDraft(roll = 4, feat = "Skilled")
+        val inf = LevelUpInfo(r, c3, d)
+        assertEquals(listOf(Step.HP, Step.FEAT, Step.SKILLS, Step.SPELLS, Step.SUMMARY), inf.steps)
+        assertEquals(3, inf.featSkillsNeeded)
+        assertEquals(0, inf.classSkillsNeeded)
+        val c4 = LevelUpInfo(r, c3, d.copy(featSkills = inf.featSkillOptions.take(3))).apply()
+        assertEquals(c3.skills.size + 3, c4.skills.size)
+    }
+
+    @Test fun `ability score improvement can split into two +1s, max 20`() {
+        val c3 = levelTo(3, "evocation") // INT 17, CON 14
+        val split = LevelUpInfo(r, c3, LevelUpDraft(roll = 4, feat = "Ability Score Improvement", asi = listOf("int", "dex"))).apply()
+        assertEquals(18, split.ability("int"))
+        assertEquals(c3.ability("dex") + 1, split.ability("dex"))
+        val at19 = c3.copy(abilities = c3.abilities + ("int" to 19))
+        val inf = LevelUpInfo(r, at19, LevelUpDraft(roll = 4, feat = "Ability Score Improvement", asi = listOf("int", "int")))
+        assertFalse(inf.canAdvance(Step.FEAT))
+        assertTrue(inf.copy(asi = listOf("int", "con")).canAdvance(Step.FEAT))
+    }
+
+    private fun LevelUpInfo.copy(asi: List<String>) = LevelUpInfo(rules, char, d.copy(asi = asi))
+
+    @Test fun `alert adds proficiency to initiative`() {
+        val c = levelTo(1, "evocation")
+        val base = SheetInfo(r, c).initiative
+        assertEquals(base + 2, SheetInfo(r, c.copy(feats = c.feats + "Alert")).initiative)
+    }
+
+    @Test fun `resilient raises an ability and adds its save`() {
+        r = Fixtures.all
+        if (!Fixtures.hasExpanded) return
+        val c3 = levelTo(3, "evocation")
+        val d = LevelUpDraft(roll = 4, feat = "Resilient")
+        assertFalse(LevelUpInfo(r, c3, d).canAdvance(Step.FEAT))
+        val c4 = LevelUpInfo(r, c3, d.copy(featAbility = "con")).apply()
+        assertEquals(c3.ability("con") + 1, c4.ability("con"))
+        assertEquals(listOf("con"), c4.saveProficiencies)
+        val s = SheetInfo(r, c4)
+        assertTrue(s.saveProficient("con"))
+        assertEquals(mod(c4.ability("con")) + s.pb, s.saveBonus("con"))
+    }
+
+    @Test fun `epic boons raise an ability up to 30`() {
+        val c18 = levelTo(18, "evocation")
+        assertEquals(20, c18.ability("int"))
+        val inf = LevelUpInfo(r, c18, LevelUpDraft(roll = 4, feat = "Boon of Spell Recall"))
+        assertEquals(listOf("int", "wis", "cha"), inf.featAbilityOptions)
+        val c19 = LevelUpInfo(r, c18, inf.d.copy(featAbility = "int")).apply()
+        assertEquals(21, c19.ability("int"))
     }
 
     @Test fun `toggle respects the limit`() {

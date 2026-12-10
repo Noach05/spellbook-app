@@ -1,15 +1,28 @@
 package app.spellbook.core
 
-/** A feature, trait or feat as shown on the Abilities tab. [src] is where it comes from (race, class, subclass, "Feat"). */
-data class SheetFeature(val name: String, val text: String?, val uses: String?, val action: String?, val src: String, val limit: String? = null) {
-    /** Key in `featureUses` for a limited feature's Use button. */
-    val useKey: String get() = "use:$name"
+/**
+ * A feature, trait or feat as shown on the Abilities tab. [src] is where it comes from (race, class, subclass, "Feat").
+ * [limit] "short"/"long" with [max] uses: tracked in `featureCounts[name]`, reset by that rest.
+ */
+data class SheetFeature(
+    val name: String,
+    val text: String?,
+    val uses: String?,
+    val action: String?,
+    val src: String,
+    val limit: String? = null,
+    val max: Int = 0,
+)
+
+/** How a spell picked by a spellChoice can be cast without a slot. */
+data class FreeCast(val featureName: String, val mode: String) {
+    val label: String get() = when (mode) { "atWill" -> "Mastery"; "shortRest" -> "Signature"; else -> featureName }
+    /** Key in `featureUses` once used. Short-rest casts use "free:", long-rest casts "freeLong:". */
+    fun key(spell: String) = (if (mode == "longRest") "freeLong:" else "free:") + spell
 }
 
-/** How a spell picked by a spellChoice feature can be cast without a slot. */
-data class FreeCast(val featureName: String, val mode: String) {
-    val label: String get() = if (mode == "atWill") "Mastery" else "Signature"
-}
+/** A spell choice and the feature or feat it comes from. */
+data class SpellChoiceSource(val name: String, val text: String?, val spellChoice: SpellChoice)
 
 data class CopyCost(val hours: Double, val gp: Double)
 
@@ -25,15 +38,19 @@ class SheetInfo(val rules: Rules, val char: Character) {
     fun left(j: Int): Int = slots[j] - spent[j]
     val preparedLimit: Int = cls.prepared?.get(char.level) ?: 0
 
+    /** Feats the character has, as rules records (unknown names are skipped). */
+    val feats: List<Feat> = char.feats.mapNotNull(rules::feat)
+
     val pb = proficiency(char.level)
     val spellMod = mod(char.ability(cls.spellAbility))
     val armourClass = 10 + mod(char.ability("dex"))
-    val initiative = mod(char.ability("dex"))
+    /** DEX modifier, plus the proficiency bonus with Alert. */
+    val initiative = mod(char.ability("dex")) + if (feats.any { it.initiativeBonus == "pb" }) pb else 0
     val saveDc = 8 + pb + spellMod
     val spellAttack = pb + spellMod
     val canLevelUp = char.level < cls.maxLevel
 
-    fun saveProficient(k: String) = k in cls.saveProficiencies
+    fun saveProficient(k: String) = k in cls.saveProficiencies || k in char.saveProficiencies
     fun saveBonus(k: String) = mod(char.ability(k)) + if (saveProficient(k)) pb else 0
 
     /** 0 none, 1 proficient, 2 expertise. */
@@ -42,27 +59,45 @@ class SheetInfo(val rules: Rules, val char: Character) {
 
     private fun <T> upTo(src: Map<Int, List<T>>): List<T> = src.entries.sortedBy { it.key }.filter { it.key <= char.level }.flatMap { it.value }
 
-    val features: List<SheetFeature> =
-        (race?.traits ?: emptyList()).map { SheetFeature(it.name, it.text, it.uses, it.action, char.race, it.limit) } +
-            upTo(cls.features).map { SheetFeature(it.name, it.text, it.uses, it.action, cls.name, it.limit) } +
-            (subclass?.let { s -> upTo(s.features).map { SheetFeature(it.name, it.text, it.uses, it.action, s.name, it.limit) } } ?: emptyList()) +
-            char.feats.map { SheetFeature(it, rules.feat(it)?.text, rules.feat(it)?.uses, null, "Feat") }
+    private fun Feature.sheet(src: String) =
+        SheetFeature(name, text, uses, action, src, limit, if (limit != null) useCount(count, pb) else 0)
 
-    fun spell(name: String): Spell? = all.find { it.name == name }
+    val features: List<SheetFeature> =
+        (race?.traits ?: emptyList()).map { it.sheet(char.race) } +
+            upTo(cls.features).map { it.sheet(cls.name) } +
+            (subclass?.let { s -> upTo(s.features).map { it.sheet(s.name) } } ?: emptyList()) +
+            char.feats.distinct().map { n ->
+                val f = rules.feat(n)
+                val times = char.feats.count { it == n }
+                SheetFeature(if (times > 1) "$n ×$times" else n, f?.text, f?.uses, null, "Feat", f?.limit,
+                    if (f?.limit != null) useCount(f.count, pb) else 0)
+            }
+
+    fun spell(name: String): Spell? = rules.spells.find { it.name == name }
 
     /** Class and subclass features gained so far (raw rules records). */
     val ownFeatures: List<Feature> = upTo(cls.features) + (subclass?.let { upTo(it.features) } ?: emptyList())
 
-    /** Spells from Spell Mastery / Signature Spells: always prepared, castable without a slot. */
-    val freeCasts: Map<String, FreeCast> = ownFeatures.mapNotNull { f -> f.spellChoice?.let { f to it } }
-        .flatMap { (f, sc) -> (char.featureSpells[sc.key] ?: emptyList()).map { it to FreeCast(f.name, sc.free) } }.toMap()
-    val alwaysPrepared: List<String> = freeCasts.keys.toList()
+    /** All spell choices the character has: Spell Mastery, Signature Spells, Magic Initiate... */
+    val spellChoices: List<SpellChoiceSource> =
+        ownFeatures.mapNotNull { f -> f.spellChoice?.let { SpellChoiceSource(f.name, f.text, it) } } +
+            feats.mapNotNull { f -> f.spellChoice?.let { SpellChoiceSource(f.name, f.text, it) } }
 
-    /** Free cast available now: at will, or not yet used since the last rest. */
-    fun canCastFree(s: Spell): Boolean = freeCasts[s.name]?.let { it.mode == "atWill" || char.featureUses["free:${s.name}"] != true } ?: false
+    /** Spells picked through [spellChoices]. They are always prepared. */
+    val alwaysPrepared: List<String> = spellChoices.flatMap { char.featureSpells[it.spellChoice.key] ?: emptyList() }.distinct()
+
+    /** Levelled spells that can be cast without a slot, and how. */
+    val freeCasts: Map<String, FreeCast> = spellChoices.filter { it.spellChoice.free.isNotEmpty() }
+        .flatMap { src -> (char.featureSpells[src.spellChoice.key] ?: emptyList()).map { it to FreeCast(src.name, src.spellChoice.free) } }
+        .filter { (n, _) -> (spell(n)?.level ?: 0) > 0 }
+        .toMap()
+
+    /** Free cast available now: at will, or not yet used since the matching rest. */
+    fun canCastFree(s: Spell): Boolean = freeCasts[s.name]?.let { it.mode == "atWill" || char.featureUses[it.key(s.name)] != true } ?: false
 
     /** Cantrips, prepared and always-prepared spells: the ones on the Spells tab. */
     val known: List<Spell> = (char.cantrips + char.prepared + alwaysPrepared).distinct().mapNotNull(::spell)
+        .sortedBy { it.level }
 
     /** Portent dice to roll after a long rest (0 if the character has no Portent). */
     val portentDice: Int = if (ownFeatures.any { it.action == "portent" }) ownFeatures.maxOf { it.dice } else 0
@@ -70,8 +105,12 @@ class SheetInfo(val rules: Rules, val char: Character) {
     /** School whose levelled spells refund a lower slot when cast with a slot (Expert Divination), or null. */
     val expertSchool: String? = ownFeatures.firstOrNull { it.action == "expertDivination" }?.school
 
-    fun used(f: SheetFeature): Boolean = char.featureUses[f.useKey] == true
-    val spellbookSpells: List<Spell> = char.spellbook.mapNotNull(::spell)
+    /** Spent uses of a limited feature. */
+    fun usedCount(f: SheetFeature): Int = (char.featureCounts[f.baseName] ?: 0).coerceAtMost(f.max)
+    fun usesLeft(f: SheetFeature): Int = f.max - usedCount(f)
+    fun used(f: SheetFeature): Boolean = usesLeft(f) <= 0
+
+    val spellbookSpells: List<Spell> = char.spellbook.mapNotNull { n -> all.find { it.name == n } }
 
     /** Ritual spells in the spellbook that are not prepared: castable only as rituals. Empty unless a feature has `ritualCasting: "spellbook"`. */
     val ritualOnly: List<Spell> =
@@ -98,7 +137,13 @@ class SheetInfo(val rules: Rules, val char: Character) {
     val recoveryBudget: Int = (char.level + 1) / 2
     val arcaneRecoveryUsed: Boolean = char.featureUses["arcaneRecovery"] == true
     val anySpent: Boolean = spent.any { it > 0 }
+
+    /** Resourceful (Human): Heroic Inspiration after every long rest. */
+    val inspirationOnLongRest: Boolean = race?.traits?.any { it.action == "heroicInspiration" } == true
 }
+
+/** Feature name without the "×2" suffix used for repeated feats. */
+val SheetFeature.baseName: String get() = name.substringBefore(" ×")
 
 fun recoveryTotal(arc: List<Int>): Int = arc.withIndex().sumOf { (j, n) -> n * (j + 1) }
 
@@ -109,21 +154,31 @@ fun canRecover(arc: List<Int>, j: Int, spent: List<Int>, budget: Int): Boolean =
 
 fun Character.adjustHp(n: Int): Character = copy(hp = hp.copy(current = (hp.current + n).coerceIn(0, hp.max)))
 
-fun Character.longRest(): Character =
-    copy(hp = hp.copy(current = hp.max), slotsUsed = emptyList(), featureUses = emptyMap(), portent = emptyList())
+/** Long rest: full HP, all slots and uses back, Portent cleared, Heroic Inspiration for Humans. */
+fun Character.longRest(info: SheetInfo? = null): Character = copy(
+    hp = hp.copy(current = hp.max), slotsUsed = emptyList(), featureUses = emptyMap(), featureCounts = emptyMap(),
+    portent = emptyList(), heroicInspiration = heroicInspiration || info?.inspirationOnLongRest == true,
+)
 
 /**
  * Short rest: restores free Signature Spell casts and features with `limit: "short"`. Arcane Recovery is used
  * separately from the Abilities tab; hit dice are not tracked.
  */
 fun Character.shortRest(info: SheetInfo): Character {
-    val shortKeys = info.features.filter { it.limit == "short" }.map { it.useKey }.toSet()
-    return copy(featureUses = featureUses.filterKeys { !it.startsWith("free:") && it !in shortKeys })
+    val shortNames = info.features.filter { it.limit == "short" }.map { it.baseName }.toSet()
+    return copy(
+        featureUses = featureUses.filterKeys { !it.startsWith("free:") },
+        featureCounts = featureCounts.filterKeys { it !in shortNames },
+    )
 }
 
-/** Use or reset a limited feature (Use button on the Abilities tab). */
-fun Character.toggleUse(f: SheetFeature, used: Boolean): Character =
-    copy(featureUses = if (used) featureUses + (f.useKey to true) else featureUses - f.useKey)
+/** Spend ([delta] = 1) or give back ([delta] = -1) one use of a limited feature. */
+fun Character.spendUse(f: SheetFeature, delta: Int = 1): Character {
+    val n = ((featureCounts[f.baseName] ?: 0) + delta).coerceIn(0, f.max)
+    return copy(featureCounts = if (n == 0) featureCounts - f.baseName else featureCounts + (f.baseName to n))
+}
+
+fun Character.setInspiration(on: Boolean): Character = copy(heroicInspiration = on)
 
 /** Portent: roll [n] d20s after a long rest. */
 fun Character.rollPortent(n: Int, rng: kotlin.random.Random = kotlin.random.Random.Default): Character =
@@ -132,10 +187,10 @@ fun Character.rollPortent(n: Int, rng: kotlin.random.Random = kotlin.random.Rand
 /** Use one Portent roll (removes the die at [index]). */
 fun Character.usePortent(index: Int): Character = copy(portent = portent.filterIndexed { i, _ -> i != index })
 
-/** Cast without a slot through Spell Mastery (at will) or Signature Spells (marks the once-per-rest use). */
+/** Cast without a slot: Spell Mastery (at will), Signature Spells (per short rest), Magic Initiate (per long rest). */
 fun Character.castFree(info: SheetInfo, s: Spell): Character {
     val fc = info.freeCasts[s.name] ?: return this
-    return if (fc.mode == "atWill") this else copy(featureUses = featureUses + ("free:${s.name}" to true))
+    return if (fc.mode == "atWill") this else copy(featureUses = featureUses + (fc.key(s.name) to true))
 }
 
 /** Spend a slot of [slotLevel] for a levelled spell, unless cast as a ritual. Cantrips cost nothing. */

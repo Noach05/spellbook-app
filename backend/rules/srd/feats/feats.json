@@ -4,31 +4,40 @@
   "minLevel": 4,
   "asi": true,
   "repeatable": true,
-  "text": "Increase one ability score by 2 (max 20)."
+  "text": "Increase one ability score by 2, or two ability scores by 1 (max 20)."
  },
  {
   "name": "Alert",
-  "minLevel": 4,
-  "text": "Add Proficiency Bonus to Initiative; swap initiative with an ally."
- },
- {
-  "name": "Magic Initiate",
-  "minLevel": 4,
-  "text": "Learn two cantrips and one level 1 spell from a chosen class list."
+  "origin": true,
+  "initiativeBonus": "pb",
+  "text": "Add your Proficiency Bonus to Initiative (added on the sheet). After rolling Initiative, you can swap yours with a willing ally's."
  },
  {
   "name": "Magic Initiate (Cleric)",
   "origin": true,
-  "text": "Two cantrips and one level 1 spell from the Cleric list (spell choices not yet modelled)."
+  "text": "Learn two Cleric cantrips and one level 1 Cleric spell; it is always prepared and you can cast it once per long rest without a slot. Cast with INT, WIS or CHA (chosen when you take the feat).",
+  "spellChoice": {
+   "key": "magicInitiateCleric",
+   "list": "Cleric",
+   "picks": [{ "level": 0, "count": 2 }, { "level": 1, "count": 1 }],
+   "free": "longRest"
+  }
  },
  {
   "name": "Magic Initiate (Wizard)",
   "origin": true,
-  "text": "Two cantrips and one level 1 spell from the Wizard list (spell choices not yet modelled)."
+  "text": "Learn two Wizard cantrips and one level 1 Wizard spell; it is always prepared and you can cast it once per long rest without a slot. Cast with INT, WIS or CHA (chosen when you take the feat).",
+  "spellChoice": {
+   "key": "magicInitiateWizard",
+   "list": "Wizard",
+   "picks": [{ "level": 0, "count": 2 }, { "level": 1, "count": 1 }],
+   "free": "longRest"
+  }
  },
  {
   "name": "Skilled",
   "origin": true,
+  "repeatable": true,
   "text": "Gain proficiency in any three skills of your choice (tool proficiencies are not modelled yet).",
   "choice": {
    "type": "skills",
@@ -39,19 +48,24 @@
  {
   "name": "Savage Attacker",
   "origin": true,
-  "text": "Once per turn, roll weapon damage dice twice and use either result."
+  "text": "Once per turn when you hit with a weapon, roll its damage dice twice and use either result."
  },
  {
   "name": "Boon of Fate",
   "minLevel": 19,
   "unverified": true,
   "uses": "1 / short rest",
-  "text": "+1 to one ability (max 30, not applied by the app). When you or a creature within 60 ft succeeds or fails a D20 Test, roll 2d4 and add or subtract it."
+  "limit": "short",
+  "abilityIncrease": { "amount": 1, "from": "any", "max": 30 },
+  "text": "+1 to one ability (max 30). When you or a creature within 60 ft succeeds or fails a D20 Test, roll 2d4 and add or subtract it from the roll. Regain on Initiative or a short or long rest."
  },
  {
   "name": "Boon of Spell Recall",
   "minLevel": 19,
   "unverified": true,
-  "text": "+1 to INT, WIS or CHA (max 30, not applied by the app). Once per long rest, cast a prepared spell with a level 1-4 slot without spending the slot."
+  "uses": "1 / long rest",
+  "limit": "long",
+  "abilityIncrease": { "amount": 1, "from": ["int", "wis", "cha"], "max": 30 },
+  "text": "+1 to INT, WIS or CHA (max 30). Once per long rest, cast a prepared spell with a level 1-4 slot without spending the slot (mark it here, don't press Cast)."
  }
 ]

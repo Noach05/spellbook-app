@@ -32,12 +32,33 @@ data class FeatGrant(val origin: Boolean = false, val count: Int = 1)
 data class SpellPick(val level: Int, val count: Int)
 
 /**
- * Choose spells from your own spellbook that become always prepared (Spell Mastery, Signature Spells).
- * Stored on the character under `featureSpells[key]`. [free]: "atWill" (cast at lowest level without a slot) or
- * "shortRest" (once without a slot per short or long rest). [actionOnly]: only spells with a casting time of an Action.
+ * Choose spells that become always prepared, stored on the character under `featureSpells[key]`.
+ * By default they come from your own spellbook (Spell Mastery, Signature Spells); with [list] they come from that
+ * class's spell list instead (Magic Initiate). [free]: "atWill" (cast at lowest level without a slot), "shortRest" or
+ * "longRest" (once without a slot per rest), "" (no free cast). Cantrips are never "free" casts. [actionOnly]: only
+ * spells with a casting time of an Action.
  */
 @Serializable
-data class SpellChoice(val key: String, val picks: List<SpellPick> = emptyList(), val actionOnly: Boolean = false, val free: String = "")
+data class SpellChoice(
+    val key: String,
+    val picks: List<SpellPick> = emptyList(),
+    val actionOnly: Boolean = false,
+    val free: String = "",
+    val list: String? = null,
+)
+
+/** Raise one ability by [amount] up to [max]. [from] is "any" or a list of ability keys ("int", "wis"...). */
+@Serializable
+data class AbilityIncrease(val amount: Int = 1, val from: JsonElement? = null, val max: Int = 20) {
+    fun options(): List<String> = Choice(from = from).options(ABILITIES)
+}
+
+/** Number of uses for a `limit` feature: "pb" (proficiency bonus) or a number; 1 when absent. */
+fun useCount(count: JsonPrimitive?, pb: Int): Int = when {
+    count == null -> 1
+    count.contentOrNull == "pb" -> pb
+    else -> count.contentOrNull?.toIntOrNull() ?: 1
+}
 
 @Serializable
 data class Feature(
@@ -59,6 +80,8 @@ data class Feature(
     val school: String? = null,
     /** "spellbook": cast ritual spells from the spellbook without preparing them (Wizard Ritual Adept). */
     val ritualCasting: String? = null,
+    /** Uses per rest for a `limit` feature: "pb" or a number (default 1). */
+    val count: JsonPrimitive? = null,
 )
 
 @Serializable
@@ -121,6 +144,18 @@ data class Feat(
     val uses: String? = null,
     val text: String = "",
     val choice: Choice? = null,
+    /** "short" or "long": limited uses, reset by that rest (Lucky, Boon of Fate). */
+    val limit: String? = null,
+    /** Uses per rest: "pb" or a number (default 1). */
+    val count: JsonPrimitive? = null,
+    /** +N to one ability chosen at level-up (Resilient, Epic Boons). */
+    val abilityIncrease: AbilityIncrease? = null,
+    /** Also gain saving throw proficiency in the ability chosen for [abilityIncrease] (Resilient). */
+    val saveProficiency: Boolean = false,
+    /** "pb": add the proficiency bonus to Initiative (Alert). */
+    val initiativeBonus: String? = null,
+    /** Spells picked when the feat is taken (Magic Initiate). */
+    val spellChoice: SpellChoice? = null,
     val pack: String? = null,
 )
 

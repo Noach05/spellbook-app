@@ -4,7 +4,10 @@ package app.spellbook.core
 data class LevelUpDraft(
     val roll: Int? = null,
     val feat: String? = null,
-    val asi: String? = null,
+    /** Ability Score Improvement: two +1s (the same ability twice is +2). */
+    val asi: List<String> = emptyList(),
+    /** Ability chosen for a feat's `abilityIncrease` (Resilient, Epic Boons). */
+    val featAbility: String? = null,
     val subclass: String? = null,
     val grant: List<String> = emptyList(),
     val classSkills: List<String> = emptyList(),
@@ -18,7 +21,7 @@ data class LevelUpDraft(
     val featureSpells: Map<String, List<String>> = emptyMap(),
 )
 
-enum class Step { HP, RACE_FEAT, SKILLS, FEAT, EXPERTISE, SUBCLASS, GRANT, SPELLS, SPELL_CHOICE, SUMMARY }
+enum class Step { HP, RACE_FEAT, FEAT, SKILLS, EXPERTISE, SUBCLASS, GRANT, SPELLS, SPELL_CHOICE, SUMMARY }
 
 /** Add or remove [name]; adding is ignored once [limit] items are picked. */
 fun toggle(list: List<String>, name: String, limit: Int): List<String> = when {
@@ -64,8 +67,13 @@ class LevelUpInfo(val rules: Rules, val char: Character, val d: LevelUpDraft) {
         grantOptions.size,
     )
 
-    /** Features that pick spells from the spellbook at this level (Spell Mastery, Signature Spells). */
-    val spellChoiceFeatures: List<Feature> = autoFeatures.filter { it.spellChoice != null }
+    /** Feats gained this level: the feat step and race feats, plus the background feat at level 1. */
+    val newFeats: List<Feat> = (listOfNotNull(d.feat) + d.raceFeats + (if (lvl == 1) char.feats else emptyList())).mapNotNull(rules::feat)
+
+    /** Spell picks at this level: features (Spell Mastery, Signature Spells) and new feats (Magic Initiate). */
+    val spellChoiceFeatures: List<SpellChoiceSource> =
+        autoFeatures.mapNotNull { f -> f.spellChoice?.let { SpellChoiceSource(f.name, f.text, it) } } +
+            newFeats.mapNotNull { f -> f.spellChoice?.let { SpellChoiceSource(f.name, f.text, it) } }
 
     val ownedSkills: List<String> = char.skills + d.classSkills + d.raceSkills + d.featSkills
     val choiceFeature: Feature? = autoFeatures.find { it.choice != null }
@@ -75,9 +83,8 @@ class LevelUpInfo(val rules: Rules, val char: Character, val d: LevelUpDraft) {
     val raceFeatCount: Int = raceFeatTrait?.featGrant?.count ?: 0
     /** Extra HP per level from race traits (Dwarven Toughness). */
     val hpBonus: Int = traits.sumOf { it.hpPerLevel }
-    /** Skill picks granted by feats like Skilled (origin feats arrive at level 1). */
-    val featSkillCount: Int = if (lvl != 1) 0 else (char.feats + d.raceFeats).mapNotNull { rules.feat(it) }
-        .filter { it.choice?.type == "skills" }.sumOf { it.choice!!.count }
+    /** Skill picks granted by new feats like Skilled. */
+    val featSkillCount: Int = newFeats.filter { it.choice?.type == "skills" }.sumOf { it.choice!!.count }
     val raceSkillTrait: Feature? = traits.find { it.skillGrant != null }
     val raceSkillCount: Int = raceSkillTrait?.skillGrant?.count ?: 0
     val classSkillCount: Int = cls.skillChoices?.count ?: 0
@@ -85,8 +92,8 @@ class LevelUpInfo(val rules: Rules, val char: Character, val d: LevelUpDraft) {
     val steps: List<Step> = buildList {
         add(Step.HP)
         if (lvl == 1 && raceFeatCount > 0) add(Step.RACE_FEAT)
-        if (lvl == 1 && (cls.skillChoices != null || featSkillCount > 0)) add(Step.SKILLS)
         if (lvl in cls.asiLevels) add(Step.FEAT)
+        if ((lvl == 1 && cls.skillChoices != null) || featSkillCount > 0) add(Step.SKILLS)
         if (choice != null) add(Step.EXPERTISE)
         if (lvl == cls.subclassLevel) add(Step.SUBCLASS)
         if (grantCount > 0) add(Step.GRANT)
@@ -109,9 +116,18 @@ class LevelUpInfo(val rules: Rules, val char: Character, val d: LevelUpDraft) {
         .filter { it !in char.skills && it !in d.classSkills && it !in d.raceSkills }
     val expertiseOptions: List<String> get() = (choice?.options(allSkills) ?: emptyList())
         .filter { it in ownedSkills && it !in char.expertise }
-    val featOptions: List<Feat> get() = rules.feats.filter { !it.origin && it.minLevel <= lvl && (it.repeatable || it.name !in char.feats) }
+    /** Feats for the feat step: general feats of this level or lower and origin feats, each once unless repeatable. */
+    val featOptions: List<Feat> get() = rules.feats.filter { (it.origin || it.minLevel <= lvl) && (it.repeatable || it.name !in char.feats) }
+    /** Abilities that can take the feat's `abilityIncrease` (not already at the maximum). */
+    val featAbilityOptions: List<String> get() = feat?.abilityIncrease?.let { ai -> ai.options().filter { char.ability(it) < ai.max } } ?: emptyList()
+    /** ASI: each +1 must keep the ability at 20 or lower. */
+    fun asiAllowed(points: List<String>): Boolean = points.groupingBy { it }.eachCount().all { (k, n) -> char.ability(k) + n <= 20 }
+    /** Class and race skills are picked at level 1 only; feat skills whenever the feat is gained. */
+    val classSkillsNeeded: Int get() = if (lvl == 1) classSkillCount else 0
+    val raceSkillsNeeded: Int get() = if (lvl == 1) raceSkillCount else 0
+    val featSkillsNeeded: Int get() = minOf(featSkillCount, featSkillOptions.size)
     val subclassOptions: Map<String, Subclass> get() = cls.subclasses
-    val cantripOptions: List<Spell> get() = all.filter { it.level == 0 && it.name !in char.cantrips }
+    val cantripOptions: List<Spell> get() = all.filter { it.level == 0 && it.name !in char.cantrips && char.featureSpells.values.none { v -> it.name in v } }
     val spellOptions: List<Spell> get() = all.filter { it.level in 1..maxSlotLevel && it.name !in char.spellbook && it.name !in d.grant }
 
     // The rules data may have fewer spells than the class gains (no spells above level 3 yet): ask only for what exists.
@@ -120,6 +136,11 @@ class LevelUpInfo(val rules: Rules, val char: Character, val d: LevelUpDraft) {
 
     /** Spellbook spells (including this level's new ones) that [pick] can choose. */
     fun spellChoiceOptions(sc: SpellChoice, pick: SpellPick): List<Spell> {
+        if (sc.list != null) {
+            // From a class list (Magic Initiate): skip cantrips you already know
+            val have = char.cantrips + d.cantrips + char.featureSpells.values.flatten()
+            return rules.spells.filter { sc.list in it.classes && it.level == pick.level && it.name !in have && (!sc.actionOnly || it.isAction) }
+        }
         val book = char.spellbook + d.grant + d.spells
         return all.filter { it.name in book && it.level == pick.level && (!sc.actionOnly || it.isAction) }
     }
@@ -132,9 +153,11 @@ class LevelUpInfo(val rules: Rules, val char: Character, val d: LevelUpDraft) {
     fun canAdvance(step: Step): Boolean = when (step) {
         Step.HP -> lvl == 1 || d.roll != null
         Step.RACE_FEAT -> d.raceFeats.size == raceFeatCount
-        Step.SKILLS -> d.classSkills.size == classSkillCount && d.raceSkills.size == raceSkillCount && d.featSkills.size == featSkillCount
+        Step.SKILLS -> d.classSkills.size == classSkillsNeeded && d.raceSkills.size == raceSkillsNeeded && d.featSkills.size == featSkillsNeeded
         Step.EXPERTISE -> d.expertise.size == (choice?.count ?: 0)
-        Step.FEAT -> d.feat != null && (feat?.asi != true || d.asi != null)
+        Step.FEAT -> d.feat != null &&
+            (feat?.asi != true || (d.asi.size == 2 && asiAllowed(d.asi))) &&
+            (feat?.abilityIncrease == null || featAbilityOptions.isEmpty() || d.featAbility in featAbilityOptions)
         Step.SUBCLASS -> d.subclass != null
         Step.GRANT -> d.grant.size == grantCount
         Step.SPELLS -> d.cantrips.size == needCantrips && d.spells.size == needSpells
@@ -148,8 +171,12 @@ class LevelUpInfo(val rules: Rules, val char: Character, val d: LevelUpDraft) {
     /** The character after this level. A CON increase is applied to every level retroactively. */
     fun apply(): Character {
         var abilities = char.abilities
-        val asi = d.asi
-        if (feat?.asi == true && asi != null) abilities = abilities + (asi to minOf(20, char.ability(asi) + 2))
+        if (feat?.asi == true) for (k in d.asi) abilities = abilities + (k to minOf(20, (abilities[k] ?: 10) + 1))
+        val ai = feat?.abilityIncrease
+        val fa = d.featAbility?.takeIf { it in featAbilityOptions }
+        if (ai != null && fa != null) abilities = abilities + (fa to minOf(ai.max, (abilities[fa] ?: 10) + ai.amount))
+        val saves = if (feat?.saveProficiency == true && fa != null && fa !in char.saveProficiencies) char.saveProficiencies + fa
+            else char.saveProficiencies
         val retro = (mod(abilities["con"] ?: 10) - conMod) * lvl
         val gained = hpGain + retro
         return char.copy(
@@ -163,6 +190,7 @@ class LevelUpInfo(val rules: Rules, val char: Character, val d: LevelUpDraft) {
             cantrips = char.cantrips + d.cantrips,
             spellbook = char.spellbook + d.grant + d.spells,
             slotsUsed = emptyList(),
+            saveProficiencies = saves,
             featureSpells = char.featureSpells + spellChoiceFeatures.map { it.spellChoice!! }
                 .associate { sc -> sc.key to sc.picks.flatMap { spellChoicePicked(sc, it) } },
         )

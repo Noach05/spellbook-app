@@ -76,17 +76,19 @@ fun LevelUpScreen(rules: Rules, char: Character, onDone: (Character) -> Unit) {
                 }
 
                 Step.SKILLS -> {
-                    cls.skillChoices?.let { sc ->
-                        Text("Choose ${sc.count} class skills: ${d.classSkills.size}/${sc.count}")
-                        for (n in info.classSkillOptions) ChoiceButton(n in d.classSkills, n, { d = d.copy(classSkills = toggle(d.classSkills, n, sc.count)) })
+                    if (info.classSkillsNeeded > 0) {
+                        val n0 = info.classSkillsNeeded
+                        Text("Choose $n0 class skills: ${d.classSkills.size}/$n0")
+                        for (n in info.classSkillOptions) ChoiceButton(n in d.classSkills, n, { d = d.copy(classSkills = toggle(d.classSkills, n, n0)) })
                     }
-                    if (info.raceSkillCount > 0) {
+                    if (info.raceSkillsNeeded > 0) {
                         Text("${info.raceSkillTrait!!.name}: choose ${info.raceSkillCount} skill(s): ${d.raceSkills.size}/${info.raceSkillCount}")
                         for (n in info.raceSkillOptions) ChoiceButton(n in d.raceSkills, n, { d = d.copy(raceSkills = toggle(d.raceSkills, n, info.raceSkillCount)) })
                     }
-                    if (info.featSkillCount > 0) {
-                        Text("Skilled feat: choose ${info.featSkillCount} skills: ${d.featSkills.size}/${info.featSkillCount}")
-                        for (n in info.featSkillOptions) ChoiceButton(n in d.featSkills, n, { d = d.copy(featSkills = toggle(d.featSkills, n, info.featSkillCount)) })
+                    if (info.featSkillsNeeded > 0) {
+                        val need = info.featSkillsNeeded
+                        Text("Skilled feat: choose $need skills: ${d.featSkills.size}/$need")
+                        for (n in info.featSkillOptions) ChoiceButton(n in d.featSkills, n, { d = d.copy(featSkills = toggle(d.featSkills, n, need)) })
                     }
                 }
 
@@ -99,8 +101,23 @@ fun LevelUpScreen(rules: Rules, char: Character, onDone: (Character) -> Unit) {
 
                 Step.FEAT -> {
                     Text("Choose a feat.")
-                    for (f in info.featOptions) ChoiceWithText(d.feat == f.name, f.name, f.text) { d = d.copy(feat = f.name, asi = null) }
-                    if (info.feat?.asi == true) SelectField("+2 to…", d.asi, ABILITIES, { ABILITY_NAME.getValue(it) }, { d = d.copy(asi = it) }, Modifier.fillMaxWidth())
+                    for (f in info.featOptions) ChoiceWithText(d.feat == f.name, f.name + (if (f.origin) " (origin)" else ""), f.text) {
+                        d = d.copy(feat = f.name, asi = emptyList(), featAbility = null, featSkills = emptyList(), featureSpells = emptyMap())
+                    }
+                    if (info.feat?.asi == true) {
+                        MutedText("Pick the same ability twice for +2, or two abilities for +1 each. Max 20.")
+                        val opts = ABILITIES.filter { char.ability(it) < 20 }
+                        val label = { k: String -> "${ABILITY_NAME.getValue(k)} (${char.ability(k)})" }
+                        val first = d.asi.getOrNull(0)
+                        SelectField("First +1", first, opts, label, { d = d.copy(asi = listOfNotNull(it, d.asi.getOrNull(1))) }, Modifier.fillMaxWidth())
+                        if (first != null) SelectField("Second +1", d.asi.getOrNull(1), opts, label, { d = d.copy(asi = listOf(first, it)) }, Modifier.fillMaxWidth())
+                        if (d.asi.size == 2 && !info.asiAllowed(d.asi)) Text("That would raise an ability above 20.", color = Danger)
+                    }
+                    info.feat?.abilityIncrease?.let { ai ->
+                        SelectField("+${ai.amount} to… (max ${ai.max})", d.featAbility, info.featAbilityOptions,
+                            { "${ABILITY_NAME.getValue(it)} (${char.ability(it)})" }, { d = d.copy(featAbility = it) }, Modifier.fillMaxWidth())
+                        if (info.feat?.saveProficiency == true) MutedText("You also gain proficiency in that ability's saving throws.")
+                    }
                 }
 
                 Step.SUBCLASS -> {
@@ -128,15 +145,15 @@ fun LevelUpScreen(rules: Rules, char: Character, onDone: (Character) -> Unit) {
                 }
 
                 Step.SPELL_CHOICE -> for (f in info.spellChoiceFeatures) {
-                    val sc = f.spellChoice!!
+                    val sc = f.spellChoice
                     Text(f.name, fontWeight = FontWeight.Bold)
                     f.text?.let { MutedText(it) }
                     for (p in sc.picks) {
                         val opts = info.spellChoiceOptions(sc, p)
                         val need = info.spellChoiceNeed(sc, p)
                         val picked = info.spellChoicePicked(sc, p)
-                        Text("Level ${p.level}: ${picked.size}/$need")
-                        if (opts.isEmpty()) MutedText("No eligible level ${p.level} spell in your spellbook.")
+                        Text("${if (p.level == 0) "Cantrips" else "Level ${p.level}"}: ${picked.size}/$need")
+                        if (opts.isEmpty()) MutedText(if (sc.list != null) "No ${sc.list} spells of this level in the current rules data." else "No eligible level ${p.level} spell in your spellbook.")
                         SpellPicker(opts, picked, { n ->
                             val others = (d.featureSpells[sc.key] ?: emptyList()) - picked.toSet()
                             d = d.copy(featureSpells = d.featureSpells + (sc.key to others + toggle(picked, n, need)))
@@ -159,7 +176,7 @@ fun LevelUpScreen(rules: Rules, char: Character, onDone: (Character) -> Unit) {
 private fun Summary(info: LevelUpInfo) {
     val d = info.d
     val lvl = info.lvl
-    val conBonus = if (info.feat?.asi == true && d.asi == "con") " plus retroactive CON bonus" else ""
+    val conBonus = if ((info.feat?.asi == true && "con" in d.asi) || d.featAbility == "con") " plus retroactive CON bonus" else ""
     val racial = if (info.hpBonus > 0) ", racial +${info.hpBonus}" else ""
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         InfoCard("Hit points", "+${info.hpGain} (${if (lvl == 1) "max die" else "roll ${d.roll}"}, CON ${signed(info.conMod)})$conBonus$racial")
@@ -171,12 +188,16 @@ private fun Summary(info: LevelUpInfo) {
         if (newSkills.isNotEmpty()) InfoCard("New skill proficiencies", newSkills.joinToString(", "))
         if (d.expertise.isNotEmpty()) InfoCard("Expertise", d.expertise.joinToString(", "))
         d.subclass?.let { InfoCard("Subclass", info.cls.subclasses[it]?.name ?: it) }
-        d.feat?.let { InfoCard("Feat", it + (d.asi?.let { a -> " (+2 ${ABILITY_NAME[a]})" } ?: "")) }
+        d.feat?.let { f ->
+            val ups = d.asi.groupingBy { it }.eachCount().map { (k, n) -> "+$n ${ABILITY_NAME[k]}" } +
+                listOfNotNull(d.featAbility?.let { "+${info.feat?.abilityIncrease?.amount ?: 1} ${ABILITY_NAME[it]}" })
+            InfoCard("Feat", f + if (ups.isEmpty()) "" else " (${ups.joinToString(", ")})")
+        }
         if (d.cantrips.isNotEmpty()) InfoCard("New cantrips", d.cantrips.joinToString(", "))
         if (d.grant.isNotEmpty()) InfoCard("Free spellbook spells", d.grant.joinToString(", "))
         if (d.spells.isNotEmpty()) InfoCard("New spellbook spells", d.spells.joinToString(", "))
         for (f in info.spellChoiceFeatures) {
-            val sc = f.spellChoice!!
+            val sc = f.spellChoice
             val picked = sc.picks.flatMap { info.spellChoicePicked(sc, it) }
             if (picked.isNotEmpty()) InfoCard(f.name, picked.joinToString(", "))
         }

@@ -186,7 +186,7 @@ function LevelUp({ R, char, onDone }) {
       {step === 'expertise' && <><Typography>{auto.find(f => f.choice).name}: choose {ch.count} skill(s) for Expertise (double proficiency): {d.exp.length}/{ch.count}</Typography>
         {simple(ch.from.filter(n => owned.includes(n) && !(char.expertise || []).includes(n)), 'exp', ch.count)}</>}
       {step === 'feat' && <><Typography>Choose a feat.</Typography>
-        {R.feats.filter(f => !f.origin && f.minLevel <= lvl).map(f => <Button key={f.name} variant={d.feat === f.name ? 'contained' : 'outlined'} color={d.feat === f.name ? 'primary' : 'inherit'}
+        {R.feats.filter(f => (f.origin || f.minLevel <= lvl) && (f.repeatable || !char.feats.includes(f.name))).map(f => <Button key={f.name} variant={d.feat === f.name ? 'contained' : 'outlined'} color={d.feat === f.name ? 'primary' : 'inherit'}
           onClick={() => setD({ ...d, feat: f.name, asi: null })} sx={{ flexDirection: 'column', alignItems: 'flex-start' }}>{f.name}<Typography variant="caption">{f.text}</Typography></Button>)}
         {feat?.asi && <TextField select label="+2 to…" value={d.asi || ''} onChange={e => setD({ ...d, asi: e.target.value })}>{AB.map(k => <MenuItem key={k} value={k}>{AB_NAME[k]}</MenuItem>)}</TextField>}</>}
       {step === 'subclass' && <><Typography>Choose your subclass.</Typography>

@@ -51,11 +51,13 @@ rules/
   "skillGrant": { "count": 1, "from": "any" },                     // races only; "from" is "any" or a list
   "featGrant":  { "origin": true, "count": 1 },                    // races only: pick an origin feat (Versatile)
   "hpPerLevel": 1,                                                // races only: extra HP every level (Dwarven Toughness)
-  "spellChoice": { "key": "spellMastery", "picks": [{ "level": 1, "count": 1 }], "actionOnly": true, "free": "atWill" },
+  "spellChoice": { "key": "spellMastery", // optional "list": "Wizard" picks from that class list instead of the spellbook; "free": "longRest" also allowed
+                  "picks": [{ "level": 1, "count": 1 }], "actionOnly": true, "free": "atWill" },
                                     // pick spellbook spells at level-up; always prepared; "free": "atWill" or "shortRest" (Android only)
-  "limit": "short",                 // "short" or "long": Use button, reset by that rest (Android only)
+  "limit": "short", "count": "pb",  // "short" or "long": limited uses, reset by that rest; "count" = "pb" or a number (default 1) (Android only)
   "action": "portent", "dice": 2,   // Portent dice; a later feature with a higher "dice" (Greater Portent) raises it (Android only)
   "ritualCasting": "spellbook",     // cast unprepared ritual spells from the spellbook as rituals (Wizard Ritual Adept; Android only)
+  "action": "heroicInspiration",    // race trait: Heroic Inspiration after every long rest (Human Resourceful; Android only)
   "action": "expertDivination", "school": "Divination" }   // casting that school with a 2+ slot refunds a lower slot (Android only)
 ```
 ## subclass/<class>-<id>.json
@@ -73,8 +75,10 @@ rules/
 ## races.json / feats.json / backgrounds.json / skills.json (arrays)
 ```json
 { "name": "Elf", "size": "Medium", "speed": 30, "traits": [ FEATURE ] }
-{ "name": "Alert", "minLevel": 4, "origin": false, "asi": false, "text": "..." }   // origin feats are hidden from level-up choices
-{ "name": "Ability Score Improvement", "minLevel": 4, "asi": true, "repeatable": true, "text": "..." }   // other feats are offered only once (Android); "uses" is shown on the Abilities tab
+{ "name": "Alert", "origin": true, "initiativeBonus": "pb", "text": "..." }   // origin feats: race/background feat steps, and also offered at feat levels
+{ "name": "Resilient", "minLevel": 4, "abilityIncrease": { "amount": 1, "from": "any", "max": 20 }, "saveProficiency": true, "text": "..." }
+{ "name": "Lucky", "origin": true, "limit": "long", "count": "pb", "text": "..." }   // feats take "limit"/"count", "spellChoice" (Magic Initiate) and "choice" (Skilled) like features (Android)
+{ "name": "Ability Score Improvement", "minLevel": 4, "asi": true, "repeatable": true, "text": "..." }   // ASI: two +1s (same ability twice = +2), max 20; other feats are offered only once (Android); "uses" is shown on the Abilities tab
 { "name": "Skilled", "origin": true, "choice": { "type": "skills", "count": 3, "from": "any" }, "text": "..." }   // feat that grants skill picks
 { "name": "Sage", "abilities": ["con", "int", "wis"], "feat": "Magic Initiate (Wizard)", "skills": ["Arcana", "History"] }
 { "name": "Arcana", "ability": "int" }
