@@ -68,6 +68,16 @@ fun LevelUpScreen(rules: Rules, char: Character, onDone: (Character) -> Unit) {
                     d.roll?.let { Text("Roll $it ${signed(info.conMod)} CON" + (if (info.hpBonus > 0) " + ${info.hpBonus} racial" else "") + " = +${info.hpGain} HP", fontWeight = FontWeight.Bold) }
                 }
 
+                Step.LINEAGE -> {
+                    val t = info.lineageTrait!!
+                    Text("${t.name}: choose your lineage.")
+                    t.text?.let { MutedText(it) }
+                    for (l in t.lineage!!) ChoiceWithText(d.lineage == l.id, l.name,
+                        listOf(l.text, l.spells.joinToString(" · ") { "${it.spell} (level ${it.level})" }).filter { it.isNotBlank() }.joinToString("\n")) {
+                        d = d.copy(lineage = l.id, cantrips = emptyList(), featureSpells = emptyMap())
+                    }
+                }
+
                 Step.RACE_FEAT -> {
                     Text("${info.raceFeatTrait!!.name}: choose an origin feat (${d.raceFeats.size}/${info.raceFeatCount}).")
                     for (f in info.raceFeatOptions) ChoiceWithText(f.name in d.raceFeats, f.name, f.text) {
@@ -183,6 +193,7 @@ private fun Summary(info: LevelUpInfo) {
         for (f in info.autoFeatures) InfoCard("${f.name} (automatic)", f.text)
         InfoCard("Spell slots", info.slots.mapIndexed { j, n -> "L${j + 1}: $n" }.joinToString("  "))
         info.cls.prepared?.get(lvl)?.let { InfoCard("Prepared spells", "You can prepare $it. Do this on the Spells tab.") }
+        info.lineage?.let { l -> if (info.newLineageSpells.isNotEmpty()) InfoCard("${l.name} spells", info.newLineageSpells.joinToString(", ") + ". Always prepared; levelled ones free once per long rest.") }
         if (d.raceFeats.isNotEmpty()) InfoCard("Origin feat", d.raceFeats.joinToString(", "))
         val newSkills = d.classSkills + d.raceSkills + d.featSkills
         if (newSkills.isNotEmpty()) InfoCard("New skill proficiencies", newSkills.joinToString(", "))

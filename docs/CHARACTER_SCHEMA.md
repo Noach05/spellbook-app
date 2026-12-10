@@ -23,5 +23,6 @@ Stored as one JSON object per character (`backend/data/characters/<id>.json` or 
 | `featureCounts` | `{ [name]: number }` | spent uses of `limit` features and feats (Lucky, Stonecunning, Overchannel); reset by the matching rest. Android only so far (older `use:<name>` keys are migrated) |
 | `saveProficiencies` | string[] | extra saving throw proficiencies from feats (Resilient). Android only so far |
 | `heroicInspiration` | boolean | has Heroic Inspiration; Humans regain it on a long rest. Android only so far |
+| `lineage` | string \| null | lineage id for a race trait with `lineage` (Elven Lineage: `drow`, `high`, `wood`). Android only so far |
 
 Not modelled yet: tool proficiencies, Magic Initiate spells, equipment catalogue, gold tracking for spell copying, multiclassing.

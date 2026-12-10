@@ -65,6 +65,8 @@ data class Character(
     val saveProficiencies: List<String> = emptyList(),
     /** Heroic Inspiration: reroll one die, then it is gone. Humans regain it on a long rest (Resourceful). */
     val heroicInspiration: Boolean = false,
+    /** Lineage id picked for a race trait with `lineage` (Elven Lineage: drow, high, wood). */
+    val lineage: String? = null,
 ) {
     fun ability(k: String): Int = abilities[k] ?: 10
 }

@@ -21,7 +21,7 @@ class LevelUpTest {
     }
 
     /** Makes every choice the level needs (first options), checking each step can't be skipped. */
-    private fun levelUp(c: Character, roll: Int = 4, subclass: String = "evocation", raceFeat: String = "Skilled"): Character {
+    private fun levelUp(c: Character, roll: Int = 4, subclass: String = "evocation", raceFeat: String = "Skilled", lineage: String = "high"): Character {
         var d = LevelUpDraft()
         fun info() = LevelUpInfo(r, c, d)
         var i = 0
@@ -34,6 +34,7 @@ class LevelUpTest {
             if ((step != Step.HP || inf.lvl > 1) && !optional) assertFalse(inf.canAdvance(step), "$step should need a choice")
             d = when (step) {
                 Step.HP -> d.copy(roll = roll)
+                Step.LINEAGE -> d.copy(lineage = lineage)
                 Step.RACE_FEAT -> d.copy(raceFeats = listOf(raceFeat))
                 Step.SKILLS -> {
                     var x = d.copy(classSkills = info().classSkillOptions.take(inf.classSkillsNeeded))
@@ -248,6 +249,43 @@ class LevelUpTest {
         assertEquals(listOf("int", "wis", "cha"), inf.featAbilityOptions)
         val c19 = LevelUpInfo(r, c18, inf.d.copy(featAbility = "int")).apply()
         assertEquals(21, c19.ability("int"))
+    }
+
+    @Test fun `elven lineage spells arrive at levels 1, 3 and 5`() {
+        var c = newChar(race = "Elf")
+        val inf = LevelUpInfo(r, c, LevelUpDraft())
+        assertEquals(Step.LINEAGE, inf.steps[1])
+        assertFalse(inf.canAdvance(Step.LINEAGE))
+        // High Elf: Prestidigitation is not offered again as a class cantrip
+        assertTrue(LevelUpInfo(r, c, LevelUpDraft(lineage = "high")).cantripOptions.none { it.name == "Prestidigitation" })
+        c = levelUp(c)
+        assertEquals("high", c.lineage)
+        var s = SheetInfo(r, c)
+        assertEquals(listOf("Prestidigitation"), s.lineageSpells)
+        assertTrue(s.known.any { it.name == "Prestidigitation" })
+        while (c.level < 5) c = levelUp(c)
+        s = SheetInfo(r, c)
+        assertEquals(listOf("Prestidigitation", "Detect Magic", "Misty Step"), s.lineageSpells)
+        assertEquals(setOf("Detect Magic", "Misty Step"), s.freeCasts.filterValues { it.featureName == "High Elf" }.keys)
+        val misty = r.spells.first { it.name == "Misty Step" }
+        val used = c.castFree(s, misty)
+        assertFalse(SheetInfo(r, used).canCastFree(misty))
+        assertFalse(SheetInfo(r, used.shortRest(SheetInfo(r, used))).canCastFree(misty)) // long rest only
+        assertTrue(SheetInfo(r, used.longRest()).canCastFree(misty))
+        assertTrue(s.features.any { it.name == "Elven Lineage: High Elf" })
+    }
+
+    @Test fun `wood elf speed and older elves without a lineage`() {
+        val wood = levelUp(newChar(race = "Elf"), lineage = "wood")
+        assertEquals(35, SheetInfo(r, wood).speed)
+        assertEquals(30, SheetInfo(r, levelUp(newChar())).speed)
+        // An elf saved before lineages: the sheet asks, and the next level-up has the step too
+        val old = levelUp(levelUp(wood)).copy(lineage = null)
+        assertTrue(SheetInfo(r, old).needsLineage)
+        val inf = LevelUpInfo(r, old, LevelUpDraft(lineage = "drow"))
+        assertTrue(Step.LINEAGE in inf.steps)
+        assertEquals(listOf("Dancing Lights", "Faerie Fire"), inf.newLineageSpells)
+        assertFalse(SheetInfo(r, old.setLineage("drow")).needsLineage)
     }
 
     @Test fun `toggle respects the limit`() {

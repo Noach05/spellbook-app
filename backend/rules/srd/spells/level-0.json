@@ -131,5 +131,36 @@
    "Wizard"
   ],
   "unverified": true
+ },
+ {
+  "name": "Dancing Lights",
+  "level": 0,
+  "school": "Illusion",
+  "ritual": false,
+  "time": "1 Action",
+  "range": "120 feet",
+  "components": "V, S, M (a bit of phosphorus)",
+  "duration": "Concentration, up to 1 minute",
+  "concentration": true,
+  "text": "Create up to four torch-sized lights (each sheds Dim Light in a 10-foot radius), or combine them into one glowing Medium form. Bonus Action: move the lights up to 60 feet. Each must stay within 20 feet of another and within range, or it winks out.",
+  "higher": "",
+  "classes": ["Bard", "Sorcerer", "Wizard"],
+  "unverified": true
+ },
+ {
+  "name": "Druidcraft",
+  "level": 0,
+  "school": "Transmutation",
+  "ritual": false,
+  "time": "1 Action",
+  "range": "30 feet",
+  "components": "V, S",
+  "duration": "Instantaneous",
+  "concentration": false,
+  "text": "Pick one: predict the local weather for 24 hours; make a flower bloom or a seed pod open; create a harmless sensory effect (falling leaves, a breeze, a faint smell) in a 5-foot cube; or light or snuff out a candle, torch or small campfire.",
+  "higher": "",
+  "classes": ["Druid"],
+  "unverified": true
  }
+
 ]

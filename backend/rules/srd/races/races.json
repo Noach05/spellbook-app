@@ -37,6 +37,32 @@
     "text": "See in dim light within 60 ft as bright, darkness as dim."
    },
    {
+    "name": "Elven Lineage",
+    "unverified": true,
+    "text": "Choose a lineage at level 1. You learn its cantrip, then its level 3 and level 5 spells. They are always prepared and you can cast each levelled one once per long rest without a slot (or with your slots).",
+    "lineage": [
+     {
+      "id": "drow",
+      "name": "Drow",
+      "text": "Darkvision 120 ft.",
+      "spells": [{ "level": 1, "spell": "Dancing Lights" }, { "level": 3, "spell": "Faerie Fire" }, { "level": 5, "spell": "Darkness" }]
+     },
+     {
+      "id": "high",
+      "name": "High Elf",
+      "text": "After a long rest you may swap Prestidigitation for another Wizard cantrip (not tracked by the app).",
+      "spells": [{ "level": 1, "spell": "Prestidigitation" }, { "level": 3, "spell": "Detect Magic" }, { "level": 5, "spell": "Misty Step" }]
+     },
+     {
+      "id": "wood",
+      "name": "Wood Elf",
+      "text": "Speed 35 ft.",
+      "speed": 35,
+      "spells": [{ "level": 1, "spell": "Druidcraft" }, { "level": 3, "spell": "Longstrider" }, { "level": 5, "spell": "Pass without Trace" }]
+     }
+    ]
+   },
+   {
     "name": "Fey Ancestry",
     "text": "Advantage on saves to avoid or end Charmed."
    },

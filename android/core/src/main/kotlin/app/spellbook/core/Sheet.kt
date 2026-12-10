@@ -32,6 +32,12 @@ class SheetInfo(val rules: Rules, val char: Character) {
     val all = rules.spellsFor(cls)
     val race: Race? = rules.race(char.race)
     val subclass: Subclass? = char.subclass?.let { cls.subclasses[it] }
+    /** Chosen lineage (Elven Lineage), or null. */
+    val lineage: Lineage? = race?.lineage(char.lineage)
+    /** The race has a lineage choice but none was made (characters from before lineages existed). */
+    val needsLineage: Boolean = race?.lineageTrait != null && lineage == null
+    val lineageSpells: List<String> = lineage?.spellsAt(char.level) ?: emptyList()
+    val speed: Int = lineage?.speed ?: race?.speed ?: 30
     val slots: List<Int> = cls.slots[char.level] ?: emptyList()
     /** Spent slots per slot level, same length as [slots]. */
     val spent: List<Int> = slots.indices.map { char.slotsUsed.getOrElse(it) { 0 } }
@@ -63,7 +69,15 @@ class SheetInfo(val rules: Rules, val char: Character) {
         SheetFeature(name, text, uses, action, src, limit, if (limit != null) useCount(count, pb) else 0)
 
     val features: List<SheetFeature> =
-        (race?.traits ?: emptyList()).map { it.sheet(char.race) } +
+        (race?.traits ?: emptyList()).map { t ->
+            val l = if (t.lineage != null) lineage else null
+            if (l == null) t.sheet(char.race)
+            else t.sheet(char.race).copy(
+                name = "${t.name}: ${l.name}",
+                text = listOf(l.text, l.spells.joinToString(" · ") { "${it.spell} (level ${it.level})" }, t.text ?: "")
+                    .filter { it.isNotBlank() }.joinToString("\n"),
+            )
+        } +
             upTo(cls.features).map { it.sheet(cls.name) } +
             (subclass?.let { s -> upTo(s.features).map { it.sheet(s.name) } } ?: emptyList()) +
             char.feats.distinct().map { n ->
@@ -84,11 +98,12 @@ class SheetInfo(val rules: Rules, val char: Character) {
             feats.mapNotNull { f -> f.spellChoice?.let { SpellChoiceSource(f.name, f.text, it) } }
 
     /** Spells picked through [spellChoices]. They are always prepared. */
-    val alwaysPrepared: List<String> = spellChoices.flatMap { char.featureSpells[it.spellChoice.key] ?: emptyList() }.distinct()
+    val alwaysPrepared: List<String> = (spellChoices.flatMap { char.featureSpells[it.spellChoice.key] ?: emptyList() } + lineageSpells).distinct()
 
     /** Levelled spells that can be cast without a slot, and how. */
     val freeCasts: Map<String, FreeCast> = spellChoices.filter { it.spellChoice.free.isNotEmpty() }
         .flatMap { src -> (char.featureSpells[src.spellChoice.key] ?: emptyList()).map { it to FreeCast(src.name, src.spellChoice.free) } }
+        .plus(lineageSpells.map { it to FreeCast(lineage!!.name, "longRest") })
         .filter { (n, _) -> (spell(n)?.level ?: 0) > 0 }
         .toMap()
 
@@ -179,6 +194,8 @@ fun Character.spendUse(f: SheetFeature, delta: Int = 1): Character {
 }
 
 fun Character.setInspiration(on: Boolean): Character = copy(heroicInspiration = on)
+
+fun Character.setLineage(id: String): Character = copy(lineage = id)
 
 /** Portent: roll [n] d20s after a long rest. */
 fun Character.rollPortent(n: Int, rng: kotlin.random.Random = kotlin.random.Random.Default): Character =

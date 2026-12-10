@@ -58,6 +58,8 @@ rules/
   "action": "portent", "dice": 2,   // Portent dice; a later feature with a higher "dice" (Greater Portent) raises it (Android only)
   "ritualCasting": "spellbook",     // cast unprepared ritual spells from the spellbook as rituals (Wizard Ritual Adept; Android only)
   "action": "heroicInspiration",    // race trait: Heroic Inspiration after every long rest (Human Resourceful; Android only)
+  "lineage": [{ "id": "high", "name": "High Elf", "text": "...", "speed": 35,      // race trait: pick one at level 1 (Elven Lineage); id stored as `lineage`
+                "spells": [{ "level": 1, "spell": "Prestidigitation" }, { "level": 3, "spell": "Detect Magic" }] }],  // always prepared, levelled ones free once per long rest (Android only)
   "action": "expertDivination", "school": "Divination" }   // casting that school with a 2+ slot refunds a lower slot (Android only)
 ```
 ## subclass/<class>-<id>.json

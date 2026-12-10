@@ -8,6 +8,8 @@ data class LevelUpDraft(
     val asi: List<String> = emptyList(),
     /** Ability chosen for a feat's `abilityIncrease` (Resilient, Epic Boons). */
     val featAbility: String? = null,
+    /** Lineage id for a race trait with `lineage` (Elven Lineage). */
+    val lineage: String? = null,
     val subclass: String? = null,
     val grant: List<String> = emptyList(),
     val classSkills: List<String> = emptyList(),
@@ -21,7 +23,7 @@ data class LevelUpDraft(
     val featureSpells: Map<String, List<String>> = emptyMap(),
 )
 
-enum class Step { HP, RACE_FEAT, FEAT, SKILLS, EXPERTISE, SUBCLASS, GRANT, SPELLS, SPELL_CHOICE, SUMMARY }
+enum class Step { HP, LINEAGE, RACE_FEAT, FEAT, SKILLS, EXPERTISE, SUBCLASS, GRANT, SPELLS, SPELL_CHOICE, SUMMARY }
 
 /** Add or remove [name]; adding is ignored once [limit] items are picked. */
 fun toggle(list: List<String>, name: String, limit: Int): List<String> = when {
@@ -80,6 +82,13 @@ class LevelUpInfo(val rules: Rules, val char: Character, val d: LevelUpDraft) {
     val choice: Choice? = choiceFeature?.choice
     val traits: List<Feature> = rules.race(char.race)?.traits ?: emptyList()
     val raceFeatTrait: Feature? = traits.find { it.featGrant != null }
+    /** Lineage choice (Elven Lineage): asked at level 1, or at the next level-up for older characters without one. */
+    val lineageTrait: Feature? = rules.race(char.race)?.lineageTrait
+    val needLineage: Boolean = lineageTrait != null && rules.race(char.race)?.lineage(char.lineage) == null
+    val lineage: Lineage? = rules.race(char.race)?.lineage(d.lineage ?: char.lineage)
+    /** Lineage spells gained at this level. */
+    val newLineageSpells: List<String> = lineage?.spells?.filter { it.level == lvl || (needLineage && it.level < lvl) }?.map { it.spell } ?: emptyList()
+    private val lineageCantrips: List<String> = lineage?.spellsAt(lvl) ?: emptyList()
     val raceFeatCount: Int = raceFeatTrait?.featGrant?.count ?: 0
     /** Extra HP per level from race traits (Dwarven Toughness). */
     val hpBonus: Int = traits.sumOf { it.hpPerLevel }
@@ -91,6 +100,7 @@ class LevelUpInfo(val rules: Rules, val char: Character, val d: LevelUpDraft) {
 
     val steps: List<Step> = buildList {
         add(Step.HP)
+        if (needLineage) add(Step.LINEAGE)
         if (lvl == 1 && raceFeatCount > 0) add(Step.RACE_FEAT)
         if (lvl in cls.asiLevels) add(Step.FEAT)
         if ((lvl == 1 && cls.skillChoices != null) || featSkillCount > 0) add(Step.SKILLS)
@@ -127,7 +137,7 @@ class LevelUpInfo(val rules: Rules, val char: Character, val d: LevelUpDraft) {
     val raceSkillsNeeded: Int get() = if (lvl == 1) raceSkillCount else 0
     val featSkillsNeeded: Int get() = minOf(featSkillCount, featSkillOptions.size)
     val subclassOptions: Map<String, Subclass> get() = cls.subclasses
-    val cantripOptions: List<Spell> get() = all.filter { it.level == 0 && it.name !in char.cantrips && char.featureSpells.values.none { v -> it.name in v } }
+    val cantripOptions: List<Spell> get() = all.filter { it.level == 0 && it.name !in char.cantrips && it.name !in lineageCantrips && char.featureSpells.values.none { v -> it.name in v } }
     val spellOptions: List<Spell> get() = all.filter { it.level in 1..maxSlotLevel && it.name !in char.spellbook && it.name !in d.grant }
 
     // The rules data may have fewer spells than the class gains (no spells above level 3 yet): ask only for what exists.
@@ -138,7 +148,7 @@ class LevelUpInfo(val rules: Rules, val char: Character, val d: LevelUpDraft) {
     fun spellChoiceOptions(sc: SpellChoice, pick: SpellPick): List<Spell> {
         if (sc.list != null) {
             // From a class list (Magic Initiate): skip cantrips you already know
-            val have = char.cantrips + d.cantrips + char.featureSpells.values.flatten()
+            val have = char.cantrips + d.cantrips + char.featureSpells.values.flatten() + lineageCantrips
             return rules.spells.filter { sc.list in it.classes && it.level == pick.level && it.name !in have && (!sc.actionOnly || it.isAction) }
         }
         val book = char.spellbook + d.grant + d.spells
@@ -152,6 +162,7 @@ class LevelUpInfo(val rules: Rules, val char: Character, val d: LevelUpDraft) {
 
     fun canAdvance(step: Step): Boolean = when (step) {
         Step.HP -> lvl == 1 || d.roll != null
+        Step.LINEAGE -> lineage != null
         Step.RACE_FEAT -> d.raceFeats.size == raceFeatCount
         Step.SKILLS -> d.classSkills.size == classSkillsNeeded && d.raceSkills.size == raceSkillsNeeded && d.featSkills.size == featSkillsNeeded
         Step.EXPERTISE -> d.expertise.size == (choice?.count ?: 0)
@@ -183,6 +194,7 @@ class LevelUpInfo(val rules: Rules, val char: Character, val d: LevelUpDraft) {
             level = lvl,
             abilities = abilities,
             subclass = subclassId,
+            lineage = d.lineage ?: char.lineage,
             skills = ownedSkills,
             expertise = char.expertise + d.expertise,
             feats = char.feats + listOfNotNull(d.feat) + d.raceFeats,

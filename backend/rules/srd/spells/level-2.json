@@ -65,5 +65,36 @@
    "Wizard"
   ],
   "unverified": true
+ },
+ {
+  "name": "Darkness",
+  "level": 2,
+  "school": "Evocation",
+  "ritual": false,
+  "time": "1 Action",
+  "range": "60 feet",
+  "components": "V, M (bat fur and a piece of coal)",
+  "duration": "Concentration, up to 10 minutes",
+  "concentration": true,
+  "text": "Magical Darkness fills a 15-foot-radius Sphere (or spreads from an object you hold that isn't worn). Darkvision can't see through it and nonmagical light can't light it. Covering the object blocks the darkness. It dispels light from a spell of level 2 or lower that it overlaps.",
+  "higher": "",
+  "classes": ["Sorcerer", "Warlock", "Wizard"],
+  "unverified": true
+ },
+ {
+  "name": "Pass without Trace",
+  "level": 2,
+  "school": "Abjuration",
+  "ritual": false,
+  "time": "1 Action",
+  "range": "Self",
+  "components": "V, S, M (ashes from burned mistletoe)",
+  "duration": "Concentration, up to 1 hour",
+  "concentration": true,
+  "text": "You radiate a 30-foot Emanation. You and your allies in it have +10 to Dexterity (Stealth) checks and can't be tracked except by magic.",
+  "higher": "",
+  "classes": ["Druid", "Ranger"],
+  "unverified": true
  }
+
 ]

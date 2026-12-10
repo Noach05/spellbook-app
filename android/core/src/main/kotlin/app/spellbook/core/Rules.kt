@@ -82,6 +82,8 @@ data class Feature(
     val ritualCasting: String? = null,
     /** Uses per rest for a `limit` feature: "pb" or a number (default 1). */
     val count: JsonPrimitive? = null,
+    /** Race trait with a sub-choice made at level 1 (Elven Lineage). The id is stored as `Character.lineage`. */
+    val lineage: List<Lineage>? = null,
 )
 
 @Serializable
@@ -129,6 +131,14 @@ data class Spell(
     /** Casting time of an Action ("1 Action", "1A"), not a bonus action or reaction. */
     val isAction: Boolean get() = Regex("^1 ?(A|Action)(\\b|$)", RegexOption.IGNORE_CASE).containsMatchIn(time)
 }
+
+/** A spell a lineage grants at a character level. */
+@Serializable
+data class LineageSpell(val level: Int, val spell: String)
+
+/** One option of a lineage trait: always-prepared spells by level (levelled ones free once per long rest), optional speed. */
+@Serializable
+data class Lineage(val id: String, val name: String, val text: String = "", val speed: Int? = null, val spells: List<LineageSpell> = emptyList())
 
 @Serializable
 data class Race(val name: String, val size: String = "", val speed: Int = 30, val traits: List<Feature> = emptyList())
@@ -222,3 +232,9 @@ class Rules(
         }
     }
 }
+
+/** The race trait with a lineage choice (Elven Lineage), if any. */
+val Race.lineageTrait: Feature? get() = traits.find { it.lineage != null }
+fun Race.lineage(id: String?): Lineage? = lineageTrait?.lineage?.find { it.id == id }
+/** Spells a lineage has granted by character [level]. */
+fun Lineage.spellsAt(level: Int): List<String> = spells.filter { it.level <= level }.map { it.spell }

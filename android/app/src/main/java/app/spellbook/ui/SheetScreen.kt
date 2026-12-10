@@ -52,6 +52,8 @@ import app.spellbook.core.rollPortent
 import app.spellbook.core.shortRest
 import app.spellbook.core.spendUse
 import app.spellbook.core.setInspiration
+import app.spellbook.core.setLineage
+import app.spellbook.core.lineageTrait
 import app.spellbook.core.usePortent
 import app.spellbook.core.fmtNum
 import app.spellbook.core.learn
@@ -91,7 +93,7 @@ private fun StatsTab(rules: Rules, s: SheetInfo, onSave: (Character) -> Unit, on
         // Hero: AC, HP, initiative
         Surface(color = Bar, shape = RoundedCornerShape(bottomStart = 60.dp, bottomEnd = 60.dp), modifier = Modifier.fillMaxWidth()) {
             Row(Modifier.padding(top = 16.dp, bottom = 36.dp), horizontalArrangement = Arrangement.SpaceAround) {
-                for ((label, value) in listOf("Armour class" to "${s.armourClass}", "Hit points" to "${c.hp.current}/${c.hp.max}", "Initiative" to signed(s.initiative))) {
+                for ((label, value) in listOf("Armour class" to "${s.armourClass}", "Hit points" to "${c.hp.current}/${c.hp.max}", "Initiative" to signed(s.initiative), "Speed" to "${s.speed} ft")) {
                     Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(label.uppercase(), style = MaterialTheme.typography.labelSmall, color = Muted)
                         Text(value, style = MaterialTheme.typography.headlineSmall)
@@ -156,6 +158,16 @@ private fun StatRow(label: String, tag: String?, value: String) {
 private fun AbilitiesTab(s: SheetInfo, onSave: (Character) -> Unit) {
     var arc by remember { mutableStateOf<List<Int>?>(null) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (s.needsLineage) s.race?.lineageTrait?.let { t ->
+            Panel {
+                Text("Choose your ${t.name}", fontWeight = FontWeight.SemiBold)
+                MutedText("This character was made before lineages existed. Pick one to get its spells and traits.")
+                Gap(4)
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    for (l in t.lineage!!) SmallButton(l.name, { onSave(s.char.setLineage(l.id)) })
+                }
+            }
+        }
         for (a in s.features) Panel {
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(a.name, fontWeight = FontWeight.SemiBold)
