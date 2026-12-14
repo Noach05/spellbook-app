@@ -2,6 +2,7 @@
 // Import 5e compendium markdown (ttrpg-convert-cli output, e.g. an Obsidian vault's "CLI" folder) into the rules packs.
 // Runs with Node (no Python needed), works the same in PowerShell and bash:
 //   node tools/import.mjs "<path to CLI folder>" [--source xphb] [--only spells,feats,backgrounds,races,items] [--dry-run]
+// --magic also imports magic items (rarity, attunement), e.g. --source xdmg --magic --only items.
 // Records marked "Available in the SRD" go to rules/srd, everything else to rules/expanded (private, never commit).
 // Spells and items are replaced by name (the imported text is the source of truth). Feats, backgrounds and species
 // are only added when no pack has that name yet, so hand-tuned records (mechanics like "limit", "lineage") are kept.
@@ -148,10 +149,12 @@ if (only.includes('races')) for (const f of files('races')) {
 function gp(c) { const m = (c || '').replace(/,/g, '').match(/([\d.]+)\s*(pp|gp|ep|sp|cp)/); return m ? +m[1] * { pp: 10, gp: 1, ep: 0.5, sp: 0.1, cp: 0.01 }[m[2]] : null }
 if (only.includes('items')) for (const f of files('items')) {
   const s = read(f); if (!fromSource(s)) continue
-  if (/ttrpg-cli\/item\/rarity\/(?!none)/.test(s)) continue // magic items: not in the PHB
+  const rarity = (s.match(/ttrpg-cli\/item\/rarity\/([\w-]+)/) || [])[1]
+  const magic = rarity && rarity !== 'none'
+  if (magic && !args.includes('--magic')) continue // magic items only with --magic (e.g. --source xdmg --magic)
   const b = body(s), name = title(b)
   const cost = (b.match(/\*\*Cost\*\*: (.+)/) || [])[1]
-  if (!cost) continue // group pages ("Arcane Focus") have no cost
+  if (!cost && !magic) continue // group pages ("Arcane Focus") have no cost
   const category = clean((b.split('\n').find(l => /^\*[^*S][^*]*\*\s*$/.test(l)) || '*Gear*').replace(/\*/g, ''))
   const weight = +((b.match(/\*\*Weight\*\*: ([\d.]+)/) || [, 0])[1])
   const dmgBlock = (b.match(/\*\*Damage\*\*:(.*(?:\n {2,}- .+)*)/) || [, ''])[1]
@@ -159,7 +162,20 @@ if (only.includes('items')) for (const f of files('items')) {
   const properties = clean((b.match(/\*\*Properties\*\*: (.+)/) || [, ''])[1])
   const acLine = clean((b.match(/\*\*Armor Class\*\*: (.+)/) || [, ''])[1])
   const desc = clean(b.split('\n').filter(l => !/^# |^\*[^*]|^- \*\*|^\s+- |^!\[/.test(l)).join('\n').replace(sourceLine, '')).split('\n\n').filter(p => !p.startsWith('*Source')).join('\n\n')
-  const rec = { name, category, costGp: gp(cost), cost: clean(cost), weight }
+  const rec = { name, category, costGp: cost ? gp(cost) : null, cost: cost ? clean(cost) : '', weight }
+  // Proficiency groups from the tags: weapon/simple|martial, armor/light|medium|heavy|shield
+  const wt = (s.match(/ttrpg-cli\/item\/weapon\/(simple|martial)/) || [])[1]
+  if (wt) rec.weaponType = wt
+  const at = /shield/i.test(category) ? 'shield' : (s.match(/ttrpg-cli\/item\/armor\/(light|medium|heavy)/) || [])[1]
+  if (at) rec.armorType = at
+  if (magic) {
+    rec.rarity = rarity.replace(/-/g, ' ')
+    if (/requires attunement/i.test(b)) rec.attunement = true
+    // Flat bonuses the sheet applies while the item is equipped (and attuned if needed)
+    const ac = clean(b).match(/(?:gain|have) a \+(\d) bonus to (?:your )?Armor Class/i)
+    if (ac && !/transfer/i.test(b)) rec.acBonus = +ac[1] // Defender-style "transfer the bonus" items are left out
+    if (/bonus to Armor Class and saving throws/i.test(clean(b))) rec.saveBonus = +ac[1]
+  }
   if (damage) rec.damage = damage
   if (properties) rec.properties = properties
   if (acLine) {
