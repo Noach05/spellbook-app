@@ -1,0 +1,1665 @@
+[
+ {
+  "name": "Acid",
+  "category": "Adventuring gear",
+  "costGp": 25,
+  "cost": "25 gp",
+  "weight": 1,
+  "text": "When you take the Attack action, you can replace one of your attacks with throwing a vial of Acid. Target one creature or object you can see within 20 feet of yourself. The target must succeed on a Dexterity saving throw (DC 8 plus your Dexterity modifier and Proficiency Bonus) or take 2d6 Acid damage."
+ },
+ {
+  "name": "Alchemist's Fire",
+  "category": "Adventuring gear",
+  "costGp": 50,
+  "cost": "50 gp",
+  "weight": 1,
+  "text": "When you take the Attack action, you can replace one of your attacks with throwing a flask of Alchemist's Fire. Target one creature or object you can see within 20 feet of yourself. The target must succeed on a Dexterity saving throw (DC 8 plus your Dexterity modifier and Proficiency Bonus) or take 1d4 Fire damage and start burning."
+ },
+ {
+  "name": "Alchemist's Supplies",
+  "category": "Artisan's tools",
+  "costGp": 50,
+  "cost": "50 gp",
+  "weight": 8
+ },
+ {
+  "name": "Ale (mug)",
+  "category": "Food and drink",
+  "costGp": 0.04,
+  "cost": "4 cp",
+  "weight": 0
+ },
+ {
+  "name": "Amulet",
+  "category": "Gear",
+  "costGp": 5,
+  "cost": "5 gp",
+  "weight": 1,
+  "text": "For an Amulet to be an effective Holy Symbol, it must be worn or held."
+ },
+ {
+  "name": "Antitoxin",
+  "category": "Adventuring gear",
+  "costGp": 50,
+  "cost": "50 gp",
+  "weight": 0,
+  "text": "As a Bonus Action, you can drink a vial of Antitoxin to gain Advantage on saving throws to avoid or end the Poisoned condition for 1 hour."
+ },
+ {
+  "name": "Arrow",
+  "category": "Ammunition",
+  "costGp": 0.05,
+  "cost": "5 cp",
+  "weight": 0.05,
+  "text": "Arrows are used with a weapon that has the ammunition property to make a ranged attack. Each time you attack with the weapon, you expend one piece of ammunition. Drawing the ammunition from a quiver, case, or other container is part of the attack (you need a free hand to load a one-handed weapon). At the end of the battle, you can recover half your expended ammunition by taking a minute to search the battlefield.\n\nArrows are typically stored in a Quiver (bought separately)."
+ },
+ {
+  "name": "Arrows (20)",
+  "category": "Ammunition",
+  "costGp": 1,
+  "cost": "1 gp",
+  "weight": 1,
+  "text": "Arrows are used with a weapon that has the ammunition property to make a ranged attack. Each time you attack with the weapon, you expend one piece of ammunition. Drawing the ammunition from a quiver, case, or other container is part of the attack (you need a free hand to load a one-handed weapon). At the end of the battle, you can recover half your expended ammunition by taking a minute to search the battlefield.\n\nArrows are typically stored in a Quiver (bought separately)."
+ },
+ {
+  "name": "Backpack",
+  "category": "Adventuring gear",
+  "costGp": 2,
+  "cost": "2 gp",
+  "weight": 5,
+  "text": "A Backpack holds up to 30 pounds within 1 cubic foot. It can also serve as a saddlebag."
+ },
+ {
+  "name": "Bagpipes",
+  "category": "Instrument",
+  "costGp": 30,
+  "cost": "30 gp",
+  "weight": 6
+ },
+ {
+  "name": "Ball Bearings",
+  "category": "Adventuring gear",
+  "costGp": 1,
+  "cost": "1 gp",
+  "weight": 2,
+  "text": "As a Utilize action, you can spill Ball Bearings from their pouch. They spread to cover a level, 10-foot-square area within 10 feet of yourself. A creature that enters this area for the first time on a turn must succeed on a DC 10 Dexterity saving throw or have the Prone condition. It takes 10 minutes to recover the Ball Bearings."
+ },
+ {
+  "name": "Barrel",
+  "category": "Adventuring gear",
+  "costGp": 2,
+  "cost": "2 gp",
+  "weight": 70,
+  "text": "A Barrel holds up to 40 gallons of liquid or up to 4 cubic feet of dry goods."
+ },
+ {
+  "name": "Basic Poison",
+  "category": "Adventuring gear, poison",
+  "costGp": 100,
+  "cost": "100 gp",
+  "weight": 0,
+  "properties": "Poison",
+  "text": "As a Bonus Action, you can use a vial of Basic Poison to coat one weapon or up to three pieces of ammunition. A creature that takes Piercing or Slashing damage from the poisoned weapon or ammunition takes an extra 1d4 Poison damage. Once applied, the poison retains potency for 1 minute or until its damage is dealt, whichever comes first."
+ },
+ {
+  "name": "Basket",
+  "category": "Adventuring gear",
+  "costGp": 0.4,
+  "cost": "4 sp",
+  "weight": 2,
+  "text": "A Basket holds up to 40 pounds within 2 cubic feet."
+ },
+ {
+  "name": "Battleaxe",
+  "category": "Weapon",
+  "costGp": 10,
+  "cost": "10 gp",
+  "weight": 4,
+  "damage": "One-handed: 1d8 slashing; Two-handed: 1d10 slashing",
+  "properties": "Versatile"
+ },
+ {
+  "name": "Bedroll",
+  "category": "Adventuring gear",
+  "costGp": 1,
+  "cost": "1 gp",
+  "weight": 7,
+  "text": "A Bedroll sleeps one Small or Medium creature. While in a Bedroll, you automatically succeed on saving throws against extreme cold (see the \"Dungeon Master's Guide\")."
+ },
+ {
+  "name": "Bell",
+  "category": "Adventuring gear",
+  "costGp": 1,
+  "cost": "1 gp",
+  "weight": 0,
+  "text": "When rung as a Utilize action, a Bell produces a sound that can be heard up to 60 feet away."
+ },
+ {
+  "name": "Blanket",
+  "category": "Adventuring gear",
+  "costGp": 0.5,
+  "cost": "5 sp",
+  "weight": 3,
+  "text": "While wrapped in a blanket, you have Advantage on saving throws against extreme cold (see the \"Dungeon Master's Guide\")."
+ },
+ {
+  "name": "Block and Tackle",
+  "category": "Adventuring gear",
+  "costGp": 1,
+  "cost": "1 gp",
+  "weight": 5,
+  "text": "A Block and Tackle allows you to hoist up to four times the weight you can normally lift."
+ },
+ {
+  "name": "Blowgun",
+  "category": "Weapon",
+  "costGp": 10,
+  "cost": "10 gp",
+  "weight": 1,
+  "damage": "1 piercing",
+  "properties": "Ammunition, Loading"
+ },
+ {
+  "name": "Bolt",
+  "category": "Ammunition",
+  "costGp": 0.05,
+  "cost": "5 cp",
+  "weight": 0.075,
+  "text": "Crossbow bolts are used with a weapon that has the ammunition property to make a ranged attack. Each time you attack with the weapon, you expend one piece of ammunition. Drawing the ammunition from a quiver, case, or other container is part of the attack (you need a free hand to load a one-handed weapon). At the end of the battle, you can recover half your expended ammunition by taking a minute to search the battlefield.\n\nBolts are typically stored in a Crossbow Bolt Case (bought separately)."
+ },
+ {
+  "name": "Bolts (20)",
+  "category": "Ammunition",
+  "costGp": 1,
+  "cost": "1 gp",
+  "weight": 1.5,
+  "text": "Crossbow bolts are used with a weapon that has the ammunition property to make a ranged attack. Each time you attack with the weapon, you expend one piece of ammunition. Drawing the ammunition from a quiver, case, or other container is part of the attack (you need a free hand to load a one-handed weapon). At the end of the battle, you can recover half your expended ammunition by taking a minute to search the battlefield.\n\nBolts are typically stored in a Crossbow Bolt Case (bought separately)."
+ },
+ {
+  "name": "Book",
+  "category": "Adventuring gear",
+  "costGp": 25,
+  "cost": "25 gp",
+  "weight": 5,
+  "text": "A Book contains fiction or nonfiction. If you consult an accurate nonfiction Book about its topic, you gain a +5 bonus to Intelligence (Arcana, History, Nature, or Religion) checks you make about that topic."
+ },
+ {
+  "name": "Bread (loaf)",
+  "category": "Food and drink",
+  "costGp": 0.02,
+  "cost": "2 cp",
+  "weight": 0
+ },
+ {
+  "name": "Breastplate",
+  "category": "Medium armor",
+  "costGp": 400,
+  "cost": "400 gp",
+  "weight": 20,
+  "armorBase": 14,
+  "dexMax": 99,
+  "ac": "14 + Dex modifier (max of +2)"
+ },
+ {
+  "name": "Brewer's Supplies",
+  "category": "Artisan's tools",
+  "costGp": 20,
+  "cost": "20 gp",
+  "weight": 9
+ },
+ {
+  "name": "Bucket",
+  "category": "Adventuring gear",
+  "costGp": 0.05,
+  "cost": "5 cp",
+  "weight": 2,
+  "text": "A Bucket holds up to half a cubic foot of contents."
+ },
+ {
+  "name": "Bullseye Lantern",
+  "category": "Adventuring gear",
+  "costGp": 10,
+  "cost": "10 gp",
+  "weight": 2,
+  "text": "A Bullseye Lantern burns Oil as fuel to cast Bright Light in a 60-foot Cone and Dim Light for an additional 60 feet."
+ },
+ {
+  "name": "Burglar's Pack",
+  "category": "Adventuring gear",
+  "costGp": 16,
+  "cost": "16 gp",
+  "weight": 47.5,
+  "text": "A Burglar's Pack contains the following items: Backpack, Ball Bearings, Bell, 10 Candles, Crowbar, Hooded Lantern, 7 flasks of Oil, 5 days of Rations, Rope, Tinderbox, and Waterskin."
+ },
+ {
+  "name": "Calligrapher's Supplies",
+  "category": "Artisan's tools",
+  "costGp": 10,
+  "cost": "10 gp",
+  "weight": 5
+ },
+ {
+  "name": "Caltrops",
+  "category": "Adventuring gear",
+  "costGp": 1,
+  "cost": "1 gp",
+  "weight": 2,
+  "text": "As a Utilize action, you can spread Caltrops from their bag to cover a 5-foot-square area within 5 feet of yourself. A creature that enters this area for the first time on a turn must succeed on a DC 15 Dexterity saving throw or take 1 Piercing damage and have its Speed reduced to 0 until the start of its next turn. It takes 10 minutes to recover the Caltrops."
+ },
+ {
+  "name": "Camel",
+  "category": "Mount",
+  "costGp": 50,
+  "cost": "50 gp",
+  "weight": 0
+ },
+ {
+  "name": "Candle",
+  "category": "Adventuring gear",
+  "costGp": 0.01,
+  "cost": "1 cp",
+  "weight": 0,
+  "text": "For 1 hour, a lit Candle sheds Bright Light in a 5-foot radius and Dim Light for an additional 5 feet."
+ },
+ {
+  "name": "Carpenter's Tools",
+  "category": "Artisan's tools",
+  "costGp": 8,
+  "cost": "8 gp",
+  "weight": 6
+ },
+ {
+  "name": "Carriage",
+  "category": "Vehicle (land)",
+  "costGp": 100,
+  "cost": "100 gp",
+  "weight": 600
+ },
+ {
+  "name": "Cart",
+  "category": "Vehicle (land)",
+  "costGp": 15,
+  "cost": "15 gp",
+  "weight": 200
+ },
+ {
+  "name": "Cartographer's Tools",
+  "category": "Artisan's tools",
+  "costGp": 15,
+  "cost": "15 gp",
+  "weight": 6
+ },
+ {
+  "name": "Chain",
+  "category": "Adventuring gear",
+  "costGp": 5,
+  "cost": "5 gp",
+  "weight": 10,
+  "text": "As a Utilize action, you can wrap a Chain around an unwilling creature within 5 feet of yourself that has the Grappled, Incapacitated, or Restrained condition if you succeed on a DC 13 Strength (Athletics) check. If the creature's legs are bound, the creature has the Restrained condition until it escapes. Escaping the Chain requires the creature to make a successful DC 18 Dexterity (Acrobatics) check as an action. Bursting the Chain requires a successful DC 20 Strength (Athletics) check as an action."
+ },
+ {
+  "name": "Chain Mail",
+  "category": "Heavy armor",
+  "costGp": 75,
+  "cost": "75 gp",
+  "weight": 55,
+  "armorBase": 16,
+  "dexMax": 0,
+  "ac": "16",
+  "strength": 13,
+  "stealthDisadvantage": true
+ },
+ {
+  "name": "Chain Shirt",
+  "category": "Medium armor",
+  "costGp": 50,
+  "cost": "50 gp",
+  "weight": 20,
+  "armorBase": 13,
+  "dexMax": 99,
+  "ac": "13 + Dex modifier (max of +2)"
+ },
+ {
+  "name": "Chariot",
+  "category": "Vehicle (land)",
+  "costGp": 250,
+  "cost": "250 gp",
+  "weight": 100
+ },
+ {
+  "name": "Cheese (wedge)",
+  "category": "Food and drink",
+  "costGp": 0.1,
+  "cost": "1 sp",
+  "weight": 0
+ },
+ {
+  "name": "Chest",
+  "category": "Adventuring gear",
+  "costGp": 5,
+  "cost": "5 gp",
+  "weight": 25,
+  "text": "A Chest holds up to 12 cubic feet of contents."
+ },
+ {
+  "name": "Climber's Kit",
+  "category": "Adventuring gear",
+  "costGp": 25,
+  "cost": "25 gp",
+  "weight": 12,
+  "text": "A Climber's Kit includes boot tips, gloves, pitons, and a harness. As a Utilize action, you can use the Climber's Kit to anchor yourself; when you do, you can't fall more than 25 feet from the anchor point, and you can't move more than 25 feet from there without undoing the anchor as a Bonus Action."
+ },
+ {
+  "name": "Club",
+  "category": "Weapon",
+  "costGp": 0.1,
+  "cost": "1 sp",
+  "weight": 2,
+  "damage": "1d4 bludgeoning",
+  "properties": "Light"
+ },
+ {
+  "name": "Cobbler's Tools",
+  "category": "Artisan's tools",
+  "costGp": 5,
+  "cost": "5 gp",
+  "weight": 5
+ },
+ {
+  "name": "Common Wine (bottle)",
+  "category": "Food and drink",
+  "costGp": 0.2,
+  "cost": "2 sp",
+  "weight": 0
+ },
+ {
+  "name": "Component Pouch",
+  "category": "Adventuring gear",
+  "costGp": 25,
+  "cost": "25 gp",
+  "weight": 2,
+  "text": "A Component Pouch is watertight and filled with compartments that hold all the free Material components of your spells."
+ },
+ {
+  "name": "Cook's Utensils",
+  "category": "Artisan's tools",
+  "costGp": 1,
+  "cost": "1 gp",
+  "weight": 8
+ },
+ {
+  "name": "Costume",
+  "category": "Adventuring gear",
+  "costGp": 5,
+  "cost": "5 gp",
+  "weight": 4,
+  "text": "While wearing a Costume, you have Advantage on any ability check you make to impersonate the person or type of person it represents."
+ },
+ {
+  "name": "Crossbow Bolt Case",
+  "category": "Adventuring gear",
+  "costGp": 1,
+  "cost": "1 gp",
+  "weight": 1,
+  "text": "A Crossbow Bolt Case holds up to 20 Bolts."
+ },
+ {
+  "name": "Crowbar",
+  "category": "Adventuring gear",
+  "costGp": 2,
+  "cost": "2 gp",
+  "weight": 5,
+  "text": "Using a Crowbar gives you Advantage on Strength checks where the Crowbar's leverage can be applied."
+ },
+ {
+  "name": "Crystal",
+  "category": "Gear",
+  "costGp": 10,
+  "cost": "10 gp",
+  "weight": 1
+ },
+ {
+  "name": "Dagger",
+  "category": "Weapon",
+  "costGp": 2,
+  "cost": "2 gp",
+  "weight": 1,
+  "damage": "1d4 piercing",
+  "properties": "Finesse, Light, Thrown"
+ },
+ {
+  "name": "Dart",
+  "category": "Weapon",
+  "costGp": 0.05,
+  "cost": "5 cp",
+  "weight": 0.25,
+  "damage": "1d4 piercing",
+  "properties": "Finesse, Thrown"
+ },
+ {
+  "name": "Dice Set",
+  "category": "Gaming set",
+  "costGp": 0.1,
+  "cost": "1 sp",
+  "weight": 0
+ },
+ {
+  "name": "Diplomat's Pack",
+  "category": "Adventuring gear",
+  "costGp": 39,
+  "cost": "39 gp",
+  "weight": 39,
+  "text": "A Diplomat's Pack contains the following items: Chest, Fine Clothes, Ink, 5 Ink Pens, Lamp, 2 Map or Scroll Cases, 4 flasks of Oil, 5 sheets of Paper, 5 sheets of Parchment, Perfume, and Tinderbox."
+ },
+ {
+  "name": "Disguise Kit",
+  "category": "Tool",
+  "costGp": 25,
+  "cost": "25 gp",
+  "weight": 3
+ },
+ {
+  "name": "Draft Horse",
+  "category": "Mount",
+  "costGp": 50,
+  "cost": "50 gp",
+  "weight": 0
+ },
+ {
+  "name": "Drum",
+  "category": "Instrument",
+  "costGp": 6,
+  "cost": "6 gp",
+  "weight": 3
+ },
+ {
+  "name": "Dulcimer",
+  "category": "Instrument",
+  "costGp": 25,
+  "cost": "25 gp",
+  "weight": 10
+ },
+ {
+  "name": "Dungeoneer's Pack",
+  "category": "Adventuring gear",
+  "costGp": 12,
+  "cost": "12 gp",
+  "weight": 55,
+  "text": "A Dungeoneer's Pack contains the following items: Backpack, Caltrops, Crowbar, 2 flasks of Oil, 10 days of Rations, Rope, Tinderbox, 10 Torches, and Waterskin."
+ },
+ {
+  "name": "Elephant",
+  "category": "Mount",
+  "costGp": 200,
+  "cost": "200 gp",
+  "weight": 0
+ },
+ {
+  "name": "Emblem",
+  "category": "Gear",
+  "costGp": 5,
+  "cost": "5 gp",
+  "weight": 0,
+  "text": "For an Emblem to be an effective Holy Symbol, it must be borne on fabric (such as a tabard or banner) or a Shield."
+ },
+ {
+  "name": "Entertainer's Pack",
+  "category": "Adventuring gear",
+  "costGp": 40,
+  "cost": "40 gp",
+  "weight": 58.5,
+  "text": "An Entertainer's Pack contains the following items: Backpack, Bedroll, Bell, Bullseye Lantern, 3 Costumes, Mirror, 8 flasks of Oil, 9 days of Rations, Tinderbox, and Waterskin."
+ },
+ {
+  "name": "Exotic Saddle",
+  "category": "Tack and harness",
+  "costGp": 60,
+  "cost": "60 gp",
+  "weight": 40,
+  "text": "A saddle comes with a bit, a bridle, reins, and any other equipment needed to use the saddle. An Exotic Saddle is required for riding an aquatic or a flying mount."
+ },
+ {
+  "name": "Explorer's Pack",
+  "category": "Adventuring gear",
+  "costGp": 10,
+  "cost": "10 gp",
+  "weight": 55,
+  "text": "An Explorer's Pack contains the following items: Backpack, Bedroll, 2 flasks of Oil, 10 days of Rations, Rope, Tinderbox, 10 Torches, and Waterskin."
+ },
+ {
+  "name": "Feed (per day)",
+  "category": "Tack and harness",
+  "costGp": 0.05,
+  "cost": "5 cp",
+  "weight": 10
+ },
+ {
+  "name": "Fine Clothes",
+  "category": "Adventuring gear",
+  "costGp": 15,
+  "cost": "15 gp",
+  "weight": 6,
+  "text": "Fine Clothes are made of expensive fabrics and adorned with expertly crafted details. Some events and locations admit only people wearing these clothes."
+ },
+ {
+  "name": "Fine Wine (bottle)",
+  "category": "Food and drink",
+  "costGp": 10,
+  "cost": "10 gp",
+  "weight": 0
+ },
+ {
+  "name": "Flail",
+  "category": "Weapon",
+  "costGp": 10,
+  "cost": "10 gp",
+  "weight": 2,
+  "damage": "1d8 bludgeoning"
+ },
+ {
+  "name": "Flask",
+  "category": "Adventuring gear",
+  "costGp": 0.02,
+  "cost": "2 cp",
+  "weight": 1,
+  "text": "A Flask holds up to 1 pint."
+ },
+ {
+  "name": "Flute",
+  "category": "Instrument",
+  "costGp": 2,
+  "cost": "2 gp",
+  "weight": 1
+ },
+ {
+  "name": "Forgery Kit",
+  "category": "Tool",
+  "costGp": 15,
+  "cost": "15 gp",
+  "weight": 5
+ },
+ {
+  "name": "Galley",
+  "category": "Gear",
+  "costGp": 30000,
+  "cost": "30,000 gp",
+  "weight": 0
+ },
+ {
+  "name": "Glaive",
+  "category": "Weapon",
+  "costGp": 20,
+  "cost": "20 gp",
+  "weight": 6,
+  "damage": "1d10 slashing",
+  "properties": "Heavy, Reach, Two-Handed"
+ },
+ {
+  "name": "Glass Bottle",
+  "category": "Adventuring gear",
+  "costGp": 2,
+  "cost": "2 gp",
+  "weight": 2,
+  "text": "A Glass Bottle holds up to 1½ pints."
+ },
+ {
+  "name": "Glassblower's Tools",
+  "category": "Artisan's tools",
+  "costGp": 30,
+  "cost": "30 gp",
+  "weight": 5
+ },
+ {
+  "name": "Grappling Hook",
+  "category": "Adventuring gear",
+  "costGp": 2,
+  "cost": "2 gp",
+  "weight": 4,
+  "text": "As a Utilize action, you can throw the Grappling Hook at a railing, a ledge, or another catch within 50 feet of yourself, and the hook catches on if you succeed on a DC 13 Dexterity (Acrobatics) check. If you tied a Rope to the hook, you can then climb it."
+ },
+ {
+  "name": "Greataxe",
+  "category": "Weapon",
+  "costGp": 30,
+  "cost": "30 gp",
+  "weight": 7,
+  "damage": "1d12 slashing",
+  "properties": "Heavy, Two-Handed"
+ },
+ {
+  "name": "Greatclub",
+  "category": "Weapon",
+  "costGp": 0.2,
+  "cost": "2 sp",
+  "weight": 10,
+  "damage": "1d8 bludgeoning",
+  "properties": "Two-Handed"
+ },
+ {
+  "name": "Greatsword",
+  "category": "Weapon",
+  "costGp": 50,
+  "cost": "50 gp",
+  "weight": 6,
+  "damage": "2d6 slashing",
+  "properties": "Heavy, Two-Handed"
+ },
+ {
+  "name": "Halberd",
+  "category": "Weapon",
+  "costGp": 20,
+  "cost": "20 gp",
+  "weight": 6,
+  "damage": "1d10 slashing",
+  "properties": "Heavy, Reach, Two-Handed"
+ },
+ {
+  "name": "Half Plate Armor",
+  "category": "Medium armor",
+  "costGp": 750,
+  "cost": "750 gp",
+  "weight": 40,
+  "armorBase": 15,
+  "dexMax": 99,
+  "ac": "15 + Dex modifier (max of +2)",
+  "stealthDisadvantage": true
+ },
+ {
+  "name": "Hand Crossbow",
+  "category": "Weapon",
+  "costGp": 75,
+  "cost": "75 gp",
+  "weight": 3,
+  "damage": "1d6 piercing",
+  "properties": "Ammunition, Light, Loading"
+ },
+ {
+  "name": "Handaxe",
+  "category": "Weapon",
+  "costGp": 5,
+  "cost": "5 gp",
+  "weight": 2,
+  "damage": "1d6 slashing",
+  "properties": "Light, Thrown"
+ },
+ {
+  "name": "Healer's Kit",
+  "category": "Adventuring gear",
+  "costGp": 5,
+  "cost": "5 gp",
+  "weight": 3,
+  "text": "A Healer's Kit has ten uses. As a Utilize action, you can expend one of its uses to stabilize an Unconscious creature that has 0 Hit Points without needing to make a Wisdom (Medicine) check."
+ },
+ {
+  "name": "Heavy Crossbow",
+  "category": "Weapon",
+  "costGp": 50,
+  "cost": "50 gp",
+  "weight": 18,
+  "damage": "1d10 piercing",
+  "properties": "Ammunition, Heavy, Loading, Two-Handed"
+ },
+ {
+  "name": "Herbalism Kit",
+  "category": "Tool",
+  "costGp": 5,
+  "cost": "5 gp",
+  "weight": 3
+ },
+ {
+  "name": "Hide Armor",
+  "category": "Medium armor",
+  "costGp": 10,
+  "cost": "10 gp",
+  "weight": 12,
+  "armorBase": 12,
+  "dexMax": 99,
+  "ac": "12 + Dex modifier (max of +2)"
+ },
+ {
+  "name": "Holy Water",
+  "category": "Adventuring gear",
+  "costGp": 25,
+  "cost": "25 gp",
+  "weight": 1,
+  "text": "When you take the Attack action, you can replace one of your attacks with throwing a flask of Holy Water. Target one creature you can see within 20 feet of yourself. The target must succeed on a Dexterity saving throw (DC 8 plus your Dexterity modifier and Proficiency Bonus) or take 2d8 Radiant damage if it is a Fiend or an Undead."
+ },
+ {
+  "name": "Hooded Lantern",
+  "category": "Adventuring gear",
+  "costGp": 5,
+  "cost": "5 gp",
+  "weight": 2,
+  "text": "A Hooded Lantern burns Oil as fuel to cast Bright Light in a 30-foot radius and Dim Light for an additional 30 feet. As a Bonus Action, you can lower the hood, reducing the light to Dim Light in a 5-foot radius, or raise it again."
+ },
+ {
+  "name": "Horn",
+  "category": "Instrument",
+  "costGp": 3,
+  "cost": "3 gp",
+  "weight": 2
+ },
+ {
+  "name": "Hunting Trap",
+  "category": "Adventuring gear",
+  "costGp": 5,
+  "cost": "5 gp",
+  "weight": 25,
+  "text": "As a Utilize action, you can set a Hunting Trap, which is a sawtooth steel ring that snaps shut when a creature steps on a pressure plate in the center. The trap is affixed by a heavy chain to an immobile object, such as a tree or a spike driven into the ground. A creature that steps on the plate must succeed on a DC 13 Dexterity saving throw or take 1d4 Piercing damage and have its Speed reduced to 0 until the start of its next turn. Thereafter, until the creature breaks free of the trap, its movement is limited by the length of the chain (typically 3 feet). A creature can use its action to make a DC 13 Strength (Athletics) check, freeing itself or another creature within its reach on a success. Each failed check deals 1 Piercing damage to the trapped creature."
+ },
+ {
+  "name": "Ink",
+  "category": "Adventuring gear",
+  "costGp": 10,
+  "cost": "10 gp",
+  "weight": 0,
+  "text": "Ink comes in a 1-ounce bottle, which provides enough ink to write about 500 pages."
+ },
+ {
+  "name": "Ink Pen",
+  "category": "Adventuring gear",
+  "costGp": 0.02,
+  "cost": "2 cp",
+  "weight": 0,
+  "text": "Using Ink, an Ink Pen is used to write or draw."
+ },
+ {
+  "name": "Iron Pot",
+  "category": "Adventuring gear",
+  "costGp": 2,
+  "cost": "2 gp",
+  "weight": 10,
+  "text": "An Iron Pot holds up to 1 gallon."
+ },
+ {
+  "name": "Iron Spike",
+  "category": "Adventuring gear",
+  "costGp": 0.1,
+  "cost": "1 sp",
+  "weight": 0.5,
+  "text": "Iron Spikes come in bundles of ten. As a Utilize action, you can use a blunt object, such as a Light Hammer, to hammer a spike into wood, earth, or a similar material. You can do so to jam a door shut or to then tie a Rope or Chain to the Spike."
+ },
+ {
+  "name": "Iron Spikes",
+  "category": "Adventuring gear",
+  "costGp": 1,
+  "cost": "1 gp",
+  "weight": 5,
+  "text": "Iron Spikes come in bundles of ten. As a Utilize action, you can use a blunt object, such as a Light Hammer, to hammer a spike into wood, earth, or a similar material. You can do so to jam a door shut or to then tie a Rope or Chain to the Spike."
+ },
+ {
+  "name": "Javelin",
+  "category": "Weapon",
+  "costGp": 0.5,
+  "cost": "5 sp",
+  "weight": 2,
+  "damage": "1d6 piercing",
+  "properties": "Thrown"
+ },
+ {
+  "name": "Jeweler's Tools",
+  "category": "Artisan's tools",
+  "costGp": 25,
+  "cost": "25 gp",
+  "weight": 2
+ },
+ {
+  "name": "Jug",
+  "category": "Adventuring gear",
+  "costGp": 0.02,
+  "cost": "2 cp",
+  "weight": 4,
+  "text": "A Jug holds up to 1 gallon."
+ },
+ {
+  "name": "Keelboat",
+  "category": "Gear",
+  "costGp": 3000,
+  "cost": "3,000 gp",
+  "weight": 0
+ },
+ {
+  "name": "Ladder",
+  "category": "Adventuring gear",
+  "costGp": 0.1,
+  "cost": "1 sp",
+  "weight": 25,
+  "text": "A Ladder is 10 feet tall. You must climb to move up or down it."
+ },
+ {
+  "name": "Lamp",
+  "category": "Adventuring gear",
+  "costGp": 0.5,
+  "cost": "5 sp",
+  "weight": 1,
+  "text": "A Lamp burns Oil as fuel to cast Bright Light in a 15-foot radius and Dim Light for an additional 30 feet."
+ },
+ {
+  "name": "Lance",
+  "category": "Weapon",
+  "costGp": 10,
+  "cost": "10 gp",
+  "weight": 6,
+  "damage": "1d10 piercing",
+  "properties": "Heavy, Reach",
+  "text": "A Lance requires two hands to wield when you aren't mounted."
+ },
+ {
+  "name": "Leather Armor",
+  "category": "Light armor",
+  "costGp": 10,
+  "cost": "10 gp",
+  "weight": 10,
+  "armorBase": 11,
+  "dexMax": 99,
+  "ac": "11 + Dex modifier"
+ },
+ {
+  "name": "Leatherworker's Tools",
+  "category": "Artisan's tools",
+  "costGp": 5,
+  "cost": "5 gp",
+  "weight": 5
+ },
+ {
+  "name": "Light Crossbow",
+  "category": "Weapon",
+  "costGp": 25,
+  "cost": "25 gp",
+  "weight": 5,
+  "damage": "1d8 piercing",
+  "properties": "Ammunition, Loading, Two-Handed"
+ },
+ {
+  "name": "Light Hammer",
+  "category": "Weapon",
+  "costGp": 2,
+  "cost": "2 gp",
+  "weight": 2,
+  "damage": "1d4 bludgeoning",
+  "properties": "Light, Thrown"
+ },
+ {
+  "name": "Lock",
+  "category": "Adventuring gear",
+  "costGp": 10,
+  "cost": "10 gp",
+  "weight": 1,
+  "text": "A Lock comes with a key. Without the key, a creature can use Thieves' Tools to pick this Lock with a successful DC 15 Dexterity (Sleight of Hand) check."
+ },
+ {
+  "name": "Longbow",
+  "category": "Weapon",
+  "costGp": 50,
+  "cost": "50 gp",
+  "weight": 2,
+  "damage": "1d8 piercing",
+  "properties": "Ammunition, Heavy, Two-Handed"
+ },
+ {
+  "name": "Longship",
+  "category": "Gear",
+  "costGp": 10000,
+  "cost": "10,000 gp",
+  "weight": 0
+ },
+ {
+  "name": "Longsword",
+  "category": "Weapon",
+  "costGp": 15,
+  "cost": "15 gp",
+  "weight": 3,
+  "damage": "One-handed: 1d8 slashing; Two-handed: 1d10 slashing",
+  "properties": "Versatile"
+ },
+ {
+  "name": "Lute",
+  "category": "Instrument",
+  "costGp": 35,
+  "cost": "35 gp",
+  "weight": 2
+ },
+ {
+  "name": "Lyre",
+  "category": "Instrument",
+  "costGp": 30,
+  "cost": "30 gp",
+  "weight": 2
+ },
+ {
+  "name": "Mace",
+  "category": "Weapon",
+  "costGp": 5,
+  "cost": "5 gp",
+  "weight": 4,
+  "damage": "1d6 bludgeoning"
+ },
+ {
+  "name": "Magnifying Glass",
+  "category": "Adventuring gear",
+  "costGp": 100,
+  "cost": "100 gp",
+  "weight": 0,
+  "text": "A Magnifying Glass grants Advantage on any ability check made to appraise or inspect a highly detailed item. Lighting a fire with a Magnifying Glass requires light as bright as sunlight to focus, tinder to ignite, and about 5 minutes for the fire to ignite."
+ },
+ {
+  "name": "Manacles",
+  "category": "Adventuring gear",
+  "costGp": 2,
+  "cost": "2 gp",
+  "weight": 6,
+  "text": "As a Utilize action, you can use Manacles to bind an unwilling Small or Medium creature within 5 feet of yourself that has the Grappled, Incapacitated, or Restrained condition if you succeed on a DC 13 Dexterity (Sleight of Hand) check. While bound, a creature has Disadvantage on attack rolls, and the creature is Restrained if the Manacles are attached to a chain or hook that is fixed in place. Escaping the Manacles requires a successful DC 20 Dexterity (Sleight of Hand) check as an action. Bursting them requires a successful DC 25 Strength (Athletics) check as an action.\n\nEach set of Manacles comes with a key. Without the key, a creature can use Thieves' Tools to pick the Manacles' lock with a successful DC 15 Dexterity (Sleight of Hand) check."
+ },
+ {
+  "name": "Map or Scroll Case",
+  "category": "Adventuring gear",
+  "costGp": 1,
+  "cost": "1 gp",
+  "weight": 1,
+  "text": "A Map or Scroll Case holds up to 10 sheets of paper or 5 sheets of parchment."
+ },
+ {
+  "name": "Mason's Tools",
+  "category": "Artisan's tools",
+  "costGp": 10,
+  "cost": "10 gp",
+  "weight": 8
+ },
+ {
+  "name": "Mastiff",
+  "category": "Mount",
+  "costGp": 25,
+  "cost": "25 gp",
+  "weight": 0
+ },
+ {
+  "name": "Maul",
+  "category": "Weapon",
+  "costGp": 10,
+  "cost": "10 gp",
+  "weight": 10,
+  "damage": "2d6 bludgeoning",
+  "properties": "Heavy, Two-Handed"
+ },
+ {
+  "name": "Military Saddle",
+  "category": "Tack and harness",
+  "costGp": 20,
+  "cost": "20 gp",
+  "weight": 30,
+  "text": "A saddle comes with a bit, a bridle, reins, and any other equipment needed to use the saddle. A Military Saddle gives Advantage on any ability check you make to remain mounted."
+ },
+ {
+  "name": "Mirror",
+  "category": "Adventuring gear",
+  "costGp": 5,
+  "cost": "5 gp",
+  "weight": 0.5,
+  "text": "A handheld steel Mirror is useful for personal cosmetics but also for peeking around corners and reflecting light as a signal."
+ },
+ {
+  "name": "Morningstar",
+  "category": "Weapon",
+  "costGp": 15,
+  "cost": "15 gp",
+  "weight": 4,
+  "damage": "1d8 piercing"
+ },
+ {
+  "name": "Mule",
+  "category": "Mount",
+  "costGp": 8,
+  "cost": "8 gp",
+  "weight": 0
+ },
+ {
+  "name": "Musket",
+  "category": "Weapon",
+  "costGp": 500,
+  "cost": "500 gp",
+  "weight": 10,
+  "damage": "1d12 piercing",
+  "properties": "Ammunition, Loading, Two-Handed"
+ },
+ {
+  "name": "Navigator's Tools",
+  "category": "Tool",
+  "costGp": 25,
+  "cost": "25 gp",
+  "weight": 2
+ },
+ {
+  "name": "Needle",
+  "category": "Ammunition",
+  "costGp": 0.02,
+  "cost": "2 cp",
+  "weight": 0.02,
+  "text": "Blowgun needles are used with a weapon that has the ammunition property to make a ranged attack. Each time you attack with the weapon, you expend one piece of ammunition. Drawing the ammunition from a quiver, case, or other container is part of the attack (you need a free hand to load a one-handed weapon). At the end of the battle, you can recover half your expended ammunition by taking a minute to search the battlefield.\n\nNeedles are typically stored in a Pouch (bought separately)."
+ },
+ {
+  "name": "Needles (50)",
+  "category": "Ammunition",
+  "costGp": 1,
+  "cost": "1 gp",
+  "weight": 1,
+  "text": "Blowgun needles are used with a weapon that has the ammunition property to make a ranged attack. Each time you attack with the weapon, you expend one piece of ammunition. Drawing the ammunition from a quiver, case, or other container is part of the attack (you need a free hand to load a one-handed weapon). At the end of the battle, you can recover half your expended ammunition by taking a minute to search the battlefield.\n\nNeedles are typically stored in a Pouch (bought separately)."
+ },
+ {
+  "name": "Net",
+  "category": "Adventuring gear",
+  "costGp": 1,
+  "cost": "1 gp",
+  "weight": 3,
+  "text": "When you take the Attack action, you can replace one of your attacks with throwing a Net. Target a creature you can see within 15 feet of yourself. The target must succeed on a Dexterity saving throw (DC 8 plus your Dexterity modifier and Proficiency Bonus) or have the Restrained condition until it escapes. The target succeeds automatically if it is Huge or larger.\n\nTo escape, the target or a creature within 5 feet of it must take an action to make a DC 10 Strength (Athletics) check, freeing the Restrained creature on a success. Destroying the Net (AC 10; 5 HP; Immunity to Bludgeoning, Poison, and Psychic damage) also frees the target, ending the effect."
+ },
+ {
+  "name": "Oil",
+  "category": "Adventuring gear",
+  "costGp": 0.1,
+  "cost": "1 sp",
+  "weight": 1,
+  "text": "You can douse a creature, object, or space with Oil or use it as fuel, as detailed below.\n\n## Dousing a Creature or an Object\n\nWhen you take the Attack action, you can replace one of your attacks with throwing an Oil flask. Target one creature or object within 20 feet of yourself. The target must succeed on a Dexterity saving throw (DC 8 plus your Dexterity modifier and Proficiency Bonus) or be covered in oil. If the target takes Fire damage before the oil dries (after 1 minute), the target takes an extra 5 Fire damage from burning oil.\n\n## Dousing a Space\n\nYou can take the Utilize action to pour an Oil flask on level ground to cover a 5-foot-square area within 5 feet of yourself. If lit, the oil burns until the end of the turn 2 rounds from when the oil was lit (or 12 seconds) and deals 5 Fire damage to any creature that enters the area or ends its turn there. A creature can take this damage only once per turn.\n\n## Fuel\n\nOil serves as fuel for Lamps and Lanterns. Once lit, a flask of Oil burns for 6 hours in a Lamp or Lantern. That duration doesn't need to be consecutive; you can extinguish the burning Oil (as a Utilize action) and rekindle it again until it has burned for a total of 6 hours."
+ },
+ {
+  "name": "Orb",
+  "category": "Gear",
+  "costGp": 20,
+  "cost": "20 gp",
+  "weight": 3
+ },
+ {
+  "name": "Padded Armor",
+  "category": "Light armor",
+  "costGp": 5,
+  "cost": "5 gp",
+  "weight": 8,
+  "armorBase": 11,
+  "dexMax": 99,
+  "ac": "11 + Dex modifier",
+  "stealthDisadvantage": true
+ },
+ {
+  "name": "Painter's Supplies",
+  "category": "Artisan's tools",
+  "costGp": 10,
+  "cost": "10 gp",
+  "weight": 5
+ },
+ {
+  "name": "Pan Flute",
+  "category": "Instrument",
+  "costGp": 12,
+  "cost": "12 gp",
+  "weight": 2
+ },
+ {
+  "name": "Paper",
+  "category": "Adventuring gear",
+  "costGp": 0.2,
+  "cost": "2 sp",
+  "weight": 0,
+  "text": "One sheet of Paper can hold about 250 handwritten words."
+ },
+ {
+  "name": "Parchment",
+  "category": "Adventuring gear",
+  "costGp": 0.1,
+  "cost": "1 sp",
+  "weight": 0,
+  "text": "One sheet of Parchment can hold about 250 handwritten words."
+ },
+ {
+  "name": "Perfume",
+  "category": "Adventuring gear",
+  "costGp": 5,
+  "cost": "5 gp",
+  "weight": 0,
+  "text": "Perfume comes in a 4-ounce vial. For 1 hour after applying Perfume to yourself, you have Advantage on Charisma (Persuasion) checks made to influence an Indifferent Humanoid within 5 feet of yourself."
+ },
+ {
+  "name": "Pike",
+  "category": "Weapon",
+  "costGp": 5,
+  "cost": "5 gp",
+  "weight": 18,
+  "damage": "1d10 piercing",
+  "properties": "Heavy, Reach, Two-Handed"
+ },
+ {
+  "name": "Pistol",
+  "category": "Weapon",
+  "costGp": 250,
+  "cost": "250 gp",
+  "weight": 3,
+  "damage": "1d10 piercing",
+  "properties": "Ammunition, Loading"
+ },
+ {
+  "name": "Plate Armor",
+  "category": "Heavy armor",
+  "costGp": 1500,
+  "cost": "1,500 gp",
+  "weight": 65,
+  "armorBase": 18,
+  "dexMax": 0,
+  "ac": "18",
+  "strength": 15,
+  "stealthDisadvantage": true
+ },
+ {
+  "name": "Playing Cards",
+  "category": "Gaming set",
+  "costGp": 0.5,
+  "cost": "5 sp",
+  "weight": 0
+ },
+ {
+  "name": "Poisoner's Kit",
+  "category": "Tool",
+  "costGp": 50,
+  "cost": "50 gp",
+  "weight": 2
+ },
+ {
+  "name": "Pole",
+  "category": "Adventuring gear",
+  "costGp": 0.05,
+  "cost": "5 cp",
+  "weight": 7,
+  "text": "A Pole is 10 feet long. You can use it to touch something up to 10 feet away. If you must make a Strength (Athletics) check as part of a High or Long Jump, you can use the Pole to vault, giving yourself Advantage on the check."
+ },
+ {
+  "name": "Pony",
+  "category": "Mount",
+  "costGp": 30,
+  "cost": "30 gp",
+  "weight": 0
+ },
+ {
+  "name": "Portable Ram",
+  "category": "Adventuring gear",
+  "costGp": 4,
+  "cost": "4 gp",
+  "weight": 35,
+  "text": "You can use a Portable Ram to break down doors. When doing so, you gain a +4 bonus to the Strength check. One other character can help you use the ram, giving you Advantage on this check."
+ },
+ {
+  "name": "Potter's Tools",
+  "category": "Artisan's tools",
+  "costGp": 10,
+  "cost": "10 gp",
+  "weight": 3
+ },
+ {
+  "name": "Pouch",
+  "category": "Adventuring gear",
+  "costGp": 0.5,
+  "cost": "5 sp",
+  "weight": 1,
+  "text": "A Pouch holds up to 6 pounds within one-fifth of a cubic foot."
+ },
+ {
+  "name": "Priest's Pack",
+  "category": "Adventuring gear",
+  "costGp": 33,
+  "cost": "33 gp",
+  "weight": 29,
+  "text": "A Priest's Pack contains the following items: Backpack, Blanket, Holy Water, Lamp, 7 days of Rations, Robe, and Tinderbox."
+ },
+ {
+  "name": "Quarterstaff",
+  "category": "Weapon",
+  "costGp": 0.2,
+  "cost": "2 sp",
+  "weight": 4,
+  "damage": "One-handed: 1d6 bludgeoning; Two-handed: 1d8 bludgeoning",
+  "properties": "Versatile"
+ },
+ {
+  "name": "Quiver",
+  "category": "Adventuring gear",
+  "costGp": 1,
+  "cost": "1 gp",
+  "weight": 1,
+  "text": "A Quiver holds up to 20 Arrows."
+ },
+ {
+  "name": "Rapier",
+  "category": "Weapon",
+  "costGp": 25,
+  "cost": "25 gp",
+  "weight": 2,
+  "damage": "1d8 piercing",
+  "properties": "Finesse"
+ },
+ {
+  "name": "Rations",
+  "category": "Adventuring gear",
+  "costGp": 0.5,
+  "cost": "5 sp",
+  "weight": 2,
+  "text": "Rations consist of travel-ready food, including jerky, dried fruit, hardtack, and nuts. See \"Malnutrition\" for the risks of not eating."
+ },
+ {
+  "name": "Reliquary",
+  "category": "Gear",
+  "costGp": 5,
+  "cost": "5 gp",
+  "weight": 2,
+  "text": "For a Reliquary to be an effective Holy Symbol, it must be held."
+ },
+ {
+  "name": "Riding Horse",
+  "category": "Mount",
+  "costGp": 75,
+  "cost": "75 gp",
+  "weight": 0
+ },
+ {
+  "name": "Riding Saddle",
+  "category": "Tack and harness",
+  "costGp": 10,
+  "cost": "10 gp",
+  "weight": 25,
+  "text": "A saddle comes with a bit, a bridle, reins, and any other equipment needed to use the saddle."
+ },
+ {
+  "name": "Ring Mail",
+  "category": "Heavy armor",
+  "costGp": 30,
+  "cost": "30 gp",
+  "weight": 40,
+  "armorBase": 14,
+  "dexMax": 0,
+  "ac": "14",
+  "stealthDisadvantage": true
+ },
+ {
+  "name": "Robe",
+  "category": "Adventuring gear",
+  "costGp": 1,
+  "cost": "1 gp",
+  "weight": 4,
+  "text": "A Robe has vocational or ceremonial significance. Some events and locations admit only people wearing a Robe bearing certain colors or symbols."
+ },
+ {
+  "name": "Rod",
+  "category": "Gear",
+  "costGp": 10,
+  "cost": "10 gp",
+  "weight": 2
+ },
+ {
+  "name": "Rope",
+  "category": "Adventuring gear",
+  "costGp": 1,
+  "cost": "1 gp",
+  "weight": 5,
+  "text": "As a Utilize action, you can tie a knot with Rope if you succeed on a DC 10 Dexterity (Sleight of Hand) check. The Rope can be burst with a successful DC 20 Strength (Athletics) check.\n\nYou can bind an unwilling creature with the Rope only if the creature has the Grappled, Incapacitated, or Restrained condition. If the creature's legs are bound, the creature has the Restrained condition until it escapes. Escaping the Rope requires the creature to make a successful DC 15 Dexterity (Acrobatics) check as an action."
+ },
+ {
+  "name": "Rowboat",
+  "category": "Gear",
+  "costGp": 50,
+  "cost": "50 gp",
+  "weight": 0
+ },
+ {
+  "name": "Sack",
+  "category": "Adventuring gear",
+  "costGp": 0.01,
+  "cost": "1 cp",
+  "weight": 0.5,
+  "text": "A Sack holds up to 30 pounds within 1 cubic foot."
+ },
+ {
+  "name": "Sailing Ship",
+  "category": "Gear",
+  "costGp": 10000,
+  "cost": "10,000 gp",
+  "weight": 0
+ },
+ {
+  "name": "Scale Mail",
+  "category": "Medium armor",
+  "costGp": 50,
+  "cost": "50 gp",
+  "weight": 45,
+  "armorBase": 14,
+  "dexMax": 99,
+  "ac": "14 + Dex modifier (max of +2)",
+  "stealthDisadvantage": true
+ },
+ {
+  "name": "Scholar's Pack",
+  "category": "Adventuring gear",
+  "costGp": 40,
+  "cost": "40 gp",
+  "weight": 22,
+  "text": "A Scholar's Pack contains the following items: Backpack, Book, Ink, Ink Pen, Lamp, 10 flasks of Oil, 10 sheets of Parchment, and Tinderbox."
+ },
+ {
+  "name": "Scimitar",
+  "category": "Weapon",
+  "costGp": 25,
+  "cost": "25 gp",
+  "weight": 3,
+  "damage": "1d6 slashing",
+  "properties": "Finesse, Light"
+ },
+ {
+  "name": "Shawm",
+  "category": "Instrument",
+  "costGp": 2,
+  "cost": "2 gp",
+  "weight": 1
+ },
+ {
+  "name": "Shield",
+  "category": "Armor (shield)",
+  "costGp": 10,
+  "cost": "10 gp",
+  "weight": 6,
+  "shieldBonus": 2,
+  "ac": "2"
+ },
+ {
+  "name": "Shortbow",
+  "category": "Weapon",
+  "costGp": 25,
+  "cost": "25 gp",
+  "weight": 2,
+  "damage": "1d6 piercing",
+  "properties": "Ammunition, Two-Handed"
+ },
+ {
+  "name": "Shortsword",
+  "category": "Weapon",
+  "costGp": 10,
+  "cost": "10 gp",
+  "weight": 2,
+  "damage": "1d6 piercing",
+  "properties": "Finesse, Light"
+ },
+ {
+  "name": "Shovel",
+  "category": "Adventuring gear",
+  "costGp": 2,
+  "cost": "2 gp",
+  "weight": 5,
+  "text": "Working for 1 hour, you can use a Shovel to dig a hole that is 5 feet on each side in soil or similar material."
+ },
+ {
+  "name": "Sickle",
+  "category": "Weapon",
+  "costGp": 1,
+  "cost": "1 gp",
+  "weight": 2,
+  "damage": "1d4 slashing",
+  "properties": "Light"
+ },
+ {
+  "name": "Signal Whistle",
+  "category": "Adventuring gear",
+  "costGp": 0.05,
+  "cost": "5 cp",
+  "weight": 0,
+  "text": "When blown as a Utilize action, a Signal Whistle produces a sound that can be heard up to 600 feet away."
+ },
+ {
+  "name": "Sled",
+  "category": "Vehicle (land)",
+  "costGp": 20,
+  "cost": "20 gp",
+  "weight": 300
+ },
+ {
+  "name": "Sling",
+  "category": "Weapon",
+  "costGp": 0.1,
+  "cost": "1 sp",
+  "weight": 0,
+  "damage": "1d4 bludgeoning",
+  "properties": "Ammunition"
+ },
+ {
+  "name": "Sling Bullets (20)",
+  "category": "Ammunition",
+  "costGp": 0.04,
+  "cost": "4 cp",
+  "weight": 1.5,
+  "text": "Sling bullets are used with a weapon that has the ammunition property to make a ranged attack. Each time you attack with the weapon, you expend one piece of ammunition. Drawing the ammunition from a quiver, case, or other container is part of the attack (you need a free hand to load a one-handed weapon). At the end of the battle, you can recover half your expended ammunition by taking a minute to search the battlefield.\n\nSling Bullets are typically stored in a Pouch (bought separately)."
+ },
+ {
+  "name": "Smith's Tools",
+  "category": "Artisan's tools",
+  "costGp": 20,
+  "cost": "20 gp",
+  "weight": 8
+ },
+ {
+  "name": "Spear",
+  "category": "Weapon",
+  "costGp": 1,
+  "cost": "1 gp",
+  "weight": 3,
+  "damage": "One-handed: 1d6 piercing; Two-handed: 1d8 piercing",
+  "properties": "Thrown, Versatile"
+ },
+ {
+  "name": "Splint Armor",
+  "category": "Heavy armor",
+  "costGp": 200,
+  "cost": "200 gp",
+  "weight": 60,
+  "armorBase": 17,
+  "dexMax": 0,
+  "ac": "17",
+  "strength": 15,
+  "stealthDisadvantage": true
+ },
+ {
+  "name": "Sprig of Mistletoe",
+  "category": "Gear",
+  "costGp": 1,
+  "cost": "1 gp",
+  "weight": 0
+ },
+ {
+  "name": "Spyglass",
+  "category": "Adventuring gear",
+  "costGp": 1000,
+  "cost": "1,000 gp",
+  "weight": 1,
+  "text": "Objects viewed through a Spyglass are magnified to twice their size."
+ },
+ {
+  "name": "Stabling (per day)",
+  "category": "Tack and harness",
+  "costGp": 0.05,
+  "cost": "5 cp",
+  "weight": 0
+ },
+ {
+  "name": "Staff",
+  "category": "Gear",
+  "costGp": 5,
+  "cost": "5 gp",
+  "weight": 4,
+  "damage": "One-handed: 1d6 bludgeoning; Two-handed: 1d8 bludgeoning",
+  "properties": "Versatile"
+ },
+ {
+  "name": "Studded Leather Armor",
+  "category": "Light armor",
+  "costGp": 45,
+  "cost": "45 gp",
+  "weight": 13,
+  "armorBase": 12,
+  "dexMax": 99,
+  "ac": "12 + Dex modifier"
+ },
+ {
+  "name": "Tent",
+  "category": "Adventuring gear",
+  "costGp": 2,
+  "cost": "2 gp",
+  "weight": 20,
+  "text": "A Tent sleeps up to two Small or Medium creatures."
+ },
+ {
+  "name": "Thieves' Tools",
+  "category": "Tool",
+  "costGp": 25,
+  "cost": "25 gp",
+  "weight": 1
+ },
+ {
+  "name": "Tinderbox",
+  "category": "Adventuring gear",
+  "costGp": 0.5,
+  "cost": "5 sp",
+  "weight": 1,
+  "text": "A Tinderbox is a small container holding flint, fire steel, and tinder (usually dry cloth soaked in light oil) used to kindle a fire. Using it to light a Candle, Lamp, Lantern, or Torch—or anything else with exposed fuel—takes a Bonus Action. Lighting any other fire takes 1 minute."
+ },
+ {
+  "name": "Tinker's Tools",
+  "category": "Artisan's tools",
+  "costGp": 50,
+  "cost": "50 gp",
+  "weight": 10
+ },
+ {
+  "name": "Torch",
+  "category": "Adventuring gear",
+  "costGp": 0.01,
+  "cost": "1 cp",
+  "weight": 1,
+  "text": "A Torch burns for 1 hour, casting Bright Light in a 20-foot radius and Dim Light for an additional 20 feet. When you take the Attack action, you can attack with the Torch, using it as a Simple Melee weapon. On a hit, the target takes 1 Fire damage."
+ },
+ {
+  "name": "Traveler's Clothes",
+  "category": "Adventuring gear",
+  "costGp": 2,
+  "cost": "2 gp",
+  "weight": 4,
+  "text": "Traveler's Clothes are resilient garments designed for travel in various environments."
+ },
+ {
+  "name": "Trident",
+  "category": "Weapon",
+  "costGp": 5,
+  "cost": "5 gp",
+  "weight": 4,
+  "damage": "One-handed: 1d8 piercing; Two-handed: 1d10 piercing",
+  "properties": "Thrown, Versatile"
+ },
+ {
+  "name": "Vial",
+  "category": "Adventuring gear",
+  "costGp": 1,
+  "cost": "1 gp",
+  "weight": 0,
+  "text": "A Vial holds up to 4 ounces."
+ },
+ {
+  "name": "Viol",
+  "category": "Instrument",
+  "costGp": 30,
+  "cost": "30 gp",
+  "weight": 1
+ },
+ {
+  "name": "Wagon",
+  "category": "Vehicle (land)",
+  "costGp": 35,
+  "cost": "35 gp",
+  "weight": 400
+ },
+ {
+  "name": "Wand",
+  "category": "Gear",
+  "costGp": 10,
+  "cost": "10 gp",
+  "weight": 1
+ },
+ {
+  "name": "War Pick",
+  "category": "Weapon",
+  "costGp": 5,
+  "cost": "5 gp",
+  "weight": 2,
+  "damage": "One-handed: 1d8 piercing; Two-handed: 1d10 piercing",
+  "properties": "Versatile"
+ },
+ {
+  "name": "Warhammer",
+  "category": "Weapon",
+  "costGp": 15,
+  "cost": "15 gp",
+  "weight": 5,
+  "damage": "One-handed: 1d8 bludgeoning; Two-handed: 1d10 bludgeoning",
+  "properties": "Versatile"
+ },
+ {
+  "name": "Warhorse",
+  "category": "Mount",
+  "costGp": 400,
+  "cost": "400 gp",
+  "weight": 0
+ },
+ {
+  "name": "Warship",
+  "category": "Gear",
+  "costGp": 25000,
+  "cost": "25,000 gp",
+  "weight": 0
+ },
+ {
+  "name": "Waterskin",
+  "category": "Adventuring gear",
+  "costGp": 0.2,
+  "cost": "2 sp",
+  "weight": 5,
+  "text": "A Waterskin holds up to 4 pints. If you don't drink sufficient water, you risk dehydration."
+ },
+ {
+  "name": "Weaver's Tools",
+  "category": "Artisan's tools",
+  "costGp": 1,
+  "cost": "1 gp",
+  "weight": 5
+ },
+ {
+  "name": "Whip",
+  "category": "Weapon",
+  "costGp": 2,
+  "cost": "2 gp",
+  "weight": 3,
+  "damage": "1d4 slashing",
+  "properties": "Finesse, Reach"
+ },
+ {
+  "name": "Woodcarver's Tools",
+  "category": "Artisan's tools",
+  "costGp": 1,
+  "cost": "1 gp",
+  "weight": 5
+ },
+ {
+  "name": "Wooden Staff",
+  "category": "Weapon, spellcasting focus",
+  "costGp": 5,
+  "cost": "5 gp",
+  "weight": 4,
+  "damage": "One-handed: 1d6 bludgeoning; Two-handed: 1d8 bludgeoning",
+  "properties": "Versatile"
+ },
+ {
+  "name": "Yew Wand",
+  "category": "Gear",
+  "costGp": 10,
+  "cost": "10 gp",
+  "weight": 1
+ }
+]

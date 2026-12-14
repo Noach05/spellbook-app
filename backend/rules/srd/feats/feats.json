@@ -19,7 +19,16 @@
   "spellChoice": {
    "key": "magicInitiateCleric",
    "list": "Cleric",
-   "picks": [{ "level": 0, "count": 2 }, { "level": 1, "count": 1 }],
+   "picks": [
+    {
+     "level": 0,
+     "count": 2
+    },
+    {
+     "level": 1,
+     "count": 1
+    }
+   ],
    "free": "longRest"
   }
  },
@@ -30,7 +39,36 @@
   "spellChoice": {
    "key": "magicInitiateWizard",
    "list": "Wizard",
-   "picks": [{ "level": 0, "count": 2 }, { "level": 1, "count": 1 }],
+   "picks": [
+    {
+     "level": 0,
+     "count": 2
+    },
+    {
+     "level": 1,
+     "count": 1
+    }
+   ],
+   "free": "longRest"
+  }
+ },
+ {
+  "name": "Magic Initiate (Druid)",
+  "origin": true,
+  "text": "Learn two Druid cantrips and one level 1 Druid spell; it is always prepared and you can cast it once per long rest without a slot. Cast with INT, WIS or CHA (chosen when you take the feat).",
+  "spellChoice": {
+   "key": "magicInitiateDruid",
+   "list": "Druid",
+   "picks": [
+    {
+     "level": 0,
+     "count": 2
+    },
+    {
+     "level": 1,
+     "count": 1
+    }
+   ],
    "free": "longRest"
   }
  },
@@ -56,7 +94,11 @@
   "unverified": true,
   "uses": "1 / short rest",
   "limit": "short",
-  "abilityIncrease": { "amount": 1, "from": "any", "max": 30 },
+  "abilityIncrease": {
+   "amount": 1,
+   "from": "any",
+   "max": 30
+  },
   "text": "+1 to one ability (max 30). When you or a creature within 60 ft succeeds or fails a D20 Test, roll 2d4 and add or subtract it from the roll. Regain on Initiative or a short or long rest."
  },
  {
@@ -65,7 +107,82 @@
   "unverified": true,
   "uses": "1 / long rest",
   "limit": "long",
-  "abilityIncrease": { "amount": 1, "from": ["int", "wis", "cha"], "max": 30 },
+  "abilityIncrease": {
+   "amount": 1,
+   "from": [
+    "int",
+    "wis",
+    "cha"
+   ],
+   "max": 30
+  },
   "text": "+1 to INT, WIS or CHA (max 30). Once per long rest, cast a prepared spell with a level 1-4 slot without spending the slot (mark it here, don't press Cast)."
+ },
+ {
+  "name": "Boon of Combat Prowess",
+  "minLevel": 19,
+  "abilityIncrease": {
+   "amount": 1,
+   "from": "any",
+   "max": 30
+  },
+  "text": "**Peerless Aim.** When you miss with an attack roll, you can hit instead. Once you use this benefit, you can't use it again until the start of your next turn.\n\n+1 ability (applied by the app)."
+ },
+ {
+  "name": "Boon of Dimensional Travel",
+  "minLevel": 19,
+  "abilityIncrease": {
+   "amount": 1,
+   "from": "any",
+   "max": 30
+  },
+  "text": "**Blink Steps.** Immediately after you take the Attack action or the Magic action, you can teleport up to 30 feet to an unoccupied space you can see.\n\n+1 ability (applied by the app)."
+ },
+ {
+  "name": "Boon of Irresistible Offense",
+  "minLevel": 19,
+  "abilityIncrease": {
+   "amount": 1,
+   "from": [
+    "str",
+    "dex"
+   ],
+   "max": 30
+  },
+  "text": "**Overcome Defenses.** The Bludgeoning, Piercing, and Slashing damage you deal always ignores Resistance.\n\n**Overwhelming Strike.** When you roll a 20 on the d20 for an attack roll, you can deal extra damage to the target equal to the ability score increased by this feat. The extra damage's type is the same as the attack's type.\n\n+1 ability (applied by the app)."
+ },
+ {
+  "name": "Boon of the Night Spirit",
+  "minLevel": 19,
+  "abilityIncrease": {
+   "amount": 1,
+   "from": "any",
+   "max": 30
+  },
+  "text": "**Merge with Shadows.** While within Dim Light or Darkness, you can give yourself the Invisible condition as a Bonus Action. The condition ends on you immediately after you take an action, a Bonus Action, or a Reaction.\n\n**Shadowy Form.** While within Dim Light or Darkness, you have Resistance to all damage except Psychic and Radiant.\n\n+1 ability (applied by the app)."
+ },
+ {
+  "name": "Boon of Truesight",
+  "minLevel": 19,
+  "abilityIncrease": {
+   "amount": 1,
+   "from": "any",
+   "max": 30
+  },
+  "text": "**Truesight.** You have Truesight with a range of 60 feet.\n\n+1 ability (applied by the app)."
+ },
+ {
+  "name": "Grappler",
+  "minLevel": 4,
+  "prerequisite": "4th; Strength 13 or higher or 4th; Dexterity 13 or higher",
+  "abilityIncrease": {
+   "amount": 1,
+   "from": [
+    "str",
+    "dex"
+   ],
+   "max": 20
+  },
+  "text": "**Punch and Grab.** When you hit a creature with an Unarmed Strike as part of the Attack action on your turn, you can use both the Damage and the Grapple option. You can use this benefit only once per turn.\n\n**Attack Advantage.** You have Advantage on attack rolls against a creature Grappled by you.\n\n**Fast Wrestler.** You don't have to spend extra movement to move a creature Grappled by you if the creature is your size or smaller.\n\n+1 ability (applied by the app)."
  }
 ]

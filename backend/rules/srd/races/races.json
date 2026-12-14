@@ -45,20 +45,59 @@
       "id": "drow",
       "name": "Drow",
       "text": "Darkvision 120 ft.",
-      "spells": [{ "level": 1, "spell": "Dancing Lights" }, { "level": 3, "spell": "Faerie Fire" }, { "level": 5, "spell": "Darkness" }]
+      "spells": [
+       {
+        "level": 1,
+        "spell": "Dancing Lights"
+       },
+       {
+        "level": 3,
+        "spell": "Faerie Fire"
+       },
+       {
+        "level": 5,
+        "spell": "Darkness"
+       }
+      ]
      },
      {
       "id": "high",
       "name": "High Elf",
       "text": "After a long rest you may swap Prestidigitation for another Wizard cantrip (not tracked by the app).",
-      "spells": [{ "level": 1, "spell": "Prestidigitation" }, { "level": 3, "spell": "Detect Magic" }, { "level": 5, "spell": "Misty Step" }]
+      "spells": [
+       {
+        "level": 1,
+        "spell": "Prestidigitation"
+       },
+       {
+        "level": 3,
+        "spell": "Detect Magic"
+       },
+       {
+        "level": 5,
+        "spell": "Misty Step"
+       }
+      ]
      },
      {
       "id": "wood",
       "name": "Wood Elf",
       "text": "Speed 35 ft.",
       "speed": 35,
-      "spells": [{ "level": 1, "spell": "Druidcraft" }, { "level": 3, "spell": "Longstrider" }, { "level": 5, "spell": "Pass without Trace" }]
+      "spells": [
+       {
+        "level": 1,
+        "spell": "Druidcraft"
+       },
+       {
+        "level": 3,
+        "spell": "Longstrider"
+       },
+       {
+        "level": 5,
+        "spell": "Pass without Trace"
+       }
+      ]
      }
     ]
    },
@@ -108,6 +147,203 @@
     "limit": "long",
     "count": "pb",
     "text": "Bonus action: Tremorsense 60 ft for 10 min on stone."
+   }
+  ]
+ },
+ {
+  "name": "Dragonborn",
+  "size": "Medium",
+  "speed": 30,
+  "traits": [
+   {
+    "name": "Draconic Ancestry",
+    "text": "Your lineage stems from a dragon progenitor. Choose the kind of dragon from the Draconic Ancestors table. Your choice affects your Breath Weapon and Damage Resistance traits as well as your appearance.\n\n**Draconic Ancestors**\n\nDragon: Damage Type\nBlack: Acid\nBlue: Lightning\nBrass: Fire\nBronze: Lightning\nCopper: Acid\nGold: Fire\nGreen: Poison\nRed: Fire\nSilver: Cold\nWhite: Cold"
+   },
+   {
+    "name": "Breath Weapon",
+    "text": "When you take the Attack action on your turn, you can replace one of your attacks with an exhalation of magical energy in either a 15-foot Cone or a 30-foot Line that is 5 feet wide (choose the shape each time). Each creature in that area must make a Dexterity saving throw (DC 8 plus your Constitution modifier and Proficiency Bonus). On a failed save, a creature takes 1d10 damage of the type determined by your Draconic Ancestry trait. On a successful save, a creature takes half as much damage. This damage increases by 1d10 when you reach character levels 5 (2d10), 11 (3d10), and 17 (4d10).\n\nYou can use this Breath Weapon a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest.",
+    "limit": "long",
+    "count": "pb",
+    "uses": "PB / long rest"
+   },
+   {
+    "name": "Damage Resistance",
+    "text": "You have Resistance to the damage type determined by your Draconic Ancestry trait."
+   },
+   {
+    "name": "Darkvision",
+    "text": "You have Darkvision with a range of 60 feet."
+   },
+   {
+    "name": "Draconic Flight",
+    "text": "When you reach character level 5, you can channel draconic magic to give yourself temporary flight. As a Bonus Action, you sprout spectral wings on your back that last for 10 minutes or until you retract the wings (no action required) or have the Incapacitated condition. During that time, you have a Fly Speed equal to your Speed. Your wings appear to be made of the same energy as your Breath Weapon. Once you use this trait, you can't use it again until you finish a Long Rest.",
+    "limit": "long",
+    "uses": "1 / long rest"
+   }
+  ]
+ },
+ {
+  "name": "Gnome",
+  "size": "Small",
+  "speed": 30,
+  "traits": [
+   {
+    "name": "Darkvision",
+    "text": "You have Darkvision with a range of 60 feet."
+   },
+   {
+    "name": "Gnomish Cunning",
+    "text": "You have Advantage on Intelligence, Wisdom, and Charisma saving throws."
+   },
+   {
+    "name": "Gnomish Lineage",
+    "text": "You are part of a lineage that grants you supernatural abilities. Choose one of the following options; whichever one you choose, Intelligence, Wisdom, or Charisma is your spellcasting ability for the spells you cast with this trait (choose the ability when you select the lineage):\n\n- **Forest Gnome.** You know the Minor Illusion cantrip. You also always have the Speak with Animals spell prepared. You can cast it without a spell slot a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest. You can also use any spell slots you have to cast the spell.\n- **Rock Gnome.** You know the Mending and Prestidigitation cantrips. In addition, you can spend 10 minutes casting Prestidigitation to create a Tiny clockwork device (AC 5, 1 HP), such as a toy, fire starter, or music box. When you create the device, you determine its function by choosing one effect from Prestidigitation; the device produces that effect whenever you or another creature takes a Bonus Action to activate it with a touch. If the chosen effect has options within it, you choose one of those options for the device when you create it. For example, if you choose the spell's ignite-extinguish effect, you determine whether the device ignites or extinguishes fire; the device doesn't do both. You can have three such devices in existence at a time, and each falls apart 8 hours after its creation or when you dismantle it with a touch as a Utilize action.",
+    "lineage": [
+     {
+      "id": "forest",
+      "name": "Forest Gnome",
+      "text": "Speak with Animals: you can cast it without a slot a number of times equal to your Proficiency Bonus per long rest (the app tracks one free cast).",
+      "spells": [
+       {
+        "level": 1,
+        "spell": "Minor Illusion"
+       },
+       {
+        "level": 1,
+        "spell": "Speak with Animals"
+       }
+      ]
+     },
+     {
+      "id": "rock",
+      "name": "Rock Gnome",
+      "text": "Mending and Prestidigitation; 10 minutes with Prestidigitation makes a Tiny clockwork device (AC 5, 1 HP) that lasts 8 hours, up to 3 at once.",
+      "spells": [
+       {
+        "level": 1,
+        "spell": "Mending"
+       },
+       {
+        "level": 1,
+        "spell": "Prestidigitation"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Orc",
+  "size": "Medium",
+  "speed": 30,
+  "traits": [
+   {
+    "name": "Adrenaline Rush",
+    "text": "You can take the Dash action as a Bonus Action. When you do so, you gain a number of Temporary Hit Points equal to your Proficiency Bonus.\n\nYou can use this trait a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Short or Long Rest.",
+    "limit": "short",
+    "count": "pb",
+    "uses": "PB / short rest"
+   },
+   {
+    "name": "Darkvision",
+    "text": "You have Darkvision with a range of 120 feet."
+   },
+   {
+    "name": "Relentless Endurance",
+    "text": "When you are reduced to 0 Hit Points but not killed outright, you can drop to 1 Hit Point instead. Once you use this trait, you can't do so again until you finish a Long Rest.",
+    "limit": "long",
+    "uses": "1 / long rest"
+   }
+  ]
+ },
+ {
+  "name": "Tiefling",
+  "size": "Small or Medium",
+  "speed": 30,
+  "traits": [
+   {
+    "name": "Darkvision",
+    "text": "You have Darkvision with a range of 60 feet."
+   },
+   {
+    "name": "Fiendish Legacy",
+    "text": "You are the recipient of a legacy that grants you supernatural abilities. Choose a legacy from the Fiendish Legacies table. You gain the level 1 benefit of the chosen legacy.\n\nWhen you reach character levels 3 and 5, you learn a higher-level spell, as shown on the table. You always have that spell prepared. You can cast it once without a spell slot, and you regain the ability to cast it in that way when you finish a Long Rest. You can also cast the spell using any spell slots you have of the appropriate level. Intelligence, Wisdom, or Charisma is your spellcasting ability for the spells you cast with this trait (choose the ability when you select the legacy).\n\n**Fiendish Legacies**\n\nLegacy: Level 1 / Level 3 / Level 5\nAbyssal: You have Resistance to Poison damage. You also know the Poison Spray cantrip. / Ray of Sickness / Hold Person\nChthonic: You have Resistance to Necrotic damage. You also know the Chill Touch cantrip. / False Life / Ray of Enfeeblement\nInfernal: You have Resistance to Fire damage. You also know the Fire Bolt cantrip. / Hellish Rebuke / Darkness",
+    "lineage": [
+     {
+      "id": "abyssal",
+      "name": "Abyssal",
+      "text": "Resistance to Poison damage.",
+      "spells": [
+       {
+        "level": 1,
+        "spell": "Poison Spray"
+       },
+       {
+        "level": 1,
+        "spell": "Thaumaturgy"
+       },
+       {
+        "level": 3,
+        "spell": "Ray of Sickness"
+       },
+       {
+        "level": 5,
+        "spell": "Hold Person"
+       }
+      ]
+     },
+     {
+      "id": "chthonic",
+      "name": "Chthonic",
+      "text": "Resistance to Necrotic damage.",
+      "spells": [
+       {
+        "level": 1,
+        "spell": "Chill Touch"
+       },
+       {
+        "level": 1,
+        "spell": "Thaumaturgy"
+       },
+       {
+        "level": 3,
+        "spell": "False Life"
+       },
+       {
+        "level": 5,
+        "spell": "Ray of Enfeeblement"
+       }
+      ]
+     },
+     {
+      "id": "infernal",
+      "name": "Infernal",
+      "text": "Resistance to Fire damage.",
+      "spells": [
+       {
+        "level": 1,
+        "spell": "Fire Bolt"
+       },
+       {
+        "level": 1,
+        "spell": "Thaumaturgy"
+       },
+       {
+        "level": 3,
+        "spell": "Hellish Rebuke"
+       },
+       {
+        "level": 5,
+        "spell": "Darkness"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Otherworldly Presence",
+    "text": "You know the Thaumaturgy cantrip. When you cast it with this trait, the spell uses the same spellcasting ability you use for your Fiendish Legacy Trait."
    }
   ]
  }
