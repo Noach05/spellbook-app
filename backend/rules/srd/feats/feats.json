@@ -91,7 +91,6 @@
  {
   "name": "Boon of Fate",
   "minLevel": 19,
-  "unverified": true,
   "uses": "1 / short rest",
   "limit": "short",
   "abilityIncrease": {
@@ -99,14 +98,11 @@
    "from": "any",
    "max": 30
   },
-  "text": "+1 to one ability (max 30). When you or a creature within 60 ft succeeds or fails a D20 Test, roll 2d4 and add or subtract it from the roll. Regain on Initiative or a short or long rest."
+  "text": "+1 to one ability (max 30). When you or a creature within 60 ft succeeds or fails a D20 Test, roll 2d4 and add or subtract it. Recharges when you roll Initiative or finish a short or long rest."
  },
  {
   "name": "Boon of Spell Recall",
   "minLevel": 19,
-  "unverified": true,
-  "uses": "1 / long rest",
-  "limit": "long",
   "abilityIncrease": {
    "amount": 1,
    "from": [
@@ -116,7 +112,8 @@
    ],
    "max": 30
   },
-  "text": "+1 to INT, WIS or CHA (max 30). Once per long rest, cast a prepared spell with a level 1-4 slot without spending the slot (mark it here, don't press Cast)."
+  "text": "+1 to INT, WIS or CHA (max 30). Whenever you cast a spell with a level 1-4 slot, roll a d4: if it equals the slot level, the slot isn't expended (the app asks after you cast).",
+  "action": "spellRecall"
  },
  {
   "name": "Boon of Combat Prowess",

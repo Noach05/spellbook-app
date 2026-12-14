@@ -2,12 +2,11 @@
  "class": "wizard",
  "id": "evocation",
  "name": "Evoker",
- "unverified": true,
  "features": {
   "3": [
    {
     "name": "Evocation Savant",
-    "text": "Add two Wizard Evocation spells to your spellbook for free. Add one more free whenever you gain a new level of spell slots (levels 5, 7, 9...). Spell level can't exceed your highest slot level. Copying Evocation spells costs half.",
+    "text": "Add two Wizard Evocation spells (level 2 or lower) to your spellbook for free. Add one more free whenever you gain a new level of spell slots. Copying Evocation spells costs half.",
     "grant": {
      "type": "spellbook",
      "school": "Evocation",
@@ -17,7 +16,7 @@
    },
    {
     "name": "Potent Cantrip",
-    "text": "When a creature succeeds on a save against your cantrip, it still takes half the cantrip's damage (no other effect)."
+    "text": "When you cast a cantrip at a creature and miss with the attack roll or the target succeeds on its save, the target still takes half the cantrip's damage (no other effect)."
    }
   ],
   "6": [
