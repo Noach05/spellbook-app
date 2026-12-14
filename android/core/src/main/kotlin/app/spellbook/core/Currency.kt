@@ -34,6 +34,8 @@ data class Item(
     val qty: Int = 1,
     val weight: Double = 0.0,
     val equipped: Boolean = false,
+    /** Attuned to this magic item (at most 3). */
+    val attuned: Boolean = false,
 )
 
 fun totalCp(w: Wallet): Int = Coin.entries.sumOf { w[it] * it.cp }

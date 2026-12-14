@@ -140,7 +140,10 @@ class LevelUpInfo(val rules: Rules, val char: Character, val d: LevelUpDraft) {
     val raceSkillsNeeded: Int get() = if (lvl == 1) raceSkillCount else 0
     val featSkillsNeeded: Int get() = minOf(featSkillCount, featSkillOptions.size)
     val subclassOptions: Map<String, Subclass> get() = cls.subclasses
-    val cantripOptions: List<Spell> get() = all.filter { it.level == 0 && it.name !in char.cantrips && it.name !in lineageCantrips && char.featureSpells.values.none { v -> it.name in v } }
+    /** Cantrips a feature already gives (Improved Illusions: Minor Illusion). */
+    private val featureCantrips: List<String> = (cls.features.filterKeys { it <= lvl }.values.flatten() +
+        (subclass?.features?.filterKeys { it <= lvl }?.values?.flatten() ?: emptyList())).flatMap { it.spells }
+    val cantripOptions: List<Spell> get() = all.filter { it.level == 0 && it.name !in char.cantrips && it.name !in lineageCantrips && it.name !in featureCantrips && char.featureSpells.values.none { v -> it.name in v } }
     val spellOptions: List<Spell> get() = all.filter { it.level in 1..maxSlotLevel && it.name !in char.spellbook && it.name !in d.grant }
 
     // The rules data may have fewer spells than the class gains (no spells above level 3 yet): ask only for what exists.
@@ -152,10 +155,13 @@ class LevelUpInfo(val rules: Rules, val char: Character, val d: LevelUpDraft) {
         if (sc.list != null) {
             // From a class list (Magic Initiate): skip cantrips you already know
             val have = char.cantrips + d.cantrips + char.featureSpells.values.flatten() + lineageCantrips
-            return rules.spells.filter { sc.list in it.classes && it.level == pick.level && it.name !in have && (!sc.actionOnly || it.isAction) }
+            return rules.spells.filter {
+                (sc.list == "any" || sc.list in it.classes) && it.level == pick.level && it.name !in have &&
+                    (!sc.actionOnly || it.isAction) && (sc.schools.isEmpty() || it.school in sc.schools)
+            }
         }
         val book = char.spellbook + d.grant + d.spells
-        return all.filter { it.name in book && it.level == pick.level && (!sc.actionOnly || it.isAction) }
+        return all.filter { it.name in book && it.level == pick.level && (!sc.actionOnly || it.isAction) && (sc.schools.isEmpty() || it.school in sc.schools) }
     }
     fun spellChoiceNeed(sc: SpellChoice, pick: SpellPick): Int = minOf(pick.count, spellChoiceOptions(sc, pick).size)
     fun spellChoicePicked(sc: SpellChoice, pick: SpellPick): List<String> {

@@ -67,6 +67,14 @@ data class Character(
     val heroicInspiration: Boolean = false,
     /** Lineage id picked for a race trait with `lineage` (Elven Lineage: drow, high, wood). */
     val lineage: String? = null,
+    /** Active conditions and spell effects: effect id -> level (Exhaustion) or turns left (Shield), else 1. */
+    val conditions: Map<String, Int> = emptyMap(),
+    /** Spell you are concentrating on, or null. */
+    val concentration: String? = null,
+    /** Battle tab: what has been used this turn. */
+    val turn: TurnState = TurnState(),
+    /** Portrait image file name in the app's storage (not synced to the server). */
+    val portrait: String? = null,
 ) {
     fun ability(k: String): Int = abilities[k] ?: 10
 }

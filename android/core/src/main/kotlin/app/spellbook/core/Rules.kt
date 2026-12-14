@@ -45,7 +45,17 @@ data class SpellChoice(
     val actionOnly: Boolean = false,
     val free: String = "",
     val list: String? = null,
+    /** Only spells of these schools (Fey-Touched: Divination or Enchantment). With `list: "any"` any class list counts. */
+    val schools: List<String> = emptyList(),
 )
+
+/** Extra spell range: +[feet] for spells with a range of 10+ feet, only spell attacks ([attackRoll]) or one [school]. */
+@Serializable
+data class RangeBonus(val feet: Int = 0, val attackRoll: Boolean = false, val school: String? = null)
+
+/** Weapon groups ("simple", "martial") and armour types ("light", "medium", "heavy", "shield") you are trained with. */
+@Serializable
+data class Proficiencies(val weapons: List<String> = emptyList(), val armor: List<String> = emptyList())
 
 /** Raise one ability by [amount] up to [max]. [from] is "any" or a list of ability keys ("int", "wis"...). */
 @Serializable
@@ -84,6 +94,13 @@ data class Feature(
     val count: JsonPrimitive? = null,
     /** Race trait with a sub-choice made at level 1 (Elven Lineage). The id is stored as `Character.lineage`. */
     val lineage: List<Lineage>? = null,
+    /** Spells you always have prepared from this feature (Spell Breaker). */
+    val spells: List<String> = emptyList(),
+    /** "longRest"/"shortRest": [spells] can each be cast once per that rest without a slot (Phantasmal Creatures). */
+    val spellsFree: String? = null,
+    val rangeBonus: RangeBonus? = null,
+    val speedBonus: Int = 0,
+    val proficiencies: Proficiencies? = null,
 )
 
 @Serializable
@@ -107,6 +124,10 @@ data class ClassDef(
     val slots: Map<Int, List<Int>> = emptyMap(),
     val features: Map<Int, List<Feature>> = emptyMap(),
     val subclasses: Map<String, Subclass> = emptyMap(),
+    /** Weapon groups the class is proficient with ("simple", "martial"). */
+    val weapons: List<String> = emptyList(),
+    /** Armour types the class is trained with ("light", "medium", "heavy", "shield"). */
+    val armor: List<String> = emptyList(),
     val pack: String? = null,
 )
 
@@ -170,6 +191,14 @@ data class Feat(
     val initiativeBonus: String? = null,
     /** Spells picked when the feat is taken (Magic Initiate). */
     val spellChoice: SpellChoice? = null,
+    /** Always-prepared spells (Fey-Touched: Misty Step), cast once per [spellsFree] rest without a slot. */
+    val spells: List<String> = emptyList(),
+    val spellsFree: String? = null,
+    /** Special handling: "spellRecall" (Boon of Spell Recall: d4 after casting with a level 1-4 slot). */
+    val action: String? = null,
+    val rangeBonus: RangeBonus? = null,
+    val speedBonus: Int = 0,
+    val proficiencies: Proficiencies? = null,
     val pack: String? = null,
 )
 
@@ -204,8 +233,21 @@ data class Equipment(
     val strength: Int? = null,
     val stealthDisadvantage: Boolean = false,
     val text: String = "",
+    /** "simple" or "martial" for weapons. */
+    val weaponType: String? = null,
+    /** "light", "medium", "heavy" or "shield" for armour. */
+    val armorType: String? = null,
+    /** Magic items: rarity and whether they need attunement. */
+    val rarity: String? = null,
+    val attunement: Boolean = false,
+    /** Flat bonuses while equipped (and attuned if needed): Ring of Protection, +1 Shield. */
+    val acBonus: Int = 0,
+    val saveBonus: Int = 0,
     val pack: String? = null,
-)
+) {
+    val isWeapon: Boolean get() = weaponType != null || (damage != null && category.contains("weapon", ignoreCase = true))
+    val isBodyArmour: Boolean get() = armorBase != null
+}
 
 @Serializable
 data class Skill(val name: String, val ability: String)
@@ -230,8 +272,13 @@ class Rules(
     val packs: List<Pack>,
     /** Premade equipment for the Items tab. */
     val items: List<Equipment> = emptyList(),
+    /** Conditions and spell effects for the Effects tab (`conditions/conditions.json`). */
+    val effects: List<Effect> = emptyList(),
 ) {
     fun item(name: String): Equipment? = items.find { it.name.equals(name, ignoreCase = true) }
+    fun effect(id: String): Effect? = effects.find { it.id == id }
+    /** The effect a spell puts on its target (Mage Armor, Haste...), if any. */
+    fun effectOfSpell(spell: String): Effect? = effects.find { it.spell == spell }
 
     /**
      * Only records from [keep] packs (the "SRD only" setting when rules come merged from the backend). Records
@@ -248,6 +295,7 @@ class Rules(
             skills = skills,
             packs = packs.filter { it.id in keep },
             items = items.filter { ok(it.pack) },
+            effects = effects.filter { ok(it.pack) },
         )
     }
 
@@ -286,6 +334,7 @@ class Rules(
                 skills = list("skills") { json.decodeFromJsonElement<Skill>(it) },
                 packs = list("_packs") { json.decodeFromJsonElement<Pack>(it) },
                 items = list("items") { json.decodeFromJsonElement<Equipment>(it) },
+                effects = list("conditions") { json.decodeFromJsonElement<Effect>(it) },
             )
         }
     }

@@ -1,0 +1,166 @@
+package app.spellbook.core
+
+import kotlinx.serialization.Serializable
+
+/**
+ * A condition or spell effect (rules `conditions/conditions.json`). Active effects are stored on the character in
+ * `conditions` (id -> value) and every stat on the sheet takes them into account.
+ *
+ * Roll tokens in [adv], [dis] and [autoFail]: "attack", "check", "initiative", "save" (all saves), "save:dex" (one
+ * ability), "attackedBy" (attack rolls against you).
+ */
+@Serializable
+data class Effect(
+    val id: String,
+    val name: String,
+    /** "condition", "spell" (ended by "End all spell effects") or "action" (Dodge). */
+    val kind: String = "condition",
+    val text: String = "",
+    /** Spell that puts this effect on its target: casting it offers to apply the effect. */
+    val spell: String? = null,
+    /** Levels for a stacking condition (Exhaustion: 6). 0 = on or off. */
+    val levels: Int = 0,
+    /** Ends by itself: 0 = at the start of your next turn (Shield), 1 = at the end of your next turn (Lethargy). */
+    val turns: Int? = null,
+    /** Other conditions that come with this one (Stunned: Incapacitated). */
+    val implies: List<String> = emptyList(),
+    val ac: Int = 0,
+    /** Base AC = this + DEX while not wearing armour (Mage Armor). */
+    val acBase: Int? = null,
+    /** AC can't be lower than this (Barkskin). */
+    val acMin: Int? = null,
+    val speed: Int = 0,
+    val speedMult: Double = 1.0,
+    val speedZero: Boolean = false,
+    /** Dice added to attack rolls / saving throws ("1d4", "-1d4"). */
+    val attackDice: String? = null,
+    val saveDice: String? = null,
+    /** Flat change to saving throws per ability (Slow: dex -2). */
+    val saveFlat: Map<String, Int> = emptyMap(),
+    val adv: List<String> = emptyList(),
+    val dis: List<String> = emptyList(),
+    val autoFail: List<String> = emptyList(),
+    /** No actions, Bonus Actions or Reactions (Incapacitated). */
+    val incapacitated: Boolean = false,
+    val noReactions: Boolean = false,
+    /** An action or a Bonus Action each turn, not both (Slow). */
+    val actionOrBonus: Boolean = false,
+    /** One more action each turn (Haste). */
+    val extraAction: Boolean = false,
+    /** Effect applied when this one ends (Haste: lethargy). */
+    val endsInto: String? = null,
+    /** Ends when you put on body armour (Mage Armor). */
+    val endOnArmour: Boolean = false,
+    val pack: String? = null,
+)
+
+/** Modifiers to one kind of D20 Test, from conditions, spell effects and items. */
+data class D20Mod(
+    val flat: Int = 0,
+    val dice: List<String> = emptyList(),
+    val adv: Boolean = false,
+    val dis: Boolean = false,
+    val autoFail: Boolean = false,
+) {
+    /** "+1d4 (adv)" etc., empty when nothing applies beyond the flat number. */
+    val extra: String get() = listOfNotNull(
+        dice.joinToString(" ") { if (it.startsWith("-")) it else "+$it" }.ifEmpty { null },
+        when { autoFail -> "auto-fail"; adv && !dis -> "adv"; dis && !adv -> "dis"; else -> null },
+    ).joinToString(" ")
+}
+
+/** What has been used this turn on the Battle tab. Reset by Next turn. */
+@Serializable
+data class TurnState(
+    /** Feet of movement used. */
+    val moved: Int = 0,
+    /** Actions used (Haste gives 2). */
+    val actions: Int = 0,
+    val bonus: Boolean = false,
+    val reaction: Boolean = false,
+    /** Dash taken this turn: each adds your Speed to the movement. */
+    val dashes: Int = 0,
+)
+
+/** Active effect ids, with the ones they imply. */
+fun activeEffectIds(c: Character, rules: Rules): Set<String> {
+    val out = linkedSetOf<String>()
+    fun add(id: String) {
+        if (!out.add(id)) return
+        rules.effect(id)?.implies?.forEach(::add)
+    }
+    c.conditions.filterValues { it > 0 }.keys.forEach(::add)
+    return out
+}
+
+// ---- Character changes ----
+
+/** Start value of an effect: its level 1, or the number of turn boundaries before it ends. */
+private fun startValue(e: Effect): Int = if (e.levels > 0) 1 else (e.turns?.let { it + 1 } ?: 1)
+
+fun Character.addEffect(e: Effect): Character = copy(conditions = conditions + (e.id to startValue(e)))
+
+/** Exhaustion level (0 removes it). */
+fun Character.setEffectLevel(e: Effect, n: Int): Character {
+    val v = n.coerceIn(0, maxOf(1, e.levels))
+    return copy(conditions = if (v == 0) conditions - e.id else conditions + (e.id to v))
+}
+
+/** End an effect. Haste turns into Lethargy; ending the effect of the spell you concentrate on ends concentration. */
+fun Character.endEffect(rules: Rules, id: String): Character {
+    val e = rules.effect(id)
+    var c = copy(conditions = conditions - id)
+    if (e?.spell != null && e.spell == concentration) c = c.copy(concentration = null)
+    e?.endsInto?.let { rules.effect(it) }?.let { c = c.addEffect(it) }
+    return c
+}
+
+/** Ends every spell effect on the character (and concentration). */
+fun Character.endSpellEffects(rules: Rules): Character {
+    var c = this
+    for (id in conditions.keys) if (rules.effect(id)?.kind == "spell") c = c.endEffect(rules, id)
+    return c.copy(concentration = null)
+}
+
+/** Stop concentrating: the effect of that spell on you ends too. */
+fun Character.endConcentration(rules: Rules): Character {
+    val spell = concentration ?: return this
+    val e = rules.effectOfSpell(spell)
+    return (if (e != null && e.id in conditions) endEffect(rules, e.id) else this).copy(concentration = null)
+}
+
+/**
+ * After casting [s]: a concentration spell replaces the one you were concentrating on, and with [applyToSelf] the
+ * spell's effect (Mage Armor, Haste...) goes on you.
+ */
+fun Character.afterCast(rules: Rules, s: Spell, applyToSelf: Boolean): Character {
+    var c = this
+    if (s.concentration) c = c.endConcentration(rules).copy(concentration = s.name)
+    val e = rules.effectOfSpell(s.name)
+    if (applyToSelf && e != null) c = c.addEffect(e)
+    return c
+}
+
+/** Equipping body armour ends Mage Armor. */
+fun Character.endArmourEffects(rules: Rules): Character {
+    var c = this
+    for (id in conditions.keys) if (rules.effect(id)?.endOnArmour == true) c = c.endEffect(rules, id)
+    return c
+}
+
+// ---- Turn ----
+
+fun Character.useAction(): Character = copy(turn = turn.copy(actions = turn.actions + 1))
+fun Character.useBonus(on: Boolean = true): Character = copy(turn = turn.copy(bonus = on))
+fun Character.useReaction(on: Boolean = true): Character = copy(turn = turn.copy(reaction = on))
+fun Character.undoAction(): Character = copy(turn = turn.copy(actions = maxOf(0, turn.actions - 1)))
+fun Character.move(feet: Int, max: Int): Character = copy(turn = turn.copy(moved = (turn.moved + feet).coerceIn(0, maxOf(max, turn.moved))))
+/** Dash: uses an action, adds your Speed to this turn's movement. */
+fun Character.dash(): Character = copy(turn = turn.copy(actions = turn.actions + 1, dashes = turn.dashes + 1))
+
+/** Next turn: movement and actions reset; effects that last a number of turns count down (Shield, Lethargy, Dodge). */
+fun Character.nextTurn(rules: Rules): Character {
+    val timed = conditions.filterKeys { rules.effect(it)?.turns != null }
+    val ticked = timed.mapValues { it.value - 1 }
+    return copy(turn = TurnState(), conditions = conditions - timed.keys + ticked.filterValues { it > 0 })
+}
