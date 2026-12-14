@@ -47,7 +47,7 @@ class LevelUpTest {
                 Step.GRANT -> d.copy(grant = inf.grantOptions.take(inf.grantCount).map { it.name })
                 Step.SPELLS -> d.copy(
                     cantrips = inf.cantripOptions.take(inf.needCantrips).map { it.name },
-                    spells = inf.spellOptions.take(inf.needSpells).map { it.name },
+                    spells = inf.spellOptions.sortedByDescending { it.level }.take(inf.needSpells).map { it.name },
                 )
                 Step.SPELL_CHOICE -> d.copy(featureSpells = inf.spellChoiceFeatures.map { it.spellChoice }.associate { sc ->
                     sc.key to sc.picks.flatMap { p -> inf.spellChoiceOptions(sc, p).take(p.count).map { it.name } }
@@ -155,8 +155,8 @@ class LevelUpTest {
         // Feats at 4, 8, 12, 16, 19 (origin feats from background and Versatile come first)
         assertEquals(2 + 5, c.feats.size)
         assertEquals(20, c.ability("int"))
-        // The data has no spells above level 3, so the spellbook holds every wizard spell it can
-        assertEquals(r.spellsFor(r.classes.getValue("wizard")).count { it.level > 0 }, c.spellbook.size)
+        // Spellbook: 6 at level 1, 2 per level after, Evocation Savant 2 at level 3 and 1 per new slot level (5, 7 ... 17)
+        assertEquals(6 + 2 * 19 + 2 + 7, c.spellbook.size)
         // Spell Mastery picks a level 1 and level 2 Action spell; Signature Spells two level 3 spells
         val mastery = c.featureSpells.getValue("spellMastery").map { n -> r.spells.first { it.name == n } }
         assertEquals(listOf(1, 2), mastery.map { it.level })
@@ -286,6 +286,22 @@ class LevelUpTest {
         assertTrue(Step.LINEAGE in inf.steps)
         assertEquals(listOf("Dancing Lights", "Faerie Fire"), inf.newLineageSpells)
         assertFalse(SheetInfo(r, old.setLineage("drow")).needsLineage)
+    }
+
+    @Test fun `tough adds 2 hp per level, also for earlier levels`() {
+        r = Fixtures.all
+        if (!Fixtures.hasExpanded) return
+        val c3 = levelTo(3, "evocation")
+        val c4 = LevelUpInfo(r, c3, LevelUpDraft(roll = 4, feat = "Tough")).apply()
+        assertEquals(c3.hp.max + (4 + 2) + 2 + 2 * 3, c4.hp.max) // roll + CON + Tough for 4, then 3 earlier levels
+        assertEquals(c4.hp.max + 4 + 2 + 2, LevelUpInfo(r, c4, LevelUpDraft(roll = 4)).apply().hp.max)
+    }
+
+    @Test fun `tiefling legacy gives its cantrips and spells`() {
+        var c = levelUp(newChar(race = "Tiefling"), lineage = "infernal")
+        assertEquals(listOf("Fire Bolt", "Thaumaturgy"), SheetInfo(r, c).lineageSpells)
+        while (c.level < 5) c = levelUp(c, lineage = "infernal")
+        assertTrue("Hellish Rebuke" in SheetInfo(r, c).freeCasts && "Darkness" in SheetInfo(r, c).freeCasts)
     }
 
     @Test fun `toggle respects the limit`() {

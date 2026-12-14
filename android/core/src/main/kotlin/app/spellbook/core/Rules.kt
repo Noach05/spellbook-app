@@ -141,7 +141,7 @@ data class LineageSpell(val level: Int, val spell: String)
 data class Lineage(val id: String, val name: String, val text: String = "", val speed: Int? = null, val spells: List<LineageSpell> = emptyList())
 
 @Serializable
-data class Race(val name: String, val size: String = "", val speed: Int = 30, val traits: List<Feature> = emptyList())
+data class Race(val name: String, val size: String = "", val speed: Int = 30, val traits: List<Feature> = emptyList(), val pack: String? = null)
 
 @Serializable
 data class Feat(
@@ -162,6 +162,10 @@ data class Feat(
     val abilityIncrease: AbilityIncrease? = null,
     /** Also gain saving throw proficiency in the ability chosen for [abilityIncrease] (Resilient). */
     val saveProficiency: Boolean = false,
+    /** Prerequisite as written (imported feats). Ability minimums in it are enforced by [Feat.meetsPrerequisite]. */
+    val prerequisite: String? = null,
+    /** Extra HP per level, also for earlier levels when taken (Tough). */
+    val hpPerLevel: Int = 0,
     /** "pb": add the proficiency bonus to Initiative (Alert). */
     val initiativeBonus: String? = null,
     /** Spells picked when the feat is taken (Magic Initiate). */
@@ -170,7 +174,38 @@ data class Feat(
 )
 
 @Serializable
-data class Background(val name: String, val abilities: List<String>, val feat: String, val skills: List<String>)
+data class Background(
+    val name: String,
+    val abilities: List<String>,
+    val feat: String,
+    val skills: List<String>,
+    val tool: String? = null,
+    val equipment: String? = null,
+    val pack: String? = null,
+)
+
+/**
+ * A premade item (rules `items/items.json`): mundane PHB equipment. Armour has [armorBase] and [dexMax]
+ * (0 = no DEX, 99 = full DEX); a shield has [shieldBonus]. Inventory items match these by name.
+ */
+@Serializable
+data class Equipment(
+    val name: String,
+    val category: String = "",
+    val costGp: Double? = null,
+    val cost: String = "",
+    val weight: Double = 0.0,
+    val damage: String? = null,
+    val properties: String? = null,
+    val ac: String? = null,
+    val armorBase: Int? = null,
+    val dexMax: Int? = null,
+    val shieldBonus: Int? = null,
+    val strength: Int? = null,
+    val stealthDisadvantage: Boolean = false,
+    val text: String = "",
+    val pack: String? = null,
+)
 
 @Serializable
 data class Skill(val name: String, val ability: String)
@@ -193,7 +228,29 @@ class Rules(
     val backgrounds: List<Background>,
     val skills: List<Skill>,
     val packs: List<Pack>,
+    /** Premade equipment for the Items tab. */
+    val items: List<Equipment> = emptyList(),
 ) {
+    fun item(name: String): Equipment? = items.find { it.name.equals(name, ignoreCase = true) }
+
+    /**
+     * Only records from [keep] packs (the "SRD only" setting when rules come merged from the backend). Records
+     * without a pack field count as kept. Subclasses from other packs are dropped too.
+     */
+    fun onlyPacks(keep: Set<String>): Rules {
+        fun ok(p: String?) = p == null || p in keep
+        return Rules(
+            classes = classes.filterValues { ok(it.pack) }.mapValues { (_, c) -> c.copy(subclasses = c.subclasses.filterValues { ok(it.pack) }) },
+            spells = spells.filter { ok(it.pack) },
+            races = races.filter { ok(it.pack) },
+            feats = feats.filter { ok(it.pack) },
+            backgrounds = backgrounds.filter { ok(it.pack) },
+            skills = skills,
+            packs = packs.filter { it.id in keep },
+            items = items.filter { ok(it.pack) },
+        )
+    }
+
     fun classOf(c: Character): ClassDef? = classes[c.cls]
     fun spellsFor(cls: ClassDef): List<Spell> = spells.filter { cls.name in it.classes }
     fun race(name: String?): Race? = races.find { it.name == name }
@@ -228,6 +285,7 @@ class Rules(
                 backgrounds = list("backgrounds") { json.decodeFromJsonElement<Background>(it) },
                 skills = list("skills") { json.decodeFromJsonElement<Skill>(it) },
                 packs = list("_packs") { json.decodeFromJsonElement<Pack>(it) },
+                items = list("items") { json.decodeFromJsonElement<Equipment>(it) },
             )
         }
     }
@@ -238,3 +296,12 @@ val Race.lineageTrait: Feature? get() = traits.find { it.lineage != null }
 fun Race.lineage(id: String?): Lineage? = lineageTrait?.lineage?.find { it.id == id }
 /** Spells a lineage has granted by character [level]. */
 fun Lineage.spellsAt(level: Int): List<String> = spells.filter { it.level <= level }.map { it.spell }
+
+private val ABILITY_KEYS = mapOf("Strength" to "str", "Dexterity" to "dex", "Constitution" to "con", "Intelligence" to "int", "Wisdom" to "wis", "Charisma" to "cha")
+
+/** Ability minimums in the prerequisite ("Strength 13 or higher or ... Dexterity 13 or higher"): any one is enough. Other requirements are not checked. */
+fun Feat.meetsPrerequisite(c: Character): Boolean {
+    val mins = Regex("(Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) (\\d+)").findAll(prerequisite ?: return true)
+        .map { ABILITY_KEYS.getValue(it.groupValues[1]) to it.groupValues[2].toInt() }.toList()
+    return mins.isEmpty() || mins.any { (k, n) -> c.ability(k) >= n }
+}

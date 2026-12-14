@@ -166,6 +166,40 @@ class SheetTest {
         assertTrue(elf.char.setInspiration(true).longRest(elf).heroicInspiration) // a DM award stays until used
     }
 
+    @Test fun `equipped armour and shield set the armour class`() {
+        assertTrue(r.items.size > 100)
+        val dex = mod(c.ability("dex"))
+        fun ac(vararg names: String) = SheetInfo(r, c.copy(inventory = names.mapIndexed { i, n -> Item(id = "$i", name = n, qty = 1, weight = 0.0, equipped = true) })).armourClass
+        assertEquals(10 + dex, ac())
+        assertEquals(11 + dex, ac("Leather Armor"))
+        assertEquals(14 + minOf(dex, 2), ac("Scale Mail"))
+        assertEquals(16 + 2, ac("chain mail", "Shield")) // heavy armour ignores DEX; names match case-insensitively
+        val notWorn = c.copy(inventory = listOf(Item(id = "1", name = "Chain Mail", qty = 1, weight = 55.0, equipped = false)))
+        assertEquals(10 + dex, SheetInfo(r, notWorn).armourClass)
+    }
+
+    @Test fun `feat ability prerequisites are enforced`() {
+        val grappler = r.feat("Grappler")!! // Strength or Dexterity 13+
+        val weak = c.copy(abilities = c.abilities + ("str" to 8) + ("dex" to 12))
+        assertFalse(grappler.meetsPrerequisite(weak))
+        assertTrue(grappler.meetsPrerequisite(weak.copy(abilities = weak.abilities + ("dex" to 13))))
+        assertTrue(r.feat("Alert")!!.meetsPrerequisite(weak))
+    }
+
+    @Test fun `portent can be typed in`() {
+        assertEquals(listOf(3, 20), c.setPortent(listOf(3, 20, 0, 21)).portent)
+    }
+
+    @Test fun `srd only drops expanded records`() {
+        if (!Fixtures.hasExpanded) return
+        val srd = r.onlyPacks(setOf("srd"))
+        assertTrue(srd.feats.none { it.name == "Lucky" })
+        assertTrue(srd.spells.all { it.pack == "srd" } && srd.spells.isNotEmpty())
+        assertTrue("divination" !in srd.classes.getValue("wizard").subclasses)
+        assertTrue("evocation" in srd.classes.getValue("wizard").subclasses)
+        assertEquals(listOf("srd"), srd.packs.map { it.id })
+    }
+
     @Test fun `old single-use keys move to featureCounts`() {
         val old = normalizeChar(c.copy(featureUses = mapOf("use:Overchannel" to true, "arcaneRecovery" to true)))
         assertEquals(mapOf("Overchannel" to 1), old.featureCounts)

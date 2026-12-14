@@ -49,7 +49,18 @@ class SheetInfo(val rules: Rules, val char: Character) {
 
     val pb = proficiency(char.level)
     val spellMod = mod(char.ability(cls.spellAbility))
-    val armourClass = 10 + mod(char.ability("dex"))
+    /** Equipped items that match premade armour or shields by name. */
+    val wornArmour: List<Equipment> = char.inventory.filter { it.equipped }.mapNotNull { rules.item(it.name) }
+        .filter { it.armorBase != null || it.shieldBonus != null }
+    /** Unarmoured 10 + DEX, or the equipped armour (DEX capped by its type), plus a shield. */
+    val armourClass: Int = run {
+        val dex = mod(char.ability("dex"))
+        val body = wornArmour.firstOrNull { it.armorBase != null }
+        val base = if (body == null) 10 + dex else body.armorBase!! + when (val m = body.dexMax ?: 99) { 0 -> 0; else -> minOf(dex, m) }
+        base + (wornArmour.mapNotNull { it.shieldBonus }.maxOrNull() ?: 0)
+    }
+    /** Where the AC comes from, for the Stats tab. */
+    val armourSource: String = wornArmour.joinToString(" + ") { it.name }.ifEmpty { "No armour" }
     /** DEX modifier, plus the proficiency bonus with Alert. */
     val initiative = mod(char.ability("dex")) + if (feats.any { it.initiativeBonus == "pb" }) pb else 0
     val saveDc = 8 + pb + spellMod
@@ -200,6 +211,9 @@ fun Character.setLineage(id: String): Character = copy(lineage = id)
 /** Portent: roll [n] d20s after a long rest. */
 fun Character.rollPortent(n: Int, rng: kotlin.random.Random = kotlin.random.Random.Default): Character =
     copy(portent = List(n) { rng.nextInt(1, 21) })
+
+/** Portent rolled at the table: the player types the d20 results (1-20). */
+fun Character.setPortent(rolls: List<Int>): Character = copy(portent = rolls.filter { it in 1..20 })
 
 /** Use one Portent roll (removes the die at [index]). */
 fun Character.usePortent(index: Int): Character = copy(portent = portent.filterIndexed { i, _ -> i != index })

@@ -91,7 +91,10 @@ class LevelUpInfo(val rules: Rules, val char: Character, val d: LevelUpDraft) {
     private val lineageCantrips: List<String> = lineage?.spellsAt(lvl) ?: emptyList()
     val raceFeatCount: Int = raceFeatTrait?.featGrant?.count ?: 0
     /** Extra HP per level from race traits (Dwarven Toughness). */
-    val hpBonus: Int = traits.sumOf { it.hpPerLevel }
+    val hpBonus: Int = traits.sumOf { it.hpPerLevel } +
+        (char.feats + listOfNotNull(d.feat) + d.raceFeats).mapNotNull(rules::feat).sumOf { it.hpPerLevel }
+    /** A feat like Tough taken now also counts for the earlier levels. */
+    val featHpRetro: Int = (listOfNotNull(d.feat) + d.raceFeats).mapNotNull(rules::feat).sumOf { it.hpPerLevel } * (lvl - 1)
     /** Skill picks granted by new feats like Skilled. */
     val featSkillCount: Int = newFeats.filter { it.choice?.type == "skills" }.sumOf { it.choice!!.count }
     val raceSkillTrait: Feature? = traits.find { it.skillGrant != null }
@@ -127,7 +130,7 @@ class LevelUpInfo(val rules: Rules, val char: Character, val d: LevelUpDraft) {
     val expertiseOptions: List<String> get() = (choice?.options(allSkills) ?: emptyList())
         .filter { it in ownedSkills && it !in char.expertise }
     /** Feats for the feat step: general feats of this level or lower and origin feats, each once unless repeatable. */
-    val featOptions: List<Feat> get() = rules.feats.filter { (it.origin || it.minLevel <= lvl) && (it.repeatable || it.name !in char.feats) }
+    val featOptions: List<Feat> get() = rules.feats.filter { (it.origin || it.minLevel <= lvl) && (it.repeatable || it.name !in char.feats) && it.meetsPrerequisite(char) }
     /** Abilities that can take the feat's `abilityIncrease` (not already at the maximum). */
     val featAbilityOptions: List<String> get() = feat?.abilityIncrease?.let { ai -> ai.options().filter { char.ability(it) < ai.max } } ?: emptyList()
     /** ASI: each +1 must keep the ability at 20 or lower. */
@@ -189,7 +192,7 @@ class LevelUpInfo(val rules: Rules, val char: Character, val d: LevelUpDraft) {
         val saves = if (feat?.saveProficiency == true && fa != null && fa !in char.saveProficiencies) char.saveProficiencies + fa
             else char.saveProficiencies
         val retro = (mod(abilities["con"] ?: 10) - conMod) * lvl
-        val gained = hpGain + retro
+        val gained = hpGain + retro + featHpRetro
         return char.copy(
             level = lvl,
             abilities = abilities,
