@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
+import androidx.compose.foundation.isSystemInDarkTheme
 import app.spellbook.ui.SpellbookApp
 import app.spellbook.ui.SpellbookTheme
 
@@ -12,6 +13,13 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { SpellbookTheme { SpellbookApp(vm) } }
+        setContent {
+            val dark = when (vm.settings.theme) {
+                ThemeMode.DARK -> true
+                ThemeMode.LIGHT -> false
+                ThemeMode.SYSTEM -> isSystemInDarkTheme()
+            }
+            SpellbookTheme(dark) { SpellbookApp(vm) }
+        }
     }
 }

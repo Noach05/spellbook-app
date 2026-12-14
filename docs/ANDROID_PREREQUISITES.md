@@ -4,7 +4,7 @@
 
 ## A. Done
 - [x] Rules split into SRD / expanded packs with a documented schema (`backend/rules/SCHEMA.md`)
-- [x] Spell import script (`tools/import_spells.py`), tested against your 17 spell files
+- [x] Spell import script (`tools/import_spells.py`), tested against your 17 spell files; `tools/import.mjs` (Node) imports spells, feats, backgrounds, species and items
 - [x] **Inventory** (items, quantity, weight, equipped, carrying capacity) and **currency** (pp/gp/ep/sp/cp: gain, pay with automatic change, convert, tidy)
 - [x] **Race and origin feats work**: Skillful, Keen Senses, Versatile (choose an origin feat), Dwarven Toughness (+1 HP per level), Skilled (choose 3 skills)
 - [x] Pure game logic in `frontend/src/logic.js` with unit tests (`npm test`). These tests are the spec for the Kotlin port.

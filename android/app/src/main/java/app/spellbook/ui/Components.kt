@@ -34,6 +34,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -41,22 +43,31 @@ import app.spellbook.core.Spell
 import app.spellbook.core.levelName
 
 /** Red condensed heading with a rule after it, and optional text on the right (the PWA's `Section`). */
+/** Section title in the style of a rulebook stat block: serif small caps in red over a tapering red rule. */
 @Composable
 fun Section(title: String, right: String? = null) {
-    Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(title.uppercase(), style = MaterialTheme.typography.titleSmall, color = Red)
-        Box(Modifier.weight(1f).padding(horizontal = 8.dp).height(1.dp).background(Divider))
-        if (right != null) Text(right, style = MaterialTheme.typography.labelSmall, color = Muted)
+    Column(Modifier.fillMaxWidth().padding(top = 10.dp)) {
+        Row(verticalAlignment = Alignment.Bottom) {
+            Text(title.uppercase(), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, color = Red)
+            if (right != null) Text(right, style = MaterialTheme.typography.labelSmall, color = Muted)
+        }
+        Rule()
     }
 }
+
+/** Tapering rule (thick on the left, fading out), as under headings in a printed rulebook. */
+@Composable
+fun Rule(color: Color = Red, modifier: Modifier = Modifier) =
+    Box(modifier.fillMaxWidth().padding(top = 3.dp).height(2.dp).background(Brush.horizontalGradient(listOf(color, color.copy(alpha = 0.5f), Color.Transparent))))
 
 @Composable
 fun Panel(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
     Surface(
         modifier = modifier.fillMaxWidth().let { if (onClick != null) it.clickable(onClick = onClick) else it },
-        shape = RoundedCornerShape(8.dp),
+        shape = RoundedCornerShape(4.dp),
         color = Paper,
         border = BorderStroke(1.dp, Line),
+        shadowElevation = if (ThemeState.dark) 0.dp else 1.dp,
     ) { Column(Modifier.padding(12.dp), content = content) }
 }
 
@@ -64,7 +75,7 @@ fun Panel(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, content:
 @Composable
 fun InfoCard(title: String, body: String?, extra: String? = null) = Panel {
     Row(verticalAlignment = Alignment.Bottom) {
-        Text(title, fontWeight = FontWeight.SemiBold)
+        Text(title, fontFamily = Heading, fontWeight = FontWeight.Bold)
         if (extra != null) Text("  $extra", style = MaterialTheme.typography.labelSmall, color = Muted)
     }
     if (!body.isNullOrBlank()) Text(body, style = MaterialTheme.typography.bodyMedium, color = Muted)
@@ -84,10 +95,11 @@ fun ChoiceButton(
     content: @Composable () -> Unit,
 ) {
     val pad = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
-    if (selected) Button(onClick, modifier.fillMaxWidth(), enabled = enabled, shape = RoundedCornerShape(8.dp), contentPadding = pad) { content() }
+    if (selected) Button(onClick, modifier.fillMaxWidth(), enabled = enabled, shape = RoundedCornerShape(4.dp), contentPadding = pad) { content() }
     else OutlinedButton(
-        onClick, modifier.fillMaxWidth(), enabled = enabled, shape = RoundedCornerShape(8.dp), contentPadding = pad,
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
+        onClick, modifier.fillMaxWidth(), enabled = enabled, shape = RoundedCornerShape(4.dp), contentPadding = pad,
+        border = BorderStroke(1.dp, Line),
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = Ink, containerColor = Paper),
     ) { content() }
 }
 
@@ -100,8 +112,9 @@ fun ChoiceButton(selected: Boolean, text: String, onClick: () -> Unit, modifier:
 fun ChoiceWithText(selected: Boolean, title: String, caption: String, onClick: () -> Unit) =
     ChoiceButton(selected, onClick) {
         Column(Modifier.fillMaxWidth()) {
-            Text(title)
-            Text(caption, style = MaterialTheme.typography.bodySmall)
+            Text(title, fontFamily = Heading, fontWeight = FontWeight.Bold)
+            // Long feat texts (imported PHB feats) are clamped so the list stays scannable
+            Text(caption.replace("**", ""), style = MaterialTheme.typography.bodySmall, maxLines = if (selected) 30 else 3, overflow = TextOverflow.Ellipsis)
         }
     }
 
@@ -124,10 +137,10 @@ fun SpellPicker(spells: List<Spell>, selected: List<String>, onToggle: (String) 
 }
 
 @Composable
-fun Tag(text: String, color: Color = Color.White, outlined: Boolean = false) {
+fun Tag(text: String, color: Color = Ink, outlined: Boolean = false) {
     Surface(
         shape = RoundedCornerShape(12.dp),
-        color = if (outlined) Color.Transparent else Color(0xFF3A3A3A),
+        color = if (outlined) Color.Transparent else TagBg,
         border = if (outlined) BorderStroke(1.dp, color) else null,
     ) { Text(text, Modifier.padding(horizontal = 8.dp, vertical = 2.dp), style = MaterialTheme.typography.labelSmall, color = color) }
 }
@@ -187,7 +200,8 @@ fun <T> Segmented(options: List<Pair<T, String>>, value: T, onChange: (T) -> Uni
 fun SmallButton(text: String, onClick: () -> Unit, enabled: Boolean = true, color: Color = Red) =
     OutlinedButton(
         onClick, enabled = enabled, contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
-        shape = RoundedCornerShape(6.dp), modifier = Modifier.height(32.dp),
+        shape = RoundedCornerShape(4.dp), modifier = Modifier.height(32.dp),
+        border = BorderStroke(1.dp, if (enabled) color.copy(alpha = 0.6f) else Line),
         colors = ButtonDefaults.outlinedButtonColors(contentColor = color),
     ) { Text(text, style = MaterialTheme.typography.labelMedium) }
 

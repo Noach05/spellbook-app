@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -33,6 +35,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.BorderStroke
 import app.spellbook.core.Character
 import app.spellbook.core.Coin
+import app.spellbook.core.Equipment
+import app.spellbook.core.Wallet
 import app.spellbook.core.addItem
 import app.spellbook.core.carryCapacityLb
 import app.spellbook.core.coinWeightLb
@@ -54,7 +58,7 @@ private enum class CoinDialog(val title: String) { GAIN("Gain coins"), PAY("Pay"
 
 /** Items tab: currency (gain, pay with change, convert, tidy) and carried items with weight. */
 @Composable
-fun InventoryTab(char: Character, onSave: (Character) -> Unit) {
+fun InventoryTab(premade: List<Equipment>, char: Character, onSave: (Character) -> Unit) {
     val wallet = char.currency
     val items = char.inventory
     var dlg by remember { mutableStateOf<CoinDialog?>(null) }
@@ -77,7 +81,7 @@ fun InventoryTab(char: Character, onSave: (Character) -> Unit) {
             }
             OutlinedButton({ onSave(char.copy(currency = consolidate(wallet))) }, Modifier.weight(1f),
                 contentPadding = ButtonDefaults.TextButtonContentPadding,
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White)) { Text("Tidy") }
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = Ink)) { Text("Tidy") }
         }
         MutedText("Pay spends small coins first and gives change. Tidy converts everything into the fewest coins (no electrum).")
 
@@ -87,8 +91,11 @@ fun InventoryTab(char: Character, onSave: (Character) -> Unit) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Checkbox(i.equipped, { on -> onSave(char.patchItem(i.id) { it.copy(equipped = on) }) })
                 Column(Modifier.weight(1f)) {
-                    Text(i.name)
-                    if (i.weight > 0) Text("${fmtNum(i.weight)} lb each", style = MaterialTheme.typography.labelSmall, color = Muted)
+                    Text(i.name, fontFamily = Heading, fontWeight = FontWeight.Bold)
+                    val ref = premade.find { it.name.equals(i.name, ignoreCase = true) }
+                    val info = listOfNotNull(ref?.category, ref?.damage, ref?.ac?.let { "AC $it" }, ref?.properties?.takeIf { it.isNotBlank() },
+                        if (i.weight > 0) "${fmtNum(i.weight)} lb each" else null)
+                    if (info.isNotEmpty()) Text(info.joinToString(" · "), style = MaterialTheme.typography.labelSmall, color = Muted)
                 }
                 SmallButton("−", { onSave(char.patchItem(i.id) { it.copy(qty = maxOf(1, it.qty - 1)) }) })
                 Text("${i.qty}", Modifier.width(28.dp), textAlign = TextAlign.Center)
@@ -101,7 +108,11 @@ fun InventoryTab(char: Character, onSave: (Character) -> Unit) {
     }
 
     dlg?.let { d -> CoinDialogView(d, char, { dlg = null }) { onSave(char.copy(currency = it)); dlg = null } }
-    if (addOpen) AddItemDialog({ addOpen = false }) { name, qty, wt -> onSave(char.addItem(UUID.randomUUID().toString(), name, qty, wt)); addOpen = false }
+    if (addOpen) AddItemDialog(premade, wallet, { addOpen = false }) { name, qty, wt, paid ->
+        val c = char.addItem(UUID.randomUUID().toString(), name, qty, wt)
+        onSave(if (paid != null) c.copy(currency = paid) else c)
+        addOpen = false
+    }
 }
 
 @Composable
@@ -140,25 +151,49 @@ private fun CoinDialogView(d: CoinDialog, char: Character, onDismiss: () -> Unit
 }
 
 @Composable
-private fun AddItemDialog(onDismiss: () -> Unit, onAdd: (String, Int, Double) -> Unit) {
+/** Search the premade PHB items (fills name and weight, can pay the price) or type a custom item. */
+private fun AddItemDialog(premade: List<Equipment>, wallet: Wallet, onDismiss: () -> Unit, onAdd: (String, Int, Double, Wallet?) -> Unit) {
     var name by remember { mutableStateOf("") }
     var qty by remember { mutableStateOf("1") }
     var wt by remember { mutableStateOf("") }
+    var payIt by remember { mutableStateOf(false) }
+    val picked = premade.find { it.name.equals(name.trim(), ignoreCase = true) }
+    val n = maxOf(1, qty.toIntOrNull() ?: 1)
+    val priceCp = picked?.costGp?.let { Math.round(it * 100 * n).toInt() }
+    val afterPay = priceCp?.let { pay(wallet, it) }
+    val matches = if (name.isBlank() || picked != null) emptyList()
+        else premade.filter { it.name.contains(name.trim(), ignoreCase = true) }.take(8)
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Add item") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedTextField(name, { name = it }, label = { Text("Name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            Column(Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedTextField(name, { name = it; payIt = false }, label = { Text("Name (type to search the PHB list)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                for (e in matches) Panel(onClick = { name = e.name; wt = fmtNum(e.weight) }) {
+                    Text(e.name, fontWeight = FontWeight.SemiBold)
+                    Text(listOfNotNull(e.category, e.cost.ifBlank { null }, e.damage, e.ac?.let { "AC $it" }, "${fmtNum(e.weight)} lb").joinToString(" · "),
+                        style = MaterialTheme.typography.labelSmall, color = Muted)
+                }
+                if (name.isNotBlank() && premade.isNotEmpty() && matches.isEmpty() && picked == null) MutedText("No premade item with that name: it will be added as a custom item.")
+                picked?.let { e ->
+                    Text(listOfNotNull(e.category, e.damage, e.ac?.let { "AC $it" }, e.properties?.takeIf { it.isNotBlank() }).joinToString(" · "),
+                        style = MaterialTheme.typography.bodySmall, color = Muted)
+                    if (e.text.isNotBlank()) Text(e.text, style = MaterialTheme.typography.bodySmall, maxLines = 6)
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     NumberField("Quantity", qty, { qty = it }, Modifier.weight(1f))
                     NumberField("Weight each (lb)", wt, { wt = it }, Modifier.weight(1f), decimal = true)
+                }
+                if (priceCp != null && priceCp > 0) Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(payIt && afterPay != null, { payIt = it }, enabled = afterPay != null)
+                    Text(if (afterPay != null) "Pay ${fmtGp(priceCp)} from your purse" else "Costs ${fmtGp(priceCp)}: not enough money",
+                        style = MaterialTheme.typography.bodyMedium)
                 }
             }
         },
         dismissButton = { TextButton(onDismiss) { Text("Cancel") } },
         confirmButton = {
-            Button({ onAdd(name, maxOf(1, qty.toIntOrNull() ?: 1), wt.toDoubleOrNull() ?: 0.0) }, enabled = name.isNotBlank()) { Text("Add") }
+            Button({ onAdd(name.trim(), n, wt.toDoubleOrNull() ?: 0.0, if (payIt) afterPay else null) }, enabled = name.isNotBlank()) { Text("Add") }
         },
     )
 }

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
@@ -37,6 +38,7 @@ import app.spellbook.AppViewModel
 import app.spellbook.Screen
 import app.spellbook.Settings
 import app.spellbook.StorageMode
+import app.spellbook.ThemeMode
 import app.spellbook.core.Character
 import app.spellbook.core.Rules
 
@@ -48,7 +50,7 @@ fun SpellbookApp(vm: AppViewModel) {
     Column(Modifier.fillMaxSize().background(Bg).safeDrawingPadding()) {
         Header(vm, rules, cur)
         vm.error?.let { msg ->
-            Row(Modifier.fillMaxWidth().background(Color(0xFF3B1E1A)).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().background(ErrorBg).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(msg, Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
                 TextButton(onClick = { vm.error = null; if (rules == null) vm.load() }) { Text(if (rules == null) "Retry" else "OK") }
             }
@@ -75,15 +77,16 @@ private fun Header(vm: AppViewModel, rules: Rules?, cur: Character?) {
         Text(
             if (home) cur!!.name.ifBlank { "New character" } else if (vm.screen == Screen.CREATE) "New character" else "Spellbook",
             style = MaterialTheme.typography.titleLarge,
+            color = OnBar,
         )
         val caption = if (home && rules != null && cur != null) {
             val cls = rules.classOf(cur)
             val sub = cur.subclass?.let { cls?.subclasses?.get(it)?.name ?: it }
             "${cur.race} ${cls?.name ?: cur.cls} ${cur.level}" + (sub?.let { " ($it)" } ?: "") + (cur.background?.let { " · $it" } ?: "")
         } else "Characters"
-        Text(caption, style = MaterialTheme.typography.bodySmall, color = Muted)
+        Text(caption, style = MaterialTheme.typography.bodySmall, color = OnBar.copy(alpha = 0.75f))
     }
-    Box(Modifier.fillMaxWidth().height(3.dp).background(Red))
+    Box(Modifier.fillMaxWidth().height(2.dp).background(Gold))
 }
 
 @Composable
@@ -97,7 +100,7 @@ fun ListScreen(vm: AppViewModel, rules: Rules?) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     OutlinedButton(
                         onClick = { vm.open(c) }, modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = Ink),
                     ) { Text("${c.name} — ${c.race} ${rules.classOf(c)?.name ?: c.cls} ${c.level}") }
                     OutlinedButton(onClick = { del = c }, colors = ButtonDefaults.outlinedButtonColors(contentColor = Danger)) { Text("Delete") }
                 }
@@ -106,8 +109,8 @@ fun ListScreen(vm: AppViewModel, rules: Rules?) {
         }
         OutlinedButton(
             onClick = { settingsOpen = true }, modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
-        ) { Text(if (vm.settings.mode == StorageMode.LOCAL) "Storage: on this phone" else "Storage: backend ${vm.settings.serverUrl}") }
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = Ink),
+        ) { Text("Settings") }
         rules?.packs?.mapNotNull { it.attribution }?.forEach { MutedText(it) }
     }
 
@@ -129,11 +132,24 @@ fun ListScreen(vm: AppViewModel, rules: Rules?) {
 private fun SettingsDialog(s: Settings, onDismiss: () -> Unit, onSave: (Settings) -> Unit) {
     var mode by remember { mutableStateOf(s.mode) }
     var url by remember { mutableStateOf(s.serverUrl) }
+    var theme by remember { mutableStateOf(s.theme) }
+    var srdOnly by remember { mutableStateOf(s.srdOnly) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Storage") },
+        title = { Text("Settings") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Section("Appearance")
+                Segmented(listOf(ThemeMode.DARK to "Dark", ThemeMode.LIGHT to "Parchment", ThemeMode.SYSTEM to "Like phone"), theme) { theme = it }
+
+                Section("Content")
+                Segmented(listOf(false to "SRD + expanded", true to "SRD only"), srdOnly) { srdOnly = it }
+                MutedText(
+                    if (srdOnly) "Only the free SRD 5.2 rules. Expanded options (Diviner, Lucky, PHB-only spells...) are hidden; characters that use them keep them but the app may not show their details."
+                    else "Includes your private expanded pack. Don't share screenshots of expanded content publicly.",
+                )
+
+                Section("Storage")
                 Segmented(listOf(StorageMode.LOCAL to "On this phone", StorageMode.SERVER to "Backend server"), mode) { mode = it }
                 if (mode == StorageMode.LOCAL) MutedText("Characters are saved on the phone and rules are bundled in the app. Works offline.")
                 else {
@@ -144,6 +160,8 @@ private fun SettingsDialog(s: Settings, onDismiss: () -> Unit, onSave: (Settings
             }
         },
         dismissButton = { TextButton(onDismiss) { Text("Cancel") } },
-        confirmButton = { Button({ onSave(Settings(mode, url)) }, enabled = mode == StorageMode.LOCAL || url.startsWith("http")) { Text("Save") } },
+        confirmButton = {
+            Button({ onSave(Settings(mode, url, theme, srdOnly)) }, enabled = mode == StorageMode.LOCAL || url.startsWith("http")) { Text("Save") }
+        },
     )
 }

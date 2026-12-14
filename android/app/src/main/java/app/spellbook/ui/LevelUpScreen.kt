@@ -111,7 +111,7 @@ fun LevelUpScreen(rules: Rules, char: Character, onDone: (Character) -> Unit) {
 
                 Step.FEAT -> {
                     Text("Choose a feat.")
-                    for (f in info.featOptions) ChoiceWithText(d.feat == f.name, f.name + (if (f.origin) " (origin)" else ""), f.text) {
+                    for (f in info.featOptions) ChoiceWithText(d.feat == f.name, f.name + (if (f.origin) " (origin)" else ""), (f.prerequisite?.let { "Prerequisite: $it\n" } ?: "") + f.text) {
                         d = d.copy(feat = f.name, asi = emptyList(), featAbility = null, featSkills = emptyList(), featureSpells = emptyMap())
                     }
                     if (info.feat?.asi == true) {

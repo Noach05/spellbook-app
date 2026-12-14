@@ -74,7 +74,8 @@ rules/
   "components": "V, S, M (...)", "duration": "Instantaneous", "concentration": false,
   "text": "...", "higher": "damage increase text, or empty", "classes": ["Wizard"] }
 ```
-## races.json / feats.json / backgrounds.json / skills.json (arrays)
+## races.json / feats.json / backgrounds.json / skills.json / items.json (arrays)
+Records are keyed by **file name**, so new records go into the existing file (`feats/feats.json`), not a new file.
 ```json
 { "name": "Elf", "size": "Medium", "speed": 30, "traits": [ FEATURE ] }
 { "name": "Alert", "origin": true, "initiativeBonus": "pb", "text": "..." }   // origin feats: race/background feat steps, and also offered at feat levels
@@ -82,8 +83,14 @@ rules/
 { "name": "Lucky", "origin": true, "limit": "long", "count": "pb", "text": "..." }   // feats take "limit"/"count", "spellChoice" (Magic Initiate) and "choice" (Skilled) like features (Android)
 { "name": "Ability Score Improvement", "minLevel": 4, "asi": true, "repeatable": true, "text": "..." }   // ASI: two +1s (same ability twice = +2), max 20; other feats are offered only once (Android); "uses" is shown on the Abilities tab
 { "name": "Skilled", "origin": true, "choice": { "type": "skills", "count": 3, "from": "any" }, "text": "..." }   // feat that grants skill picks
-{ "name": "Sage", "abilities": ["con", "int", "wis"], "feat": "Magic Initiate (Wizard)", "skills": ["Arcana", "History"] }
+{ "name": "Tough", "origin": true, "hpPerLevel": 2, "text": "..." }   // feat HP per level, earlier levels included when taken (Android)
+{ "name": "Grappler", "minLevel": 4, "prerequisite": "Strength 13 or higher or Dexterity 13 or higher", "text": "..." }   // ability minimums in the text are enforced (Android)
+{ "name": "Sage", "abilities": ["con", "int", "wis"], "feat": "Magic Initiate (Wizard)", "skills": ["Arcana", "History"], "tool": "...", "equipment": "..." }   // tool, equipment: shown only
+{ "name": "Chain Mail", "category": "Heavy armor", "costGp": 75, "cost": "75 gp", "weight": 55, "armorBase": 16, "dexMax": 0, "strength": 13, "stealthDisadvantage": true }
+{ "name": "Shield", "category": "Armor (shield)", "costGp": 10, "weight": 6, "shieldBonus": 2 }
+{ "name": "Dagger", "category": "Weapon", "costGp": 2, "weight": 1, "damage": "1d4 piercing", "properties": "Finesse, Light, Thrown" }
+// items: equipped armour/shield set AC (dexMax 0 = no DEX, 99 = full DEX)
 { "name": "Arcana", "ability": "int" }
 ```
 ## Importing your own books
-`python tools/import_spells.py <folder of markdown spell files> --pack expanded --class wizard` converts compendium-style markdown into `rules/<pack>/spells/level-N.json`.
+`node tools/import.mjs "<CLI folder>"` imports ttrpg-convert-cli markdown (an Obsidian vault's `3-Mechanics/CLI` folder): spells, feats, backgrounds, species and mundane items from one source (`--source xphb` = PHB 2024, the default). Options: `--only spells,items`, `--dry-run`. Records marked "Available in the SRD" go to `srd/`, the rest to `expanded/`. Spells and items are replaced by name; feats, backgrounds and species are only added when the name is new, so hand-tuned mechanics stay. Limited uses ("PB times per Long Rest", "once per Long Rest") and feat ability increases are detected from the text: check the output. The older `tools/import_spells.py` (Python, spells only) still works.

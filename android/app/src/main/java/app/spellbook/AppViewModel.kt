@@ -34,7 +34,16 @@ enum class Screen { LIST, CREATE, LEVEL_UP, SHEET }
 /** Where characters (and rules) come from. LOCAL works offline; SERVER uses the Spring Boot backend like the PWA. */
 enum class StorageMode { LOCAL, SERVER }
 
-data class Settings(val mode: StorageMode, val serverUrl: String)
+/** DARK and LIGHT are the app's two palettes; SYSTEM follows the phone's dark mode. */
+enum class ThemeMode { DARK, LIGHT, SYSTEM }
+
+/** User settings, stored in SharedPreferences. [srdOnly] hides the private `expanded` pack (for sharing the screen or the app). */
+data class Settings(
+    val mode: StorageMode,
+    val serverUrl: String,
+    val theme: ThemeMode = ThemeMode.DARK,
+    val srdOnly: Boolean = false,
+)
 
 /** App state: the same pieces as the PWA's top-level App component (rules, characters, current character, view, level goal). */
 class AppViewModel(app: Application) : AndroidViewModel(app) {
@@ -45,6 +54,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             mode = runCatching { StorageMode.valueOf(prefs.getString("mode", null) ?: "LOCAL") }.getOrDefault(StorageMode.LOCAL),
             // 10.0.2.2 is the PC running the emulator. On a real phone use the PC's Wi-Fi address.
             serverUrl = prefs.getString("serverUrl", null) ?: "http://10.0.2.2:8080",
+            theme = runCatching { ThemeMode.valueOf(prefs.getString("theme", null) ?: "DARK") }.getOrDefault(ThemeMode.DARK),
+            srdOnly = prefs.getBoolean("srdOnly", false),
         ),
     )
         private set
@@ -78,8 +89,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             try {
                 val (r, cs) = withContext(Dispatchers.IO) {
                     val s = store
-                    val r = if (s is RemoteBackend) Rules.parse(s.rulesJson())
-                    else RulesLoader(AssetRuleSource(getApplication<Application>().assets), BuildConfig.RULES_PACKS.split(",")).load()
+                    val packs = if (settings.srdOnly) listOf("srd") else BuildConfig.RULES_PACKS.split(",")
+                    val r = if (s is RemoteBackend) Rules.parse(s.rulesJson()).let { if (settings.srdOnly) it.onlyPacks(setOf("srd")) else it }
+                    else RulesLoader(AssetRuleSource(getApplication<Application>().assets), packs).load()
                     r to s.all()
                 }
                 rules = r
@@ -96,8 +108,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun updateSettings(s: Settings) {
-        prefs.edit().putString("mode", s.mode.name).putString("serverUrl", s.serverUrl).apply()
+        prefs.edit().putString("mode", s.mode.name).putString("serverUrl", s.serverUrl)
+            .putString("theme", s.theme.name).putBoolean("srdOnly", s.srdOnly).apply()
+        val old = settings
         settings = s
+        if (old.copy(theme = s.theme) == s) return // only the look changed: nothing to reload
         store = makeStore(s)
         cur = null
         screen = Screen.LIST

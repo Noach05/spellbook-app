@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -28,6 +29,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -63,6 +65,7 @@ import app.spellbook.core.mod
 import app.spellbook.core.recover
 import app.spellbook.core.recoveryTotal
 import app.spellbook.core.signed
+import app.spellbook.core.setPortent
 
 @Composable
 fun SheetScreen(rules: Rules, char: Character, onSave: (Character) -> Unit, onLevelUp: () -> Unit) {
@@ -80,7 +83,7 @@ fun SheetScreen(rules: Rules, char: Character, onSave: (Character) -> Unit, onLe
                 0 -> StatsTab(rules, s, onSave, onLevelUp)
                 1 -> AbilitiesTab(s, onSave)
                 2 -> SpellsTab(s, onSave)
-                else -> InventoryTab(char, onSave)
+                else -> InventoryTab(rules.items, char, onSave)
             }
         }
     }
@@ -92,13 +95,16 @@ private fun StatsTab(rules: Rules, s: SheetInfo, onSave: (Character) -> Unit, on
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         // Hero: AC, HP, initiative
         Surface(color = Bar, shape = RoundedCornerShape(bottomStart = 60.dp, bottomEnd = 60.dp), modifier = Modifier.fillMaxWidth()) {
-            Row(Modifier.padding(top = 16.dp, bottom = 36.dp), horizontalArrangement = Arrangement.SpaceAround) {
+            Column(Modifier.padding(top = 16.dp, bottom = 30.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Row(horizontalArrangement = Arrangement.SpaceAround) {
                 for ((label, value) in listOf("Armour class" to "${s.armourClass}", "Hit points" to "${c.hp.current}/${c.hp.max}", "Initiative" to signed(s.initiative), "Speed" to "${s.speed} ft")) {
                     Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(label.uppercase(), style = MaterialTheme.typography.labelSmall, color = Muted)
-                        Text(value, style = MaterialTheme.typography.headlineSmall)
+                        Text(label.uppercase(), style = MaterialTheme.typography.labelSmall, color = OnBar.copy(alpha = 0.7f), maxLines = 1)
+                        Text(value, style = MaterialTheme.typography.headlineSmall, color = OnBar, maxLines = 1)
                     }
                 }
+            }
+            Text("AC: ${s.armourSource} (equip armour on the Items tab)", style = MaterialTheme.typography.labelSmall, color = OnBar.copy(alpha = 0.6f))
             }
         }
         Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)) {
@@ -116,13 +122,13 @@ private fun StatsTab(rules: Rules, s: SheetInfo, onSave: (Character) -> Unit, on
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             for (row in ABILITIES.chunked(3)) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 for (k in row) Surface(
-                    Modifier.weight(1f), shape = RoundedCornerShape(8.dp), color = Paper, border = BorderStroke(2.dp, Divider),
+                    Modifier.weight(1f), shape = CutCornerShape(10.dp), color = Paper, border = BorderStroke(1.5.dp, Gold),
                 ) {
                     Column(Modifier.padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(ABILITY_NAME.getValue(k).uppercase(), style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                        Text(ABILITY_NAME.getValue(k).uppercase(), style = MaterialTheme.typography.labelSmall, fontFamily = Heading, color = Red, maxLines = 1)
                         Text(signed(mod(c.ability(k))), style = MaterialTheme.typography.headlineMedium)
-                        Surface(shape = RoundedCornerShape(12.dp), color = Bar) {
-                            Text("${c.ability(k)}", Modifier.padding(horizontal = 10.dp, vertical = 2.dp), style = MaterialTheme.typography.labelMedium)
+                        Surface(shape = RoundedCornerShape(12.dp), color = Bar, border = BorderStroke(1.dp, Gold)) {
+                            Text("${c.ability(k)}", Modifier.padding(horizontal = 10.dp, vertical = 2.dp), style = MaterialTheme.typography.labelMedium, color = OnBar)
                         }
                     }
                 }
@@ -157,6 +163,7 @@ private fun StatRow(label: String, tag: String?, value: String) {
 @Composable
 private fun AbilitiesTab(s: SheetInfo, onSave: (Character) -> Unit) {
     var arc by remember { mutableStateOf<List<Int>?>(null) }
+    var portentOpen by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (s.needsLineage) s.race?.lineageTrait?.let { t ->
             Panel {
@@ -192,14 +199,19 @@ private fun AbilitiesTab(s: SheetInfo, onSave: (Character) -> Unit) {
                     }
                     SmallButton(if (left > 0) "Use" else "Used up", { onSave(s.char.spendUse(a)) }, enabled = left > 0)
                     Box(Modifier.width(4.dp))
-                    SmallButton("Undo", { onSave(s.char.spendUse(a, -1)) }, enabled = left < a.max, color = Color.White)
+                    SmallButton("Undo", { onSave(s.char.spendUse(a, -1)) }, enabled = left < a.max, color = Ink)
                 }
                 MutedText("Resets on a ${a.limit} rest${if (a.limit == "short") " or long rest" else ""}.")
             }
             if (a.action == "portent") {
                 Gap(4)
-                if (s.char.portent.isEmpty()) SmallButton("Roll ${s.portentDice} d20 (after a long rest)", { onSave(s.char.rollPortent(s.portentDice)) })
-                else {
+                if (s.char.portent.isEmpty()) {
+                    MutedText("After a long rest, roll ${s.portentDice} d20s:")
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        SmallButton("Roll for me", { onSave(s.char.rollPortent(s.portentDice)) })
+                        SmallButton("Enter my rolls", { portentOpen = true })
+                    }
+                } else {
                     MutedText("Foretold rolls. Tap one when you use it:")
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         s.char.portent.forEachIndexed { j, v -> SmallButton("$v", { onSave(s.char.usePortent(j)) }) }
@@ -208,6 +220,7 @@ private fun AbilitiesTab(s: SheetInfo, onSave: (Character) -> Unit) {
             }
         }
     }
+    if (portentOpen) PortentDialog(s.portentDice, { portentOpen = false }) { onSave(s.char.setPortent(it)); portentOpen = false }
     arc?.let { a -> ArcaneRecoveryDialog(s, a, { arc = it }, { arc = null }) { onSave(s.char.recover(s, a)); arc = null } }
 }
 
@@ -251,7 +264,7 @@ private fun SpellsTab(s: SheetInfo, onSave: (Character) -> Unit) {
                 Text("${s.left(j)} / $n  ", style = MaterialTheme.typography.bodyMedium)
                 SmallButton("Use", { onSave(c.adjustSlot(s, j, 1)) }, enabled = s.left(j) > 0)
                 Box(Modifier.width(4.dp))
-                SmallButton("Undo", { onSave(c.adjustSlot(s, j, -1)) }, enabled = s.left(j) < n, color = Color.White)
+                SmallButton("Undo", { onSave(c.adjustSlot(s, j, -1)) }, enabled = s.left(j) < n, color = Ink)
             }
             Gap(4)
             MutedText("Filled dot = slot available. Casting uses a slot automatically. Long rest restores all.")
@@ -278,11 +291,10 @@ private fun SpellsTab(s: SheetInfo, onSave: (Character) -> Unit) {
 }
 
 @Composable
+/** Name on its own line, casting time and range under it (long casting times like "1 minute unless cast as a ritual" used to squeeze the name). */
 private fun SpellRow(sp: Spell, free: String?, onClick: () -> Unit) = Panel(onClick = onClick) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(sp.name, Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
-        Text("${sp.time} · ${sp.range}", style = MaterialTheme.typography.labelSmall, color = Muted)
-    }
+    Text(sp.name, fontFamily = Heading, fontWeight = FontWeight.Bold)
+    Text("${sp.time} · ${sp.range}", style = MaterialTheme.typography.labelSmall, color = Muted, maxLines = 2)
     Gap(4)
     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         Tag(sp.school)
@@ -334,6 +346,27 @@ private fun CastDialog(s: SheetInfo, sp: Spell, ritualOnly: Boolean, onDismiss: 
     )
 }
 
+/** Type in Portent d20 results rolled at the table. */
+@Composable
+private fun PortentDialog(n: Int, onDismiss: () -> Unit, onSave: (List<Int>) -> Unit) {
+    val rolls = remember { mutableStateListOf(*Array(n) { "" }) }
+    val values = rolls.map { it.toIntOrNull() }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Portent rolls") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                MutedText("Roll $n d20 and type the results (1-20).")
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    for (j in 0 until n) NumberField("d20 #${j + 1}", rolls[j], { rolls[j] = it.take(2) }, Modifier.weight(1f))
+                }
+            }
+        },
+        dismissButton = { TextButton(onDismiss) { Text("Cancel") } },
+        confirmButton = { Button({ onSave(values.map { it!! }) }, enabled = values.all { it != null && it in 1..20 }) { Text("Save") } },
+    )
+}
+
 /** Spell text from the markdown import: drop the ** bold markers, keep line breaks. */
 private fun plainText(t: String) = t.replace("**", "").replace("  \n", "\n")
 
@@ -350,7 +383,7 @@ private fun PrepareDialog(s: SheetInfo, draft: List<String>, onChange: (List<Str
                     Row(Modifier.fillMaxWidth().clickable(enabled = enabled) { onChange(if (on) draft - sp.name else draft + sp.name) },
                         verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(on, null, enabled = enabled)
-                        Text("${sp.name} (L${sp.level})", color = if (enabled) Color.White else Muted)
+                        Text("${sp.name} (L${sp.level})", color = if (enabled) Ink else Muted)
                     }
                 }
             }
