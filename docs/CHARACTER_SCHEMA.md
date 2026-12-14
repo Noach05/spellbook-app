@@ -17,12 +17,16 @@ Stored as one JSON object per character (`backend/data/characters/<id>.json` or 
 | `slotsUsed` | number[] | spent slots per slot level (index 0 = level 1) |
 | `featureUses` | `{ [key]: boolean }` | `arcaneRecovery`, `free:<spell>` (Signature Spells, cleared by short rest), `freeLong:<spell>` (Magic Initiate free cast); long rest clears all |
 | `currency` | `{ pp, gp, ep, sp, cp }` | whole coin counts; 1 gp = 10 sp = 100 cp, 1 ep = 5 sp, 1 pp = 10 gp |
-| `inventory` | `{ id, name, qty, weight, equipped }[]` | `weight` in lb per item; coins weigh 50 per lb |
+| `inventory` | `{ id, name, qty, weight, equipped, attuned }[]` | `weight` in lb per item; coins weigh 50 per lb; `attuned` (at most 3, Android only) |
 | `featureSpells` | `{ [key]: string[] }` | spells picked by a `spellChoice` feature or feat (`spellMastery`, `signatureSpells`, `magicInitiateWizard`); always prepared. Android only so far |
 | `portent` | number[] | unused Portent d20 rolls (Diviner); cleared on long rest. Android only so far |
 | `featureCounts` | `{ [name]: number }` | spent uses of `limit` features and feats (Lucky, Stonecunning, Overchannel); reset by the matching rest. Android only so far (older `use:<name>` keys are migrated) |
 | `saveProficiencies` | string[] | extra saving throw proficiencies from feats (Resilient). Android only so far |
 | `heroicInspiration` | boolean | has Heroic Inspiration; Humans regain it on a long rest. Android only so far |
 | `lineage` | string \| null | lineage id for a race trait with `lineage` (Elven Lineage: `drow`, `high`, `wood`). Android only so far |
+| `conditions` | `{ [effectId]: number }` | active conditions and spell effects (ids from `rules/*/conditions/conditions.json`): Exhaustion level, turns left for timed effects (Shield, Lethargy), else 1. Android only |
+| `concentration` | string \| null | spell you are concentrating on. Android only |
+| `turn` | `{ moved, actions, bonus, reaction, dashes }` | Battle tab: what has been used this turn; reset by Next turn and long rests. Android only |
+| `portrait` | string \| null | portrait image file name in the app's private storage (not synced). Android only |
 
-Not modelled yet: tool proficiencies, Magic Initiate spells, equipment catalogue, gold tracking for spell copying, multiclassing.
+Not modelled yet: tool proficiencies, hit dice, multiclassing. `featureCounts["Arcane Ward HP"]` holds the Abjurer ward's hit points (cleared on a long rest).

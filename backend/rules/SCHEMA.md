@@ -39,7 +39,8 @@ rules/
   "asiLevels": [4], "subclassLevel": 3,
   "cantrips": { "1": 3 },            "spellbookGain": { "1": 6, "2": 2 },
   "prepared": { "1": 4 },            "slots": { "1": [2], "3": [4, 2] },
-  "features": { "1": [ FEATURE ] }
+  "features": { "1": [ FEATURE ] },
+  "weapons": ["simple"], "armor": []   // proficiencies: weapon groups (simple, martial) and armour types (light, medium, heavy, shield) (Android)
 }
 ```
 ## FEATURE (used in class and subclass `features`, and race `traits`)
@@ -60,7 +61,13 @@ rules/
   "action": "heroicInspiration",    // race trait: Heroic Inspiration after every long rest (Human Resourceful; Android only)
   "lineage": [{ "id": "high", "name": "High Elf", "text": "...", "speed": 35,      // race trait: pick one at level 1 (Elven Lineage); id stored as `lineage`
                 "spells": [{ "level": 1, "spell": "Prestidigitation" }, { "level": 3, "spell": "Detect Magic" }] }],  // always prepared, levelled ones free once per long rest (Android only)
-  "action": "expertDivination", "school": "Divination" }   // casting that school with a 2+ slot refunds a lower slot (Android only)
+  "action": "expertDivination", "school": "Divination",   // casting that school with a 2+ slot refunds a lower slot (Android only)
+  "action": "arcaneWard",           // Abjurer ward: HP 2 x level + INT, made/recharged by casting Abjuration spells with a slot (Android only)
+  "spells": ["Counterspell"], "spellsFree": "longRest",    // always prepared; with spellsFree, once per that rest without a slot (Android only)
+  "rangeBonus": { "feet": 60, "attackRoll": true, "school": "Illusion" },   // spell range shown as "120 feet + 60 feet (Spell Sniper)" (Android only)
+  "speedBonus": 10,                 // also on feats (Speedy) (Android only)
+  "proficiencies": { "weapons": ["martial"], "armor": ["light", "shield"] } }   // also on feats (Lightly Armored) (Android only)
+// spellChoice also takes "list": "any" (every class list) and "schools": ["Divination", "Enchantment"] (Fey-Touched)
 ```
 ## subclass/<class>-<id>.json
 ```json
@@ -90,7 +97,23 @@ Records are keyed by **file name**, so new records go into the existing file (`f
 { "name": "Shield", "category": "Armor (shield)", "costGp": 10, "weight": 6, "shieldBonus": 2 }
 { "name": "Dagger", "category": "Weapon", "costGp": 2, "weight": 1, "damage": "1d4 piercing", "properties": "Finesse, Light, Thrown" }
 // items: equipped armour/shield set AC (dexMax 0 = no DEX, 99 = full DEX)
+// item proficiency groups: "weaponType": "simple" | "martial", "armorType": "light" | "medium" | "heavy" | "shield" (importer reads them from the tags)
+{ "name": "Ring of Protection", "category": "Ring, rare (requires attunement)", "rarity": "rare", "attunement": true, "acBonus": 1, "saveBonus": 1 }
+// magic items: bonuses count while equipped, and attuned if "attunement" (max 3 attuned)
+{ "name": "Boon of Spell Recall", "minLevel": 19, "action": "spellRecall", "text": "..." }   // feat: d4 after casting with a level 1-4 slot
 { "name": "Arcana", "ability": "int" }
 ```
+## conditions/conditions.json (array)
+Conditions and spell effects for the Effects tab (Android). Active ones change the sheet: AC, saves, checks, speed, actions.
+```json
+{ "id": "haste", "name": "Haste", "kind": "spell", "spell": "Haste",   // kind: condition | spell (ended by "End all spell effects") | action (Dodge)
+  "ac": 2, "speedMult": 2.0, "adv": ["save:dex"], "extraAction": true, "endsInto": "lethargy", "text": "..." }
+```
+Fields: `levels` (Exhaustion: 6), `turns` (0 = ends at the start of your next turn, 1 = at the end of it), `implies` (other effect ids),
+`ac`, `acBase` (Mage Armor: base + DEX without armour), `acMin` (Barkskin), `speed`, `speedMult`, `speedZero`, `attackDice`/`saveDice`
+("1d4", "-1d4"), `saveFlat` ({"dex": -2}), `adv`/`dis`/`autoFail` (tokens `attack`, `check`, `initiative`, `save`, `save:dex`,
+`attackedBy`), `incapacitated`, `noReactions`, `actionOrBonus` (Slow), `extraAction` (Haste), `endsInto`, `endOnArmour` (Mage Armor).
+`id`s are stored on characters: never rename them. Exhaustion's -2 per level and -5 ft per level are built in.
+
 ## Importing your own books
-`node tools/import.mjs "<CLI folder>"` imports ttrpg-convert-cli markdown (an Obsidian vault's `3-Mechanics/CLI` folder): spells, feats, backgrounds, species and mundane items from one source (`--source xphb` = PHB 2024, the default). Options: `--only spells,items`, `--dry-run`. Records marked "Available in the SRD" go to `srd/`, the rest to `expanded/`. Spells and items are replaced by name; feats, backgrounds and species are only added when the name is new, so hand-tuned mechanics stay. Limited uses ("PB times per Long Rest", "once per Long Rest") and feat ability increases are detected from the text: check the output. The older `tools/import_spells.py` (Python, spells only) still works.
+`node tools/import.mjs "<CLI folder>"` imports ttrpg-convert-cli markdown (an Obsidian vault's `3-Mechanics/CLI` folder): spells, feats, backgrounds, species and mundane items from one source (`--source xphb` = PHB 2024, the default). Options: `--only spells,items`, `--dry-run`, `--magic` (also magic items, e.g. `--source xdmg --magic --only items` for the DMG 2024: rarity, attunement, AC/save bonuses). Records marked "Available in the SRD" go to `srd/`, the rest to `expanded/`. Spells and items are replaced by name; feats, backgrounds and species are only added when the name is new, so hand-tuned mechanics stay. Limited uses ("PB times per Long Rest", "once per Long Rest") and feat ability increases are detected from the text: check the output. The older `tools/import_spells.py` (Python, spells only) still works.
