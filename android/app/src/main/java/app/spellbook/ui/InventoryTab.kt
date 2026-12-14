@@ -36,6 +36,10 @@ import androidx.compose.foundation.BorderStroke
 import app.spellbook.core.Character
 import app.spellbook.core.Coin
 import app.spellbook.core.Equipment
+import app.spellbook.core.MAX_ATTUNED
+import app.spellbook.core.SheetInfo
+import app.spellbook.core.attune
+import app.spellbook.core.equip
 import app.spellbook.core.Wallet
 import app.spellbook.core.addItem
 import app.spellbook.core.carryCapacityLb
@@ -56,9 +60,12 @@ import java.util.UUID
 
 private enum class CoinDialog(val title: String) { GAIN("Gain coins"), PAY("Pay"), CONVERT("Convert coins") }
 
-/** Items tab: currency (gain, pay with change, convert, tidy) and carried items with weight. */
+/** Items tab: currency (gain, pay with change, convert, tidy), carried items with weight, equipping and attunement. */
 @Composable
-fun InventoryTab(premade: List<Equipment>, char: Character, onSave: (Character) -> Unit) {
+fun InventoryTab(s: SheetInfo, onSave: (Character) -> Unit) {
+    val char = s.char
+    val premade = s.rules.items
+    var warnEquip by remember { mutableStateOf<Pair<app.spellbook.core.Item, Equipment>?>(null) }
     val wallet = char.currency
     val items = char.inventory
     var dlg by remember { mutableStateOf<CoinDialog?>(null) }
@@ -87,15 +94,28 @@ fun InventoryTab(premade: List<Equipment>, char: Character, onSave: (Character) 
 
         Section("Inventory", "${String.format(Locale.US, "%.1f", char.totalWeightLb())} / $cap lb")
         if (items.isEmpty()) MutedText("Nothing carried yet.")
+        if (s.attunedCount > 0 || items.any { s.rules.item(it.name)?.attunement == true }) MutedText("Attuned: ${s.attunedCount} / $MAX_ATTUNED")
         for (i in items) Panel {
+            val ref = s.rules.item(i.name)
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Checkbox(i.equipped, { on -> onSave(char.patchItem(i.id) { it.copy(equipped = on) }) })
+                Checkbox(i.equipped, { on ->
+                    // Warn before equipping a weapon or armour you aren't trained with
+                    if (on && ref != null && !s.proficientWith(ref)) warnEquip = i to ref
+                    else onSave(char.equip(s, i.id, on))
+                })
                 Column(Modifier.weight(1f)) {
                     Text(i.name, fontFamily = Heading, fontWeight = FontWeight.Bold)
-                    val ref = premade.find { it.name.equals(i.name, ignoreCase = true) }
                     val info = listOfNotNull(ref?.category, ref?.damage, ref?.ac?.let { "AC $it" }, ref?.properties?.takeIf { it.isNotBlank() },
                         if (i.weight > 0) "${fmtNum(i.weight)} lb each" else null)
                     if (info.isNotEmpty()) Text(info.joinToString(" · "), style = MaterialTheme.typography.labelSmall, color = Muted)
+                    if (ref != null && !s.proficientWith(ref)) Text("Not proficient", style = MaterialTheme.typography.labelSmall, color = Danger)
+                    if (ref?.attunement == true) Row(verticalAlignment = Alignment.CenterVertically) {
+                        val full = s.attunedCount >= MAX_ATTUNED && !i.attuned
+                        SmallButton(if (i.attuned) "Attuned · end" else if (full) "Attune (3 already)" else "Attune", {
+                            char.attune(i.id, !i.attuned)?.let(onSave)
+                        }, enabled = !full, color = if (i.attuned) Red else Ink)
+                        if (!i.attuned && (ref.acBonus != 0 || ref.saveBonus != 0)) Text("  bonus only when attuned", style = MaterialTheme.typography.labelSmall, color = Muted)
+                    }
                 }
                 SmallButton("−", { onSave(char.patchItem(i.id) { it.copy(qty = maxOf(1, it.qty - 1)) }) })
                 Text("${i.qty}", Modifier.width(28.dp), textAlign = TextAlign.Center)
@@ -104,10 +124,25 @@ fun InventoryTab(premade: List<Equipment>, char: Character, onSave: (Character) 
             }
         }
         Button({ addOpen = true }, Modifier.fillMaxWidth()) { Text("Add item") }
-        MutedText("Tick the box for equipped items. Weight includes ${String.format(Locale.US, "%.1f", coinWeightLb(wallet))} lb of coins. Capacity is 15 × Strength.")
+        MutedText("Tick the box for equipped items (armour sets your AC; magic item bonuses count when equipped and attuned). Weight includes ${String.format(Locale.US, "%.1f", coinWeightLb(wallet))} lb of coins. Capacity is 15 × Strength.")
     }
 
     dlg?.let { d -> CoinDialogView(d, char, { dlg = null }) { onSave(char.copy(currency = it)); dlg = null } }
+    warnEquip?.let { (i, e) ->
+        val armour = e.armorType != null
+        AlertDialog(
+            onDismissRequest = { warnEquip = null },
+            title = { Text("Not proficient with ${e.name}") },
+            text = {
+                MutedText(
+                    if (armour) "Without training in ${e.armorType} armour you have Disadvantage on every D20 Test that uses Strength or Dexterity, and you can't cast spells."
+                    else "You don't add your Proficiency Bonus to attack rolls with this weapon (${e.weaponType} weapon)."
+                )
+            },
+            dismissButton = { TextButton({ warnEquip = null }) { Text("Cancel") } },
+            confirmButton = { Button({ onSave(char.equip(s, i.id, true)); warnEquip = null }) { Text("Equip anyway") } },
+        )
+    }
     if (addOpen) AddItemDialog(premade, wallet, { addOpen = false }) { name, qty, wt, paid ->
         val c = char.addItem(UUID.randomUUID().toString(), name, qty, wt)
         onSave(if (paid != null) c.copy(currency = paid) else c)
@@ -171,7 +206,7 @@ private fun AddItemDialog(premade: List<Equipment>, wallet: Wallet, onDismiss: (
                 OutlinedTextField(name, { name = it; payIt = false }, label = { Text("Name (type to search the PHB list)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 for (e in matches) Panel(onClick = { name = e.name; wt = fmtNum(e.weight) }) {
                     Text(e.name, fontWeight = FontWeight.SemiBold)
-                    Text(listOfNotNull(e.category, e.cost.ifBlank { null }, e.damage, e.ac?.let { "AC $it" }, "${fmtNum(e.weight)} lb").joinToString(" · "),
+                    Text(listOfNotNull(e.category, e.cost.ifBlank { null }, e.damage, e.ac?.let { "AC $it" }, "${fmtNum(e.weight)} lb", if (e.attunement) "attunement" else null).joinToString(" · "),
                         style = MaterialTheme.typography.labelSmall, color = Muted)
                 }
                 if (name.isNotBlank() && premade.isNotEmpty() && matches.isEmpty() && picked == null) MutedText("No premade item with that name: it will be added as a custom item.")

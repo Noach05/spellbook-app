@@ -214,3 +214,43 @@ fun Dot(filled: Boolean) = Box(
 
 @Composable
 fun Gap(h: Int = 8) = Spacer(Modifier.height(h.dp))
+
+/** Level filter chips ("All", "Cantrips", "1" ... ) with counts. [level] null = all. */
+@Composable
+fun LevelChips(levels: List<Int>, counts: Map<Int, Int>, level: Int?, onLevel: (Int?) -> Unit) {
+    androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        item { ChoiceButton(level == null, { onLevel(null) }) { Text("All", style = MaterialTheme.typography.labelMedium) } }
+        items(levels.size) { j ->
+            val l = levels[j]
+            ChoiceButton(level == l, { onLevel(l) }) {
+                Text("${if (l == 0) "Cantrips" else "L$l"} (${counts[l] ?: 0})", style = MaterialTheme.typography.labelMedium, maxLines = 1)
+            }
+        }
+    }
+}
+
+/**
+ * Spell picker for long lists (level-up at high levels, learning, preparing): level chips, a search box and the
+ * current picks on top so they stay visible while filtering. Starts on the highest level, where the new spells are.
+ */
+@Composable
+fun FilteredSpellPicker(
+    spells: List<Spell>,
+    selected: List<String>,
+    onToggle: (String) -> Unit,
+    caption: (Spell) -> String = { "${it.school} · ${it.range}" },
+    startAll: Boolean = false,
+) {
+    val levels = spells.map { it.level }.distinct().sorted()
+    var level by remember(levels) { mutableStateOf(if (startAll || levels.size <= 1) null else levels.lastOrNull()) }
+    var query by remember { mutableStateOf("") }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (levels.size > 1) LevelChips(levels, spells.groupingBy { it.level }.eachCount(), level) { level = it }
+        if (spells.size > 10) OutlinedTextField(query, { query = it }, label = { Text("Search name or school") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        val picked = spells.filter { it.name in selected }
+        if (picked.isNotEmpty()) MutedText("Picked: " + picked.joinToString(", ") { it.name })
+        val shown = spells.filter { (level == null || it.level == level) && (query.isBlank() || it.name.contains(query, true) || it.school.contains(query, true)) }
+        if (shown.isEmpty()) MutedText("No spells match.")
+        SpellPicker(shown, selected, onToggle, caption)
+    }
+}

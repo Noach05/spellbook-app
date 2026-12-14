@@ -1,0 +1,167 @@
+package app.spellbook.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.dp
+import app.spellbook.core.ABILITIES
+import app.spellbook.core.BattleOption
+import app.spellbook.core.Character
+import app.spellbook.core.Economy
+import app.spellbook.core.SheetInfo
+import app.spellbook.core.addEffect
+import app.spellbook.core.battleOptions
+import app.spellbook.core.damageOptions
+import app.spellbook.core.dash
+import app.spellbook.core.move
+import app.spellbook.core.nextTurn
+import app.spellbook.core.signed
+import app.spellbook.core.undoAction
+import app.spellbook.core.useAction
+import app.spellbook.core.useBonus
+import app.spellbook.core.useReaction
+
+/**
+ * Battle tab: track movement, actions, Bonus Action and Reaction for this turn, with lists of what you can do.
+ * Conditions change what is allowed (Haste: 2 actions and double speed; Slow: an action or a Bonus Action, no
+ * Reactions; Incapacitated, e.g. Stunned: nothing but saving throws).
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun BattleTab(s: SheetInfo, onSave: (Character) -> Unit, onCast: (CastRequest) -> Unit) {
+    val c = s.char
+    val t = c.turn
+    val roller = LocalRoller.current
+    var list by rememberSaveable { mutableStateOf(Economy.ACTION) }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (s.incapacitated) Panel {
+            val why = s.effects.filter { it.incapacitated || "incapacitated" in it.implies }.filter { it.id != "incapacitated" }.joinToString { it.name }
+            Text("Incapacitated${if (why.isNotEmpty()) " ($why)" else ""}", color = Danger, fontWeight = FontWeight.Bold)
+            MutedText("You can't take actions, Bonus Actions or Reactions. You can still make saving throws:")
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                for (k in ABILITIES) {
+                    val m = s.d20("save", k)
+                    SmallButton("${k.uppercase()} ${if (m.autoFail) "fails" else signed(s.saveBonus(k))}", { roller.d20("${k.uppercase()} save", s.saveBonus(k), m) })
+                }
+            }
+        }
+
+        // Movement
+        Panel {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Movement", Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
+                Text("${t.moved} / ${s.movementMax} ft used", style = MaterialTheme.typography.bodyMedium)
+            }
+            LinearProgressIndicator(
+                progress = { if (s.movementMax == 0) 1f else t.moved.toFloat() / s.movementMax },
+                modifier = Modifier.fillMaxWidth().height(8.dp).padding(vertical = 2.dp), color = Red, trackColor = Line,
+            )
+            Gap(4)
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                SmallButton("−5", { onSave(c.move(-5, s.movementMax)) }, enabled = t.moved > 0, color = Ink)
+                SmallButton("+5", { onSave(c.move(5, s.movementMax)) }, enabled = s.movementLeft >= 5)
+                SmallButton("+10", { onSave(c.move(10, s.movementMax)) }, enabled = s.movementLeft >= 10)
+                SmallButton("+30", { onSave(c.move(30, s.movementMax)) }, enabled = s.movementLeft >= 30)
+            }
+            if (s.speed == 0) MutedText("Speed 0: " + s.effects.filter { it.speedZero }.joinToString { it.name })
+            if (t.dashes > 0) MutedText("Dashed ${t.dashes}×: Speed ${s.speed} ft added each time.")
+        }
+
+        // Action economy
+        Panel {
+            Text("This turn", fontWeight = FontWeight.SemiBold)
+            Gap(4)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                for (j in 0 until maxOf(1, s.actionsMax)) {
+                    val used = t.actions > j
+                    val label = if (s.actionsMax > 1) (if (j == 0) "Action" else "Haste action") else "Action"
+                    EconomyChip(label, used, enabled = used || (s.canAction && t.actions == j)) {
+                        onSave(if (used) c.undoAction() else c.useAction())
+                    }
+                }
+                EconomyChip("Bonus Action", t.bonus, enabled = t.bonus || s.canBonus) { onSave(c.useBonus(!t.bonus)) }
+                EconomyChip("Reaction", t.reaction, enabled = t.reaction || s.canReaction) { onSave(c.useReaction(!t.reaction)) }
+            }
+            if (s.effects.any { it.extraAction }) MutedText("Haste action: only Attack (one attack), Dash, Disengage, Hide or Utilize.")
+            if (s.effects.any { it.actionOrBonus }) MutedText("Slowed: an action or a Bonus Action this turn, not both; no Reactions; only one attack.")
+            else if (s.noReactions && !s.incapacitated) MutedText("You can't take Reactions.")
+            Gap(4)
+            Button({ onSave(c.nextTurn(s.rules)) }, Modifier.fillMaxWidth()) { Text("Next turn (reset)") }
+            MutedText("Next turn resets movement and actions, and counts down effects like Shield, Dodge and Haste's lethargy.")
+        }
+
+        Segmented(listOf(Economy.ACTION to "Actions", Economy.BONUS to "Bonus actions", Economy.REACTION to "Reactions"), list) { list = it }
+        val available = when (list) { Economy.ACTION -> s.canAction; Economy.BONUS -> s.canBonus; Economy.REACTION -> s.canReaction }
+        if (!available) MutedText(if (s.incapacitated) "Incapacitated: nothing to do but saving throws." else "Already used this turn (or not allowed).")
+        if (list != Economy.REACTION) MutedText("You can expend only one spell slot per turn to cast a spell (cantrips and free casts are fine).")
+        for (o in s.battleOptions(list)) OptionRow(s, o, available, onSave, onCast)
+    }
+}
+
+@Composable
+private fun EconomyChip(label: String, used: Boolean, enabled: Boolean, onClick: () -> Unit) =
+    ChoiceButton(!used && enabled, { if (enabled) onClick() }) {
+        Text(
+            (if (used) "✓ " else "") + label, style = MaterialTheme.typography.labelLarge,
+            color = if (!enabled) Muted else if (used) Muted else Ink,
+            textDecoration = if (used) TextDecoration.LineThrough else null,
+        )
+    }
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun OptionRow(s: SheetInfo, o: BattleOption, available: Boolean, onSave: (Character) -> Unit, onCast: (CastRequest) -> Unit) {
+    val c = s.char
+    val roller = LocalRoller.current
+    fun use(ch: Character) = when (o.economy) {
+        Economy.ACTION -> ch.useAction()
+        Economy.BONUS -> ch.useBonus()
+        Economy.REACTION -> ch.useReaction()
+    }
+    Panel {
+        Text(o.name, fontFamily = Heading, fontWeight = FontWeight.Bold)
+        if (o.detail.isNotEmpty()) Text(o.detail, style = MaterialTheme.typography.bodySmall, color = Muted)
+        Gap(4)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            when {
+                o.weapon != null -> {
+                    val w = o.weapon!!
+                    SmallButton("Attack ${signed(s.weaponAttack(w))}", {
+                        roller.d20("${w.name} attack", s.weaponAttack(w), s.d20("attack"))
+                        if (c.turn.actions == 0 && s.canAction) onSave(c.useAction())
+                    }, enabled = available || c.turn.actions > 0 && !s.incapacitated)
+                    for ((label, dice) in w.damageOptions()) {
+                        val d = dice.plus(s.weaponDamageMod(w))
+                        SmallButton("Dmg ${d}", { roller.damage("${w.name}: ${label}", d) }, color = Ink)
+                        SmallButton("Crit", { roller.damage("${w.name}: ${label}", d, crit = true) }, color = Ink)
+                    }
+                }
+                o.spell != null -> SmallButton("Cast", { onCast(CastRequest(o.spell!!, o.economy)) }, enabled = available)
+                o.special == "dash" -> SmallButton("Dash", { onSave(c.dash()) }, enabled = available)
+                o.effect != null -> SmallButton("Use", { s.rules.effect(o.effect!!)?.let { e -> onSave(use(c).addEffect(e)) } }, enabled = available)
+                else -> SmallButton("Use", { onSave(use(c)) }, enabled = available)
+            }
+        }
+    }
+}
