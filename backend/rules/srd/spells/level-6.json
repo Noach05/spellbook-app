@@ -1,6 +1,10 @@
 [
  {
   "name": "Blade Barrier",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 6,
   "school": "Evocation",
   "ritual": false,
@@ -18,6 +22,10 @@
  },
  {
   "name": "Chain Lightning",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 6,
   "school": "Evocation",
   "ritual": false,
@@ -36,6 +44,10 @@
  },
  {
   "name": "Circle of Death",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 6,
   "school": "Necromancy",
   "ritual": false,
@@ -55,6 +67,10 @@
  },
  {
   "name": "Conjure Fey",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 6,
   "school": "Conjuration",
   "ritual": false,
@@ -73,6 +89,10 @@
  },
  {
   "name": "Contingency",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 6,
   "school": "Abjuration",
   "ritual": false,
@@ -90,6 +110,10 @@
  },
  {
   "name": "Create Undead",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 6,
   "school": "Necromancy",
   "ritual": false,
@@ -109,6 +133,10 @@
  },
  {
   "name": "Disintegrate",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 6,
   "school": "Transmutation",
   "ritual": false,
@@ -127,6 +155,10 @@
  },
  {
   "name": "Drawmij's Instant Summons",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 6,
   "school": "Conjuration",
   "ritual": true,
@@ -144,6 +176,10 @@
  },
  {
   "name": "Eyebite",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 6,
   "school": "Necromancy",
   "ritual": false,
@@ -163,6 +199,10 @@
  },
  {
   "name": "Find the Path",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 6,
   "school": "Divination",
   "ritual": false,
@@ -181,6 +221,10 @@
  },
  {
   "name": "Flesh to Stone",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 6,
   "school": "Transmutation",
   "ritual": false,
@@ -201,6 +245,10 @@
  },
  {
   "name": "Forbiddance",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 6,
   "school": "Abjuration",
   "ritual": true,
@@ -218,6 +266,10 @@
  },
  {
   "name": "Globe of Invulnerability",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 6,
   "school": "Abjuration",
   "ritual": false,
@@ -236,6 +288,10 @@
  },
  {
   "name": "Guards and Wards",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 6,
   "school": "Abjuration",
   "ritual": false,
@@ -253,6 +309,10 @@
  },
  {
   "name": "Harm",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 6,
   "school": "Necromancy",
   "ritual": false,
@@ -270,6 +330,10 @@
  },
  {
   "name": "Heal",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 6,
   "school": "Abjuration",
   "ritual": false,
@@ -288,6 +352,10 @@
  },
  {
   "name": "Heroes' Feast",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 6,
   "school": "Conjuration",
   "ritual": false,
@@ -306,6 +374,10 @@
  },
  {
   "name": "Magic Jar",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 6,
   "school": "Necromancy",
   "ritual": false,
@@ -323,6 +395,10 @@
  },
  {
   "name": "Mass Suggestion",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 6,
   "school": "Enchantment",
   "ritual": false,
@@ -342,6 +418,10 @@
  },
  {
   "name": "Move Earth",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 6,
   "school": "Transmutation",
   "ritual": false,
@@ -361,6 +441,10 @@
  },
  {
   "name": "Otiluke's Freezing Sphere",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 6,
   "school": "Evocation",
   "ritual": false,
@@ -379,6 +463,10 @@
  },
  {
   "name": "Otto's Irresistible Dance",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 6,
   "school": "Enchantment",
   "ritual": false,
@@ -396,6 +484,10 @@
  },
  {
   "name": "Planar Ally",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 6,
   "school": "Conjuration",
   "ritual": false,
@@ -413,6 +505,10 @@
  },
  {
   "name": "Programmed Illusion",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 6,
   "school": "Illusion",
   "ritual": false,
@@ -430,6 +526,10 @@
  },
  {
   "name": "Sunbeam",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 6,
   "school": "Evocation",
   "ritual": false,
@@ -450,6 +550,10 @@
  },
  {
   "name": "Transport via Plants",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 6,
   "school": "Conjuration",
   "ritual": false,
@@ -467,6 +571,10 @@
  },
  {
   "name": "True Seeing",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 6,
   "school": "Divination",
   "ritual": false,
@@ -487,6 +595,10 @@
  },
  {
   "name": "Wall of Ice",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 6,
   "school": "Evocation",
   "ritual": false,
@@ -504,6 +616,10 @@
  },
  {
   "name": "Wall of Thorns",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 6,
   "school": "Conjuration",
   "ritual": false,
@@ -521,6 +637,10 @@
  },
  {
   "name": "Wind Walk",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 6,
   "school": "Transmutation",
   "ritual": false,
@@ -538,6 +658,10 @@
  },
  {
   "name": "Word of Recall",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 6,
   "school": "Conjuration",
   "ritual": false,

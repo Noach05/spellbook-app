@@ -1,74 +1,146 @@
 [
  {
   "name": "Acrobatics",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "ability": "dex"
  },
  {
   "name": "Animal Handling",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "ability": "wis"
  },
  {
   "name": "Arcana",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "ability": "int"
  },
  {
   "name": "Athletics",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "ability": "str"
  },
  {
   "name": "Deception",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "ability": "cha"
  },
  {
   "name": "History",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "ability": "int"
  },
  {
   "name": "Insight",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "ability": "wis"
  },
  {
   "name": "Intimidation",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "ability": "cha"
  },
  {
   "name": "Investigation",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "ability": "int"
  },
  {
   "name": "Medicine",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "ability": "wis"
  },
  {
   "name": "Nature",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "ability": "int"
  },
  {
   "name": "Perception",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "ability": "wis"
  },
  {
   "name": "Performance",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "ability": "cha"
  },
  {
   "name": "Persuasion",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "ability": "cha"
  },
  {
   "name": "Religion",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "ability": "int"
  },
  {
   "name": "Sleight of Hand",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "ability": "dex"
  },
  {
   "name": "Stealth",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "ability": "dex"
  },
  {
   "name": "Survival",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "ability": "wis"
  }
 ]

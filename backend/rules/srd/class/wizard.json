@@ -1,6 +1,10 @@
 {
  "id": "wizard",
  "name": "Wizard",
+ "source": [
+  "SRD5.5",
+  "PHB5.5"
+ ],
  "edition": "2024 rules (SRD 5.2)",
  "hitDie": 6,
  "maxLevel": 20,
@@ -250,7 +254,14 @@
   "1": [
    {
     "name": "Spellcasting",
-    "text": "Cast with Intelligence. Prepare spells from your spellbook after a long rest. Arcane focus or spellbook as focus. After a long rest you may also swap one cantrip for another Wizard cantrip (swap it by hand: not tracked)."
+    "text": "Cast with Intelligence. Prepare spells from your spellbook after a long rest. Arcane focus or spellbook as focus. After a long rest you may also swap one cantrip for another Wizard cantrip.",
+    "restPrompt": [
+     {
+      "rest": "long",
+      "text": "You may swap one cantrip for another Wizard cantrip.",
+      "action": "cantrip"
+     }
+    ]
    },
    {
     "name": "Ritual Adept",
@@ -261,7 +272,14 @@
     "name": "Arcane Recovery",
     "uses": "1 / long rest",
     "text": "On a short rest, recover spell slots with combined level up to half your Wizard level (rounded up). None of 6th level or higher.",
-    "action": "arcaneRecovery"
+    "action": "arcaneRecovery",
+    "restPrompt": [
+     {
+      "rest": "short",
+      "text": "Recover spent spell slots, once per long rest.",
+      "action": "arcaneRecovery"
+     }
+    ]
    }
   ],
   "2": [
@@ -285,7 +303,14 @@
   "5": [
    {
     "name": "Memorize Spell",
-    "text": "After a short rest, you can swap one prepared level 1+ spell for another level 1+ spell from your spellbook."
+    "text": "After a short rest, you can swap one prepared level 1+ spell for another level 1+ spell from your spellbook.",
+    "restPrompt": [
+     {
+      "rest": "short",
+      "text": "You may swap one prepared spell for another from your spellbook.",
+      "action": "prepareOne"
+     }
+    ]
    }
   ],
   "18": [
@@ -306,7 +331,14 @@
      ],
      "actionOnly": true,
      "free": "atWill"
-    }
+    },
+    "restPrompt": [
+     {
+      "rest": "long",
+      "text": "You may replace one Spell Mastery spell with another of the same level from your book.",
+      "action": "spellMastery"
+     }
+    ]
    }
   ],
   "19": [

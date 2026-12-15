@@ -1,7 +1,11 @@
 {
+ "name": "Life Domain",
+ "source": [
+  "SRD5.5",
+  "PHB5.5"
+ ],
  "class": "cleric",
  "id": "life",
- "name": "Life Domain",
  "spells": {
   "3": [
    "Aid",

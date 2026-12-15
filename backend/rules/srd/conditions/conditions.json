@@ -2,6 +2,10 @@
  {
   "id": "blinded",
   "name": "Blinded",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "kind": "condition",
   "dis": [
    "attack"
@@ -14,18 +18,30 @@
  {
   "id": "charmed",
   "name": "Charmed",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "kind": "condition",
   "text": "You can't attack or harm the charmer. The charmer has Advantage on social checks against you."
  },
  {
   "id": "deafened",
   "name": "Deafened",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "kind": "condition",
   "text": "You can't hear; checks that need hearing fail."
  },
  {
   "id": "exhaustion",
   "name": "Exhaustion",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "kind": "condition",
   "levels": 6,
   "text": "Each level: -2 to every D20 Test (checks, attacks, saves) and -5 ft Speed. Level 6: you die. A long rest removes 1 level."
@@ -33,6 +49,10 @@
  {
   "id": "frightened",
   "name": "Frightened",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "kind": "condition",
   "dis": [
    "check",
@@ -43,6 +63,10 @@
  {
   "id": "grappled",
   "name": "Grappled",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "kind": "condition",
   "speedZero": true,
   "text": "Speed 0. Disadvantage on attacks against anyone but the grappler. The grappler can drag you."
@@ -50,6 +74,10 @@
  {
   "id": "incapacitated",
   "name": "Incapacitated",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "kind": "condition",
   "incapacitated": true,
   "dis": [
@@ -60,6 +88,10 @@
  {
   "id": "invisible",
   "name": "Invisible",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "kind": "condition",
   "adv": [
    "attack",
@@ -73,6 +105,10 @@
  {
   "id": "paralyzed",
   "name": "Paralyzed",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "kind": "condition",
   "implies": [
    "incapacitated"
@@ -90,6 +126,10 @@
  {
   "id": "petrified",
   "name": "Petrified",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "kind": "condition",
   "implies": [
    "incapacitated"
@@ -110,6 +150,10 @@
  {
   "id": "poisoned",
   "name": "Poisoned",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "kind": "condition",
   "dis": [
    "attack",
@@ -120,6 +164,10 @@
  {
   "id": "prone",
   "name": "Prone",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "kind": "condition",
   "dis": [
    "attack"
@@ -129,6 +177,10 @@
  {
   "id": "restrained",
   "name": "Restrained",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "kind": "condition",
   "speedZero": true,
   "dis": [
@@ -143,6 +195,10 @@
  {
   "id": "stunned",
   "name": "Stunned",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "kind": "condition",
   "implies": [
    "incapacitated"
@@ -159,6 +215,10 @@
  {
   "id": "unconscious",
   "name": "Unconscious",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "kind": "condition",
   "implies": [
    "incapacitated",
@@ -177,6 +237,10 @@
  {
   "id": "lethargy",
   "name": "Lethargy (Haste ended)",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "kind": "condition",
   "implies": [
    "incapacitated"
@@ -188,6 +252,10 @@
  {
   "id": "mage-armor",
   "name": "Mage Armor",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "kind": "spell",
   "spell": "Mage Armor",
   "acBase": 13,
@@ -197,6 +265,10 @@
  {
   "id": "shield",
   "name": "Shield",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "kind": "spell",
   "spell": "Shield",
   "ac": 5,
@@ -206,6 +278,10 @@
  {
   "id": "shield-of-faith",
   "name": "Shield of Faith",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "kind": "spell",
   "spell": "Shield of Faith",
   "ac": 2,
@@ -214,6 +290,10 @@
  {
   "id": "bless",
   "name": "Bless",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "kind": "spell",
   "spell": "Bless",
   "attackDice": "1d4",
@@ -223,6 +303,10 @@
  {
   "id": "bane",
   "name": "Bane",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "kind": "spell",
   "spell": "Bane",
   "attackDice": "-1d4",
@@ -233,6 +317,10 @@
  {
   "id": "haste",
   "name": "Haste",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "kind": "spell",
   "spell": "Haste",
   "ac": 2,
@@ -247,6 +335,10 @@
  {
   "id": "slow",
   "name": "Slow",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "kind": "spell",
   "spell": "Slow",
   "ac": -2,
@@ -262,6 +354,10 @@
  {
   "id": "longstrider",
   "name": "Longstrider",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "kind": "spell",
   "spell": "Longstrider",
   "speed": 10,
@@ -270,6 +366,10 @@
  {
   "id": "barkskin",
   "name": "Barkskin",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "kind": "spell",
   "spell": "Barkskin",
   "acMin": 17,
@@ -278,6 +378,10 @@
  {
   "id": "blur",
   "name": "Blur",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "kind": "spell",
   "spell": "Blur",
   "dis": [
@@ -288,6 +392,10 @@
  {
   "id": "invisibility",
   "name": "Invisibility",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "kind": "spell",
   "spell": "Invisibility",
   "implies": [
@@ -298,6 +406,10 @@
  {
   "id": "greater-invisibility",
   "name": "Greater Invisibility",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "kind": "spell",
   "spell": "Greater Invisibility",
   "implies": [
@@ -308,6 +420,10 @@
  {
   "id": "mirror-image",
   "name": "Mirror Image",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "kind": "spell",
   "spell": "Mirror Image",
   "text": "Three duplicates. When hit, roll a d6 per duplicate: any 3+ means a duplicate is hit and destroyed instead. 1 minute."
@@ -315,6 +431,10 @@
  {
   "id": "heroism",
   "name": "Heroism",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "kind": "spell",
   "spell": "Heroism",
   "text": "Immune to Frightened. Temporary HP equal to the caster's spellcasting modifier at the start of each of your turns. Concentration, up to 1 minute."
@@ -322,6 +442,10 @@
  {
   "id": "dodge",
   "name": "Dodging",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "kind": "action",
   "adv": [
    "save:dex"
@@ -335,6 +459,10 @@
  {
   "id": "aid",
   "name": "Aid",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "kind": "spell",
   "spell": "Aid",
   "text": "Hit Point maximum and current Hit Points +5 per slot level above 1, for 8 hours. Casting it on yourself sets this; if someone else cast it, set Max HP bonus under HP on the Stats tab.",
@@ -343,6 +471,10 @@
  {
   "id": "sanctuary",
   "name": "Sanctuary",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "kind": "spell",
   "spell": "Sanctuary",
   "text": "Attackers must make a WIS save or pick another target. Ends if you attack, cast a spell or deal damage. 1 minute."
@@ -350,6 +482,10 @@
  {
   "id": "protection-from-evil-and-good",
   "name": "Protection from Evil and Good",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "kind": "spell",
   "spell": "Protection from Evil and Good",
   "text": "Aberrations, Celestials, Elementals, Fey, Fiends and Undead have Disadvantage on attacks against you and cannot charm, frighten or possess you. Concentration, up to 10 minutes."
@@ -357,6 +493,10 @@
  {
   "id": "protection-from-poison",
   "name": "Protection from Poison",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "kind": "spell",
   "spell": "Protection from Poison",
   "resist": [
@@ -367,6 +507,10 @@
  {
   "id": "protection-from-energy",
   "name": "Protection from Energy",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "kind": "spell",
   "spell": "Protection from Energy",
   "text": "Resistance to one of Acid, Cold, Fire, Lightning or Thunder: set it under Damage defences on this tab, and clear it when the spell ends. Concentration, up to 1 hour."
@@ -374,6 +518,10 @@
  {
   "id": "warding-bond",
   "name": "Warding Bond",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "kind": "spell",
   "spell": "Warding Bond",
   "ac": 1,
@@ -394,6 +542,10 @@
  {
   "id": "stoneskin",
   "name": "Stoneskin",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "kind": "spell",
   "spell": "Stoneskin",
   "resist": [
@@ -406,16 +558,25 @@
  {
   "id": "beacon-of-hope",
   "name": "Beacon of Hope",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "kind": "spell",
   "spell": "Beacon of Hope",
   "adv": [
-   "save:wis"
+   "save:wis",
+   "save:death"
   ],
   "text": "Advantage on WIS saves and Death Saving Throws; healing on you is always the maximum. Concentration, up to 1 minute."
  },
  {
   "id": "death-ward",
   "name": "Death Ward",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "kind": "spell",
   "spell": "Death Ward",
   "dropTo1": true,
@@ -424,6 +585,10 @@
  {
   "id": "freedom-of-movement",
   "name": "Freedom of Movement",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "kind": "spell",
   "spell": "Freedom of Movement",
   "text": "Difficult Terrain does not slow you; magic cannot reduce your Speed, paralyze or restrain you. Swim Speed equal to your Speed. 1 hour."
@@ -431,6 +596,10 @@
  {
   "id": "aura-of-life",
   "name": "Aura of Life",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "kind": "spell",
   "spell": "Aura of Life",
   "resist": [
@@ -441,6 +610,10 @@
  {
   "id": "holy-aura",
   "name": "Holy Aura",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "kind": "spell",
   "spell": "Holy Aura",
   "adv": [
@@ -454,6 +627,10 @@
  {
   "id": "guidance",
   "name": "Guidance",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "kind": "spell",
   "spell": "Guidance",
   "text": "+1d4 to ability checks with the chosen skill. Concentration, up to 1 minute."
@@ -461,6 +638,10 @@
  {
   "id": "resistance",
   "name": "Resistance",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "kind": "spell",
   "spell": "Resistance",
   "text": "Once per turn, reduce damage of the chosen type by 1d4 (subtract it before entering the damage). Concentration, up to 1 minute."
@@ -468,6 +649,10 @@
  {
   "id": "fire-shield-warm",
   "name": "Fire Shield (warm)",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "kind": "spell",
   "spell": "Fire Shield",
   "resist": [
@@ -478,6 +663,10 @@
  {
   "id": "fire-shield-chill",
   "name": "Fire Shield (chill)",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "kind": "spell",
   "spell": "Fire Shield",
   "resist": [
@@ -488,6 +677,10 @@
  {
   "id": "rage",
   "name": "Rage",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "kind": "action",
   "resist": [
    "Bludgeoning",

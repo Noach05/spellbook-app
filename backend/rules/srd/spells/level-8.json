@@ -1,6 +1,10 @@
 [
  {
   "name": "Animal Shapes",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 8,
   "school": "Transmutation",
   "ritual": false,
@@ -18,6 +22,10 @@
  },
  {
   "name": "Antimagic Field",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 8,
   "school": "Abjuration",
   "ritual": false,
@@ -36,6 +44,10 @@
  },
  {
   "name": "Antipathy/Sympathy",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 8,
   "school": "Enchantment",
   "ritual": false,
@@ -54,6 +66,10 @@
  },
  {
   "name": "Befuddlement",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 8,
   "school": "Enchantment",
   "ritual": false,
@@ -73,6 +89,10 @@
  },
  {
   "name": "Clone",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 8,
   "school": "Necromancy",
   "ritual": false,
@@ -90,6 +110,10 @@
  },
  {
   "name": "Control Weather",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 8,
   "school": "Transmutation",
   "ritual": false,
@@ -109,6 +133,10 @@
  },
  {
   "name": "Demiplane",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 8,
   "school": "Conjuration",
   "ritual": false,
@@ -128,6 +156,10 @@
  },
  {
   "name": "Dominate Monster",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 8,
   "school": "Enchantment",
   "ritual": false,
@@ -147,6 +179,10 @@
  },
  {
   "name": "Earthquake",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 8,
   "school": "Transmutation",
   "ritual": false,
@@ -166,6 +202,10 @@
  },
  {
   "name": "Glibness",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 8,
   "school": "Enchantment",
   "ritual": false,
@@ -183,6 +223,10 @@
  },
  {
   "name": "Holy Aura",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 8,
   "school": "Abjuration",
   "ritual": false,
@@ -200,6 +244,10 @@
  },
  {
   "name": "Incendiary Cloud",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 8,
   "school": "Conjuration",
   "ritual": false,
@@ -219,6 +267,10 @@
  },
  {
   "name": "Maze",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 8,
   "school": "Conjuration",
   "ritual": false,
@@ -236,6 +288,10 @@
  },
  {
   "name": "Mind Blank",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 8,
   "school": "Abjuration",
   "ritual": false,
@@ -253,6 +309,10 @@
  },
  {
   "name": "Power Word Stun",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 8,
   "school": "Enchantment",
   "ritual": false,
@@ -272,6 +332,10 @@
  },
  {
   "name": "Sunburst",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 8,
   "school": "Evocation",
   "ritual": false,
@@ -292,6 +356,10 @@
  },
  {
   "name": "Tsunami",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 8,
   "school": "Conjuration",
   "ritual": false,

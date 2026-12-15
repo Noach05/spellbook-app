@@ -1,6 +1,10 @@
 [
  {
   "name": "Arcane Eye",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 4,
   "school": "Divination",
   "ritual": false,
@@ -19,6 +23,10 @@
  },
  {
   "name": "Aura of Life",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 4,
   "school": "Abjuration",
   "ritual": false,
@@ -37,6 +45,10 @@
  },
  {
   "name": "Banishment",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 4,
   "school": "Abjuration",
   "ritual": false,
@@ -58,6 +70,10 @@
  },
  {
   "name": "Blight",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 4,
   "school": "Necromancy",
   "ritual": false,
@@ -78,6 +94,10 @@
  },
  {
   "name": "Charm Monster",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 4,
   "school": "Enchantment",
   "ritual": false,
@@ -98,6 +118,10 @@
  },
  {
   "name": "Compulsion",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 4,
   "school": "Enchantment",
   "ritual": false,
@@ -114,6 +138,10 @@
  },
  {
   "name": "Confusion",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 4,
   "school": "Enchantment",
   "ritual": false,
@@ -133,6 +161,10 @@
  },
  {
   "name": "Conjure Minor Elementals",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 4,
   "school": "Conjuration",
   "ritual": false,
@@ -151,6 +183,10 @@
  },
  {
   "name": "Conjure Woodland Beings",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 4,
   "school": "Conjuration",
   "ritual": false,
@@ -169,6 +205,10 @@
  },
  {
   "name": "Control Water",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 4,
   "school": "Transmutation",
   "ritual": false,
@@ -188,6 +228,10 @@
  },
  {
   "name": "Death Ward",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 4,
   "school": "Abjuration",
   "ritual": false,
@@ -206,6 +250,10 @@
  },
  {
   "name": "Dimension Door",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 4,
   "school": "Conjuration",
   "ritual": false,
@@ -225,6 +273,10 @@
  },
  {
   "name": "Divination",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 4,
   "school": "Divination",
   "ritual": true,
@@ -244,6 +296,10 @@
  },
  {
   "name": "Dominate Beast",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 4,
   "school": "Enchantment",
   "ritual": false,
@@ -263,6 +319,10 @@
  },
  {
   "name": "Evard's Black Tentacles",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 4,
   "school": "Conjuration",
   "ritual": false,
@@ -280,6 +340,10 @@
  },
  {
   "name": "Fabricate",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 4,
   "school": "Transmutation",
   "ritual": false,
@@ -298,6 +362,10 @@
  },
  {
   "name": "Fire Shield",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 4,
   "school": "Evocation",
   "ritual": false,
@@ -317,6 +385,10 @@
  },
  {
   "name": "Freedom of Movement",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 4,
   "school": "Abjuration",
   "ritual": false,
@@ -337,6 +409,10 @@
  },
  {
   "name": "Giant Insect",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 4,
   "school": "Conjuration",
   "ritual": false,
@@ -354,6 +430,10 @@
  },
  {
   "name": "Greater Invisibility",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 4,
   "school": "Illusion",
   "ritual": false,
@@ -372,6 +452,10 @@
  },
  {
   "name": "Guardian of Faith",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 4,
   "school": "Conjuration",
   "ritual": false,
@@ -389,6 +473,10 @@
  },
  {
   "name": "Hallucinatory Terrain",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 4,
   "school": "Illusion",
   "ritual": false,
@@ -408,6 +496,10 @@
  },
  {
   "name": "Ice Storm",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 4,
   "school": "Evocation",
   "ritual": false,
@@ -427,6 +519,10 @@
  },
  {
   "name": "Leomund's Secret Chest",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 4,
   "school": "Conjuration",
   "ritual": false,
@@ -445,6 +541,10 @@
  },
  {
   "name": "Locate Creature",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 4,
   "school": "Divination",
   "ritual": false,
@@ -466,6 +566,10 @@
  },
  {
   "name": "Mordenkainen's Faithful Hound",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 4,
   "school": "Conjuration",
   "ritual": false,
@@ -484,6 +588,10 @@
  },
  {
   "name": "Mordenkainen's Private Sanctum",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 4,
   "school": "Abjuration",
   "ritual": false,
@@ -502,6 +610,10 @@
  },
  {
   "name": "Otiluke's Resilient Sphere",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 4,
   "school": "Abjuration",
   "ritual": false,
@@ -520,6 +632,10 @@
  },
  {
   "name": "Phantasmal Killer",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 4,
   "school": "Illusion",
   "ritual": false,
@@ -537,6 +653,10 @@
  },
  {
   "name": "Polymorph",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 4,
   "school": "Transmutation",
   "ritual": false,
@@ -556,6 +676,10 @@
  },
  {
   "name": "Stone Shape",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 4,
   "school": "Transmutation",
   "ritual": false,
@@ -576,6 +700,10 @@
  },
  {
   "name": "Stoneskin",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 4,
   "school": "Transmutation",
   "ritual": false,
@@ -597,6 +725,10 @@
  },
  {
   "name": "Vitriolic Sphere",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 4,
   "school": "Evocation",
   "ritual": false,
@@ -615,6 +747,10 @@
  },
  {
   "name": "Wall of Fire",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 4,
   "school": "Evocation",
   "ritual": false,

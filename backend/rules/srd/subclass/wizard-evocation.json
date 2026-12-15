@@ -1,7 +1,11 @@
 {
+ "name": "Evoker",
+ "source": [
+  "SRD5.5",
+  "PHB5.5"
+ ],
  "class": "wizard",
  "id": "evocation",
- "name": "Evoker",
  "features": {
   "3": [
    {

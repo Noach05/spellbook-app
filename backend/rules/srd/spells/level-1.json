@@ -1,6 +1,10 @@
 [
  {
   "name": "Alarm",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 1,
   "school": "Abjuration",
   "ritual": true,
@@ -20,6 +24,10 @@
  },
  {
   "name": "Animal Friendship",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 1,
   "school": "Enchantment",
   "ritual": false,
@@ -38,6 +46,10 @@
  },
  {
   "name": "Bane",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 1,
   "school": "Enchantment",
   "ritual": false,
@@ -56,6 +68,10 @@
  },
  {
   "name": "Bless",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 1,
   "school": "Enchantment",
   "ritual": false,
@@ -74,6 +90,10 @@
  },
  {
   "name": "Burning Hands",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 1,
   "school": "Evocation",
   "ritual": false,
@@ -92,6 +112,10 @@
  },
  {
   "name": "Charm Person",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 1,
   "school": "Enchantment",
   "ritual": false,
@@ -112,6 +136,10 @@
  },
  {
   "name": "Chromatic Orb",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 1,
   "school": "Evocation",
   "ritual": false,
@@ -130,6 +158,10 @@
  },
  {
   "name": "Color Spray",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 1,
   "school": "Illusion",
   "ritual": false,
@@ -148,6 +180,10 @@
  },
  {
   "name": "Command",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 1,
   "school": "Enchantment",
   "ritual": false,
@@ -166,6 +202,10 @@
  },
  {
   "name": "Comprehend Languages",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 1,
   "school": "Divination",
   "ritual": true,
@@ -185,6 +225,10 @@
  },
  {
   "name": "Create or Destroy Water",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 1,
   "school": "Transmutation",
   "ritual": false,
@@ -203,6 +247,10 @@
  },
  {
   "name": "Cure Wounds",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 1,
   "school": "Abjuration",
   "ritual": false,
@@ -224,6 +272,10 @@
  },
  {
   "name": "Detect Evil and Good",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 1,
   "school": "Divination",
   "ritual": false,
@@ -242,6 +294,10 @@
  },
  {
   "name": "Detect Magic",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 1,
   "school": "Divination",
   "ritual": true,
@@ -266,6 +322,10 @@
  },
  {
   "name": "Detect Poison and Disease",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 1,
   "school": "Divination",
   "ritual": true,
@@ -286,6 +346,10 @@
  },
  {
   "name": "Disguise Self",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 1,
   "school": "Illusion",
   "ritual": false,
@@ -305,6 +369,10 @@
  },
  {
   "name": "Dissonant Whispers",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 1,
   "school": "Enchantment",
   "ritual": false,
@@ -321,6 +389,10 @@
  },
  {
   "name": "Divine Favor",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 1,
   "school": "Transmutation",
   "ritual": false,
@@ -337,6 +409,10 @@
  },
  {
   "name": "Divine Smite",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 1,
   "school": "Evocation",
   "ritual": false,
@@ -353,6 +429,10 @@
  },
  {
   "name": "Ensnaring Strike",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 1,
   "school": "Conjuration",
   "ritual": false,
@@ -369,6 +449,10 @@
  },
  {
   "name": "Entangle",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 1,
   "school": "Conjuration",
   "ritual": false,
@@ -387,6 +471,10 @@
  },
  {
   "name": "Expeditious Retreat",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 1,
   "school": "Transmutation",
   "ritual": false,
@@ -407,6 +495,10 @@
  },
  {
   "name": "Faerie Fire",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 1,
   "school": "Evocation",
   "ritual": false,
@@ -425,6 +517,10 @@
  },
  {
   "name": "False Life",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 1,
   "school": "Necromancy",
   "ritual": false,
@@ -444,6 +540,10 @@
  },
  {
   "name": "Feather Fall",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 1,
   "school": "Transmutation",
   "ritual": false,
@@ -463,6 +563,10 @@
  },
  {
   "name": "Find Familiar",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 1,
   "school": "Conjuration",
   "ritual": true,
@@ -481,6 +585,10 @@
  },
  {
   "name": "Fog Cloud",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 1,
   "school": "Conjuration",
   "ritual": false,
@@ -501,6 +609,10 @@
  },
  {
   "name": "Goodberry",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 1,
   "school": "Conjuration",
   "ritual": false,
@@ -519,6 +631,10 @@
  },
  {
   "name": "Grease",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 1,
   "school": "Conjuration",
   "ritual": false,
@@ -538,6 +654,10 @@
  },
  {
   "name": "Guiding Bolt",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 1,
   "school": "Evocation",
   "ritual": false,
@@ -555,6 +675,10 @@
  },
  {
   "name": "Healing Word",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 1,
   "school": "Abjuration",
   "ritual": false,
@@ -573,6 +697,10 @@
  },
  {
   "name": "Hellish Rebuke",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 1,
   "school": "Evocation",
   "ritual": false,
@@ -589,6 +717,10 @@
  },
  {
   "name": "Heroism",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 1,
   "school": "Enchantment",
   "ritual": false,
@@ -606,6 +738,10 @@
  },
  {
   "name": "Hex",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 1,
   "school": "Enchantment",
   "ritual": false,
@@ -622,6 +758,10 @@
  },
  {
   "name": "Hunter's Mark",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 1,
   "school": "Divination",
   "ritual": false,
@@ -638,6 +778,10 @@
  },
  {
   "name": "Ice Knife",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 1,
   "school": "Conjuration",
   "ritual": false,
@@ -657,6 +801,10 @@
  },
  {
   "name": "Identify",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 1,
   "school": "Divination",
   "ritual": true,
@@ -675,6 +823,10 @@
  },
  {
   "name": "Illusory Script",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 1,
   "school": "Illusion",
   "ritual": true,
@@ -693,6 +845,10 @@
  },
  {
   "name": "Inflict Wounds",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 1,
   "school": "Necromancy",
   "ritual": false,
@@ -710,6 +866,10 @@
  },
  {
   "name": "Jump",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 1,
   "school": "Transmutation",
   "ritual": false,
@@ -731,6 +891,10 @@
  },
  {
   "name": "Longstrider",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 1,
   "school": "Transmutation",
   "ritual": false,
@@ -751,6 +915,10 @@
  },
  {
   "name": "Mage Armor",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 1,
   "school": "Abjuration",
   "ritual": false,
@@ -769,6 +937,10 @@
  },
  {
   "name": "Magic Missile",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 1,
   "school": "Evocation",
   "ritual": false,
@@ -787,6 +959,10 @@
  },
  {
   "name": "Protection from Evil and Good",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 1,
   "school": "Abjuration",
   "ritual": false,
@@ -808,6 +984,10 @@
  },
  {
   "name": "Purify Food and Drink",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 1,
   "school": "Transmutation",
   "ritual": true,
@@ -828,6 +1008,10 @@
  },
  {
   "name": "Ray of Sickness",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 1,
   "school": "Necromancy",
   "ritual": false,
@@ -846,6 +1030,10 @@
  },
  {
   "name": "Sanctuary",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 1,
   "school": "Abjuration",
   "ritual": false,
@@ -864,6 +1052,10 @@
  },
  {
   "name": "Searing Smite",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 1,
   "school": "Evocation",
   "ritual": false,
@@ -881,6 +1073,10 @@
  },
  {
   "name": "Shield",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 1,
   "school": "Abjuration",
   "ritual": false,
@@ -899,6 +1095,10 @@
  },
  {
   "name": "Shield of Faith",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 1,
   "school": "Abjuration",
   "ritual": false,
@@ -917,6 +1117,10 @@
  },
  {
   "name": "Silent Image",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 1,
   "school": "Illusion",
   "ritual": false,
@@ -935,6 +1139,10 @@
  },
  {
   "name": "Sleep",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 1,
   "school": "Enchantment",
   "ritual": false,
@@ -953,6 +1161,10 @@
  },
  {
   "name": "Speak with Animals",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 1,
   "school": "Divination",
   "ritual": true,
@@ -972,6 +1184,10 @@
  },
  {
   "name": "Tasha's Hideous Laughter",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 1,
   "school": "Enchantment",
   "ritual": false,
@@ -990,6 +1206,10 @@
  },
  {
   "name": "Tenser's Floating Disk",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 1,
   "school": "Conjuration",
   "ritual": true,
@@ -1007,6 +1227,10 @@
  },
  {
   "name": "Thunderwave",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 1,
   "school": "Evocation",
   "ritual": false,
@@ -1026,6 +1250,10 @@
  },
  {
   "name": "Unseen Servant",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 1,
   "school": "Conjuration",
   "ritual": true,

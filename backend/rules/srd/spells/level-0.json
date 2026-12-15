@@ -1,6 +1,10 @@
 [
  {
   "name": "Acid Splash",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 0,
   "school": "Evocation",
   "ritual": false,
@@ -19,6 +23,10 @@
  },
  {
   "name": "Chill Touch",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 0,
   "school": "Necromancy",
   "ritual": false,
@@ -37,6 +45,10 @@
  },
  {
   "name": "Dancing Lights",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 0,
   "school": "Illusion",
   "ritual": false,
@@ -56,6 +68,10 @@
  },
  {
   "name": "Druidcraft",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 0,
   "school": "Transmutation",
   "ritual": false,
@@ -72,6 +88,10 @@
  },
  {
   "name": "Eldritch Blast",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 0,
   "school": "Evocation",
   "ritual": false,
@@ -88,6 +108,10 @@
  },
  {
   "name": "Elementalism",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 0,
   "school": "Transmutation",
   "ritual": false,
@@ -106,6 +130,10 @@
  },
  {
   "name": "Fire Bolt",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 0,
   "school": "Evocation",
   "ritual": false,
@@ -124,6 +152,10 @@
  },
  {
   "name": "Guidance",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 0,
   "school": "Divination",
   "ritual": false,
@@ -142,6 +174,10 @@
  },
  {
   "name": "Light",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 0,
   "school": "Evocation",
   "ritual": false,
@@ -162,6 +198,10 @@
  },
  {
   "name": "Mage Hand",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 0,
   "school": "Conjuration",
   "ritual": false,
@@ -182,6 +222,10 @@
  },
  {
   "name": "Mending",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 0,
   "school": "Transmutation",
   "ritual": false,
@@ -203,6 +247,10 @@
  },
  {
   "name": "Message",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 0,
   "school": "Transmutation",
   "ritual": false,
@@ -223,6 +271,10 @@
  },
  {
   "name": "Minor Illusion",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 0,
   "school": "Illusion",
   "ritual": false,
@@ -242,6 +294,10 @@
  },
  {
   "name": "Poison Spray",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 0,
   "school": "Necromancy",
   "ritual": false,
@@ -262,6 +318,10 @@
  },
  {
   "name": "Prestidigitation",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 0,
   "school": "Transmutation",
   "ritual": false,
@@ -282,6 +342,10 @@
  },
  {
   "name": "Produce Flame",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 0,
   "school": "Conjuration",
   "ritual": false,
@@ -298,6 +362,10 @@
  },
  {
   "name": "Ray of Frost",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 0,
   "school": "Evocation",
   "ritual": false,
@@ -316,6 +384,10 @@
  },
  {
   "name": "Resistance",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 0,
   "school": "Abjuration",
   "ritual": false,
@@ -334,6 +406,10 @@
  },
  {
   "name": "Sacred Flame",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 0,
   "school": "Evocation",
   "ritual": false,
@@ -350,6 +426,10 @@
  },
  {
   "name": "Shillelagh",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 0,
   "school": "Transmutation",
   "ritual": false,
@@ -366,6 +446,10 @@
  },
  {
   "name": "Shocking Grasp",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 0,
   "school": "Evocation",
   "ritual": false,
@@ -384,6 +468,10 @@
  },
  {
   "name": "Sorcerous Burst",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 0,
   "school": "Evocation",
   "ritual": false,
@@ -400,6 +488,10 @@
  },
  {
   "name": "Spare the Dying",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 0,
   "school": "Necromancy",
   "ritual": false,
@@ -418,6 +510,10 @@
  },
  {
   "name": "Starry Wisp",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 0,
   "school": "Evocation",
   "ritual": false,
@@ -435,6 +531,10 @@
  },
  {
   "name": "Thaumaturgy",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 0,
   "school": "Transmutation",
   "ritual": false,
@@ -451,6 +551,10 @@
  },
  {
   "name": "True Strike",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 0,
   "school": "Divination",
   "ritual": false,
@@ -470,6 +574,10 @@
  },
  {
   "name": "Vicious Mockery",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 0,
   "school": "Enchantment",
   "ritual": false,

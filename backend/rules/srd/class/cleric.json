@@ -1,6 +1,10 @@
 {
  "id": "cleric",
  "name": "Cleric",
+ "source": [
+  "SRD5.5",
+  "PHB5.5"
+ ],
  "edition": "2024 rules (SRD 5.2)",
  "hitDie": 8,
  "maxLevel": 20,

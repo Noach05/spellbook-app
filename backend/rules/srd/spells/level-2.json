@@ -1,6 +1,10 @@
 [
  {
   "name": "Aid",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 2,
   "school": "Abjuration",
   "ritual": false,
@@ -22,6 +26,10 @@
  },
  {
   "name": "Alter Self",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 2,
   "school": "Transmutation",
   "ritual": false,
@@ -41,6 +49,10 @@
  },
  {
   "name": "Animal Messenger",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 2,
   "school": "Enchantment",
   "ritual": true,
@@ -59,6 +71,10 @@
  },
  {
   "name": "Arcane Lock",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 2,
   "school": "Abjuration",
   "ritual": false,
@@ -77,6 +93,10 @@
  },
  {
   "name": "Augury",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 2,
   "school": "Divination",
   "ritual": true,
@@ -96,6 +116,10 @@
  },
  {
   "name": "Barkskin",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 2,
   "school": "Transmutation",
   "ritual": false,
@@ -114,6 +138,10 @@
  },
  {
   "name": "Blindness/Deafness",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 2,
   "school": "Transmutation",
   "ritual": false,
@@ -133,6 +161,10 @@
  },
  {
   "name": "Blur",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 2,
   "school": "Illusion",
   "ritual": false,
@@ -152,6 +184,10 @@
  },
  {
   "name": "Calm Emotions",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 2,
   "school": "Enchantment",
   "ritual": false,
@@ -169,6 +205,10 @@
  },
  {
   "name": "Continual Flame",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 2,
   "school": "Evocation",
   "ritual": false,
@@ -189,6 +229,10 @@
  },
  {
   "name": "Darkness",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 2,
   "school": "Evocation",
   "ritual": false,
@@ -208,6 +252,10 @@
  },
  {
   "name": "Darkvision",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 2,
   "school": "Transmutation",
   "ritual": false,
@@ -229,6 +277,10 @@
  },
  {
   "name": "Detect Thoughts",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 2,
   "school": "Divination",
   "ritual": false,
@@ -247,6 +299,10 @@
  },
  {
   "name": "Dragon's Breath",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 2,
   "school": "Transmutation",
   "ritual": false,
@@ -265,6 +321,10 @@
  },
  {
   "name": "Enhance Ability",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 2,
   "school": "Transmutation",
   "ritual": false,
@@ -287,6 +347,10 @@
  },
  {
   "name": "Enlarge/Reduce",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 2,
   "school": "Transmutation",
   "ritual": false,
@@ -307,6 +371,10 @@
  },
  {
   "name": "Enthrall",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 2,
   "school": "Enchantment",
   "ritual": false,
@@ -324,6 +392,10 @@
  },
  {
   "name": "Find Steed",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 2,
   "school": "Conjuration",
   "ritual": false,
@@ -340,6 +412,10 @@
  },
  {
   "name": "Find Traps",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 2,
   "school": "Divination",
   "ritual": false,
@@ -359,6 +435,10 @@
  },
  {
   "name": "Flame Blade",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 2,
   "school": "Evocation",
   "ritual": false,
@@ -377,6 +457,10 @@
  },
  {
   "name": "Flaming Sphere",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 2,
   "school": "Conjuration",
   "ritual": false,
@@ -396,6 +480,10 @@
  },
  {
   "name": "Gentle Repose",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 2,
   "school": "Necromancy",
   "ritual": true,
@@ -415,6 +503,10 @@
  },
  {
   "name": "Gust of Wind",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 2,
   "school": "Evocation",
   "ritual": false,
@@ -435,6 +527,10 @@
  },
  {
   "name": "Heat Metal",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 2,
   "school": "Transmutation",
   "ritual": false,
@@ -453,6 +549,10 @@
  },
  {
   "name": "Hold Person",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 2,
   "school": "Enchantment",
   "ritual": false,
@@ -474,6 +574,10 @@
  },
  {
   "name": "Invisibility",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 2,
   "school": "Illusion",
   "ritual": false,
@@ -494,6 +598,10 @@
  },
  {
   "name": "Knock",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 2,
   "school": "Transmutation",
   "ritual": false,
@@ -512,6 +620,10 @@
  },
  {
   "name": "Lesser Restoration",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 2,
   "school": "Abjuration",
   "ritual": false,
@@ -533,6 +645,10 @@
  },
  {
   "name": "Levitate",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 2,
   "school": "Transmutation",
   "ritual": false,
@@ -552,6 +668,10 @@
  },
  {
   "name": "Locate Animals or Plants",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 2,
   "school": "Divination",
   "ritual": true,
@@ -570,6 +690,10 @@
  },
  {
   "name": "Locate Object",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 2,
   "school": "Divination",
   "ritual": false,
@@ -591,6 +715,10 @@
  },
  {
   "name": "Magic Mouth",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 2,
   "school": "Illusion",
   "ritual": true,
@@ -609,6 +737,10 @@
  },
  {
   "name": "Magic Weapon",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 2,
   "school": "Transmutation",
   "ritual": false,
@@ -630,6 +762,10 @@
  },
  {
   "name": "Melf's Acid Arrow",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 2,
   "school": "Evocation",
   "ritual": false,
@@ -647,6 +783,10 @@
  },
  {
   "name": "Mind Spike",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 2,
   "school": "Divination",
   "ritual": false,
@@ -666,6 +806,10 @@
  },
  {
   "name": "Mirror Image",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 2,
   "school": "Illusion",
   "ritual": false,
@@ -685,6 +829,10 @@
  },
  {
   "name": "Misty Step",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 2,
   "school": "Conjuration",
   "ritual": false,
@@ -704,6 +852,10 @@
  },
  {
   "name": "Moonbeam",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 2,
   "school": "Evocation",
   "ritual": false,
@@ -721,6 +873,10 @@
  },
  {
   "name": "Nystul's Magic Aura",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 2,
   "school": "Illusion",
   "ritual": false,
@@ -738,6 +894,10 @@
  },
  {
   "name": "Pass without Trace",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 2,
   "school": "Abjuration",
   "ritual": false,
@@ -756,6 +916,10 @@
  },
  {
   "name": "Phantasmal Force",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 2,
   "school": "Illusion",
   "ritual": false,
@@ -774,6 +938,10 @@
  },
  {
   "name": "Prayer of Healing",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 2,
   "school": "Abjuration",
   "ritual": false,
@@ -792,6 +960,10 @@
  },
  {
   "name": "Protection from Poison",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 2,
   "school": "Abjuration",
   "ritual": false,
@@ -813,6 +985,10 @@
  },
  {
   "name": "Ray of Enfeeblement",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 2,
   "school": "Necromancy",
   "ritual": false,
@@ -831,6 +1007,10 @@
  },
  {
   "name": "Rope Trick",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 2,
   "school": "Transmutation",
   "ritual": false,
@@ -849,6 +1029,10 @@
  },
  {
   "name": "Scorching Ray",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 2,
   "school": "Evocation",
   "ritual": false,
@@ -867,6 +1051,10 @@
  },
  {
   "name": "See Invisibility",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 2,
   "school": "Divination",
   "ritual": false,
@@ -886,6 +1074,10 @@
  },
  {
   "name": "Shatter",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 2,
   "school": "Evocation",
   "ritual": false,
@@ -905,6 +1097,10 @@
  },
  {
   "name": "Shining Smite",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 2,
   "school": "Transmutation",
   "ritual": false,
@@ -921,6 +1117,10 @@
  },
  {
   "name": "Silence",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 2,
   "school": "Illusion",
   "ritual": true,
@@ -939,6 +1139,10 @@
  },
  {
   "name": "Spider Climb",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 2,
   "school": "Transmutation",
   "ritual": false,
@@ -959,6 +1163,10 @@
  },
  {
   "name": "Spike Growth",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 2,
   "school": "Transmutation",
   "ritual": false,
@@ -977,6 +1185,10 @@
  },
  {
   "name": "Spiritual Weapon",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 2,
   "school": "Evocation",
   "ritual": false,
@@ -994,6 +1206,10 @@
  },
  {
   "name": "Suggestion",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 2,
   "school": "Enchantment",
   "ritual": false,
@@ -1013,6 +1229,10 @@
  },
  {
   "name": "Warding Bond",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 2,
   "school": "Abjuration",
   "ritual": false,
@@ -1031,6 +1251,10 @@
  },
  {
   "name": "Web",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 2,
   "school": "Conjuration",
   "ritual": false,
@@ -1050,6 +1274,10 @@
  },
  {
   "name": "Zone of Truth",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 2,
   "school": "Enchantment",
   "ritual": false,

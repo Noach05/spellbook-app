@@ -1,6 +1,10 @@
 [
  {
   "name": "Acolyte",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "abilities": [
    "int",
    "wis",
@@ -14,6 +18,10 @@
  },
  {
   "name": "Criminal",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "abilities": [
    "dex",
    "con",
@@ -27,6 +35,10 @@
  },
  {
   "name": "Sage",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "abilities": [
    "con",
    "int",
@@ -40,6 +52,10 @@
  },
  {
   "name": "Soldier",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "abilities": [
    "str",
    "dex",

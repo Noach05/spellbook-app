@@ -1,6 +1,10 @@
 [
  {
   "name": "Ability Score Improvement",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "minLevel": 4,
   "asi": true,
   "repeatable": true,
@@ -8,12 +12,20 @@
  },
  {
   "name": "Alert",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "origin": true,
   "initiativeBonus": "pb",
   "text": "Add your Proficiency Bonus to Initiative (added on the sheet). After rolling Initiative, you can swap yours with a willing ally's."
  },
  {
   "name": "Magic Initiate (Cleric)",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "origin": true,
   "text": "Learn two Cleric cantrips and one level 1 Cleric spell; it is always prepared and you can cast it once per long rest without a slot. Cast with INT, WIS or CHA (chosen when you take the feat).",
   "spellChoice": {
@@ -34,6 +46,10 @@
  },
  {
   "name": "Magic Initiate (Wizard)",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "origin": true,
   "text": "Learn two Wizard cantrips and one level 1 Wizard spell; it is always prepared and you can cast it once per long rest without a slot. Cast with INT, WIS or CHA (chosen when you take the feat).",
   "spellChoice": {
@@ -54,6 +70,10 @@
  },
  {
   "name": "Magic Initiate (Druid)",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "origin": true,
   "text": "Learn two Druid cantrips and one level 1 Druid spell; it is always prepared and you can cast it once per long rest without a slot. Cast with INT, WIS or CHA (chosen when you take the feat).",
   "spellChoice": {
@@ -74,6 +94,10 @@
  },
  {
   "name": "Skilled",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "origin": true,
   "repeatable": true,
   "text": "Gain proficiency in any three skills of your choice (tool proficiencies are not modelled yet).",
@@ -85,11 +109,19 @@
  },
  {
   "name": "Savage Attacker",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "origin": true,
   "text": "Once per turn when you hit with a weapon, roll its damage dice twice and use either result."
  },
  {
   "name": "Boon of Fate",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "minLevel": 19,
   "uses": "1 / short rest",
   "limit": "short",
@@ -102,6 +134,10 @@
  },
  {
   "name": "Boon of Spell Recall",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "minLevel": 19,
   "abilityIncrease": {
    "amount": 1,
@@ -117,6 +153,10 @@
  },
  {
   "name": "Boon of Combat Prowess",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "minLevel": 19,
   "abilityIncrease": {
    "amount": 1,
@@ -127,6 +167,10 @@
  },
  {
   "name": "Boon of Dimensional Travel",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "minLevel": 19,
   "abilityIncrease": {
    "amount": 1,
@@ -137,6 +181,10 @@
  },
  {
   "name": "Boon of Irresistible Offense",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "minLevel": 19,
   "abilityIncrease": {
    "amount": 1,
@@ -150,6 +198,10 @@
  },
  {
   "name": "Boon of the Night Spirit",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "minLevel": 19,
   "abilityIncrease": {
    "amount": 1,
@@ -160,6 +212,10 @@
  },
  {
   "name": "Boon of Truesight",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "minLevel": 19,
   "abilityIncrease": {
    "amount": 1,
@@ -170,6 +226,10 @@
  },
  {
   "name": "Grappler",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "minLevel": 4,
   "prerequisite": "4th; Strength 13 or higher or 4th; Dexterity 13 or higher",
   "abilityIncrease": {

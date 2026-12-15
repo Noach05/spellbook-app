@@ -1,6 +1,10 @@
 [
  {
   "name": "+1 Ammunition",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Ammunition, uncommon",
   "costGp": null,
   "cost": "",
@@ -10,6 +14,10 @@
  },
  {
   "name": "+1 Armor",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Rare",
   "costGp": null,
   "cost": "",
@@ -25,6 +33,10 @@
  },
  {
   "name": "+1 Shield",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Armor (shield), uncommon",
   "costGp": null,
   "cost": "",
@@ -38,6 +50,10 @@
  },
  {
   "name": "+1 Wand of the War Mage",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wand, uncommon (requires attunement by a spellcaster)",
   "costGp": null,
   "cost": "",
@@ -48,6 +64,10 @@
  },
  {
   "name": "+1 Weapon",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Uncommon",
   "costGp": null,
   "cost": "",
@@ -60,6 +80,10 @@
  },
  {
   "name": "+2 Ammunition",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Ammunition, rare",
   "costGp": null,
   "cost": "",
@@ -69,6 +93,10 @@
  },
  {
   "name": "+2 Armor",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Very rare",
   "costGp": null,
   "cost": "",
@@ -84,6 +112,10 @@
  },
  {
   "name": "+2 Shield",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Armor (shield), rare",
   "costGp": null,
   "cost": "",
@@ -97,6 +129,10 @@
  },
  {
   "name": "+2 Wand of the War Mage",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wand, rare (requires attunement by a spellcaster)",
   "costGp": null,
   "cost": "",
@@ -107,6 +143,10 @@
  },
  {
   "name": "+2 Weapon",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Rare",
   "costGp": null,
   "cost": "",
@@ -119,6 +159,10 @@
  },
  {
   "name": "+3 Ammunition",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Ammunition, very rare",
   "costGp": null,
   "cost": "",
@@ -128,6 +172,10 @@
  },
  {
   "name": "+3 Armor",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Legendary",
   "costGp": null,
   "cost": "",
@@ -143,6 +191,10 @@
  },
  {
   "name": "+3 Shield",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Armor (shield), very rare",
   "costGp": null,
   "cost": "",
@@ -156,6 +208,10 @@
  },
  {
   "name": "+3 Wand of the War Mage",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wand, very rare (requires attunement by a spellcaster)",
   "costGp": null,
   "cost": "",
@@ -166,6 +222,10 @@
  },
  {
   "name": "+3 Weapon",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Very rare",
   "costGp": null,
   "cost": "",
@@ -178,6 +238,10 @@
  },
  {
   "name": "Acid",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 25,
   "cost": "25 gp",
@@ -186,6 +250,10 @@
  },
  {
   "name": "Adamantine Armor",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Uncommon",
   "costGp": null,
   "cost": "",
@@ -201,6 +269,10 @@
  },
  {
   "name": "Alchemist's Fire",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 50,
   "cost": "50 gp",
@@ -209,6 +281,10 @@
  },
  {
   "name": "Alchemist's Supplies",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Artisan's tools",
   "costGp": 50,
   "cost": "50 gp",
@@ -216,6 +292,10 @@
  },
  {
   "name": "Ale (mug)",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Food and drink",
   "costGp": 0.04,
   "cost": "4 cp",
@@ -223,6 +303,10 @@
  },
  {
   "name": "Ammunition of Slaying",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Ammunition, very rare",
   "costGp": null,
   "cost": "",
@@ -232,6 +316,10 @@
  },
  {
   "name": "Amulet",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Gear",
   "costGp": 5,
   "cost": "5 gp",
@@ -240,6 +328,10 @@
  },
  {
   "name": "Amulet of Health",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -250,6 +342,10 @@
  },
  {
   "name": "Amulet of Proof against Detection and Location",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, uncommon (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -260,6 +356,10 @@
  },
  {
   "name": "Amulet of the Planes",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, very rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -270,6 +370,10 @@
  },
  {
   "name": "Animated Shield",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Armor (shield), very rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -283,6 +387,10 @@
  },
  {
   "name": "Antitoxin",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 50,
   "cost": "50 gp",
@@ -291,6 +399,10 @@
  },
  {
   "name": "Apparatus of Kwalish",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, legendary",
   "costGp": null,
   "cost": "",
@@ -300,6 +412,10 @@
  },
  {
   "name": "Armor of Acid Resistance",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -319,6 +435,10 @@
  },
  {
   "name": "Armor of Cold Resistance",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -338,6 +458,10 @@
  },
  {
   "name": "Armor of Fire Resistance",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -357,6 +481,10 @@
  },
  {
   "name": "Armor of Force Resistance",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -376,6 +504,10 @@
  },
  {
   "name": "Armor of Invulnerability",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Heavy armor (plate armor), legendary (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -397,6 +529,10 @@
  },
  {
   "name": "Armor of Lightning Resistance",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -416,6 +552,10 @@
  },
  {
   "name": "Armor of Necrotic Resistance",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -435,6 +575,10 @@
  },
  {
   "name": "Armor of Poison Resistance",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -454,6 +598,10 @@
  },
  {
   "name": "Armor of Psychic Resistance",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -473,6 +621,10 @@
  },
  {
   "name": "Armor of Radiant Resistance",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -492,6 +644,10 @@
  },
  {
   "name": "Armor of Resistance",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -502,6 +658,10 @@
  },
  {
   "name": "Armor of Thunder Resistance",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -521,6 +681,10 @@
  },
  {
   "name": "Armor of Vulnerability",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Cursed item, rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -532,6 +696,10 @@
  },
  {
   "name": "Armor of Vulnerability (Bludgeoning)",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Cursed item, rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -556,6 +724,10 @@
  },
  {
   "name": "Armor of Vulnerability (Piercing)",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Cursed item, rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -580,6 +752,10 @@
  },
  {
   "name": "Armor of Vulnerability (Slashing)",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Cursed item, rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -604,6 +780,10 @@
  },
  {
   "name": "Arrow",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Ammunition",
   "costGp": 0.05,
   "cost": "5 cp",
@@ -612,6 +792,10 @@
  },
  {
   "name": "Arrow-Catching Shield",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Armor (shield), rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -626,6 +810,10 @@
  },
  {
   "name": "Arrows (20)",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Ammunition",
   "costGp": 1,
   "cost": "1 gp",
@@ -634,6 +822,10 @@
  },
  {
   "name": "Assassin's Blood",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Adventuring gear, poison (ingested)",
   "costGp": 150,
   "cost": "150 gp",
@@ -643,6 +835,10 @@
  },
  {
   "name": "Backpack",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 2,
   "cost": "2 gp",
@@ -651,6 +847,10 @@
  },
  {
   "name": "Bag of Beans",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, rare",
   "costGp": null,
   "cost": "",
@@ -660,6 +860,10 @@
  },
  {
   "name": "Bag of Devouring",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, very rare",
   "costGp": null,
   "cost": "",
@@ -669,6 +873,10 @@
  },
  {
   "name": "Bag of Holding",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, uncommon",
   "costGp": null,
   "cost": "",
@@ -678,6 +886,10 @@
  },
  {
   "name": "Bag of Tricks",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, uncommon",
   "costGp": null,
   "cost": "",
@@ -687,6 +899,10 @@
  },
  {
   "name": "Bag of Tricks, Gray",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, uncommon",
   "costGp": null,
   "cost": "",
@@ -696,6 +912,10 @@
  },
  {
   "name": "Bag of Tricks, Rust",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, uncommon",
   "costGp": null,
   "cost": "",
@@ -705,6 +925,10 @@
  },
  {
   "name": "Bag of Tricks, Tan",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, uncommon",
   "costGp": null,
   "cost": "",
@@ -714,6 +938,10 @@
  },
  {
   "name": "Bagpipes",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Instrument",
   "costGp": 30,
   "cost": "30 gp",
@@ -721,6 +949,10 @@
  },
  {
   "name": "Ball Bearings",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 1,
   "cost": "1 gp",
@@ -729,6 +961,10 @@
  },
  {
   "name": "Barrel",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 2,
   "cost": "2 gp",
@@ -737,6 +973,10 @@
  },
  {
   "name": "Basic Poison",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear, poison",
   "costGp": 100,
   "cost": "100 gp",
@@ -746,6 +986,10 @@
  },
  {
   "name": "Basket",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 0.4,
   "cost": "4 sp",
@@ -754,6 +998,10 @@
  },
  {
   "name": "Battleaxe",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Weapon",
   "costGp": 10,
   "cost": "10 gp",
@@ -764,6 +1012,10 @@
  },
  {
   "name": "Bead of Force",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, rare",
   "costGp": null,
   "cost": "",
@@ -773,6 +1025,10 @@
  },
  {
   "name": "Bead of Nourishment",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, common",
   "costGp": null,
   "cost": "",
@@ -782,6 +1038,10 @@
  },
  {
   "name": "Bedroll",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 1,
   "cost": "1 gp",
@@ -790,6 +1050,10 @@
  },
  {
   "name": "Bell",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 1,
   "cost": "1 gp",
@@ -798,6 +1062,10 @@
  },
  {
   "name": "Belt of Cloud Giant Strength",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, legendary (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -808,6 +1076,10 @@
  },
  {
   "name": "Belt of Dwarvenkind",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -818,6 +1090,10 @@
  },
  {
   "name": "Belt of Fire Giant Strength",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, very rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -828,6 +1104,10 @@
  },
  {
   "name": "Belt of Frost Giant Strength",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, very rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -838,6 +1118,10 @@
  },
  {
   "name": "Belt of Giant Strength",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -848,6 +1132,10 @@
  },
  {
   "name": "Belt of Hill Giant Strength",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -858,6 +1146,10 @@
  },
  {
   "name": "Belt of Stone Giant Strength",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, very rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -868,6 +1160,10 @@
  },
  {
   "name": "Belt of Storm Giant Strength",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, legendary (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -878,6 +1174,10 @@
  },
  {
   "name": "Berserker Axe",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Cursed item, rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -891,6 +1191,10 @@
  },
  {
   "name": "Black Dragon Scale Mail",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Medium armor (scale mail), very rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -910,6 +1214,10 @@
  },
  {
   "name": "Blanket",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 0.5,
   "cost": "5 sp",
@@ -918,6 +1226,10 @@
  },
  {
   "name": "Block and Tackle",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 1,
   "cost": "1 gp",
@@ -926,6 +1238,10 @@
  },
  {
   "name": "Blowgun",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Weapon",
   "costGp": 10,
   "cost": "10 gp",
@@ -936,6 +1252,10 @@
  },
  {
   "name": "Blue Dragon Scale Mail",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Medium armor (scale mail), very rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -955,6 +1275,10 @@
  },
  {
   "name": "Bolt",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Ammunition",
   "costGp": 0.05,
   "cost": "5 cp",
@@ -963,6 +1287,10 @@
  },
  {
   "name": "Bolts (20)",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Ammunition",
   "costGp": 1,
   "cost": "1 gp",
@@ -971,6 +1299,10 @@
  },
  {
   "name": "Book",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 25,
   "cost": "25 gp",
@@ -979,6 +1311,10 @@
  },
  {
   "name": "Boots of Elvenkind",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, uncommon",
   "costGp": null,
   "cost": "",
@@ -988,6 +1324,10 @@
  },
  {
   "name": "Boots of Levitation",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -998,6 +1338,10 @@
  },
  {
   "name": "Boots of Speed",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -1008,6 +1352,10 @@
  },
  {
   "name": "Boots of Striding and Springing",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, uncommon (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -1018,6 +1366,10 @@
  },
  {
   "name": "Boots of the Winterlands",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, uncommon (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -1031,6 +1383,10 @@
  },
  {
   "name": "Bowl of Commanding Water Elementals",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, rare",
   "costGp": null,
   "cost": "",
@@ -1040,6 +1396,10 @@
  },
  {
   "name": "Bracers of Archery",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, uncommon (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -1050,6 +1410,10 @@
  },
  {
   "name": "Bracers of Defense",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -1061,6 +1425,10 @@
  },
  {
   "name": "Brass Dragon Scale Mail",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Medium armor (scale mail), very rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -1080,6 +1448,10 @@
  },
  {
   "name": "Brazier of Commanding Fire Elementals",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, rare",
   "costGp": null,
   "cost": "",
@@ -1089,6 +1461,10 @@
  },
  {
   "name": "Bread (loaf)",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Food and drink",
   "costGp": 0.02,
   "cost": "2 cp",
@@ -1096,6 +1472,10 @@
  },
  {
   "name": "Breastplate",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Medium armor",
   "costGp": 400,
   "cost": "400 gp",
@@ -1107,6 +1487,10 @@
  },
  {
   "name": "Brewer's Supplies",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Artisan's tools",
   "costGp": 20,
   "cost": "20 gp",
@@ -1114,6 +1498,10 @@
  },
  {
   "name": "Bronze Dragon Scale Mail",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Medium armor (scale mail), very rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -1133,6 +1521,10 @@
  },
  {
   "name": "Brooch of Shielding",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, uncommon (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -1146,6 +1538,10 @@
  },
  {
   "name": "Broom of Flying",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, uncommon (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -1156,6 +1552,10 @@
  },
  {
   "name": "Bucket",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 0.05,
   "cost": "5 cp",
@@ -1164,6 +1564,10 @@
  },
  {
   "name": "Bullseye Lantern",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 10,
   "cost": "10 gp",
@@ -1172,6 +1576,10 @@
  },
  {
   "name": "Burglar's Pack",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 16,
   "cost": "16 gp",
@@ -1180,6 +1588,10 @@
  },
  {
   "name": "Burnt Othur Fumes",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Adventuring gear, poison (inhaled)",
   "costGp": 500,
   "cost": "500 gp",
@@ -1189,6 +1601,10 @@
  },
  {
   "name": "Calligrapher's Supplies",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Artisan's tools",
   "costGp": 10,
   "cost": "10 gp",
@@ -1196,6 +1612,10 @@
  },
  {
   "name": "Caltrops",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 1,
   "cost": "1 gp",
@@ -1204,6 +1624,10 @@
  },
  {
   "name": "Camel",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Mount",
   "costGp": 50,
   "cost": "50 gp",
@@ -1211,6 +1635,10 @@
  },
  {
   "name": "Candle",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 0.01,
   "cost": "1 cp",
@@ -1219,6 +1647,10 @@
  },
  {
   "name": "Candle of Invocation",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, very rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -1229,6 +1661,10 @@
  },
  {
   "name": "Canvas (1 sq. yd.)",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Trade good",
   "costGp": 0.1,
   "cost": "1 sp",
@@ -1236,6 +1672,10 @@
  },
  {
   "name": "Cape of the Mountebank",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, rare",
   "costGp": null,
   "cost": "",
@@ -1245,6 +1685,10 @@
  },
  {
   "name": "Carpenter's Tools",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Artisan's tools",
   "costGp": 8,
   "cost": "8 gp",
@@ -1252,6 +1696,10 @@
  },
  {
   "name": "Carpet of Flying",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, very rare",
   "costGp": null,
   "cost": "",
@@ -1261,6 +1709,10 @@
  },
  {
   "name": "Carpet of Flying, 3 ft. × 5 ft.",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, very rare",
   "costGp": null,
   "cost": "",
@@ -1270,6 +1722,10 @@
  },
  {
   "name": "Carpet of Flying, 4 ft. × 6 ft.",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, very rare",
   "costGp": null,
   "cost": "",
@@ -1279,6 +1735,10 @@
  },
  {
   "name": "Carpet of Flying, 5 ft. × 7 ft.",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, very rare",
   "costGp": null,
   "cost": "",
@@ -1288,6 +1748,10 @@
  },
  {
   "name": "Carpet of Flying, 6 ft. × 9 ft.",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, very rare",
   "costGp": null,
   "cost": "",
@@ -1297,6 +1761,10 @@
  },
  {
   "name": "Carriage",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Vehicle (land)",
   "costGp": 100,
   "cost": "100 gp",
@@ -1304,6 +1772,10 @@
  },
  {
   "name": "Carrion Crawler Mucus",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Adventuring gear, poison (contact)",
   "costGp": 200,
   "cost": "200 gp",
@@ -1313,6 +1785,10 @@
  },
  {
   "name": "Cart",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Vehicle (land)",
   "costGp": 15,
   "cost": "15 gp",
@@ -1320,6 +1796,10 @@
  },
  {
   "name": "Cartographer's Tools",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Artisan's tools",
   "costGp": 15,
   "cost": "15 gp",
@@ -1327,6 +1807,10 @@
  },
  {
   "name": "Censer of Controlling Air Elementals",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, rare",
   "costGp": null,
   "cost": "",
@@ -1336,6 +1820,10 @@
  },
  {
   "name": "Chain",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 5,
   "cost": "5 gp",
@@ -1344,6 +1832,10 @@
  },
  {
   "name": "Chain Mail",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Heavy armor",
   "costGp": 75,
   "cost": "75 gp",
@@ -1357,6 +1849,10 @@
  },
  {
   "name": "Chain Shirt",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Medium armor",
   "costGp": 50,
   "cost": "50 gp",
@@ -1368,6 +1864,10 @@
  },
  {
   "name": "Chariot",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Vehicle (land)",
   "costGp": 250,
   "cost": "250 gp",
@@ -1375,6 +1875,10 @@
  },
  {
   "name": "Cheese (wedge)",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Food and drink",
   "costGp": 0.1,
   "cost": "1 sp",
@@ -1382,6 +1886,10 @@
  },
  {
   "name": "Chest",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 5,
   "cost": "5 gp",
@@ -1390,6 +1898,10 @@
  },
  {
   "name": "Chicken",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Trade good",
   "costGp": 0.02,
   "cost": "2 cp",
@@ -1397,6 +1909,10 @@
  },
  {
   "name": "Chime of Opening",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, rare",
   "costGp": null,
   "cost": "",
@@ -1406,6 +1922,10 @@
  },
  {
   "name": "Cinnamon",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Trade good",
   "costGp": 2,
   "cost": "2 gp",
@@ -1413,6 +1933,10 @@
  },
  {
   "name": "Circlet of Blasting",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, uncommon",
   "costGp": null,
   "cost": "",
@@ -1422,6 +1946,10 @@
  },
  {
   "name": "Climber's Kit",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 25,
   "cost": "25 gp",
@@ -1430,6 +1958,10 @@
  },
  {
   "name": "Cloak of Arachnida",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, very rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -1443,6 +1975,10 @@
  },
  {
   "name": "Cloak of Displacement",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -1453,6 +1989,10 @@
  },
  {
   "name": "Cloak of Elvenkind",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, uncommon (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -1463,6 +2003,10 @@
  },
  {
   "name": "Cloak of Invisibility",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, legendary (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -1473,6 +2017,10 @@
  },
  {
   "name": "Cloak of Protection",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, uncommon (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -1485,6 +2033,10 @@
  },
  {
   "name": "Cloak of the Bat",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -1495,6 +2047,10 @@
  },
  {
   "name": "Cloak of the Manta Ray",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, uncommon (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -1505,6 +2061,10 @@
  },
  {
   "name": "Cloves",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Trade good",
   "costGp": 3,
   "cost": "3 gp",
@@ -1512,6 +2072,10 @@
  },
  {
   "name": "Club",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Weapon",
   "costGp": 0.1,
   "cost": "1 sp",
@@ -1522,6 +2086,10 @@
  },
  {
   "name": "Cobbler's Tools",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Artisan's tools",
   "costGp": 5,
   "cost": "5 gp",
@@ -1529,6 +2097,10 @@
  },
  {
   "name": "Common Wine (bottle)",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Food and drink",
   "costGp": 0.2,
   "cost": "2 sp",
@@ -1536,6 +2108,10 @@
  },
  {
   "name": "Component Pouch",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 25,
   "cost": "25 gp",
@@ -1544,6 +2120,10 @@
  },
  {
   "name": "Cook's Utensils",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Artisan's tools",
   "costGp": 1,
   "cost": "1 gp",
@@ -1551,6 +2131,10 @@
  },
  {
   "name": "Copper",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Trade good",
   "costGp": 0.5,
   "cost": "5 sp",
@@ -1558,6 +2142,10 @@
  },
  {
   "name": "Copper Dragon Scale Mail",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Medium armor (scale mail), very rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -1577,6 +2165,10 @@
  },
  {
   "name": "Costume",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 5,
   "cost": "5 gp",
@@ -1585,6 +2177,10 @@
  },
  {
   "name": "Cotton Cloth (1 sq. yd.)",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Trade good",
   "costGp": 0.5,
   "cost": "5 sp",
@@ -1592,6 +2188,10 @@
  },
  {
   "name": "Cow",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Trade good",
   "costGp": 10,
   "cost": "10 gp",
@@ -1599,6 +2199,10 @@
  },
  {
   "name": "Crossbow Bolt Case",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 1,
   "cost": "1 gp",
@@ -1607,6 +2211,10 @@
  },
  {
   "name": "Crowbar",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 2,
   "cost": "2 gp",
@@ -1615,6 +2223,10 @@
  },
  {
   "name": "Crystal",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Gear",
   "costGp": 10,
   "cost": "10 gp",
@@ -1622,6 +2234,10 @@
  },
  {
   "name": "Crystal Ball",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, very rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -1632,6 +2248,10 @@
  },
  {
   "name": "Crystal Ball of Mind Reading",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, legendary (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -1642,6 +2262,10 @@
  },
  {
   "name": "Crystal Ball of Telepathy",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, legendary (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -1652,6 +2276,10 @@
  },
  {
   "name": "Crystal Ball of True Seeing",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, legendary (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -1662,6 +2290,10 @@
  },
  {
   "name": "Cube of Force",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -1672,6 +2304,10 @@
  },
  {
   "name": "Cubic Gate",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, legendary",
   "costGp": null,
   "cost": "",
@@ -1681,6 +2317,10 @@
  },
  {
   "name": "Daern's Instant Fortress",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -1691,6 +2331,10 @@
  },
  {
   "name": "Dagger",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Weapon",
   "costGp": 2,
   "cost": "2 gp",
@@ -1701,6 +2345,10 @@
  },
  {
   "name": "Dagger of Venom",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Weapon (dagger), rare",
   "costGp": null,
   "cost": "",
@@ -1713,6 +2361,10 @@
  },
  {
   "name": "Dancing Sword",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Very rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -1726,6 +2378,10 @@
  },
  {
   "name": "Dart",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Weapon",
   "costGp": 0.05,
   "cost": "5 cp",
@@ -1736,6 +2392,10 @@
  },
  {
   "name": "Decanter of Endless Water",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, uncommon",
   "costGp": null,
   "cost": "",
@@ -1745,6 +2405,10 @@
  },
  {
   "name": "Deck of Illusions",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, uncommon",
   "costGp": null,
   "cost": "",
@@ -1754,6 +2418,10 @@
  },
  {
   "name": "Deck of Many Things",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, legendary",
   "costGp": null,
   "cost": "",
@@ -1763,6 +2431,10 @@
  },
  {
   "name": "Defender",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Legendary (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -1776,6 +2448,10 @@
  },
  {
   "name": "Demon Armor",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Cursed item, very rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -1794,6 +2470,10 @@
  },
  {
   "name": "Dice Set",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Gaming set",
   "costGp": 0.1,
   "cost": "1 sp",
@@ -1801,6 +2481,10 @@
  },
  {
   "name": "Dimensional Shackles",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, rare",
   "costGp": null,
   "cost": "",
@@ -1810,6 +2494,10 @@
  },
  {
   "name": "Diplomat's Pack",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 39,
   "cost": "39 gp",
@@ -1818,6 +2506,10 @@
  },
  {
   "name": "Disguise Kit",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Tool",
   "costGp": 25,
   "cost": "25 gp",
@@ -1825,6 +2517,10 @@
  },
  {
   "name": "Draft Horse",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Mount",
   "costGp": 50,
   "cost": "50 gp",
@@ -1832,6 +2528,10 @@
  },
  {
   "name": "Dragon Scale Mail",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Medium armor (scale mail), very rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -1847,6 +2547,10 @@
  },
  {
   "name": "Dragon Slayer",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Rare",
   "costGp": null,
   "cost": "",
@@ -1859,6 +2563,10 @@
  },
  {
   "name": "Drum",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Instrument",
   "costGp": 6,
   "cost": "6 gp",
@@ -1866,6 +2574,10 @@
  },
  {
   "name": "Dulcimer",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Instrument",
   "costGp": 25,
   "cost": "25 gp",
@@ -1873,6 +2585,10 @@
  },
  {
   "name": "Dungeoneer's Pack",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 12,
   "cost": "12 gp",
@@ -1881,6 +2597,10 @@
  },
  {
   "name": "Dust of Disappearance",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, uncommon",
   "costGp": null,
   "cost": "",
@@ -1890,6 +2610,10 @@
  },
  {
   "name": "Dust of Dryness",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, uncommon",
   "costGp": null,
   "cost": "",
@@ -1899,6 +2623,10 @@
  },
  {
   "name": "Dust of Sneezing and Choking",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, uncommon",
   "costGp": null,
   "cost": "",
@@ -1908,6 +2636,10 @@
  },
  {
   "name": "Dwarven Plate",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Very rare",
   "costGp": null,
   "cost": "",
@@ -1924,6 +2656,10 @@
  },
  {
   "name": "Dwarven Thrower",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Weapon (warhammer), very rare (requires attunement by a Dwarf or a Creature Attuned to a Belt of Dwarvenkind)",
   "costGp": null,
   "cost": "",
@@ -1937,6 +2673,10 @@
  },
  {
   "name": "Efreeti Bottle",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, very rare",
   "costGp": null,
   "cost": "",
@@ -1946,6 +2686,10 @@
  },
  {
   "name": "Elemental Gem",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, uncommon",
   "costGp": null,
   "cost": "",
@@ -1955,6 +2699,10 @@
  },
  {
   "name": "Elemental Gem, Blue Sapphire",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, uncommon",
   "costGp": null,
   "cost": "",
@@ -1964,6 +2712,10 @@
  },
  {
   "name": "Elemental Gem, Emerald",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, uncommon",
   "costGp": null,
   "cost": "",
@@ -1973,6 +2725,10 @@
  },
  {
   "name": "Elemental Gem, Red Corundum",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, uncommon",
   "costGp": null,
   "cost": "",
@@ -1982,6 +2738,10 @@
  },
  {
   "name": "Elemental Gem, Yellow Diamond",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, uncommon",
   "costGp": null,
   "cost": "",
@@ -1991,6 +2751,10 @@
  },
  {
   "name": "Elephant",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Mount",
   "costGp": 200,
   "cost": "200 gp",
@@ -1998,6 +2762,10 @@
  },
  {
   "name": "Elixir of Health",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Potion, rare",
   "costGp": null,
   "cost": "",
@@ -2007,6 +2775,10 @@
  },
  {
   "name": "Elven Chain",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Rare",
   "costGp": null,
   "cost": "",
@@ -2023,6 +2795,10 @@
  },
  {
   "name": "Emblem",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Gear",
   "costGp": 5,
   "cost": "5 gp",
@@ -2031,6 +2807,10 @@
  },
  {
   "name": "Energy Bow",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Very rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -2044,6 +2824,10 @@
  },
  {
   "name": "Entertainer's Pack",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 40,
   "cost": "40 gp",
@@ -2052,6 +2836,10 @@
  },
  {
   "name": "Essence of Ether",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Adventuring gear, poison (inhaled)",
   "costGp": 300,
   "cost": "300 gp",
@@ -2061,6 +2849,10 @@
  },
  {
   "name": "Eversmoking Bottle",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, uncommon",
   "costGp": null,
   "cost": "",
@@ -2070,6 +2862,10 @@
  },
  {
   "name": "Exotic Saddle",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Tack and harness",
   "costGp": 60,
   "cost": "60 gp",
@@ -2078,6 +2874,10 @@
  },
  {
   "name": "Explorer's Pack",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 10,
   "cost": "10 gp",
@@ -2086,6 +2886,10 @@
  },
  {
   "name": "Eyes of Charming",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, uncommon (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -2096,6 +2900,10 @@
  },
  {
   "name": "Eyes of Minute Seeing",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, uncommon",
   "costGp": null,
   "cost": "",
@@ -2105,6 +2913,10 @@
  },
  {
   "name": "Eyes of the Eagle",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, uncommon",
   "costGp": null,
   "cost": "",
@@ -2114,6 +2926,10 @@
  },
  {
   "name": "Feed (per day)",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Tack and harness",
   "costGp": 0.05,
   "cost": "5 cp",
@@ -2121,6 +2937,10 @@
  },
  {
   "name": "Figurine of Wondrous Power",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item",
   "costGp": null,
   "cost": "",
@@ -2130,6 +2950,10 @@
  },
  {
   "name": "Figurine of Wondrous Power, Bronze Griffon",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, rare",
   "costGp": null,
   "cost": "",
@@ -2139,6 +2963,10 @@
  },
  {
   "name": "Figurine of Wondrous Power, Ebony Fly",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, rare",
   "costGp": null,
   "cost": "",
@@ -2148,6 +2976,10 @@
  },
  {
   "name": "Figurine of Wondrous Power, Golden Lions",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, rare",
   "costGp": null,
   "cost": "",
@@ -2157,6 +2989,10 @@
  },
  {
   "name": "Figurine of Wondrous Power, Ivory Goats",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, rare",
   "costGp": null,
   "cost": "",
@@ -2166,6 +3002,10 @@
  },
  {
   "name": "Figurine of Wondrous Power, Marble Elephant",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, rare",
   "costGp": null,
   "cost": "",
@@ -2175,6 +3015,10 @@
  },
  {
   "name": "Figurine of Wondrous Power, Obsidian Steed",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, very rare",
   "costGp": null,
   "cost": "",
@@ -2184,6 +3028,10 @@
  },
  {
   "name": "Figurine of Wondrous Power, Onyx Dog",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, rare",
   "costGp": null,
   "cost": "",
@@ -2193,6 +3041,10 @@
  },
  {
   "name": "Figurine of Wondrous Power, Serpentine Owl",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, rare",
   "costGp": null,
   "cost": "",
@@ -2202,6 +3054,10 @@
  },
  {
   "name": "Figurine of Wondrous Power, Silver Raven",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, uncommon",
   "costGp": null,
   "cost": "",
@@ -2211,6 +3067,10 @@
  },
  {
   "name": "Fine Clothes",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 15,
   "cost": "15 gp",
@@ -2219,6 +3079,10 @@
  },
  {
   "name": "Fine Wine (bottle)",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Food and drink",
   "costGp": 10,
   "cost": "10 gp",
@@ -2226,6 +3090,10 @@
  },
  {
   "name": "Flail",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Weapon",
   "costGp": 10,
   "cost": "10 gp",
@@ -2235,6 +3103,10 @@
  },
  {
   "name": "Flame Tongue",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -2248,6 +3120,10 @@
  },
  {
   "name": "Flask",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 0.02,
   "cost": "2 cp",
@@ -2256,6 +3132,10 @@
  },
  {
   "name": "Flour",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Trade good",
   "costGp": 0.02,
   "cost": "2 cp",
@@ -2263,6 +3143,10 @@
  },
  {
   "name": "Flute",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Instrument",
   "costGp": 2,
   "cost": "2 gp",
@@ -2270,6 +3154,10 @@
  },
  {
   "name": "Folding Boat",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, rare",
   "costGp": null,
   "cost": "",
@@ -2279,6 +3167,10 @@
  },
  {
   "name": "Forgery Kit",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Tool",
   "costGp": 15,
   "cost": "15 gp",
@@ -2286,6 +3178,10 @@
  },
  {
   "name": "Frost Brand",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Very rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -2302,6 +3198,10 @@
  },
  {
   "name": "Galley",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Gear",
   "costGp": 30000,
   "cost": "30,000 gp",
@@ -2309,6 +3209,10 @@
  },
  {
   "name": "Gauntlets of Ogre Power",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, uncommon (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -2319,6 +3223,10 @@
  },
  {
   "name": "Gem of Brightness",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, uncommon",
   "costGp": null,
   "cost": "",
@@ -2328,6 +3236,10 @@
  },
  {
   "name": "Gem of Seeing",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -2338,6 +3250,10 @@
  },
  {
   "name": "Giant Slayer",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Rare",
   "costGp": null,
   "cost": "",
@@ -2350,6 +3266,10 @@
  },
  {
   "name": "Ginger",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Trade good",
   "costGp": 1,
   "cost": "1 gp",
@@ -2357,6 +3277,10 @@
  },
  {
   "name": "Glaive",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Weapon",
   "costGp": 20,
   "cost": "20 gp",
@@ -2367,6 +3291,10 @@
  },
  {
   "name": "Glamoured Studded Leather",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Light armor (studded leather armor), rare",
   "costGp": null,
   "cost": "",
@@ -2381,6 +3309,10 @@
  },
  {
   "name": "Glass Bottle",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 2,
   "cost": "2 gp",
@@ -2389,6 +3321,10 @@
  },
  {
   "name": "Glassblower's Tools",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Artisan's tools",
   "costGp": 30,
   "cost": "30 gp",
@@ -2396,6 +3332,10 @@
  },
  {
   "name": "Gloves of Missile Snaring",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, uncommon (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -2406,6 +3346,10 @@
  },
  {
   "name": "Gloves of Swimming and Climbing",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, uncommon (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -2416,6 +3360,10 @@
  },
  {
   "name": "Gloves of Thievery",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, uncommon",
   "costGp": null,
   "cost": "",
@@ -2425,6 +3373,10 @@
  },
  {
   "name": "Goat",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Trade good",
   "costGp": 1,
   "cost": "1 gp",
@@ -2432,6 +3384,10 @@
  },
  {
   "name": "Goggles of Night",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, uncommon",
   "costGp": null,
   "cost": "",
@@ -2441,6 +3397,10 @@
  },
  {
   "name": "Gold",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Trade good",
   "costGp": 50,
   "cost": "50 gp",
@@ -2448,6 +3408,10 @@
  },
  {
   "name": "Gold Dragon Scale Mail",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Medium armor (scale mail), very rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -2467,6 +3431,10 @@
  },
  {
   "name": "Grappling Hook",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 2,
   "cost": "2 gp",
@@ -2475,6 +3443,10 @@
  },
  {
   "name": "Greataxe",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Weapon",
   "costGp": 30,
   "cost": "30 gp",
@@ -2485,6 +3457,10 @@
  },
  {
   "name": "Greatclub",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Weapon",
   "costGp": 0.2,
   "cost": "2 sp",
@@ -2495,6 +3471,10 @@
  },
  {
   "name": "Greatsword",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Weapon",
   "costGp": 50,
   "cost": "50 gp",
@@ -2505,6 +3485,10 @@
  },
  {
   "name": "Green Dragon Scale Mail",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Medium armor (scale mail), very rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -2524,6 +3508,10 @@
  },
  {
   "name": "Halberd",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Weapon",
   "costGp": 20,
   "cost": "20 gp",
@@ -2534,6 +3522,10 @@
  },
  {
   "name": "Half Plate Armor",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Medium armor",
   "costGp": 750,
   "cost": "750 gp",
@@ -2546,6 +3538,10 @@
  },
  {
   "name": "Half Plate Armor of Etherealness",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Medium armor, legendary (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -2561,6 +3557,10 @@
  },
  {
   "name": "Hammer of Thunderbolts",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Legendary (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -2574,6 +3574,10 @@
  },
  {
   "name": "Hand Crossbow",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Weapon",
   "costGp": 75,
   "cost": "75 gp",
@@ -2584,6 +3588,10 @@
  },
  {
   "name": "Handaxe",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Weapon",
   "costGp": 5,
   "cost": "5 gp",
@@ -2594,6 +3602,10 @@
  },
  {
   "name": "Hat of Disguise",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, uncommon (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -2604,6 +3616,10 @@
  },
  {
   "name": "Hat of Many Spells",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, spellcasting focus, very rare (requires attunement by a wizard)",
   "costGp": null,
   "cost": "",
@@ -2614,6 +3630,10 @@
  },
  {
   "name": "Headband of Intellect",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, uncommon (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -2624,6 +3644,10 @@
  },
  {
   "name": "Healer's Kit",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 5,
   "cost": "5 gp",
@@ -2632,6 +3656,10 @@
  },
  {
   "name": "Heavy Crossbow",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Weapon",
   "costGp": 50,
   "cost": "50 gp",
@@ -2642,6 +3670,10 @@
  },
  {
   "name": "Helm of Brilliance",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, very rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -2655,6 +3687,10 @@
  },
  {
   "name": "Helm of Comprehending Languages",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, uncommon",
   "costGp": null,
   "cost": "",
@@ -2664,6 +3700,10 @@
  },
  {
   "name": "Helm of Telepathy",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, uncommon (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -2674,6 +3714,10 @@
  },
  {
   "name": "Helm of Teleportation",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -2684,6 +3728,10 @@
  },
  {
   "name": "Herbalism Kit",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Tool",
   "costGp": 5,
   "cost": "5 gp",
@@ -2691,6 +3739,10 @@
  },
  {
   "name": "Heward's Handy Haversack",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, rare",
   "costGp": null,
   "cost": "",
@@ -2700,6 +3752,10 @@
  },
  {
   "name": "Hide Armor",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Medium armor",
   "costGp": 10,
   "cost": "10 gp",
@@ -2711,6 +3767,10 @@
  },
  {
   "name": "Holy Avenger",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Legendary (requires attunement by a paladin)",
   "costGp": null,
   "cost": "",
@@ -2724,6 +3784,10 @@
  },
  {
   "name": "Holy Water",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 25,
   "cost": "25 gp",
@@ -2732,6 +3796,10 @@
  },
  {
   "name": "Hooded Lantern",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 5,
   "cost": "5 gp",
@@ -2740,6 +3808,10 @@
  },
  {
   "name": "Horn",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Instrument",
   "costGp": 3,
   "cost": "3 gp",
@@ -2747,6 +3819,10 @@
  },
  {
   "name": "Horn of Blasting",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, instrument (horn), rare",
   "costGp": null,
   "cost": "",
@@ -2756,6 +3832,10 @@
  },
  {
   "name": "Horn of Valhalla",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item",
   "costGp": null,
   "cost": "",
@@ -2765,6 +3845,10 @@
  },
  {
   "name": "Horn of Valhalla, Brass",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, instrument (horn), rare",
   "costGp": null,
   "cost": "",
@@ -2774,6 +3858,10 @@
  },
  {
   "name": "Horn of Valhalla, Bronze",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, instrument (horn), very rare",
   "costGp": null,
   "cost": "",
@@ -2783,6 +3871,10 @@
  },
  {
   "name": "Horn of Valhalla, Iron",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, instrument (horn), legendary",
   "costGp": null,
   "cost": "",
@@ -2792,6 +3884,10 @@
  },
  {
   "name": "Horn of Valhalla, Silver",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, instrument (horn), rare",
   "costGp": null,
   "cost": "",
@@ -2801,6 +3897,10 @@
  },
  {
   "name": "Horseshoes of a Zephyr",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, very rare",
   "costGp": null,
   "cost": "",
@@ -2810,6 +3910,10 @@
  },
  {
   "name": "Horseshoes of Speed",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, rare",
   "costGp": null,
   "cost": "",
@@ -2819,6 +3923,10 @@
  },
  {
   "name": "Hunting Trap",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 5,
   "cost": "5 gp",
@@ -2827,6 +3935,10 @@
  },
  {
   "name": "Immovable Rod",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Rod, uncommon",
   "costGp": null,
   "cost": "",
@@ -2836,6 +3948,10 @@
  },
  {
   "name": "Ink",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 10,
   "cost": "10 gp",
@@ -2844,6 +3960,10 @@
  },
  {
   "name": "Ink Pen",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 0.02,
   "cost": "2 cp",
@@ -2852,6 +3972,10 @@
  },
  {
   "name": "Ioun Stone",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -2862,6 +3986,10 @@
  },
  {
   "name": "Ioun Stone, Absorption",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, very rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -2872,6 +4000,10 @@
  },
  {
   "name": "Ioun Stone, Agility",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, very rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -2882,6 +4014,10 @@
  },
  {
   "name": "Ioun Stone, Awareness",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -2892,6 +4028,10 @@
  },
  {
   "name": "Ioun Stone, Fortitude",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, very rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -2902,6 +4042,10 @@
  },
  {
   "name": "Ioun Stone, Greater Absorption",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, legendary (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -2912,6 +4056,10 @@
  },
  {
   "name": "Ioun Stone, Insight",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, very rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -2922,6 +4070,10 @@
  },
  {
   "name": "Ioun Stone, Intellect",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, very rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -2932,6 +4084,10 @@
  },
  {
   "name": "Ioun Stone, Leadership",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, very rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -2942,6 +4098,10 @@
  },
  {
   "name": "Ioun Stone, Mastery",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, legendary (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -2952,6 +4112,10 @@
  },
  {
   "name": "Ioun Stone, Protection",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -2963,6 +4127,10 @@
  },
  {
   "name": "Ioun Stone, Regeneration",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, legendary (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -2973,6 +4141,10 @@
  },
  {
   "name": "Ioun Stone, Reserve",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -2983,6 +4155,10 @@
  },
  {
   "name": "Ioun Stone, Strength",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, very rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -2993,6 +4169,10 @@
  },
  {
   "name": "Ioun Stone, Sustenance",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -3003,6 +4183,10 @@
  },
  {
   "name": "Iron",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Trade good",
   "costGp": 0.1,
   "cost": "1 sp",
@@ -3010,6 +4194,10 @@
  },
  {
   "name": "Iron Bands of Bilarro",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, rare",
   "costGp": null,
   "cost": "",
@@ -3019,6 +4207,10 @@
  },
  {
   "name": "Iron Flask",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, legendary",
   "costGp": null,
   "cost": "",
@@ -3028,6 +4220,10 @@
  },
  {
   "name": "Iron Pot",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 2,
   "cost": "2 gp",
@@ -3036,6 +4232,10 @@
  },
  {
   "name": "Iron Spike",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 0.1,
   "cost": "1 sp",
@@ -3044,6 +4244,10 @@
  },
  {
   "name": "Iron Spikes",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 1,
   "cost": "1 gp",
@@ -3052,6 +4256,10 @@
  },
  {
   "name": "Javelin",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Weapon",
   "costGp": 0.5,
   "cost": "5 sp",
@@ -3062,6 +4270,10 @@
  },
  {
   "name": "Javelin of Lightning",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Weapon (javelin), uncommon",
   "costGp": null,
   "cost": "",
@@ -3074,6 +4286,10 @@
  },
  {
   "name": "Jeweler's Tools",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Artisan's tools",
   "costGp": 25,
   "cost": "25 gp",
@@ -3081,6 +4297,10 @@
  },
  {
   "name": "Jug",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 0.02,
   "cost": "2 cp",
@@ -3089,6 +4309,10 @@
  },
  {
   "name": "Keelboat",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Gear",
   "costGp": 3000,
   "cost": "3,000 gp",
@@ -3096,6 +4320,10 @@
  },
  {
   "name": "Keoghtom's Ointment",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, uncommon",
   "costGp": null,
   "cost": "",
@@ -3105,6 +4333,10 @@
  },
  {
   "name": "Ladder",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 0.1,
   "cost": "1 sp",
@@ -3113,6 +4345,10 @@
  },
  {
   "name": "Lamp",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 0.5,
   "cost": "5 sp",
@@ -3121,6 +4357,10 @@
  },
  {
   "name": "Lance",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Weapon",
   "costGp": 10,
   "cost": "10 gp",
@@ -3132,6 +4372,10 @@
  },
  {
   "name": "Lantern of Revealing",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, uncommon",
   "costGp": null,
   "cost": "",
@@ -3141,6 +4385,10 @@
  },
  {
   "name": "Leather Armor",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Light armor",
   "costGp": 10,
   "cost": "10 gp",
@@ -3152,6 +4400,10 @@
  },
  {
   "name": "Leatherworker's Tools",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Artisan's tools",
   "costGp": 5,
   "cost": "5 gp",
@@ -3159,6 +4411,10 @@
  },
  {
   "name": "Light Crossbow",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Weapon",
   "costGp": 25,
   "cost": "25 gp",
@@ -3169,6 +4425,10 @@
  },
  {
   "name": "Light Hammer",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Weapon",
   "costGp": 2,
   "cost": "2 gp",
@@ -3179,6 +4439,10 @@
  },
  {
   "name": "Linen (1 sq. yd.)",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Trade good",
   "costGp": 5,
   "cost": "5 gp",
@@ -3186,6 +4450,10 @@
  },
  {
   "name": "Lock",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 10,
   "cost": "10 gp",
@@ -3194,6 +4462,10 @@
  },
  {
   "name": "Lolth's Sting",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Adventuring gear, poison (injury)",
   "costGp": 200,
   "cost": "200 gp",
@@ -3203,6 +4475,10 @@
  },
  {
   "name": "Longbow",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Weapon",
   "costGp": 50,
   "cost": "50 gp",
@@ -3213,6 +4489,10 @@
  },
  {
   "name": "Longship",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Gear",
   "costGp": 10000,
   "cost": "10,000 gp",
@@ -3220,6 +4500,10 @@
  },
  {
   "name": "Longsword",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Weapon",
   "costGp": 15,
   "cost": "15 gp",
@@ -3230,6 +4514,10 @@
  },
  {
   "name": "Luck Blade",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Legendary (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -3243,6 +4531,10 @@
  },
  {
   "name": "Lute",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Instrument",
   "costGp": 35,
   "cost": "35 gp",
@@ -3250,6 +4542,10 @@
  },
  {
   "name": "Lyre",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Instrument",
   "costGp": 30,
   "cost": "30 gp",
@@ -3257,6 +4553,10 @@
  },
  {
   "name": "Mace",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Weapon",
   "costGp": 5,
   "cost": "5 gp",
@@ -3266,6 +4566,10 @@
  },
  {
   "name": "Mace of Disruption",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Weapon (mace), rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -3278,6 +4582,10 @@
  },
  {
   "name": "Mace of Smiting",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Weapon (mace), rare",
   "costGp": null,
   "cost": "",
@@ -3289,6 +4597,10 @@
  },
  {
   "name": "Mace of Terror",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Weapon (mace), rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -3301,6 +4613,10 @@
  },
  {
   "name": "Magnifying Glass",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 100,
   "cost": "100 gp",
@@ -3309,6 +4625,10 @@
  },
  {
   "name": "Malice",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Adventuring gear, poison (inhaled)",
   "costGp": 250,
   "cost": "250 gp",
@@ -3318,6 +4638,10 @@
  },
  {
   "name": "Manacles",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 2,
   "cost": "2 gp",
@@ -3326,6 +4650,10 @@
  },
  {
   "name": "Mantle of Spell Resistance",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -3336,6 +4664,10 @@
  },
  {
   "name": "Manual of Bodily Health",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, very rare",
   "costGp": null,
   "cost": "",
@@ -3345,6 +4677,10 @@
  },
  {
   "name": "Manual of Clay Golems",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, very rare",
   "costGp": null,
   "cost": "",
@@ -3354,6 +4690,10 @@
  },
  {
   "name": "Manual of Flesh Golems",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, very rare",
   "costGp": null,
   "cost": "",
@@ -3363,6 +4703,10 @@
  },
  {
   "name": "Manual of Gainful Exercise",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, very rare",
   "costGp": null,
   "cost": "",
@@ -3372,6 +4716,10 @@
  },
  {
   "name": "Manual of Golems",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, very rare",
   "costGp": null,
   "cost": "",
@@ -3381,6 +4729,10 @@
  },
  {
   "name": "Manual of Iron Golems",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, very rare",
   "costGp": null,
   "cost": "",
@@ -3390,6 +4742,10 @@
  },
  {
   "name": "Manual of Quickness of Action",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, very rare",
   "costGp": null,
   "cost": "",
@@ -3399,6 +4755,10 @@
  },
  {
   "name": "Manual of Stone Golems",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, very rare",
   "costGp": null,
   "cost": "",
@@ -3408,6 +4768,10 @@
  },
  {
   "name": "Map or Scroll Case",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 1,
   "cost": "1 gp",
@@ -3416,6 +4780,10 @@
  },
  {
   "name": "Mason's Tools",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Artisan's tools",
   "costGp": 10,
   "cost": "10 gp",
@@ -3423,6 +4791,10 @@
  },
  {
   "name": "Mastiff",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Mount",
   "costGp": 25,
   "cost": "25 gp",
@@ -3430,6 +4802,10 @@
  },
  {
   "name": "Maul",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Weapon",
   "costGp": 10,
   "cost": "10 gp",
@@ -3440,6 +4816,10 @@
  },
  {
   "name": "Medallion of Thoughts",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, uncommon (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -3450,6 +4830,10 @@
  },
  {
   "name": "Midnight Tears",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Adventuring gear, poison (ingested)",
   "costGp": 1500,
   "cost": "1,500 gp",
@@ -3459,6 +4843,10 @@
  },
  {
   "name": "Military Saddle",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Tack and harness",
   "costGp": 20,
   "cost": "20 gp",
@@ -3467,6 +4855,10 @@
  },
  {
   "name": "Mirror",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 5,
   "cost": "5 gp",
@@ -3475,6 +4867,10 @@
  },
  {
   "name": "Mirror of Life Trapping",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, very rare",
   "costGp": null,
   "cost": "",
@@ -3484,6 +4880,10 @@
  },
  {
   "name": "Mithral Armor",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Uncommon",
   "costGp": null,
   "cost": "",
@@ -3499,6 +4899,10 @@
  },
  {
   "name": "Morningstar",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Weapon",
   "costGp": 15,
   "cost": "15 gp",
@@ -3508,6 +4912,10 @@
  },
  {
   "name": "Mule",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Mount",
   "costGp": 8,
   "cost": "8 gp",
@@ -3515,6 +4923,10 @@
  },
  {
   "name": "Musket",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Weapon",
   "costGp": 500,
   "cost": "500 gp",
@@ -3525,6 +4937,10 @@
  },
  {
   "name": "Navigator's Tools",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Tool",
   "costGp": 25,
   "cost": "25 gp",
@@ -3532,6 +4948,10 @@
  },
  {
   "name": "Necklace of Adaptation",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, uncommon (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -3542,6 +4962,10 @@
  },
  {
   "name": "Necklace of Fireballs",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, rare",
   "costGp": null,
   "cost": "",
@@ -3551,6 +4975,10 @@
  },
  {
   "name": "Necklace of Prayer Beads",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, rare (requires attunement by a cleric, druid, or paladin)",
   "costGp": null,
   "cost": "",
@@ -3561,6 +4989,10 @@
  },
  {
   "name": "Needle",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Ammunition",
   "costGp": 0.02,
   "cost": "2 cp",
@@ -3569,6 +5001,10 @@
  },
  {
   "name": "Needles (50)",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Ammunition",
   "costGp": 1,
   "cost": "1 gp",
@@ -3577,6 +5013,10 @@
  },
  {
   "name": "Net",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 1,
   "cost": "1 gp",
@@ -3585,6 +5025,10 @@
  },
  {
   "name": "Nine Lives Stealer",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Very rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -3598,6 +5042,10 @@
  },
  {
   "name": "Nolzur's Marvelous Pigments",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, very rare",
   "costGp": null,
   "cost": "",
@@ -3607,6 +5055,10 @@
  },
  {
   "name": "Oathbow",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Very rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -3620,6 +5072,10 @@
  },
  {
   "name": "Oil",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 0.1,
   "cost": "1 sp",
@@ -3628,6 +5084,10 @@
  },
  {
   "name": "Oil of Etherealness",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Potion, rare",
   "costGp": null,
   "cost": "",
@@ -3637,6 +5097,10 @@
  },
  {
   "name": "Oil of Sharpness",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Potion, very rare",
   "costGp": null,
   "cost": "",
@@ -3646,6 +5110,10 @@
  },
  {
   "name": "Oil of Slipperiness",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Potion, uncommon",
   "costGp": null,
   "cost": "",
@@ -3655,6 +5123,10 @@
  },
  {
   "name": "Oil of Taggit",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Adventuring gear, poison (contact)",
   "costGp": 400,
   "cost": "400 gp",
@@ -3664,6 +5136,10 @@
  },
  {
   "name": "Orb",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Gear",
   "costGp": 20,
   "cost": "20 gp",
@@ -3671,6 +5147,10 @@
  },
  {
   "name": "Orb of Dragonkind",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, artifact (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -3681,6 +5161,10 @@
  },
  {
   "name": "Ox",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Trade good",
   "costGp": 15,
   "cost": "15 gp",
@@ -3688,6 +5172,10 @@
  },
  {
   "name": "Padded Armor",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Light armor",
   "costGp": 5,
   "cost": "5 gp",
@@ -3700,6 +5188,10 @@
  },
  {
   "name": "Painter's Supplies",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Artisan's tools",
   "costGp": 10,
   "cost": "10 gp",
@@ -3707,6 +5199,10 @@
  },
  {
   "name": "Pale Tincture",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Adventuring gear, poison (ingested)",
   "costGp": 250,
   "cost": "250 gp",
@@ -3716,6 +5212,10 @@
  },
  {
   "name": "Pan Flute",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Instrument",
   "costGp": 12,
   "cost": "12 gp",
@@ -3723,6 +5223,10 @@
  },
  {
   "name": "Paper",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 0.2,
   "cost": "2 sp",
@@ -3731,6 +5235,10 @@
  },
  {
   "name": "Parchment",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 0.1,
   "cost": "1 sp",
@@ -3739,6 +5247,10 @@
  },
  {
   "name": "Pearl of Power",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, uncommon (requires attunement by a spellcaster)",
   "costGp": null,
   "cost": "",
@@ -3749,6 +5261,10 @@
  },
  {
   "name": "Pepper",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Trade good",
   "costGp": 2,
   "cost": "2 gp",
@@ -3756,6 +5272,10 @@
  },
  {
   "name": "Perfume",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 5,
   "cost": "5 gp",
@@ -3764,6 +5284,10 @@
  },
  {
   "name": "Periapt of Health",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, uncommon (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -3774,6 +5298,10 @@
  },
  {
   "name": "Periapt of Proof against Poison",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -3787,16 +5315,26 @@
  },
  {
   "name": "Periapt of Wound Closure",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, uncommon (requires attunement)",
   "costGp": null,
   "cost": "",
   "weight": 1,
   "rarity": "uncommon",
   "attunement": true,
-  "text": "While wearing this pendant, you gain the following benefits.\n\n## Life Preservation\n\nWhenever you make a Death Saving Throw, you can change a roll of 9 or lower to a 10, turning a failed save into a successful one.\n\n## Natural Healing Boost\n\nWhenever you roll a Hit Point Die to regain Hit Points, double the number of Hit Points it restores."
+  "text": "While wearing this pendant, you gain the following benefits.\n\n## Life Preservation\n\nWhenever you make a Death Saving Throw, you can change a roll of 9 or lower to a 10, turning a failed save into a successful one.\n\n## Natural Healing Boost\n\nWhenever you roll a Hit Point Die to regain Hit Points, double the number of Hit Points it restores.",
+  "deathSaveMin": 10,
+  "hitDieTimes": 2
  },
  {
   "name": "Philter of Love",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Potion, uncommon",
   "costGp": null,
   "cost": "",
@@ -3806,6 +5344,10 @@
  },
  {
   "name": "Pig",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Trade good",
   "costGp": 3,
   "cost": "3 gp",
@@ -3813,6 +5355,10 @@
  },
  {
   "name": "Pike",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Weapon",
   "costGp": 5,
   "cost": "5 gp",
@@ -3823,6 +5369,10 @@
  },
  {
   "name": "Pipes of Haunting",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, uncommon",
   "costGp": null,
   "cost": "",
@@ -3832,6 +5382,10 @@
  },
  {
   "name": "Pipes of the Sewers",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, uncommon (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -3842,6 +5396,10 @@
  },
  {
   "name": "Pistol",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Weapon",
   "costGp": 250,
   "cost": "250 gp",
@@ -3852,6 +5410,10 @@
  },
  {
   "name": "Plate Armor",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Heavy armor",
   "costGp": 1500,
   "cost": "1,500 gp",
@@ -3865,6 +5427,10 @@
  },
  {
   "name": "Plate Armor of Etherealness",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Heavy armor, legendary (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -3881,6 +5447,10 @@
  },
  {
   "name": "Platinum",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Trade good",
   "costGp": 500,
   "cost": "500 gp",
@@ -3888,6 +5458,10 @@
  },
  {
   "name": "Playing Cards",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Gaming set",
   "costGp": 0.5,
   "cost": "5 sp",
@@ -3895,6 +5469,10 @@
  },
  {
   "name": "Poisoner's Kit",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Tool",
   "costGp": 50,
   "cost": "50 gp",
@@ -3902,6 +5480,10 @@
  },
  {
   "name": "Pole",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 0.05,
   "cost": "5 cp",
@@ -3910,6 +5492,10 @@
  },
  {
   "name": "Pony",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Mount",
   "costGp": 30,
   "cost": "30 gp",
@@ -3917,6 +5503,10 @@
  },
  {
   "name": "Portable Hole",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, rare",
   "costGp": null,
   "cost": "",
@@ -3926,6 +5516,10 @@
  },
  {
   "name": "Portable Ram",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 4,
   "cost": "4 gp",
@@ -3934,6 +5528,10 @@
  },
  {
   "name": "Potion of Acid Resistance",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Potion, uncommon",
   "costGp": null,
   "cost": "",
@@ -3943,6 +5541,10 @@
  },
  {
   "name": "Potion of Animal Friendship",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Potion, uncommon",
   "costGp": null,
   "cost": "",
@@ -3952,6 +5554,10 @@
  },
  {
   "name": "Potion of Clairvoyance",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Potion, rare",
   "costGp": null,
   "cost": "",
@@ -3961,6 +5567,10 @@
  },
  {
   "name": "Potion of Climbing",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Potion, common",
   "costGp": null,
   "cost": "",
@@ -3970,6 +5580,10 @@
  },
  {
   "name": "Potion of Cloud Giant Strength",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Potion, very rare",
   "costGp": null,
   "cost": "",
@@ -3979,6 +5593,10 @@
  },
  {
   "name": "Potion of Cold Resistance",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Potion, uncommon",
   "costGp": null,
   "cost": "",
@@ -3988,6 +5606,10 @@
  },
  {
   "name": "Potion of Diminution",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Potion, rare",
   "costGp": null,
   "cost": "",
@@ -3997,6 +5619,10 @@
  },
  {
   "name": "Potion of Fire Giant Strength",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Potion, rare",
   "costGp": null,
   "cost": "",
@@ -4006,6 +5632,10 @@
  },
  {
   "name": "Potion of Fire Resistance",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Potion, uncommon",
   "costGp": null,
   "cost": "",
@@ -4015,6 +5645,10 @@
  },
  {
   "name": "Potion of Flying",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Potion, very rare",
   "costGp": null,
   "cost": "",
@@ -4024,6 +5658,10 @@
  },
  {
   "name": "Potion of Force Resistance",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Potion, uncommon",
   "costGp": null,
   "cost": "",
@@ -4033,6 +5671,10 @@
  },
  {
   "name": "Potion of Frost Giant Strength",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Potion, rare",
   "costGp": null,
   "cost": "",
@@ -4042,6 +5684,10 @@
  },
  {
   "name": "Potion of Gaseous Form",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Potion, rare",
   "costGp": null,
   "cost": "",
@@ -4051,6 +5697,10 @@
  },
  {
   "name": "Potion of Giant Strength",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Potion",
   "costGp": null,
   "cost": "",
@@ -4060,6 +5710,10 @@
  },
  {
   "name": "Potion of Greater Healing",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Potion, uncommon",
   "costGp": null,
   "cost": "",
@@ -4069,6 +5723,10 @@
  },
  {
   "name": "Potion of Growth",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Potion, uncommon",
   "costGp": null,
   "cost": "",
@@ -4078,6 +5736,10 @@
  },
  {
   "name": "Potion of Healing",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Potion, common",
   "costGp": 50,
   "cost": "50 gp",
@@ -4087,6 +5749,10 @@
  },
  {
   "name": "Potion of Heroism",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Potion, rare",
   "costGp": null,
   "cost": "",
@@ -4096,6 +5762,10 @@
  },
  {
   "name": "Potion of Hill Giant Strength",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Potion, uncommon",
   "costGp": null,
   "cost": "",
@@ -4105,6 +5775,10 @@
  },
  {
   "name": "Potion of Invisibility",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Potion, rare",
   "costGp": null,
   "cost": "",
@@ -4114,6 +5788,10 @@
  },
  {
   "name": "Potion of Invulnerability",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Potion, rare",
   "costGp": null,
   "cost": "",
@@ -4123,6 +5801,10 @@
  },
  {
   "name": "Potion of Lightning Resistance",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Potion, uncommon",
   "costGp": null,
   "cost": "",
@@ -4132,6 +5814,10 @@
  },
  {
   "name": "Potion of Longevity",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Potion, very rare",
   "costGp": null,
   "cost": "",
@@ -4141,6 +5827,10 @@
  },
  {
   "name": "Potion of Mind Reading",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Potion, rare",
   "costGp": null,
   "cost": "",
@@ -4150,6 +5840,10 @@
  },
  {
   "name": "Potion of Necrotic Resistance",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Potion, uncommon",
   "costGp": null,
   "cost": "",
@@ -4159,6 +5853,10 @@
  },
  {
   "name": "Potion of Poison",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Potion, uncommon",
   "costGp": null,
   "cost": "",
@@ -4168,6 +5866,10 @@
  },
  {
   "name": "Potion of Poison Resistance",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Potion, uncommon",
   "costGp": null,
   "cost": "",
@@ -4177,6 +5879,10 @@
  },
  {
   "name": "Potion of Psychic Resistance",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Potion, uncommon",
   "costGp": null,
   "cost": "",
@@ -4186,6 +5892,10 @@
  },
  {
   "name": "Potion of Radiant Resistance",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Potion, uncommon",
   "costGp": null,
   "cost": "",
@@ -4195,6 +5905,10 @@
  },
  {
   "name": "Potion of Resistance",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Potion, uncommon",
   "costGp": null,
   "cost": "",
@@ -4204,6 +5918,10 @@
  },
  {
   "name": "Potion of Speed",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Potion, very rare",
   "costGp": null,
   "cost": "",
@@ -4213,6 +5931,10 @@
  },
  {
   "name": "Potion of Stone Giant Strength",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Potion, rare",
   "costGp": null,
   "cost": "",
@@ -4222,6 +5944,10 @@
  },
  {
   "name": "Potion of Storm Giant Strength",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Potion, legendary",
   "costGp": null,
   "cost": "",
@@ -4231,6 +5957,10 @@
  },
  {
   "name": "Potion of Superior Healing",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Potion, rare",
   "costGp": null,
   "cost": "",
@@ -4240,6 +5970,10 @@
  },
  {
   "name": "Potion of Supreme Healing",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Potion, very rare",
   "costGp": null,
   "cost": "",
@@ -4249,6 +5983,10 @@
  },
  {
   "name": "Potion of Thunder Resistance",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Potion, uncommon",
   "costGp": null,
   "cost": "",
@@ -4258,6 +5996,10 @@
  },
  {
   "name": "Potion of Vitality",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Potion, very rare",
   "costGp": null,
   "cost": "",
@@ -4267,6 +6009,10 @@
  },
  {
   "name": "Potion of Water Breathing",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Potion, uncommon",
   "costGp": null,
   "cost": "",
@@ -4276,6 +6022,10 @@
  },
  {
   "name": "Potions of Healing",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Potion",
   "costGp": null,
   "cost": "",
@@ -4285,6 +6035,10 @@
  },
  {
   "name": "Potter's Tools",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Artisan's tools",
   "costGp": 10,
   "cost": "10 gp",
@@ -4292,6 +6046,10 @@
  },
  {
   "name": "Pouch",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 0.5,
   "cost": "5 sp",
@@ -4300,6 +6058,10 @@
  },
  {
   "name": "Priest's Pack",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 33,
   "cost": "33 gp",
@@ -4308,6 +6070,10 @@
  },
  {
   "name": "Purple Worm Poison",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Adventuring gear, poison (injury)",
   "costGp": 2000,
   "cost": "2,000 gp",
@@ -4317,6 +6083,10 @@
  },
  {
   "name": "Quaal's Feather Token",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item",
   "costGp": null,
   "cost": "",
@@ -4326,6 +6096,10 @@
  },
  {
   "name": "Quaal's Feather Token, Anchor",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, uncommon",
   "costGp": null,
   "cost": "",
@@ -4335,6 +6109,10 @@
  },
  {
   "name": "Quaal's Feather Token, Bird",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, rare",
   "costGp": null,
   "cost": "",
@@ -4344,6 +6122,10 @@
  },
  {
   "name": "Quaal's Feather Token, Fan",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, uncommon",
   "costGp": null,
   "cost": "",
@@ -4353,6 +6135,10 @@
  },
  {
   "name": "Quaal's Feather Token, Swan Boat",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, rare",
   "costGp": null,
   "cost": "",
@@ -4362,6 +6148,10 @@
  },
  {
   "name": "Quaal's Feather Token, Tree",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, uncommon",
   "costGp": null,
   "cost": "",
@@ -4371,6 +6161,10 @@
  },
  {
   "name": "Quaal's Feather Token, Whip",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, rare",
   "costGp": null,
   "cost": "",
@@ -4380,6 +6174,10 @@
  },
  {
   "name": "Quarterstaff",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Weapon",
   "costGp": 0.2,
   "cost": "2 sp",
@@ -4390,6 +6188,10 @@
  },
  {
   "name": "Quarterstaff of the Acrobat",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Gear",
   "costGp": null,
   "cost": "",
@@ -4403,6 +6205,10 @@
  },
  {
   "name": "Quiver",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 1,
   "cost": "1 gp",
@@ -4411,6 +6217,10 @@
  },
  {
   "name": "Quiver of Ehlonna",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, uncommon",
   "costGp": null,
   "cost": "",
@@ -4420,6 +6230,10 @@
  },
  {
   "name": "Rapier",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Weapon",
   "costGp": 25,
   "cost": "25 gp",
@@ -4430,6 +6244,10 @@
  },
  {
   "name": "Rations",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 0.5,
   "cost": "5 sp",
@@ -4438,6 +6256,10 @@
  },
  {
   "name": "Red Dragon Scale Mail",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Medium armor (scale mail), very rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -4457,6 +6279,10 @@
  },
  {
   "name": "Reliquary",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Gear",
   "costGp": 5,
   "cost": "5 gp",
@@ -4465,6 +6291,10 @@
  },
  {
   "name": "Riding Horse",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Mount",
   "costGp": 75,
   "cost": "75 gp",
@@ -4472,6 +6302,10 @@
  },
  {
   "name": "Riding Saddle",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Tack and harness",
   "costGp": 10,
   "cost": "10 gp",
@@ -4480,6 +6314,10 @@
  },
  {
   "name": "Ring Mail",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Heavy armor",
   "costGp": 30,
   "cost": "30 gp",
@@ -4492,6 +6330,10 @@
  },
  {
   "name": "Ring of Acid Resistance",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Ring, rare",
   "costGp": null,
   "cost": "",
@@ -4504,6 +6346,10 @@
  },
  {
   "name": "Ring of Animal Influence",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Ring, rare",
   "costGp": null,
   "cost": "",
@@ -4513,6 +6359,10 @@
  },
  {
   "name": "Ring of Cold Resistance",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Ring, rare",
   "costGp": null,
   "cost": "",
@@ -4525,6 +6375,10 @@
  },
  {
   "name": "Ring of Djinni Summoning",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Ring, legendary (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -4535,6 +6389,10 @@
  },
  {
   "name": "Ring of Elemental Command",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Ring, legendary (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -4545,6 +6403,10 @@
  },
  {
   "name": "Ring of Elemental Command (Air)",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Ring, legendary (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -4555,6 +6417,10 @@
  },
  {
   "name": "Ring of Elemental Command (Earth)",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Ring, legendary (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -4565,6 +6431,10 @@
  },
  {
   "name": "Ring of Elemental Command (Fire)",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Ring, legendary (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -4575,6 +6445,10 @@
  },
  {
   "name": "Ring of Elemental Command (Water)",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Ring, legendary (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -4585,6 +6459,10 @@
  },
  {
   "name": "Ring of Evasion",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Ring, rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -4595,6 +6473,10 @@
  },
  {
   "name": "Ring of Feather Falling",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Ring, rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -4605,6 +6487,10 @@
  },
  {
   "name": "Ring of Fire Resistance",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Ring, rare",
   "costGp": null,
   "cost": "",
@@ -4617,6 +6503,10 @@
  },
  {
   "name": "Ring of Force Resistance",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Ring, rare",
   "costGp": null,
   "cost": "",
@@ -4629,6 +6519,10 @@
  },
  {
   "name": "Ring of Free Action",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Ring, rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -4639,6 +6533,10 @@
  },
  {
   "name": "Ring of Invisibility",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Ring, legendary (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -4649,6 +6547,10 @@
  },
  {
   "name": "Ring of Jumping",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Ring, uncommon (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -4659,6 +6561,10 @@
  },
  {
   "name": "Ring of Lightning Resistance",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Ring, rare",
   "costGp": null,
   "cost": "",
@@ -4671,6 +6577,10 @@
  },
  {
   "name": "Ring of Mind Shielding",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Ring, uncommon (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -4681,6 +6591,10 @@
  },
  {
   "name": "Ring of Necrotic Resistance",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Ring, rare",
   "costGp": null,
   "cost": "",
@@ -4693,6 +6607,10 @@
  },
  {
   "name": "Ring of Poison Resistance",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Ring, rare",
   "costGp": null,
   "cost": "",
@@ -4705,6 +6623,10 @@
  },
  {
   "name": "Ring of Protection",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Ring, rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -4717,6 +6639,10 @@
  },
  {
   "name": "Ring of Psychic Resistance",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Ring, rare",
   "costGp": null,
   "cost": "",
@@ -4729,6 +6655,10 @@
  },
  {
   "name": "Ring of Radiant Resistance",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Ring, rare",
   "costGp": null,
   "cost": "",
@@ -4741,6 +6671,10 @@
  },
  {
   "name": "Ring of Regeneration",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Ring, very rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -4751,6 +6685,10 @@
  },
  {
   "name": "Ring of Resistance",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Ring, rare",
   "costGp": null,
   "cost": "",
@@ -4760,6 +6698,10 @@
  },
  {
   "name": "Ring of Shooting Stars",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Ring, very rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -4770,6 +6712,10 @@
  },
  {
   "name": "Ring of Spell Storing",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Ring, rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -4780,6 +6726,10 @@
  },
  {
   "name": "Ring of Spell Turning",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Ring, legendary (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -4790,6 +6740,10 @@
  },
  {
   "name": "Ring of Swimming",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Ring, uncommon",
   "costGp": null,
   "cost": "",
@@ -4799,6 +6753,10 @@
  },
  {
   "name": "Ring of Telekinesis",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Ring, very rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -4809,6 +6767,10 @@
  },
  {
   "name": "Ring of the Ram",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Ring, rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -4819,6 +6781,10 @@
  },
  {
   "name": "Ring of Three Wishes",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Ring, legendary",
   "costGp": null,
   "cost": "",
@@ -4828,6 +6794,10 @@
  },
  {
   "name": "Ring of Thunder Resistance",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Ring, rare",
   "costGp": null,
   "cost": "",
@@ -4840,6 +6810,10 @@
  },
  {
   "name": "Ring of Warmth",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Ring, uncommon (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -4850,6 +6824,10 @@
  },
  {
   "name": "Ring of Water Walking",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Ring, uncommon",
   "costGp": null,
   "cost": "",
@@ -4859,6 +6837,10 @@
  },
  {
   "name": "Ring of X-ray Vision",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Ring, rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -4869,6 +6851,10 @@
  },
  {
   "name": "Robe",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 1,
   "cost": "1 gp",
@@ -4877,6 +6863,10 @@
  },
  {
   "name": "Robe of Eyes",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -4887,6 +6877,10 @@
  },
  {
   "name": "Robe of Scintillating Colors",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, very rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -4897,6 +6891,10 @@
  },
  {
   "name": "Robe of Stars",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, very rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -4907,6 +6905,10 @@
  },
  {
   "name": "Robe of the Archmagi",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, legendary (requires attunement by a sorcerer, warlock, or wizard)",
   "costGp": null,
   "cost": "",
@@ -4917,6 +6919,10 @@
  },
  {
   "name": "Robe of Useful Items",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, uncommon",
   "costGp": null,
   "cost": "",
@@ -4926,6 +6932,10 @@
  },
  {
   "name": "Rod",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Gear",
   "costGp": 10,
   "cost": "10 gp",
@@ -4933,6 +6943,10 @@
  },
  {
   "name": "Rod of Absorption",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Rod, very rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -4943,6 +6957,10 @@
  },
  {
   "name": "Rod of Alertness",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Rod, very rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -4955,6 +6973,10 @@
  },
  {
   "name": "Rod of Lordly Might",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Rod, legendary (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -4965,6 +6987,10 @@
  },
  {
   "name": "Rod of Resurrection",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Rod, legendary (requires attunement by a cleric, druid, or paladin)",
   "costGp": null,
   "cost": "",
@@ -4975,6 +7001,10 @@
  },
  {
   "name": "Rod of Rulership",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Rod, rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -4985,6 +7015,10 @@
  },
  {
   "name": "Rod of Security",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Rod, very rare",
   "costGp": null,
   "cost": "",
@@ -4994,6 +7028,10 @@
  },
  {
   "name": "Rope",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 1,
   "cost": "1 gp",
@@ -5002,6 +7040,10 @@
  },
  {
   "name": "Rope of Climbing",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, uncommon",
   "costGp": null,
   "cost": "",
@@ -5011,6 +7053,10 @@
  },
  {
   "name": "Rope of Entanglement",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, rare",
   "costGp": null,
   "cost": "",
@@ -5020,6 +7066,10 @@
  },
  {
   "name": "Rowboat",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Gear",
   "costGp": 50,
   "cost": "50 gp",
@@ -5027,6 +7077,10 @@
  },
  {
   "name": "Sack",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 0.01,
   "cost": "1 cp",
@@ -5035,6 +7089,10 @@
  },
  {
   "name": "Saffron",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Trade good",
   "costGp": 15,
   "cost": "15 gp",
@@ -5042,6 +7100,10 @@
  },
  {
   "name": "Sailing Ship",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Gear",
   "costGp": 10000,
   "cost": "10,000 gp",
@@ -5049,6 +7111,10 @@
  },
  {
   "name": "Salt",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Trade good",
   "costGp": 0.05,
   "cost": "5 cp",
@@ -5056,6 +7122,10 @@
  },
  {
   "name": "Scale Mail",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Medium armor",
   "costGp": 50,
   "cost": "50 gp",
@@ -5068,6 +7138,10 @@
  },
  {
   "name": "Scarab of Protection",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, legendary (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -5079,6 +7153,10 @@
  },
  {
   "name": "Scholar's Pack",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 40,
   "cost": "40 gp",
@@ -5087,6 +7165,10 @@
  },
  {
   "name": "Scimitar",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Weapon",
   "costGp": 25,
   "cost": "25 gp",
@@ -5097,6 +7179,10 @@
  },
  {
   "name": "Scimitar of Speed",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Weapon (scimitar), very rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -5110,6 +7196,10 @@
  },
  {
   "name": "Sending Stones",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, uncommon",
   "costGp": null,
   "cost": "",
@@ -5119,6 +7209,10 @@
  },
  {
   "name": "Sentinel Shield",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Armor (shield), uncommon",
   "costGp": null,
   "cost": "",
@@ -5131,6 +7225,10 @@
  },
  {
   "name": "Serpent Venom",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Adventuring gear, poison (injury)",
   "costGp": 200,
   "cost": "200 gp",
@@ -5140,6 +7238,10 @@
  },
  {
   "name": "Shawm",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Instrument",
   "costGp": 2,
   "cost": "2 gp",
@@ -5147,6 +7249,10 @@
  },
  {
   "name": "Sheep",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Trade good",
   "costGp": 2,
   "cost": "2 gp",
@@ -5154,6 +7260,10 @@
  },
  {
   "name": "Shield",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Armor (shield)",
   "costGp": 10,
   "cost": "10 gp",
@@ -5164,6 +7274,10 @@
  },
  {
   "name": "Shield of Missile Attraction",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Armor (shield), cursed item, rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -5178,6 +7292,10 @@
  },
  {
   "name": "Shield of the Cavalier",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Armor (shield), very rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -5192,6 +7310,10 @@
  },
  {
   "name": "Shortbow",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Weapon",
   "costGp": 25,
   "cost": "25 gp",
@@ -5202,6 +7324,10 @@
  },
  {
   "name": "Shortsword",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Weapon",
   "costGp": 10,
   "cost": "10 gp",
@@ -5212,6 +7338,10 @@
  },
  {
   "name": "Shovel",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 2,
   "cost": "2 gp",
@@ -5220,6 +7350,10 @@
  },
  {
   "name": "Sickle",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Weapon",
   "costGp": 1,
   "cost": "1 gp",
@@ -5230,6 +7364,10 @@
  },
  {
   "name": "Signal Whistle",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 0.05,
   "cost": "5 cp",
@@ -5238,6 +7376,10 @@
  },
  {
   "name": "Silk",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Trade good",
   "costGp": 10,
   "cost": "10 gp",
@@ -5245,6 +7387,10 @@
  },
  {
   "name": "Silver",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Trade good",
   "costGp": 5,
   "cost": "5 gp",
@@ -5252,6 +7398,10 @@
  },
  {
   "name": "Silver Dragon Scale Mail",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Medium armor (scale mail), very rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -5271,6 +7421,10 @@
  },
  {
   "name": "Sled",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Vehicle (land)",
   "costGp": 20,
   "cost": "20 gp",
@@ -5278,6 +7432,10 @@
  },
  {
   "name": "Sling",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Weapon",
   "costGp": 0.1,
   "cost": "1 sp",
@@ -5288,6 +7446,10 @@
  },
  {
   "name": "Sling Bullets (20)",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Ammunition",
   "costGp": 0.04,
   "cost": "4 cp",
@@ -5296,6 +7458,10 @@
  },
  {
   "name": "Slippers of Spider Climbing",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, uncommon (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -5306,6 +7472,10 @@
  },
  {
   "name": "Smith's Tools",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Artisan's tools",
   "costGp": 20,
   "cost": "20 gp",
@@ -5313,6 +7483,10 @@
  },
  {
   "name": "Sovereign Glue",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, legendary",
   "costGp": null,
   "cost": "",
@@ -5322,6 +7496,10 @@
  },
  {
   "name": "Spear",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Weapon",
   "costGp": 1,
   "cost": "1 gp",
@@ -5332,6 +7510,10 @@
  },
  {
   "name": "Spell Scroll",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Gear",
   "costGp": null,
   "cost": "",
@@ -5341,6 +7523,10 @@
  },
  {
   "name": "Spell Scroll (Cantrip)",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Gear",
   "costGp": 30,
   "cost": "30 gp",
@@ -5350,6 +7536,10 @@
  },
  {
   "name": "Spell Scroll (Level 1)",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Gear",
   "costGp": 50,
   "cost": "50 gp",
@@ -5359,6 +7549,10 @@
  },
  {
   "name": "Spell Scroll (Level 2)",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Gear",
   "costGp": null,
   "cost": "",
@@ -5368,6 +7562,10 @@
  },
  {
   "name": "Spell Scroll (Level 3)",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Gear",
   "costGp": null,
   "cost": "",
@@ -5377,6 +7575,10 @@
  },
  {
   "name": "Spell Scroll (Level 4)",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Gear",
   "costGp": null,
   "cost": "",
@@ -5386,6 +7588,10 @@
  },
  {
   "name": "Spell Scroll (Level 5)",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Gear",
   "costGp": null,
   "cost": "",
@@ -5395,6 +7601,10 @@
  },
  {
   "name": "Spell Scroll (Level 6)",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Gear",
   "costGp": null,
   "cost": "",
@@ -5404,6 +7614,10 @@
  },
  {
   "name": "Spell Scroll (Level 7)",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Gear",
   "costGp": null,
   "cost": "",
@@ -5413,6 +7627,10 @@
  },
  {
   "name": "Spell Scroll (Level 8)",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Gear",
   "costGp": null,
   "cost": "",
@@ -5422,6 +7640,10 @@
  },
  {
   "name": "Spell Scroll (Level 9)",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Gear",
   "costGp": null,
   "cost": "",
@@ -5431,6 +7653,10 @@
  },
  {
   "name": "Spellguard Shield",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Armor (shield), very rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -5444,6 +7670,10 @@
  },
  {
   "name": "Sphere of Annihilation",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, legendary",
   "costGp": null,
   "cost": "",
@@ -5453,6 +7683,10 @@
  },
  {
   "name": "Splint Armor",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Heavy armor",
   "costGp": 200,
   "cost": "200 gp",
@@ -5466,6 +7700,10 @@
  },
  {
   "name": "Sprig of Mistletoe",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Gear",
   "costGp": 1,
   "cost": "1 gp",
@@ -5473,6 +7711,10 @@
  },
  {
   "name": "Spyglass",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 1000,
   "cost": "1,000 gp",
@@ -5481,6 +7723,10 @@
  },
  {
   "name": "Stabling (per day)",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Tack and harness",
   "costGp": 0.05,
   "cost": "5 cp",
@@ -5488,6 +7734,10 @@
  },
  {
   "name": "Staff",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Gear",
   "costGp": 5,
   "cost": "5 gp",
@@ -5498,6 +7748,10 @@
  },
  {
   "name": "Staff of Charming",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Gear",
   "costGp": null,
   "cost": "",
@@ -5511,6 +7765,10 @@
  },
  {
   "name": "Staff of Fire",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Gear",
   "costGp": null,
   "cost": "",
@@ -5527,6 +7785,10 @@
  },
  {
   "name": "Staff of Frost",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Gear",
   "costGp": null,
   "cost": "",
@@ -5543,6 +7805,10 @@
  },
  {
   "name": "Staff of Healing",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Gear",
   "costGp": null,
   "cost": "",
@@ -5556,6 +7822,10 @@
  },
  {
   "name": "Staff of Power",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Gear",
   "costGp": null,
   "cost": "",
@@ -5570,6 +7840,10 @@
  },
  {
   "name": "Staff of Striking",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Gear",
   "costGp": null,
   "cost": "",
@@ -5583,6 +7857,10 @@
  },
  {
   "name": "Staff of Swarming Insects",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Gear",
   "costGp": null,
   "cost": "",
@@ -5596,6 +7874,10 @@
  },
  {
   "name": "Staff of the Magi",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Gear",
   "costGp": null,
   "cost": "",
@@ -5609,6 +7891,10 @@
  },
  {
   "name": "Staff of the Python",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Gear",
   "costGp": null,
   "cost": "",
@@ -5622,6 +7908,10 @@
  },
  {
   "name": "Staff of the Woodlands",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Gear",
   "costGp": null,
   "cost": "",
@@ -5635,6 +7925,10 @@
  },
  {
   "name": "Staff of Thunder and Lightning",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Gear",
   "costGp": null,
   "cost": "",
@@ -5648,6 +7942,10 @@
  },
  {
   "name": "Staff of Withering",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Gear",
   "costGp": null,
   "cost": "",
@@ -5661,6 +7959,10 @@
  },
  {
   "name": "Stone of Controlling Earth Elementals",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, rare",
   "costGp": null,
   "cost": "",
@@ -5670,6 +7972,10 @@
  },
  {
   "name": "Stone of Good Luck",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, uncommon (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -5680,6 +7986,10 @@
  },
  {
   "name": "Studded Leather Armor",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Light armor",
   "costGp": 45,
   "cost": "45 gp",
@@ -5691,6 +8001,10 @@
  },
  {
   "name": "Sun Blade",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Weapon (longsword), rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -5704,6 +8018,10 @@
  },
  {
   "name": "Sword of Life Stealing",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -5717,6 +8035,10 @@
  },
  {
   "name": "Sword of Sharpness",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Very rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -5730,6 +8052,10 @@
  },
  {
   "name": "Sword of Wounding",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -5743,6 +8069,10 @@
  },
  {
   "name": "Talisman of Pure Good",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, legendary (requires attunement by a cleric or paladin)",
   "costGp": null,
   "cost": "",
@@ -5753,6 +8083,10 @@
  },
  {
   "name": "Talisman of the Sphere",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, legendary (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -5763,6 +8097,10 @@
  },
  {
   "name": "Talisman of Ultimate Evil",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, legendary (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -5773,6 +8111,10 @@
  },
  {
   "name": "Tent",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 2,
   "cost": "2 gp",
@@ -5781,6 +8123,10 @@
  },
  {
   "name": "Thieves' Tools",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Tool",
   "costGp": 25,
   "cost": "25 gp",
@@ -5788,6 +8134,10 @@
  },
  {
   "name": "Thunderous Greatclub",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Weapon (greatclub), very rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -5801,6 +8151,10 @@
  },
  {
   "name": "Tinderbox",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 0.5,
   "cost": "5 sp",
@@ -5809,6 +8163,10 @@
  },
  {
   "name": "Tinker's Tools",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Artisan's tools",
   "costGp": 50,
   "cost": "50 gp",
@@ -5816,6 +8174,10 @@
  },
  {
   "name": "Tome of Clear Thought",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, very rare",
   "costGp": null,
   "cost": "",
@@ -5825,6 +8187,10 @@
  },
  {
   "name": "Tome of Leadership and Influence",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, very rare",
   "costGp": null,
   "cost": "",
@@ -5834,6 +8200,10 @@
  },
  {
   "name": "Tome of Understanding",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, very rare",
   "costGp": null,
   "cost": "",
@@ -5843,6 +8213,10 @@
  },
  {
   "name": "Torch",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 0.01,
   "cost": "1 cp",
@@ -5851,6 +8225,10 @@
  },
  {
   "name": "Torpor",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Adventuring gear, poison (ingested)",
   "costGp": 600,
   "cost": "600 gp",
@@ -5860,6 +8238,10 @@
  },
  {
   "name": "Traveler's Clothes",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 2,
   "cost": "2 gp",
@@ -5868,6 +8250,10 @@
  },
  {
   "name": "Trident",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Weapon",
   "costGp": 5,
   "cost": "5 gp",
@@ -5878,6 +8264,10 @@
  },
  {
   "name": "Trident of Fish Command",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Weapon (trident), uncommon (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -5891,6 +8281,10 @@
  },
  {
   "name": "Truth Serum",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Adventuring gear, poison (ingested)",
   "costGp": 150,
   "cost": "150 gp",
@@ -5900,6 +8294,10 @@
  },
  {
   "name": "Universal Solvent",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, legendary",
   "costGp": null,
   "cost": "",
@@ -5909,6 +8307,10 @@
  },
  {
   "name": "Vial",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 1,
   "cost": "1 gp",
@@ -5917,6 +8319,10 @@
  },
  {
   "name": "Vicious Weapon",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Rare",
   "costGp": null,
   "cost": "",
@@ -5929,6 +8335,10 @@
  },
  {
   "name": "Viol",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Instrument",
   "costGp": 30,
   "cost": "30 gp",
@@ -5936,6 +8346,10 @@
  },
  {
   "name": "Vorpal Sword",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Legendary (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -5949,6 +8363,10 @@
  },
  {
   "name": "Wagon",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Vehicle (land)",
   "costGp": 35,
   "cost": "35 gp",
@@ -5956,6 +8374,10 @@
  },
  {
   "name": "Wand",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Gear",
   "costGp": 10,
   "cost": "10 gp",
@@ -5963,6 +8385,10 @@
  },
  {
   "name": "Wand of Binding",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wand, rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -5973,6 +8399,10 @@
  },
  {
   "name": "Wand of Enemy Detection",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wand, rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -5983,6 +8413,10 @@
  },
  {
   "name": "Wand of Fear",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wand, rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -5993,6 +8427,10 @@
  },
  {
   "name": "Wand of Fireballs",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wand, rare (requires attunement by a spellcaster)",
   "costGp": null,
   "cost": "",
@@ -6003,6 +8441,10 @@
  },
  {
   "name": "Wand of Lightning Bolts",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wand, rare (requires attunement by a spellcaster)",
   "costGp": null,
   "cost": "",
@@ -6013,6 +8455,10 @@
  },
  {
   "name": "Wand of Magic Detection",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wand, uncommon",
   "costGp": null,
   "cost": "",
@@ -6022,6 +8468,10 @@
  },
  {
   "name": "Wand of Magic Missiles",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wand, uncommon",
   "costGp": null,
   "cost": "",
@@ -6031,6 +8481,10 @@
  },
  {
   "name": "Wand of Paralysis",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wand, rare (requires attunement by a spellcaster)",
   "costGp": null,
   "cost": "",
@@ -6041,6 +8495,10 @@
  },
  {
   "name": "Wand of Polymorph",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wand, very rare (requires attunement by a spellcaster)",
   "costGp": null,
   "cost": "",
@@ -6051,6 +8509,10 @@
  },
  {
   "name": "Wand of Secrets",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wand, uncommon",
   "costGp": null,
   "cost": "",
@@ -6060,6 +8522,10 @@
  },
  {
   "name": "Wand of the War Mage",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wand (requires attunement by a spellcaster)",
   "costGp": null,
   "cost": "",
@@ -6070,6 +8536,10 @@
  },
  {
   "name": "Wand of Web",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wand, uncommon (requires attunement by a spellcaster)",
   "costGp": null,
   "cost": "",
@@ -6080,6 +8550,10 @@
  },
  {
   "name": "Wand of Wonder",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wand, rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -6090,6 +8564,10 @@
  },
  {
   "name": "War Pick",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Weapon",
   "costGp": 5,
   "cost": "5 gp",
@@ -6100,6 +8578,10 @@
  },
  {
   "name": "Warhammer",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Weapon",
   "costGp": 15,
   "cost": "15 gp",
@@ -6110,6 +8592,10 @@
  },
  {
   "name": "Warhorse",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Mount",
   "costGp": 400,
   "cost": "400 gp",
@@ -6117,6 +8603,10 @@
  },
  {
   "name": "Warship",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Gear",
   "costGp": 25000,
   "cost": "25,000 gp",
@@ -6124,6 +8614,10 @@
  },
  {
   "name": "Waterskin",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Adventuring gear",
   "costGp": 0.2,
   "cost": "2 sp",
@@ -6132,6 +8626,10 @@
  },
  {
   "name": "Weaver's Tools",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Artisan's tools",
   "costGp": 1,
   "cost": "1 gp",
@@ -6139,6 +8637,10 @@
  },
  {
   "name": "Well of Many Worlds",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, legendary",
   "costGp": null,
   "cost": "",
@@ -6148,6 +8650,10 @@
  },
  {
   "name": "Wheat",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Trade good",
   "costGp": 0.01,
   "cost": "1 cp",
@@ -6155,6 +8661,10 @@
  },
  {
   "name": "Whip",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Weapon",
   "costGp": 2,
   "cost": "2 gp",
@@ -6165,6 +8675,10 @@
  },
  {
   "name": "White Dragon Scale Mail",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Medium armor (scale mail), very rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -6184,6 +8698,10 @@
  },
  {
   "name": "Wind Fan",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, uncommon",
   "costGp": null,
   "cost": "",
@@ -6193,6 +8711,10 @@
  },
  {
   "name": "Winged Boots",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, uncommon (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -6203,6 +8725,10 @@
  },
  {
   "name": "Wings of Flying",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Wondrous item, rare (requires attunement)",
   "costGp": null,
   "cost": "",
@@ -6213,6 +8739,10 @@
  },
  {
   "name": "Woodcarver's Tools",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Artisan's tools",
   "costGp": 1,
   "cost": "1 gp",
@@ -6220,6 +8750,10 @@
  },
  {
   "name": "Wooden Staff",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Weapon, spellcasting focus",
   "costGp": 5,
   "cost": "5 gp",
@@ -6230,6 +8764,10 @@
  },
  {
   "name": "Wyvern Poison",
+  "source": [
+   "SRD5.5",
+   "DMG5.5"
+  ],
   "category": "Adventuring gear, poison (injury)",
   "costGp": 1200,
   "cost": "1,200 gp",
@@ -6239,6 +8777,10 @@
  },
  {
   "name": "Yew Wand",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "category": "Gear",
   "costGp": 10,
   "cost": "10 gp",

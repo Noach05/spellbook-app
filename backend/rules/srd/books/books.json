@@ -1,0 +1,12 @@
+[
+ { "name": "SRD5.5", "title": "System Reference Document 5.2", "free": true },
+ { "name": "PHB5.5", "title": "Player's Handbook (2024)" },
+ { "name": "DMG5.5", "title": "Dungeon Master's Guide (2024)" },
+ { "name": "MM5.5", "title": "Monster Manual (2024)" },
+ { "name": "MP:MotM14", "title": "Mordenkainen Presents: Monsters of the Multiverse" },
+ { "name": "R:HW", "title": "Ravenloft: The Horrors Within" },
+ { "name": "FR:HoF", "title": "Forgotten Realms: Heroes of Faerûn" },
+ { "name": "XGE14", "title": "Xanathar's Guide to Everything" },
+ { "name": "TCE14", "title": "Tasha's Cauldron of Everything" },
+ { "name": "UA25", "title": "Unearthed Arcana 2025 (free playtest)", "free": true }
+]

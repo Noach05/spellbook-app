@@ -1,6 +1,10 @@
 [
  {
   "name": "Animate Dead",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 3,
   "school": "Necromancy",
   "ritual": false,
@@ -19,6 +23,10 @@
  },
  {
   "name": "Beacon of Hope",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 3,
   "school": "Abjuration",
   "ritual": false,
@@ -36,6 +44,10 @@
  },
  {
   "name": "Bestow Curse",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 3,
   "school": "Necromancy",
   "ritual": false,
@@ -54,6 +66,10 @@
  },
  {
   "name": "Blink",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 3,
   "school": "Transmutation",
   "ritual": false,
@@ -73,6 +89,10 @@
  },
  {
   "name": "Call Lightning",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 3,
   "school": "Conjuration",
   "ritual": false,
@@ -90,6 +110,10 @@
  },
  {
   "name": "Clairvoyance",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 3,
   "school": "Divination",
   "ritual": false,
@@ -109,6 +133,10 @@
  },
  {
   "name": "Conjure Animals",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 3,
   "school": "Conjuration",
   "ritual": false,
@@ -127,6 +155,10 @@
  },
  {
   "name": "Counterspell",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 3,
   "school": "Abjuration",
   "ritual": false,
@@ -146,6 +178,10 @@
  },
  {
   "name": "Create Food and Water",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 3,
   "school": "Conjuration",
   "ritual": false,
@@ -165,6 +201,10 @@
  },
  {
   "name": "Daylight",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 3,
   "school": "Evocation",
   "ritual": false,
@@ -186,6 +226,10 @@
  },
  {
   "name": "Dispel Magic",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 3,
   "school": "Abjuration",
   "ritual": false,
@@ -210,6 +254,10 @@
  },
  {
   "name": "Fear",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 3,
   "school": "Illusion",
   "ritual": false,
@@ -229,6 +277,10 @@
  },
  {
   "name": "Fireball",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 3,
   "school": "Evocation",
   "ritual": false,
@@ -247,6 +299,10 @@
  },
  {
   "name": "Fly",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 3,
   "school": "Transmutation",
   "ritual": false,
@@ -267,6 +323,10 @@
  },
  {
   "name": "Gaseous Form",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 3,
   "school": "Transmutation",
   "ritual": false,
@@ -286,6 +346,10 @@
  },
  {
   "name": "Glyph of Warding",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 3,
   "school": "Abjuration",
   "ritual": false,
@@ -305,6 +369,10 @@
  },
  {
   "name": "Haste",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 3,
   "school": "Transmutation",
   "ritual": false,
@@ -324,6 +392,10 @@
  },
  {
   "name": "Hypnotic Pattern",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 3,
   "school": "Illusion",
   "ritual": false,
@@ -343,6 +415,10 @@
  },
  {
   "name": "Leomund's Tiny Hut",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 3,
   "school": "Evocation",
   "ritual": true,
@@ -360,6 +436,10 @@
  },
  {
   "name": "Lightning Bolt",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 3,
   "school": "Evocation",
   "ritual": false,
@@ -378,6 +458,10 @@
  },
  {
   "name": "Magic Circle",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 3,
   "school": "Abjuration",
   "ritual": false,
@@ -398,6 +482,10 @@
  },
  {
   "name": "Major Image",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 3,
   "school": "Illusion",
   "ritual": false,
@@ -417,6 +505,10 @@
  },
  {
   "name": "Mass Healing Word",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 3,
   "school": "Abjuration",
   "ritual": false,
@@ -434,6 +526,10 @@
  },
  {
   "name": "Meld into Stone",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 3,
   "school": "Transmutation",
   "ritual": true,
@@ -453,6 +549,10 @@
  },
  {
   "name": "Nondetection",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 3,
   "school": "Abjuration",
   "ritual": false,
@@ -471,6 +571,10 @@
  },
  {
   "name": "Phantom Steed",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 3,
   "school": "Illusion",
   "ritual": true,
@@ -488,6 +592,10 @@
  },
  {
   "name": "Plant Growth",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 3,
   "school": "Transmutation",
   "ritual": false,
@@ -506,6 +614,10 @@
  },
  {
   "name": "Protection from Energy",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 3,
   "school": "Abjuration",
   "ritual": false,
@@ -528,6 +640,10 @@
  },
  {
   "name": "Remove Curse",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 3,
   "school": "Abjuration",
   "ritual": false,
@@ -548,6 +664,10 @@
  },
  {
   "name": "Revivify",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 3,
   "school": "Necromancy",
   "ritual": false,
@@ -569,6 +689,10 @@
  },
  {
   "name": "Sending",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 3,
   "school": "Divination",
   "ritual": false,
@@ -587,6 +711,10 @@
  },
  {
   "name": "Sleet Storm",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 3,
   "school": "Conjuration",
   "ritual": false,
@@ -606,6 +734,10 @@
  },
  {
   "name": "Slow",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 3,
   "school": "Transmutation",
   "ritual": false,
@@ -624,6 +756,10 @@
  },
  {
   "name": "Speak with Dead",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 3,
   "school": "Necromancy",
   "ritual": false,
@@ -642,6 +778,10 @@
  },
  {
   "name": "Speak with Plants",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 3,
   "school": "Transmutation",
   "ritual": false,
@@ -660,6 +800,10 @@
  },
  {
   "name": "Spirit Guardians",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 3,
   "school": "Conjuration",
   "ritual": false,
@@ -677,6 +821,10 @@
  },
  {
   "name": "Stinking Cloud",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 3,
   "school": "Conjuration",
   "ritual": false,
@@ -695,6 +843,10 @@
  },
  {
   "name": "Tongues",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 3,
   "school": "Divination",
   "ritual": false,
@@ -715,6 +867,10 @@
  },
  {
   "name": "Vampiric Touch",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 3,
   "school": "Necromancy",
   "ritual": false,
@@ -734,6 +890,10 @@
  },
  {
   "name": "Water Breathing",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 3,
   "school": "Transmutation",
   "ritual": true,
@@ -755,6 +915,10 @@
  },
  {
   "name": "Water Walk",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 3,
   "school": "Transmutation",
   "ritual": true,
@@ -776,6 +940,10 @@
  },
  {
   "name": "Wind Wall",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 3,
   "school": "Evocation",
   "ritual": false,

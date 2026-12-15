@@ -1,6 +1,10 @@
 [
  {
   "name": "Human",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "size": "Small or Medium",
   "speed": 30,
   "traits": [
@@ -29,6 +33,10 @@
  },
  {
   "name": "Elf",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "size": "Medium",
   "speed": 30,
   "traits": [
@@ -76,6 +84,12 @@
        {
         "level": 5,
         "spell": "Misty Step"
+       }
+      ],
+      "restPrompt": [
+       {
+        "rest": "long",
+        "text": "You may swap Prestidigitation (or the cantrip you swapped it for) for another Wizard cantrip. Not tracked by the app."
        }
       ]
      },
@@ -125,6 +139,10 @@
  },
  {
   "name": "Dwarf",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "size": "Medium",
   "speed": 30,
   "traits": [
@@ -155,6 +173,10 @@
  },
  {
   "name": "Dragonborn",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "size": "Medium",
   "speed": 30,
   "traits": [
@@ -269,6 +291,10 @@
  },
  {
   "name": "Gnome",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "size": "Small",
   "speed": 30,
   "traits": [
@@ -320,6 +346,10 @@
  },
  {
   "name": "Orc",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "size": "Medium",
   "speed": 30,
   "traits": [
@@ -338,12 +368,17 @@
     "name": "Relentless Endurance",
     "text": "When you are reduced to 0 Hit Points but not killed outright, you can drop to 1 Hit Point instead. Once you use this trait, you can't do so again until you finish a Long Rest.",
     "limit": "long",
-    "uses": "1 / long rest"
+    "uses": "1 / long rest",
+    "dropTo1": "one"
    }
   ]
  },
  {
   "name": "Tiefling",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "size": "Small or Medium",
   "speed": 30,
   "traits": [

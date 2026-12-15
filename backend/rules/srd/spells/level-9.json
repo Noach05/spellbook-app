@@ -1,6 +1,10 @@
 [
  {
   "name": "Astral Projection",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 9,
   "school": "Necromancy",
   "ritual": false,
@@ -21,6 +25,10 @@
  },
  {
   "name": "Foresight",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 9,
   "school": "Divination",
   "ritual": false,
@@ -40,6 +48,10 @@
  },
  {
   "name": "Gate",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 9,
   "school": "Conjuration",
   "ritual": false,
@@ -60,6 +72,10 @@
  },
  {
   "name": "Imprisonment",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 9,
   "school": "Abjuration",
   "ritual": false,
@@ -78,6 +94,10 @@
  },
  {
   "name": "Mass Heal",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 9,
   "school": "Abjuration",
   "ritual": false,
@@ -95,6 +115,10 @@
  },
  {
   "name": "Meteor Swarm",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 9,
   "school": "Evocation",
   "ritual": false,
@@ -113,6 +137,10 @@
  },
  {
   "name": "Power Word Heal",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 9,
   "school": "Enchantment",
   "ritual": false,
@@ -130,6 +158,10 @@
  },
  {
   "name": "Power Word Kill",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 9,
   "school": "Enchantment",
   "ritual": false,
@@ -149,6 +181,10 @@
  },
  {
   "name": "Prismatic Wall",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 9,
   "school": "Abjuration",
   "ritual": false,
@@ -166,6 +202,10 @@
  },
  {
   "name": "Shapechange",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 9,
   "school": "Transmutation",
   "ritual": false,
@@ -184,6 +224,10 @@
  },
  {
   "name": "Storm of Vengeance",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 9,
   "school": "Conjuration",
   "ritual": false,
@@ -201,6 +245,10 @@
  },
  {
   "name": "Time Stop",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 9,
   "school": "Transmutation",
   "ritual": false,
@@ -219,6 +267,10 @@
  },
  {
   "name": "True Polymorph",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 9,
   "school": "Transmutation",
   "ritual": false,
@@ -237,6 +289,10 @@
  },
  {
   "name": "True Resurrection",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 9,
   "school": "Necromancy",
   "ritual": false,
@@ -255,6 +311,10 @@
  },
  {
   "name": "Weird",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 9,
   "school": "Illusion",
   "ritual": false,
@@ -273,6 +333,10 @@
  },
  {
   "name": "Wish",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
   "level": 9,
   "school": "Conjuration",
   "ritual": false,
