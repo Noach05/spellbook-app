@@ -89,6 +89,10 @@ data class Character(
     val featureOptions: Map<String, String> = emptyMap(),
     /** Damage defences set by hand: damage type -> "resist", "immune" or "vulnerable". */
     val defences: Map<String, String> = emptyMap(),
+    /** Death saving throws at 0 HP. Cleared when you regain HP. */
+    val deathSaves: DeathSaves = DeathSaves(),
+    /** Spent Hit Dice; you have one per level. */
+    val hitDiceUsed: Int = 0,
 ) {
     fun ability(k: String): Int = abilities[k] ?: 10
 }

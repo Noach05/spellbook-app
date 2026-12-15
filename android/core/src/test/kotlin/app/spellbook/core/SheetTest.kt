@@ -192,12 +192,11 @@ class SheetTest {
 
     @Test fun `srd only drops expanded records`() {
         if (!Fixtures.hasExpanded) return
-        val srd = r.onlyPacks(setOf("srd"))
+        val srd = r.onlyBooks(setOf("SRD5.5"))
         assertTrue(srd.feats.none { it.name == "Lucky" })
         assertTrue(srd.spells.all { it.pack == "srd" } && srd.spells.isNotEmpty())
         assertTrue("divination" !in srd.classes.getValue("wizard").subclasses)
         assertTrue("evocation" in srd.classes.getValue("wizard").subclasses)
-        assertEquals(listOf("srd"), srd.packs.map { it.id })
     }
 
     @Test fun `old single-use keys move to featureCounts`() {

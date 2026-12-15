@@ -113,6 +113,10 @@ data class Feature(
     val featGrant: FeatGrant? = null,
     val hpPerLevel: Int = 0,
     val spellChoice: SpellChoice? = null,
+    /** Things to do or decide at the end of a rest; the rest dialog prompts them. */
+    val restPrompt: List<RestPrompt> = emptyList(),
+    /** Can be used instead of dropping to 0 HP: "one" or "half" ([SheetFeature.dropTo1]). Needs a `limit`. */
+    val dropTo1: String? = null,
     /** Portent dice (the highest value among your features counts). */
     val dice: Int = 0,
     /** "short" or "long": a limited use tracked with a Use button, reset by that rest. */
@@ -164,6 +168,8 @@ data class Subclass(
     val spells: Map<Int, List<String>> = emptyMap(),
     /** Shown when choosing it (playtest content, for example). */
     val note: String? = null,
+    /** Books this is in (ids from `books`): shown when any of them is switched on. */
+    val source: List<String> = emptyList(),
     val pack: String? = null,
 )
 
@@ -197,6 +203,8 @@ data class ClassDef(
     val weapons: List<String> = emptyList(),
     /** Armour types the class is trained with ("light", "medium", "heavy", "shield"). */
     val armor: List<String> = emptyList(),
+    /** Books this is in (ids from `books`): shown when any of them is switched on. */
+    val source: List<String> = emptyList(),
     val pack: String? = null,
 )
 
@@ -214,9 +222,13 @@ data class Spell(
     val text: String = "",
     val higher: String = "",
     val classes: List<String> = emptyList(),
+    /** Books this is in (ids from `books`): shown when any of them is switched on. */
+    val source: List<String> = emptyList(),
     val pack: String? = null,
 ) {
     val expanded: Boolean get() = pack != null && pack != "srd"
+    /** Books to name next to the spell: none for SRD spells. */
+    val bookTag: String? get() = if ("SRD5.5" in source) null else source.joinToString(" / ").ifEmpty { if (expanded) "Expanded" else null }
 
     /** Casting time of an Action ("1 Action", "1A"), not a bonus action or reaction. */
     val isAction: Boolean get() = Regex("^1 ?(A|Action)(\\b|$)", RegexOption.IGNORE_CASE).containsMatchIn(time)
@@ -229,13 +241,15 @@ data class LineageSpell(val level: Int, val spell: String)
 /** One option of a lineage trait: always-prepared spells by level (levelled ones free once per long rest), optional speed. */
 @Serializable
 data class Lineage(val id: String, val name: String, val text: String = "", val speed: Int? = null, val spells: List<LineageSpell> = emptyList(),
+    val restPrompt: List<RestPrompt> = emptyList(),
     override val resist: List<String> = emptyList(),
     override val immune: List<String> = emptyList(),
     override val vulnerable: List<String> = emptyList(),
 ) : Defensive
 
 @Serializable
-data class Race(val name: String, val size: String = "", val speed: Int = 30, val traits: List<Feature> = emptyList(), val pack: String? = null)
+data class Race(val name: String, val size: String = "", val speed: Int = 30, val traits: List<Feature> = emptyList(),
+    val source: List<String> = emptyList(), val pack: String? = null)
 
 @Serializable
 data class Feat(
@@ -277,6 +291,12 @@ data class Feat(
     override val vulnerable: List<String> = emptyList(),
     /** Advantage on CON saves to keep concentration (War Caster). */
     val concentrationAdv: Boolean = false,
+    /** Advantage on death saves (Durable). */
+    val deathSaveAdv: Boolean = false,
+    val restPrompt: List<RestPrompt> = emptyList(),
+    val dropTo1: String? = null,
+    /** Books this is in (ids from `books`): shown when any of them is switched on. */
+    val source: List<String> = emptyList(),
     val pack: String? = null,
 ) : Defensive
 
@@ -288,6 +308,8 @@ data class Background(
     val skills: List<String>,
     val tool: String? = null,
     val equipment: String? = null,
+    /** Books this is in (ids from `books`): shown when any of them is switched on. */
+    val source: List<String> = emptyList(),
     val pack: String? = null,
 )
 
@@ -321,14 +343,23 @@ data class Equipment(
     /** Flat bonuses while equipped (and attuned if needed): Ring of Protection, +1 Shield. */
     val acBonus: Int = 0,
     val saveBonus: Int = 0,
+    /** Periapt of Wound Closure: a death save d20 counts as at least this; HP from Hit Dice are multiplied. */
+    val deathSaveMin: Int = 0,
+    val hitDieTimes: Int = 1,
     override val resist: List<String> = emptyList(),
     override val immune: List<String> = emptyList(),
     override val vulnerable: List<String> = emptyList(),
+    /** Books this is in (ids from `books`): shown when any of them is switched on. */
+    val source: List<String> = emptyList(),
     val pack: String? = null,
 ) : Defensive {
     val isWeapon: Boolean get() = weaponType != null || (damage != null && category.contains("weapon", ignoreCase = true))
     val isBodyArmour: Boolean get() = armorBase != null
 }
+
+/** A source book. [name] is the id in every record's `source` ("PHB5.5"); [free] ones need no purchase. */
+@Serializable
+data class Book(val name: String, val title: String, val free: Boolean = false)
 
 @Serializable
 data class Skill(val name: String, val ability: String)
@@ -355,6 +386,8 @@ class Rules(
     val items: List<Equipment> = emptyList(),
     /** Conditions and spell effects for the Effects tab (`conditions/conditions.json`). */
     val effects: List<Effect> = emptyList(),
+    /** Source books (`books/books.json`), each with a switch in Settings. */
+    val books: List<Book> = emptyList(),
 ) {
     fun item(name: String): Equipment? = items.find { it.name.equals(name, ignoreCase = true) }
     fun effect(id: String): Effect? = effects.find { it.id == id }
@@ -362,22 +395,46 @@ class Rules(
     fun effectOfSpell(spell: String): Effect? = effects.find { it.spell == spell }
 
     /**
-     * Only records from [keep] packs (the "SRD only" setting when rules come merged from the backend). Records
-     * without a pack field count as kept. Subclasses from other packs are dropped too.
+     * Only what is in at least one of the books in [on] (the switches in Settings). Skills, conditions and actions
+     * always stay: the sheet needs them. A record without `source` is only kept when it comes from the srd pack.
      */
-    fun onlyPacks(keep: Set<String>): Rules {
-        fun ok(p: String?) = p == null || p in keep
+    fun onlyBooks(on: Set<String>): Rules {
+        fun ok(source: List<String>, pack: String?) = if (source.isEmpty()) pack == null || pack == "srd" else source.any { it in on }
         return Rules(
-            classes = classes.filterValues { ok(it.pack) }.mapValues { (_, c) -> c.copy(subclasses = c.subclasses.filterValues { ok(it.pack) }) },
-            spells = spells.filter { ok(it.pack) },
-            races = races.filter { ok(it.pack) },
-            feats = feats.filter { ok(it.pack) },
-            backgrounds = backgrounds.filter { ok(it.pack) },
+            classes = classes.filterValues { ok(it.source, it.pack) }
+                .mapValues { (_, c) -> c.copy(subclasses = c.subclasses.filterValues { ok(it.source, it.pack) }) },
+            spells = spells.filter { ok(it.source, it.pack) },
+            races = races.filter { ok(it.source, it.pack) },
+            feats = feats.filter { ok(it.source, it.pack) },
+            backgrounds = backgrounds.filter { ok(it.source, it.pack) },
             skills = skills,
-            packs = packs.filter { it.id in keep },
-            items = items.filter { ok(it.pack) },
-            effects = effects.filter { ok(it.pack) },
+            packs = packs,
+            items = items.filter { ok(it.source, it.pack) },
+            effects = effects.filter { it.spell == null || ok(it.source, it.pack) },
+            books = books,
         )
+    }
+
+    /** Book id -> number of things from it in these rules. */
+    val bookCounts: Map<String, Int> by lazy {
+        (classes.values.flatMap { c -> listOf(c.source) + c.subclasses.values.map { it.source } } + spells.map { it.source } + races.map { it.source } +
+            feats.map { it.source } + backgrounds.map { it.source } + items.map { it.source }).flatten().groupingBy { it }.eachCount()
+    }
+
+    /**
+     * What [c] uses that is only in books that are off: name -> books that have it. Call this on the full rules.
+     * The sheet leaves these things out, so its numbers can be wrong.
+     */
+    fun missing(c: Character, on: Set<String>): Map<String, List<String>> {
+        val cls = classes[c.cls]
+        val sub = c.subclass?.let { cls?.subclasses?.get(it) }
+        val spellNames = (c.cantrips + c.spellbook + c.prepared + c.featureSpells.values.flatten()).toSet()
+        val used = listOfNotNull(cls?.let { it.name to it.source }, sub?.let { it.name to it.source },
+            race(c.race)?.let { it.name to it.source }, background(c.background)?.let { it.name to it.source }) +
+            c.feats.distinct().mapNotNull(::feat).map { it.name to it.source } +
+            spells.filter { it.name in spellNames || it.name in sub?.spells.orEmpty().filterKeys { l -> l <= c.level }.values.flatten() }.map { it.name to it.source } +
+            c.inventory.mapNotNull { item(it.name) }.map { it.name to it.source }
+        return used.filter { (_, s) -> s.isNotEmpty() && s.none { it in on } }.toMap()
     }
 
     fun classOf(c: Character): ClassDef? = classes[c.cls]
@@ -416,6 +473,7 @@ class Rules(
                 packs = list("_packs") { json.decodeFromJsonElement<Pack>(it) },
                 items = list("items") { json.decodeFromJsonElement<Equipment>(it) },
                 effects = list("conditions") { json.decodeFromJsonElement<Effect>(it) },
+                books = list("books") { json.decodeFromJsonElement<Book>(it) },
             )
         }
     }

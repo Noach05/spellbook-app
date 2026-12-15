@@ -60,6 +60,8 @@ data class Effect(
     val self: Boolean = true,
     /** Maximum HP per slot level above 1 when cast (Aid: 5). */
     val maxHpPerSlot: Int = 0,
+    /** Books this is in (ids from `books`): shown when any of them is switched on. */
+    val source: List<String> = emptyList(),
     val pack: String? = null,
 ) : Defensive
 

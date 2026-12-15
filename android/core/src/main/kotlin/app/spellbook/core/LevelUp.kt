@@ -226,6 +226,8 @@ class LevelUpInfo(val rules: Rules, val char: Character, val d: LevelUpDraft) {
             // Spells you prepared yourself that the subclass now always prepares free their place
             prepared = char.prepared - newSubclassSpells.toSet(),
             slotsUsed = emptyList(),
+            deathSaves = DeathSaves(),
+            conditions = if (char.hp.current == 0) char.conditions - "unconscious" else char.conditions,
             saveProficiencies = saves,
             featureSpells = char.featureSpells + spellChoiceFeatures.map { it.spellChoice!! }
                 .associate { sc -> sc.key to sc.picks.flatMap { spellChoicePicked(sc, it) } },

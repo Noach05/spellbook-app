@@ -17,6 +17,8 @@ data class SheetFeature(
     /** Uses a short rest gives back when it isn't all of them. */
     val shortRestRegain: Int = 0,
     val rolls: List<FeatureRoll> = emptyList(),
+    /** Stay up instead of dropping to 0 HP: "one" (1 HP) or "half" (1 plus half your maximum). */
+    val dropTo1: String? = null,
 )
 
 /** How a spell picked by a spellChoice can be cast without a slot. */
@@ -191,7 +193,7 @@ class SheetInfo(val rules: Rules, val char: Character) {
     private fun Feature.sheet(src: String) = SheetFeature(
         name, text, uses, action, src, if (ownFeatures.any { it.shortRestFor == name }) "short" else limit,
         max = pool?.let { p -> ownFeatures.find { it.name == p }?.maxUses() } ?: maxUses(),
-        pool = pool, shortRestRegain = shortRestRegain, rolls = rolls,
+        pool = pool, shortRestRegain = shortRestRegain, rolls = rolls, dropTo1 = dropTo1,
     )
     /** A feature with a picked option shows as "Divine Order: Protector" with the option's text. */
     private fun Feature.sheetChosen(src: String): SheetFeature =
@@ -218,8 +220,8 @@ class SheetInfo(val rules: Rules, val char: Character) {
             char.feats.distinct().map { n ->
                 val f = rules.feat(n)
                 val times = char.feats.count { it == n }
-                SheetFeature(if (times > 1) "$n ×$times" else n, f?.text, f?.uses, null, "Feat", f?.limit,
-                    if (f?.limit != null) useCount(f.count, pb) { k -> mod(char.ability(k)) } else 0)
+                SheetFeature(if (times > 1) "$n ×$times" else n, f?.text, f?.uses, f?.action, "Feat", f?.limit,
+                    if (f?.limit != null) useCount(f.count, pb) { k -> mod(char.ability(k)) } else 0, dropTo1 = f?.dropTo1)
             }
 
     fun spell(name: String): Spell? = rules.spells.find { it.name == name }
@@ -377,7 +379,7 @@ fun canRecover(arc: List<Int>, j: Int, spent: List<Int>, budget: Int): Boolean =
 fun Character.adjustHp(n: Int): Character = copy(hp = hp.copy(current = (hp.current + n).coerceIn(0, hp.total)))
 
 /**
- * Long rest: full HP, all slots and uses back, Portent cleared, Heroic Inspiration for Humans. Spell effects,
+ * Long rest: full HP, all Hit Dice, slots and uses back, Portent cleared, Heroic Inspiration for Humans. Spell effects,
  * concentration and timed effects end; Exhaustion drops by 1. The Arcane Ward is gone.
  */
 fun Character.longRest(info: SheetInfo? = null): Character {
@@ -389,15 +391,15 @@ fun Character.longRest(info: SheetInfo? = null): Character {
     if (hp.current == 0) keep.remove("unconscious")
     keep["exhaustion"]?.let { if (it <= 1) keep.remove("exhaustion") else keep["exhaustion"] = it - 1 }
     return copy(
-        hp = hp.copy(current = hp.max, temp = 0, bonus = 0), slotsUsed = emptyList(), featureUses = emptyMap(), featureCounts = emptyMap(),
+        hp = hp.copy(current = hp.max, temp = 0, bonus = 0), hitDiceUsed = 0, deathSaves = DeathSaves(), slotsUsed = emptyList(), featureUses = emptyMap(), featureCounts = emptyMap(),
         portent = emptyList(), heroicInspiration = heroicInspiration || info?.inspirationOnLongRest == true,
         conditions = keep, concentration = null, turn = TurnState(),
     )
 }
 
 /**
- * Short rest: restores free Signature Spell casts and features with `limit: "short"`. Arcane Recovery is used
- * separately from the Abilities tab; hit dice are not tracked.
+ * Short rest: restores free Signature Spell casts and features with `limit: "short"`. Hit Dice and Arcane Recovery are
+ * choices: the rest dialog asks for them ([spendHitDie], [restPrompts]).
  */
 fun Character.shortRest(info: SheetInfo): Character {
     val short = info.features.filter { it.limit == "short" }.associateBy { it.baseName }
