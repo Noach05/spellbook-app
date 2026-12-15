@@ -17,12 +17,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -58,17 +56,11 @@ fun Section(title: String, right: String? = null) {
 /** Tapering rule (thick on the left, fading out), as under headings in a printed rulebook. */
 @Composable
 fun Rule(color: Color = Red, modifier: Modifier = Modifier) =
-    Box(modifier.fillMaxWidth().padding(top = 3.dp).height(2.dp).background(Brush.horizontalGradient(listOf(color, color.copy(alpha = 0.5f), Color.Transparent))))
+    Box(modifier.fillMaxWidth().padding(top = 2.dp).height(8.dp).headingRule(color))
 
 @Composable
 fun Panel(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
-    Surface(
-        modifier = modifier.fillMaxWidth().let { if (onClick != null) it.clickable(onClick = onClick) else it },
-        shape = RoundedCornerShape(4.dp),
-        color = Paper,
-        border = BorderStroke(1.dp, Line),
-        shadowElevation = if (ThemeState.dark) 0.dp else 1.dp,
-    ) { Column(Modifier.padding(12.dp), content = content) }
+    FramedBox(modifier.fillMaxWidth(), onClick = onClick, content = content)
 }
 
 /** Title + muted body, used for summary and feature cards. */
@@ -84,24 +76,6 @@ fun InfoCard(title: String, body: String?, extra: String? = null) = Panel {
 @Composable
 fun MutedText(text: String, modifier: Modifier = Modifier) =
     Text(text, modifier = modifier, style = MaterialTheme.typography.bodySmall, color = Muted)
-
-/** Full-width button that is filled when selected (the PWA's contained/outlined toggle buttons). */
-@Composable
-fun ChoiceButton(
-    selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    content: @Composable () -> Unit,
-) {
-    val pad = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
-    if (selected) Button(onClick, modifier.fillMaxWidth(), enabled = enabled, shape = RoundedCornerShape(4.dp), contentPadding = pad) { content() }
-    else OutlinedButton(
-        onClick, modifier.fillMaxWidth(), enabled = enabled, shape = RoundedCornerShape(4.dp), contentPadding = pad,
-        border = BorderStroke(1.dp, Line),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = Ink, containerColor = Paper),
-    ) { content() }
-}
 
 @Composable
 fun ChoiceButton(selected: Boolean, text: String, onClick: () -> Unit, modifier: Modifier = Modifier) =
@@ -195,22 +169,6 @@ fun <T> Segmented(options: List<Pair<T, String>>, value: T, onChange: (T) -> Uni
         }
     }
 }
-
-@Composable
-fun SmallButton(text: String, onClick: () -> Unit, enabled: Boolean = true, color: Color = Red) =
-    OutlinedButton(
-        onClick, enabled = enabled, contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
-        shape = RoundedCornerShape(4.dp), modifier = Modifier.height(32.dp),
-        border = BorderStroke(1.dp, if (enabled) color.copy(alpha = 0.6f) else Line),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = color),
-    ) { Text(text, style = MaterialTheme.typography.labelMedium) }
-
-@Composable
-fun Dot(filled: Boolean) = Box(
-    Modifier.width(14.dp).height(14.dp)
-        .border(2.dp, Red, RoundedCornerShape(50))
-        .background(if (filled) Red else Color.Transparent, RoundedCornerShape(50)),
-)
 
 @Composable
 fun Gap(h: Int = 8) = Spacer(Modifier.height(h.dp))

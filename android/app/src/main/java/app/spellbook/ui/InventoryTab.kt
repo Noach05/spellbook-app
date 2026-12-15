@@ -13,11 +13,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -92,9 +90,10 @@ fun InventoryTab(s: SheetInfo, onSave: (Character) -> Unit) {
         }
         MutedText("Pay spends small coins first and gives change. Tidy converts everything into the fewest coins (no electrum).")
 
+        AttunedItems(s, onSave)
+
         Section("Inventory", "${String.format(Locale.US, "%.1f", char.totalWeightLb())} / $cap lb")
         if (items.isEmpty()) MutedText("Nothing carried yet.")
-        if (s.attunedCount > 0 || items.any { s.rules.item(it.name)?.attunement == true }) MutedText("Attuned: ${s.attunedCount} / $MAX_ATTUNED")
         for (i in items) Panel {
             val ref = s.rules.item(i.name)
             Row(verticalAlignment = Alignment.CenterVertically) {

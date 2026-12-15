@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -37,6 +36,7 @@ import app.spellbook.core.dash
 import app.spellbook.core.move
 import app.spellbook.core.nextTurn
 import app.spellbook.core.signed
+import app.spellbook.core.spendUse
 import app.spellbook.core.undoAction
 import app.spellbook.core.useAction
 import app.spellbook.core.useBonus
@@ -49,7 +49,7 @@ import app.spellbook.core.useReaction
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun BattleTab(s: SheetInfo, onSave: (Character) -> Unit, onCast: (CastRequest) -> Unit) {
+fun BattleTab(s: SheetInfo, onSave: (Character) -> Unit, onHp: (HpMode) -> Unit, onIntervene: (Economy) -> Unit, onCast: (CastRequest) -> Unit) {
     val c = s.char
     val t = c.turn
     val roller = LocalRoller.current
@@ -66,6 +66,8 @@ fun BattleTab(s: SheetInfo, onSave: (Character) -> Unit, onCast: (CastRequest) -
                 }
             }
         }
+
+        HpPanel(s, onHp)
 
         // Movement
         Panel {
@@ -85,7 +87,7 @@ fun BattleTab(s: SheetInfo, onSave: (Character) -> Unit, onCast: (CastRequest) -
                 SmallButton("+30", { onSave(c.move(30, s.movementMax)) }, enabled = s.movementLeft >= 30)
             }
             if (s.speed == 0) MutedText("Speed 0: " + s.effects.filter { it.speedZero }.joinToString { it.name })
-            if (t.dashes > 0) MutedText("Dashed ${t.dashes}×: Speed ${s.speed} ft added each time.")
+            if (t.dashes > 0) MutedText("Dashed ${t.dashes}×: ${s.dashSpeed} ft of base movement added each time.")
         }
 
         // Action economy
@@ -115,7 +117,7 @@ fun BattleTab(s: SheetInfo, onSave: (Character) -> Unit, onCast: (CastRequest) -
         val available = when (list) { Economy.ACTION -> s.canAction; Economy.BONUS -> s.canBonus; Economy.REACTION -> s.canReaction }
         if (!available) MutedText(if (s.incapacitated) "Incapacitated: nothing to do but saving throws." else "Already used this turn (or not allowed).")
         if (list != Economy.REACTION) MutedText("You can expend only one spell slot per turn to cast a spell (cantrips and free casts are fine).")
-        for (o in s.battleOptions(list)) OptionRow(s, o, available, onSave, onCast)
+        for (o in s.battleOptions(list)) OptionRow(s, o, available, onSave, onIntervene, onCast)
     }
 }
 
@@ -131,7 +133,7 @@ private fun EconomyChip(label: String, used: Boolean, enabled: Boolean, onClick:
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun OptionRow(s: SheetInfo, o: BattleOption, available: Boolean, onSave: (Character) -> Unit, onCast: (CastRequest) -> Unit) {
+private fun OptionRow(s: SheetInfo, o: BattleOption, available: Boolean, onSave: (Character) -> Unit, onIntervene: (Economy) -> Unit, onCast: (CastRequest) -> Unit) {
     val c = s.char
     val roller = LocalRoller.current
     fun use(ch: Character) = when (o.economy) {
@@ -142,8 +144,12 @@ private fun OptionRow(s: SheetInfo, o: BattleOption, available: Boolean, onSave:
     Panel {
         Text(o.name, fontFamily = Heading, fontWeight = FontWeight.Bold)
         if (o.detail.isNotEmpty()) Text(o.detail, style = MaterialTheme.typography.bodySmall, color = Muted)
-        Gap(4)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        // Features with uses or dice (Channel Divinity...): using one also marks the action
+        val f = o.feature
+        if (f != null && f.hasControls) FeatureControls(s, f, onSave, available) {
+            if (f.action == "divineIntervention") onIntervene(o.economy)
+            else onSave(use(if (f.limit != null || f.pool != null) c.spendUse(f) else c))
+        } else FlowRow(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             when {
                 o.weapon != null -> {
                     val w = o.weapon!!

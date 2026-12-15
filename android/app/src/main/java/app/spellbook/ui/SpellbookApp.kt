@@ -16,11 +16,9 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -43,7 +41,8 @@ import app.spellbook.core.Character
 import app.spellbook.core.Rules
 
 @Composable
-fun SpellbookApp(vm: AppViewModel) {
+fun SpellbookApp(vm: AppViewModel) = WithMagic {
+    val fx = LocalFx.current
     val rules = vm.rules
     val cur = vm.cur
     BackHandler(enabled = vm.screen != Screen.LIST) { vm.goList() }
@@ -61,7 +60,7 @@ fun SpellbookApp(vm: AppViewModel) {
                 rules == null -> ListScreen(vm, null)
                 vm.screen == Screen.LIST || cur == null && vm.screen != Screen.CREATE -> ListScreen(vm, rules)
                 vm.screen == Screen.CREATE -> CreateScreen(rules) { c, lvl -> vm.startCreated(c, lvl) }
-                vm.screen == Screen.LEVEL_UP -> key(cur!!.id, cur.level) { LevelUpScreen(rules, cur) { vm.finishLevel(it) } }
+                vm.screen == Screen.LEVEL_UP -> key(cur!!.id, cur.level) { LevelUpScreen(rules, cur) { fx.levelUp(it.level); vm.finishLevel(it) } }
                 else -> SheetScreen(rules, cur!!, onSave = vm::save, onLevelUp = vm::levelUp)
             }
         }

@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -46,9 +45,11 @@ fun EffectsTab(s: SheetInfo, onSave: (Character) -> Unit) {
                 Text(c.concentration ?: "", Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
                 SmallButton("End concentration", { onSave(c.endConcentration(rules)) })
             }
-            MutedText("When you take damage: CON save, DC 10 or half the damage (max 30). Incapacitated ends it.")
+            MutedText("When you take damage: CON save, DC 10 or half the damage (max 30). Use Take damage on the Stats or Battle tab and the app asks for it. Incapacitated ends it.")
             if (s.incapacitated) Text("You are Incapacitated: concentration ends.", color = Danger, style = MaterialTheme.typography.bodySmall)
         }
+
+        DefencesSection(s, onSave)
 
         val spellFx = rules.effects.filter { it.kind == "spell" }
         Section("Spell effects", "${spellFx.count { it.id in c.conditions }} active")

@@ -8,10 +8,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -132,7 +130,19 @@ fun LevelUpScreen(rules: Rules, char: Character, onDone: (Character) -> Unit) {
 
                 Step.SUBCLASS -> {
                     Text("Choose your subclass.")
-                    for ((id, sc) in info.subclassOptions) ChoiceButton(d.subclass == id, sc.name, { d = d.copy(subclass = id, grant = emptyList()) })
+                    for ((id, sc) in info.subclassOptions) ChoiceWithText(d.subclass == id, sc.name,
+                        listOfNotNull(sc.note, sc.features[lvl]?.joinToString(", ") { it.name },
+                            sc.spells[lvl]?.let { "Always prepared: " + it.joinToString(", ") }).joinToString("\n")) {
+                        d = d.copy(subclass = id, grant = emptyList(), options = emptyMap())
+                    }
+                }
+
+                Step.OPTIONS -> for (f in info.optionFeatures) {
+                    Text(f.name, fontWeight = FontWeight.Bold)
+                    f.text?.let { MutedText(it) }
+                    for (o in f.options!!) ChoiceWithText(d.options[f.name] == o.name, o.name, o.text ?: "") {
+                        d = d.copy(options = d.options + (f.name to o.name), cantrips = emptyList())
+                    }
                 }
 
                 Step.GRANT -> {
@@ -199,6 +209,8 @@ private fun Summary(info: LevelUpInfo) {
         if (newSkills.isNotEmpty()) InfoCard("New skill proficiencies", newSkills.joinToString(", "))
         if (d.expertise.isNotEmpty()) InfoCard("Expertise", d.expertise.joinToString(", "))
         d.subclass?.let { InfoCard("Subclass", info.cls.subclasses[it]?.name ?: it) }
+        for ((k, v) in d.options) InfoCard(k, v)
+        if (info.newSubclassSpells.isNotEmpty()) InfoCard("${info.subclass?.name} spells", info.newSubclassSpells.joinToString(", ") + ". Always prepared, on top of your limit.")
         d.feat?.let { f ->
             val ups = d.asi.groupingBy { it }.eachCount().map { (k, n) -> "+$n ${ABILITY_NAME[k]}" } +
                 listOfNotNull(d.featAbility?.let { "+${info.feat?.abilityIncrease?.amount ?: 1} ${ABILITY_NAME[it]}" })

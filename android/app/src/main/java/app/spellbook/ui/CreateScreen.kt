@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -29,7 +28,7 @@ import app.spellbook.core.AbilityMethod
 import app.spellbook.core.Character
 import app.spellbook.core.DEFAULT_ASSIGNMENT
 import app.spellbook.core.Rules
-import app.spellbook.core.WIZARD_ARRAY_ASSIGNMENT
+import app.spellbook.core.arrayAssignment
 import app.spellbook.core.assignAbility
 import app.spellbook.core.backgroundBonus
 import app.spellbook.core.canCreate
@@ -51,7 +50,7 @@ fun CreateScreen(rules: Rules, onStart: (Character, Int) -> Unit) {
     var pool by remember { mutableStateOf(initialPool(AbilityMethod.ARRAY)) }
     // Text of the six "my own rolls" fields, so they can be empty while typing
     val manual = remember { mutableStateListOf("10", "10", "10", "10", "10", "10") }
-    var assignment by remember { mutableStateOf(WIZARD_ARRAY_ASSIGNMENT) }
+    var assignment by remember { mutableStateOf(arrayAssignment(rules.classes.getValue(classIds.first()))) }
     var bgIndex by remember { mutableStateOf(0) }
     val bg = bgs.getOrNull(bgIndex)
     var threeWay by remember { mutableStateOf(false) }
@@ -60,7 +59,7 @@ fun CreateScreen(rules: Rules, onStart: (Character, Int) -> Unit) {
 
     fun setMethod(m: AbilityMethod) {
         method = m
-        assignment = DEFAULT_ASSIGNMENT
+        assignment = if (m == AbilityMethod.ARRAY) arrayAssignment(rules.classes.getValue(cls)) else DEFAULT_ASSIGNMENT
         pool = initialPool(m)
         if (m == AbilityMethod.MANUAL) for (i in 0..5) manual[i] = "10"
     }
@@ -74,7 +73,11 @@ fun CreateScreen(rules: Rules, onStart: (Character, Int) -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("NEW CHARACTER", style = MaterialTheme.typography.titleLarge)
         OutlinedTextField(name, { name = it }, label = { Text("Character name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-        SelectField("Class", cls, classIds, { rules.classes.getValue(it).name }, { cls = it }, Modifier.fillMaxWidth())
+        SelectField("Class", cls, classIds, { rules.classes.getValue(it).name }, {
+            cls = it
+            // The array follows the class: its main ability gets the 15
+            if (method == AbilityMethod.ARRAY) assignment = arrayAssignment(rules.classes.getValue(it))
+        }, Modifier.fillMaxWidth())
         SelectField("Race", race, rules.races.map { it.name }, { it }, { race = it }, Modifier.fillMaxWidth())
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             for (l in listOf(1, 3)) ChoiceButton(lvl == l, "Level $l", { lvl = l }, Modifier.weight(1f))
