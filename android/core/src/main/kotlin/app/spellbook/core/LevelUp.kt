@@ -21,9 +21,11 @@ data class LevelUpDraft(
     val spells: List<String> = emptyList(),
     /** Picks for spellChoice features, by key. */
     val featureSpells: Map<String, List<String>> = emptyMap(),
+    /** Picked option per feature with `options` (Divine Order), by feature name. */
+    val options: Map<String, String> = emptyMap(),
 )
 
-enum class Step { HP, LINEAGE, RACE_FEAT, FEAT, SKILLS, EXPERTISE, SUBCLASS, GRANT, SPELLS, SPELL_CHOICE, SUMMARY }
+enum class Step { HP, LINEAGE, RACE_FEAT, FEAT, SKILLS, EXPERTISE, SUBCLASS, OPTIONS, GRANT, SPELLS, SPELL_CHOICE, SUMMARY }
 
 /** Add or remove [name]; adding is ignored once [limit] items are picked. */
 fun toggle(list: List<String>, name: String, limit: Int): List<String> = when {
@@ -41,7 +43,6 @@ class LevelUpInfo(val rules: Rules, val char: Character, val d: LevelUpDraft) {
     val lvl = char.level + 1
     val all = rules.spellsFor(cls)
     val conMod = mod(char.ability("con"))
-    val gainCantrips = (cls.cantrips[lvl] ?: 0) - (cls.cantrips[lvl - 1] ?: 0)
     val gainSpells = cls.spellbookGain[lvl] ?: 0
     val slots: List<Int> = cls.slots[lvl] ?: emptyList()
     val maxSlotLevel = slots.size
@@ -49,6 +50,14 @@ class LevelUpInfo(val rules: Rules, val char: Character, val d: LevelUpDraft) {
     val subclassId: String? = d.subclass ?: char.subclass
     val subclass: Subclass? = subclassId?.let { cls.subclasses[it] }
     val autoFeatures: List<Feature> = (cls.features[lvl] ?: emptyList()) + (subclass?.features?.get(lvl) ?: emptyList())
+
+    /** Features gained now that ask to pick one option (Divine Order, Blessed Strikes). */
+    val optionFeatures: List<Feature> = autoFeatures.filter { it.options != null }
+    private val pickedOptions: List<Feature> = optionFeatures.mapNotNull { f -> f.options!!.find { it.name == d.options[f.name] } }
+    /** New cantrips from the class table, plus extra ones from a feature (Thaumaturge). */
+    val gainCantrips: Int = (cls.cantrips[lvl] ?: 0) - (cls.cantrips[lvl - 1] ?: 0) + (autoFeatures + pickedOptions).sumOf { it.cantripBonus }
+    /** Always-prepared subclass spells gained at this level (Domain Spells). */
+    val newSubclassSpells: List<String> = subclass?.spells?.get(lvl) ?: emptyList()
 
     // Savant-style subclass grant: `initial` free spellbook spells when the feature is gained, then `perNewSlotLevel`
     // each time a new spell slot level is reached (5, 7, 9... for a full caster). Spell level is capped by the highest slot level.
@@ -109,6 +118,7 @@ class LevelUpInfo(val rules: Rules, val char: Character, val d: LevelUpDraft) {
         if ((lvl == 1 && cls.skillChoices != null) || featSkillCount > 0) add(Step.SKILLS)
         if (choice != null) add(Step.EXPERTISE)
         if (lvl == cls.subclassLevel) add(Step.SUBCLASS)
+        if (optionFeatures.isNotEmpty()) add(Step.OPTIONS)
         if (grantCount > 0) add(Step.GRANT)
         if (gainCantrips > 0 || gainSpells > 0) add(Step.SPELLS)
         if (spellChoiceFeatures.isNotEmpty()) add(Step.SPELL_CHOICE)
@@ -142,7 +152,8 @@ class LevelUpInfo(val rules: Rules, val char: Character, val d: LevelUpDraft) {
     val subclassOptions: Map<String, Subclass> get() = cls.subclasses
     /** Cantrips a feature already gives (Improved Illusions: Minor Illusion). */
     private val featureCantrips: List<String> = (cls.features.filterKeys { it <= lvl }.values.flatten() +
-        (subclass?.features?.filterKeys { it <= lvl }?.values?.flatten() ?: emptyList())).flatMap { it.spells }
+        (subclass?.features?.filterKeys { it <= lvl }?.values?.flatten() ?: emptyList())).flatMap { it.spells } +
+        (subclass?.spells?.filterKeys { it <= lvl }?.values?.flatten() ?: emptyList())
     val cantripOptions: List<Spell> get() = all.filter { it.level == 0 && it.name !in char.cantrips && it.name !in lineageCantrips && it.name !in featureCantrips && char.featureSpells.values.none { v -> it.name in v } }
     val spellOptions: List<Spell> get() = all.filter { it.level in 1..maxSlotLevel && it.name !in char.spellbook && it.name !in d.grant }
 
@@ -179,6 +190,7 @@ class LevelUpInfo(val rules: Rules, val char: Character, val d: LevelUpDraft) {
             (feat?.asi != true || (d.asi.size == 2 && asiAllowed(d.asi))) &&
             (feat?.abilityIncrease == null || featAbilityOptions.isEmpty() || d.featAbility in featAbilityOptions)
         Step.SUBCLASS -> d.subclass != null
+        Step.OPTIONS -> pickedOptions.size == optionFeatures.size
         Step.GRANT -> d.grant.size == grantCount
         Step.SPELLS -> d.cantrips.size == needCantrips && d.spells.size == needSpells
         Step.SPELL_CHOICE -> spellChoiceFeatures.all { f ->
@@ -207,9 +219,12 @@ class LevelUpInfo(val rules: Rules, val char: Character, val d: LevelUpDraft) {
             skills = ownedSkills,
             expertise = char.expertise + d.expertise,
             feats = char.feats + listOfNotNull(d.feat) + d.raceFeats,
-            hp = Hp(max = char.hp.max + gained, current = char.hp.current + gained),
+            hp = char.hp.copy(max = char.hp.max + gained, current = char.hp.current + gained),
+            featureOptions = char.featureOptions + d.options.filterKeys { k -> optionFeatures.any { it.name == k } },
             cantrips = char.cantrips + d.cantrips,
             spellbook = char.spellbook + d.grant + d.spells,
+            // Spells you prepared yourself that the subclass now always prepares free their place
+            prepared = char.prepared - newSubclassSpells.toSet(),
             slotsUsed = emptyList(),
             saveProficiencies = saves,
             featureSpells = char.featureSpells + spellChoiceFeatures.map { it.spellChoice!! }

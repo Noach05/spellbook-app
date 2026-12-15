@@ -10,7 +10,7 @@ class LevelUpTest {
 
     private fun newChar(race: String = "Human", bg: String = "Sage"): Character {
         val b = r.background(bg)!!
-        val ab = finalAbilities(STANDARD_ARRAY, WIZARD_ARRAY_ASSIGNMENT, backgroundBonus(b, false, "int", "con"))
+        val ab = finalAbilities(STANDARD_ARRAY, WIZARD_ARRAY, backgroundBonus(b, false, "int", "con"))
         return newCharacter("t-1", "Test", race, "wizard", b, ab) // INT 17, CON 14
     }
 
@@ -44,6 +44,7 @@ class LevelUpTest {
                 Step.FEAT -> d.copy(feat = "Ability Score Improvement", asi = asiPoints(c))
                 Step.EXPERTISE -> d.copy(expertise = inf.expertiseOptions.take(inf.choice!!.count))
                 Step.SUBCLASS -> d.copy(subclass = subclass)
+                Step.OPTIONS -> d.copy(options = inf.optionFeatures.associate { f -> f.name to f.options!!.last().name })
                 Step.GRANT -> d.copy(grant = inf.grantOptions.take(inf.grantCount).map { it.name })
                 Step.SPELLS -> d.copy(
                     cantrips = inf.cantripOptions.take(inf.needCantrips).map { it.name },

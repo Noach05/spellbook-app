@@ -12,6 +12,8 @@ data class DiceExpr(val terms: List<DiceTerm> = emptyList(), val flat: Int = 0) 
     /** Critical hit: twice the dice, the flat bonus once. */
     fun doubled() = copy(terms = terms.map { it.copy(count = it.count * 2) })
     fun times(n: Int) = copy(terms = terms.map { it.copy(count = it.count * n) })
+    /** Every die at its highest value, as a flat number. */
+    fun maximised() = DiceExpr(emptyList(), flat + terms.sumOf { it.count * it.sides })
     val isEmpty: Boolean get() = terms.isEmpty() && flat == 0
 
     override fun toString(): String {
@@ -86,12 +88,16 @@ object Dice {
 // ---- What a spell or weapon rolls ----
 
 /** How a spell is resolved: an attack roll, a saving throw (ability key), and its damage or healing. */
-data class SpellRoll(val attack: Boolean, val save: String?, val damage: DiceExpr?, val damageType: String, val healing: Boolean)
+data class SpellRoll(val attack: Boolean, val save: String?, val damage: DiceExpr?, val damageType: String, val healing: Boolean,
+    /** The text adds your spellcasting ability modifier. */
+    val addsMod: Boolean = false)
 
-private val DAMAGE = Regex("""(\d+d\d+(?:\s*\+\s*\d+)?)\s+(Acid|Bludgeoning|Cold|Fire|Force|Lightning|Necrotic|Piercing|Poison|Psychic|Radiant|Slashing|Thunder)?\s*damage""", RegexOption.IGNORE_CASE)
-private val HEAL = Regex("""regains? (?:a number of )?Hit Points equal to (\d+d\d+)( plus your spellcasting ability modifier)?""", RegexOption.IGNORE_CASE)
+private val DAMAGE = Regex("""(\d+d\d+(?:\s*\+\s*\d+)?)\s+((?:Acid|Bludgeoning|Cold|Fire|Force|Lightning|Necrotic|Piercing|Poison|Psychic|Radiant|Slashing|Thunder)(?:,? (?:or )?(?:Acid|Bludgeoning|Cold|Fire|Force|Lightning|Necrotic|Piercing|Poison|Psychic|Radiant|Slashing|Thunder))*)?\s*damage""", RegexOption.IGNORE_CASE)
+/** "Force damage equal to 1d8 plus your spellcasting ability modifier" (Spiritual Weapon). */
+private val DAMAGE_EQUAL = Regex("""(Acid|Bludgeoning|Cold|Fire|Force|Lightning|Necrotic|Piercing|Poison|Psychic|Radiant|Slashing|Thunder) damage equal to (\d+d\d+)( plus your spellcasting ability modifier)?""", RegexOption.IGNORE_CASE)
+private val HEAL = Regex("""(?:regains? (?:a number of )?Hit Points equal to (\d+d\d+)( plus your spellcasting ability modifier)?|(?:regains?|restore) (\d+d\d+) Hit Points|restoring (\d+) Hit Points)""", RegexOption.IGNORE_CASE)
 private val SAVE = Regex("""(Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) saving throw""")
-private val UPCAST = Regex("""(?:damage|healing) increases by (\d+d\d+) for each spell slot level above (\d)""", RegexOption.IGNORE_CASE)
+private val UPCAST = Regex("""(?:damage|healing) increases by (\d+(?:d\d+)?) for (?:each|every) (?:spell )?slot level above (\d)""", RegexOption.IGNORE_CASE)
 private val CANTRIP = Regex("""increases by (?:\d+d\d+|one die) when you reach level""", RegexOption.IGNORE_CASE)
 
 /** Parses the spell text for the first damage (or healing) roll. Returns null if the spell rolls nothing. */
@@ -99,16 +105,21 @@ fun Spell.roll(): SpellRoll? {
     val attack = Regex("spell attack", RegexOption.IGNORE_CASE).containsMatchIn(text)
     val save = SAVE.find(text)?.groupValues?.get(1)?.let { n -> ABILITY_NAME.entries.first { it.value == n }.key }
     val heal = HEAL.find(text)
-    if (heal != null) return SpellRoll(false, null, Dice.parse(heal.groupValues[1]), "healing", true)
     val dmg = DAMAGE.find(text)
+    val eq = DAMAGE_EQUAL.find(text)
+    // Life-draining attacks (Vampiric Touch) mention healing after their damage
+    if (heal != null && (dmg == null || heal.range.first < dmg.range.first))
+        return SpellRoll(false, null, Dice.parse(heal.groupValues.let { g -> g[1] + g[3] + g[4] }), "healing", true, heal.groupValues[2].isNotEmpty())
+    if (eq != null && (dmg == null || eq.range.first < dmg.range.first))
+        return SpellRoll(attack, save, Dice.parse(eq.groupValues[2]), eq.groupValues[1], false, eq.groupValues[3].isNotEmpty())
     if (dmg == null && !attack) return null
     return SpellRoll(attack, save, dmg?.let { Dice.parse(it.groupValues[1]) }, dmg?.groupValues?.get(2) ?: "", false)
 }
 
 /**
  * Damage (or healing) for casting at [slotLevel] by a character of [charLevel]: cantrips gain a die at levels 5, 11
- * and 17; levelled spells add the "increases by XdY for each spell slot level above N" dice. [mod] is added to healing
- * that says "plus your spellcasting ability modifier".
+ * and 17; levelled spells add the "increases by XdY for each spell slot level above N" dice. [mod] is added when the
+ * text says "plus your spellcasting ability modifier".
  */
 fun Spell.damageAt(slotLevel: Int, charLevel: Int, mod: Int = 0): DiceExpr? {
     val r = roll() ?: return null
@@ -120,7 +131,7 @@ fun Spell.damageAt(slotLevel: Int, charLevel: Int, mod: Int = 0): DiceExpr? {
         val above = slotLevel - m.groupValues[2].toInt()
         if (above > 0) d = d + Dice.parse(m.groupValues[1]).times(above)
     }
-    if (r.healing && HEAL.find(text)?.groupValues?.get(2)?.isNotEmpty() == true) d = d.plus(mod)
+    if (r.addsMod) d = d.plus(mod)
     return d
 }
 

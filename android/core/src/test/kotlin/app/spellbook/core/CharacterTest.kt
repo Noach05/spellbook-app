@@ -13,7 +13,7 @@ class CharacterTest {
 
     @Test fun `assigning a used value swaps the two abilities`() {
         val pool = STANDARD_ARRAY
-        val a = assignAbility(pool, WIZARD_ARRAY_ASSIGNMENT, "str", 15)
+        val a = assignAbility(pool, WIZARD_ARRAY, "str", 15)
         assertEquals(15, pool[a.getValue("str")])
         assertEquals(8, pool[a.getValue("int")])
         assertEquals(6, a.values.toSet().size)
@@ -33,13 +33,13 @@ class CharacterTest {
         val sage = r.background("Sage")!!
         val two = backgroundBonus(sage, false, "int", "con")
         assertEquals(mapOf("int" to 2, "con" to 1), two)
-        val ab = finalAbilities(STANDARD_ARRAY, WIZARD_ARRAY_ASSIGNMENT, two)
+        val ab = finalAbilities(STANDARD_ARRAY, WIZARD_ARRAY, two)
         assertEquals(17, ab["int"]); assertEquals(14, ab["con"]); assertEquals(8, ab["str"])
         assertEquals(mapOf("con" to 1, "int" to 1, "wis" to 1), backgroundBonus(sage, true, "int", "con"))
-        assertFalse(canCreate("Ann", STANDARD_ARRAY, WIZARD_ARRAY_ASSIGNMENT, false, "int", "int"))
-        assertFalse(canCreate(" ", STANDARD_ARRAY, WIZARD_ARRAY_ASSIGNMENT, false, "int", "con"))
+        assertFalse(canCreate("Ann", STANDARD_ARRAY, WIZARD_ARRAY, false, "int", "int"))
+        assertFalse(canCreate(" ", STANDARD_ARRAY, WIZARD_ARRAY, false, "int", "con"))
         assertFalse(canCreate("Ann", listOf(2, 10, 10, 10, 10, 10), DEFAULT_ASSIGNMENT, true, "int", "con"))
-        assertTrue(canCreate("Ann", STANDARD_ARRAY, WIZARD_ARRAY_ASSIGNMENT, false, "int", "con"))
+        assertTrue(canCreate("Ann", STANDARD_ARRAY, WIZARD_ARRAY, false, "int", "con"))
     }
 
     @Test fun `scores are capped at 20`() =

@@ -63,12 +63,43 @@ data class AbilityIncrease(val amount: Int = 1, val from: JsonElement? = null, v
     fun options(): List<String> = Choice(from = from).options(ABILITIES)
 }
 
-/** Number of uses for a `limit` feature: "pb" (proficiency bonus) or a number; 1 when absent. */
-fun useCount(count: JsonPrimitive?, pb: Int): Int = when {
-    count == null -> 1
-    count.contentOrNull == "pb" -> pb
-    else -> count.contentOrNull?.toIntOrNull() ?: 1
+/**
+ * Number of uses for a `limit` feature: "pb" (proficiency bonus), an ability key ("wis": its modifier, at least 1) or
+ * a number; 1 when absent.
+ */
+fun useCount(count: JsonPrimitive?, pb: Int, abilityMod: (String) -> Int = { 1 }): Int = when (val c = count?.contentOrNull) {
+    null -> 1
+    "pb" -> pb
+    in ABILITIES -> maxOf(1, abilityMod(c))
+    else -> c.toIntOrNull() ?: 1
 }
+
+/** The value for [level] in a table that only lists the levels where it changes. */
+fun <T> Map<Int, T>.atLevel(level: Int): T? = entries.filter { it.key <= level }.maxByOrNull { it.key }?.value
+
+/**
+ * Dice a feature rolls (Divine Spark, Sear Undead). [dice] by class level, listing only the levels where it changes.
+ * [timesAbility]: that many of the dice (WIS modifier d8s). [add]: "level" or an ability key to add to the total.
+ */
+@Serializable
+data class FeatureRoll(
+    val label: String,
+    val dice: Map<Int, String> = emptyMap(),
+    val timesAbility: String? = null,
+    val add: String? = null,
+    val type: String = "",
+    val heal: Boolean = false,
+    /** Ability key of the target's saving throw against your spell save DC. */
+    val save: String? = null,
+)
+
+/** Extra healing on spells cast with a slot (Disciple of Life): [flat] + [perSlotLevel] x slot level. */
+@Serializable
+data class HealBonus(val flat: Int = 0, val perSlotLevel: Int = 0)
+
+/** Adds an ability modifier (at least [min]) to checks with [skills] (Thaumaturge). */
+@Serializable
+data class SkillBonus(val skills: List<String> = emptyList(), val ability: String, val min: Int = 0)
 
 @Serializable
 data class Feature(
@@ -101,10 +132,46 @@ data class Feature(
     val rangeBonus: RangeBonus? = null,
     val speedBonus: Int = 0,
     val proficiencies: Proficiencies? = null,
+    override val resist: List<String> = emptyList(),
+    override val immune: List<String> = emptyList(),
+    override val vulnerable: List<String> = emptyList(),
+    /** Pick one of these when the feature is gained (Divine Order). Stored in `Character.featureOptions` by feature name. */
+    val options: List<Feature>? = null,
+    /** Uses per rest by class level, instead of [count] (Channel Divinity). */
+    val countByLevel: Map<Int, Int> = emptyMap(),
+    /** With `limit: "short"`: a short rest gives back only this many uses (Channel Divinity: 1). 0 = all. */
+    val shortRestRegain: Int = 0,
+    /** Uses of the feature with this name also come back on a short rest (Improved Warding Flare). */
+    val shortRestFor: String? = null,
+    /** Name of the limited feature whose uses this one spends (Turn Undead: "Channel Divinity"). */
+    val pool: String? = null,
+    val rolls: List<FeatureRoll> = emptyList(),
+    /** Extra cantrips from the class list (Thaumaturge). */
+    val cantripBonus: Int = 0,
+    /** Add the spellcasting modifier to the damage of your class's cantrips (Potent Spellcasting). */
+    val cantripDamageMod: Boolean = false,
+    val healBonus: HealBonus? = null,
+    /** Healing dice always count as their maximum: "always" (Supreme Healing) or "atZero" (target at 0 HP). */
+    val maxHealing: String? = null,
+    val skillBonus: SkillBonus? = null,
+) : Defensive
+
+/** [spells]: always prepared from these class levels (Domain Spells). They need not be on the class list. */
+@Serializable
+data class Subclass(
+    val name: String,
+    val features: Map<Int, List<Feature>> = emptyMap(),
+    val spells: Map<Int, List<String>> = emptyMap(),
+    /** Shown when choosing it (playtest content, for example). */
+    val note: String? = null,
+    val pack: String? = null,
 )
 
-@Serializable
-data class Subclass(val name: String, val features: Map<Int, List<Feature>> = emptyMap(), val pack: String? = null)
+/**
+ * Classes cast in one of two ways, both from this data: with [spellbook] they learn spells into a book ([spellbookGain])
+ * and prepare from it (Wizard); without it they prepare from the whole class list (Cleric). Slots, cantrips, the
+ * prepared limit, casting and always-prepared spells are the same code for every class.
+ */
 
 @Serializable
 data class ClassDef(
@@ -124,6 +191,8 @@ data class ClassDef(
     val slots: Map<Int, List<Int>> = emptyMap(),
     val features: Map<Int, List<Feature>> = emptyMap(),
     val subclasses: Map<String, Subclass> = emptyMap(),
+    /** Abilities from most to least important: the standard array is assigned in this order in the creator. */
+    val abilityPriority: List<String> = emptyList(),
     /** Weapon groups the class is proficient with ("simple", "martial"). */
     val weapons: List<String> = emptyList(),
     /** Armour types the class is trained with ("light", "medium", "heavy", "shield"). */
@@ -159,7 +228,11 @@ data class LineageSpell(val level: Int, val spell: String)
 
 /** One option of a lineage trait: always-prepared spells by level (levelled ones free once per long rest), optional speed. */
 @Serializable
-data class Lineage(val id: String, val name: String, val text: String = "", val speed: Int? = null, val spells: List<LineageSpell> = emptyList())
+data class Lineage(val id: String, val name: String, val text: String = "", val speed: Int? = null, val spells: List<LineageSpell> = emptyList(),
+    override val resist: List<String> = emptyList(),
+    override val immune: List<String> = emptyList(),
+    override val vulnerable: List<String> = emptyList(),
+) : Defensive
 
 @Serializable
 data class Race(val name: String, val size: String = "", val speed: Int = 30, val traits: List<Feature> = emptyList(), val pack: String? = null)
@@ -199,8 +272,13 @@ data class Feat(
     val rangeBonus: RangeBonus? = null,
     val speedBonus: Int = 0,
     val proficiencies: Proficiencies? = null,
+    override val resist: List<String> = emptyList(),
+    override val immune: List<String> = emptyList(),
+    override val vulnerable: List<String> = emptyList(),
+    /** Advantage on CON saves to keep concentration (War Caster). */
+    val concentrationAdv: Boolean = false,
     val pack: String? = null,
-)
+) : Defensive
 
 @Serializable
 data class Background(
@@ -243,8 +321,11 @@ data class Equipment(
     /** Flat bonuses while equipped (and attuned if needed): Ring of Protection, +1 Shield. */
     val acBonus: Int = 0,
     val saveBonus: Int = 0,
+    override val resist: List<String> = emptyList(),
+    override val immune: List<String> = emptyList(),
+    override val vulnerable: List<String> = emptyList(),
     val pack: String? = null,
-) {
+) : Defensive {
     val isWeapon: Boolean get() = weaponType != null || (damage != null && category.contains("weapon", ignoreCase = true))
     val isBodyArmour: Boolean get() = armorBase != null
 }

@@ -15,13 +15,15 @@ data class BattleOption(
     val weapon: Equipment? = null,
     /** Effect to apply when used (Dodge). */
     val effect: String? = null,
-    /** "dash": adds Speed to this turn's movement. */
+    /** "dash": adds base movement to this turn's movement. */
     val special: String? = null,
+    /** The feature, for its dice and its limited or Channel Divinity uses. */
+    val feature: SheetFeature? = null,
 )
 
 private val STANDARD_ACTIONS = listOf(
     Triple("Attack", "Make an attack with a weapon or an Unarmed Strike.", null),
-    Triple("Dash", "Gain extra movement equal to your Speed this turn.", "dash"),
+    Triple("Dash", "Add your base movement to this turn (Haste does not double it).", "dash"),
     Triple("Disengage", "Your movement doesn't provoke Opportunity Attacks this turn.", null),
     Triple("Dodge", "Attacks against you have Disadvantage, DEX saves Advantage, until your next turn.", "dodge"),
     Triple("Help", "Give an ally Advantage on its next check or attack against a creature within 5 ft of you.", null),
@@ -75,6 +77,6 @@ fun SheetInfo.battleOptions(e: Economy): List<BattleOption> = buildList {
         add(BattleOption(s.name, listOf(levelName(s.level), rangeText(s), how).filter { it.isNotEmpty() }.joinToString(" · "), e, spell = s))
     }
     for (f in features) if (featureEconomy(f.text) == e && f.name !in map { it.name }) {
-        add(BattleOption(f.name, (f.text ?: "").replace("**", "").lineSequence().first().take(160), e))
+        add(BattleOption(f.name, (f.text ?: "").replace("**", "").lineSequence().first().take(160), e, feature = f))
     }
 }

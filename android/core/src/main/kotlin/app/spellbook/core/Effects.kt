@@ -51,8 +51,17 @@ data class Effect(
     val endsInto: String? = null,
     /** Ends when you put on body armour (Mage Armor). */
     val endOnArmour: Boolean = false,
+    override val resist: List<String> = emptyList(),
+    override val immune: List<String> = emptyList(),
+    override val vulnerable: List<String> = emptyList(),
+    /** When you would drop to 0 HP you drop to 1 instead and the effect ends (Death Ward). */
+    val dropTo1: Boolean = false,
+    /** The cast dialog offers to put it on you by default; false for hostile spells and ones meant for others. */
+    val self: Boolean = true,
+    /** Maximum HP per slot level above 1 when cast (Aid: 5). */
+    val maxHpPerSlot: Int = 0,
     val pack: String? = null,
-)
+) : Defensive
 
 /** Modifiers to one kind of D20 Test, from conditions, spell effects and items. */
 data class D20Mod(
@@ -78,7 +87,7 @@ data class TurnState(
     val actions: Int = 0,
     val bonus: Boolean = false,
     val reaction: Boolean = false,
-    /** Dash taken this turn: each adds your Speed to the movement. */
+    /** Dash taken this turn: each adds [SheetInfo.dashSpeed] to the movement. */
     val dashes: Int = 0,
 )
 
@@ -110,6 +119,7 @@ fun Character.setEffectLevel(e: Effect, n: Int): Character {
 fun Character.endEffect(rules: Rules, id: String): Character {
     val e = rules.effect(id)
     var c = copy(conditions = conditions - id)
+    if (id in conditions && (e?.maxHpPerSlot ?: 0) > 0) c = c.setHpBonus(0)
     if (e?.spell != null && e.spell == concentration) c = c.copy(concentration = null)
     e?.endsInto?.let { rules.effect(it) }?.let { c = c.addEffect(it) }
     return c
@@ -133,11 +143,14 @@ fun Character.endConcentration(rules: Rules): Character {
  * After casting [s]: a concentration spell replaces the one you were concentrating on, and with [applyToSelf] the
  * spell's effect (Mage Armor, Haste...) goes on you.
  */
-fun Character.afterCast(rules: Rules, s: Spell, applyToSelf: Boolean): Character {
+fun Character.afterCast(rules: Rules, s: Spell, applyToSelf: Boolean, slotLevel: Int = s.level): Character {
     var c = this
     if (s.concentration) c = c.endConcentration(rules).copy(concentration = s.name)
     val e = rules.effectOfSpell(s.name)
-    if (applyToSelf && e != null) c = c.addEffect(e)
+    if (applyToSelf && e != null) {
+        c = c.addEffect(e)
+        if (e.maxHpPerSlot > 0) c = c.setHpBonus(e.maxHpPerSlot * (slotLevel - 1))
+    }
     return c
 }
 
@@ -155,7 +168,7 @@ fun Character.useBonus(on: Boolean = true): Character = copy(turn = turn.copy(bo
 fun Character.useReaction(on: Boolean = true): Character = copy(turn = turn.copy(reaction = on))
 fun Character.undoAction(): Character = copy(turn = turn.copy(actions = maxOf(0, turn.actions - 1)))
 fun Character.move(feet: Int, max: Int): Character = copy(turn = turn.copy(moved = (turn.moved + feet).coerceIn(0, maxOf(max, turn.moved))))
-/** Dash: uses an action, adds your Speed to this turn's movement. */
+/** Dash: uses an action, adds your base movement to this turn's movement. */
 fun Character.dash(): Character = copy(turn = turn.copy(actions = turn.actions + 1, dashes = turn.dashes + 1))
 
 /** Next turn: movement and actions reset; effects that last a number of turns count down (Shield, Lethargy, Dodge). */

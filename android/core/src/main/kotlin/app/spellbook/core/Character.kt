@@ -26,7 +26,17 @@ fun roll4d6(rng: Random = Random.Default): Int = List(4) { rng.nextInt(1, 7) }.s
 fun fmtNum(d: Double): String = if (d == Math.floor(d)) d.toLong().toString() else d.toString()
 
 @Serializable
-data class Hp(val max: Int = 0, val current: Int = 0)
+data class Hp(
+    val max: Int = 0,
+    val current: Int = 0,
+    /** Temporary HP: lost first, gone after a long rest. */
+    val temp: Int = 0,
+    /** Extra maximum HP until a long rest (Aid). */
+    val bonus: Int = 0,
+) {
+    /** Maximum HP right now, with [bonus]. */
+    val total: Int get() = max + bonus
+}
 
 /**
  * Character data, schema version 2 (docs/CHARACTER_SCHEMA.md). The same JSON the backend stores.
@@ -75,6 +85,10 @@ data class Character(
     val turn: TurnState = TurnState(),
     /** Portrait image file name in the app's storage (not synced to the server). */
     val portrait: String? = null,
+    /** Option picked for a feature with `options`, by feature name (Divine Order: Protector). */
+    val featureOptions: Map<String, String> = emptyMap(),
+    /** Damage defences set by hand: damage type -> "resist", "immune" or "vulnerable". */
+    val defences: Map<String, String> = emptyMap(),
 ) {
     fun ability(k: String): Int = abilities[k] ?: 10
 }

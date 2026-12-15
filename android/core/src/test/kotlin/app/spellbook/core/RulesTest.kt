@@ -74,3 +74,6 @@ class RulesTest {
         assertEquals(listOf("a", "b"), r.packs.map { it.id })
     }
 }
+
+/** Standard array for a wizard, from the rules: INT 15, DEX 14, CON 13, WIS 12, CHA 10, STR 8. */
+val WIZARD_ARRAY: Map<String, Int> = arrayAssignment(Fixtures.srd.classes.getValue("wizard"))

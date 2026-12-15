@@ -16,8 +16,11 @@ fun initialPool(method: AbilityMethod, rng: Random = Random.Default): List<Int> 
 /** Assignment maps each ability to an index into the pool; always a permutation of 0..5. */
 val DEFAULT_ASSIGNMENT: Map<String, Int> = ABILITIES.withIndex().associate { (i, k) -> k to i }
 
-/** Standard array default for a wizard: INT 15, DEX 14, CON 13, WIS 12, CHA 10, STR 8 (the PWA's starting assignment). */
-val WIZARD_ARRAY_ASSIGNMENT: Map<String, Int> = mapOf("str" to 5, "dex" to 1, "con" to 2, "int" to 0, "wis" to 3, "cha" to 4)
+/** Standard array in the class's order of importance (`abilityPriority`): the highest value goes to the first ability. */
+fun arrayAssignment(cls: ClassDef): Map<String, Int> {
+    val order = (cls.abilityPriority.ifEmpty { listOf(cls.spellAbility, "con", "dex") } + ABILITIES).distinct()
+    return order.withIndex().associate { (i, k) -> k to i }
+}
 
 /**
  * Give ability [k] the value [v]. The ability that currently holds that value gets [k]'s old value (a swap),
