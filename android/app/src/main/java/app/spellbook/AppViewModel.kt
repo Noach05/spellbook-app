@@ -37,12 +37,16 @@ enum class StorageMode { LOCAL, SERVER }
 /** DARK and LIGHT are the app's two palettes; SYSTEM follows the phone's dark mode. */
 enum class ThemeMode { DARK, LIGHT, SYSTEM }
 
-/** User settings, stored in SharedPreferences. [srdOnly] hides the private `expanded` pack (for sharing the screen or the app). */
+/**
+ * User settings, stored in SharedPreferences. [books]: ids of the source books that are on; only the SRD at first.
+ * [ownershipTold]: the player has confirmed the "only books you own" message.
+ */
 data class Settings(
     val mode: StorageMode,
     val serverUrl: String,
     val theme: ThemeMode = ThemeMode.DARK,
-    val srdOnly: Boolean = false,
+    val books: Set<String> = setOf("SRD5.5"),
+    val ownershipTold: Boolean = false,
 )
 
 /** App state: the same pieces as the PWA's top-level App component (rules, characters, current character, view, level goal). */
@@ -55,11 +59,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             // 10.0.2.2 is the PC running the emulator. On a real phone use the PC's Wi-Fi address.
             serverUrl = prefs.getString("serverUrl", null) ?: "http://10.0.2.2:8080",
             theme = runCatching { ThemeMode.valueOf(prefs.getString("theme", null) ?: "DARK") }.getOrDefault(ThemeMode.DARK),
-            srdOnly = prefs.getBoolean("srdOnly", false),
+            books = prefs.getStringSet("books", null)?.toSet() ?: setOf("SRD5.5"),
+            ownershipTold = prefs.getBoolean("ownershipTold", false),
         ),
     )
         private set
+    /** The rules from the books that are on. */
     var rules by mutableStateOf<Rules?>(null)
+        private set
+    /** Everything in the app, also from books that are off: for Settings and [missing]. */
+    var allRules by mutableStateOf<Rules?>(null)
         private set
     var chars by mutableStateOf<List<Character>>(emptyList())
         private set
@@ -89,12 +98,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             try {
                 val (r, cs) = withContext(Dispatchers.IO) {
                     val s = store
-                    val packs = if (settings.srdOnly) listOf("srd") else BuildConfig.RULES_PACKS.split(",")
-                    val r = if (s is RemoteBackend) Rules.parse(s.rulesJson()).let { if (settings.srdOnly) it.onlyPacks(setOf("srd")) else it }
-                    else RulesLoader(AssetRuleSource(getApplication<Application>().assets), packs).load()
+                    val r = if (s is RemoteBackend) Rules.parse(s.rulesJson())
+                    else RulesLoader(AssetRuleSource(getApplication<Application>().assets), BuildConfig.RULES_PACKS.split(",")).load()
                     r to s.all()
                 }
-                rules = r
+                allRules = r
+                rules = r.onlyBooks(settings.books)
                 chars = cs
             } catch (e: Exception) {
                 error = when (settings.mode) {
@@ -109,10 +118,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun updateSettings(s: Settings) {
         prefs.edit().putString("mode", s.mode.name).putString("serverUrl", s.serverUrl)
-            .putString("theme", s.theme.name).putBoolean("srdOnly", s.srdOnly).apply()
+            .putString("theme", s.theme.name).putStringSet("books", s.books).putBoolean("ownershipTold", s.ownershipTold).apply()
         val old = settings
         settings = s
-        if (old.copy(theme = s.theme) == s) return // only the look changed: nothing to reload
+        if (old.mode == s.mode && old.serverUrl == s.serverUrl) { // nothing to reload
+            if (old.books != s.books) rules = allRules?.onlyBooks(s.books)
+            return
+        }
         store = makeStore(s)
         cur = null
         screen = Screen.LIST
@@ -139,6 +151,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             try { withContext(Dispatchers.IO) { s.delete(id) } } catch (e: Exception) { error = "Deleting failed: ${e.message}" }
         }
     }
+
+    /** What [c] uses from books that are off: name -> books. */
+    fun missing(c: Character): Map<String, List<String>> = allRules?.missing(c, settings.books) ?: emptyMap()
 
     fun open(c: Character) { cur = c; screen = Screen.SHEET }
     fun goList() { screen = Screen.LIST }

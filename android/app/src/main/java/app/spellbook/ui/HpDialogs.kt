@@ -1,5 +1,9 @@
 package app.spellbook.ui
 
+import app.spellbook.core.useSaver
+import app.spellbook.core.savers
+import app.spellbook.core.dead
+import app.spellbook.core.baseName
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -46,7 +50,7 @@ enum class HpMode(val label: String) { DAMAGE("Damage"), HEAL("Heal"), TEMP("Tem
 
 /** HP bar with damage and healing buttons, on the Stats and Battle tabs. */
 @Composable
-fun HpPanel(s: SheetInfo, onOpen: (HpMode) -> Unit) = FramedBox(Modifier.fillMaxWidth(), strong = true) {
+fun HpPanel(s: SheetInfo, onSave: (Character) -> Unit, onOpen: (HpMode) -> Unit) = FramedBox(Modifier.fillMaxWidth(), strong = true) {
     val hp = s.char.hp
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text("Hit points", Modifier.weight(1f), fontFamily = Heading, fontWeight = FontWeight.Bold)
@@ -57,6 +61,7 @@ fun HpPanel(s: SheetInfo, onOpen: (HpMode) -> Unit) = FramedBox(Modifier.fillMax
     LinearProgressIndicator(progress = { if (hp.total == 0) 0f else hp.current.toFloat() / hp.total }, modifier = Modifier.fillMaxWidth(),
         color = if (hp.current * 2 <= hp.total) Danger else Red, trackColor = Line)
     Gap(8)
+    if (hp.current == 0 && hp.total > 0) { DeathSaveControls(s, onSave); Gap(8) }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Button({ onOpen(HpMode.DAMAGE) }, Modifier.weight(1f)) { Text("Take damage") }
         OutlinedButton({ onOpen(HpMode.HEAL) }, Modifier.weight(1f)) { Text("Heal / temp") }
@@ -69,16 +74,17 @@ fun HpPanel(s: SheetInfo, onOpen: (HpMode) -> Unit) = FramedBox(Modifier.fillMax
 
 /** Enter damage (amount and type, several types per hit), healing, temporary HP or a maximum HP bonus. */
 @Composable
-fun HpDialog(s: SheetInfo, start: HpMode, onDismiss: () -> Unit, onDamage: (DamageResult) -> Unit, onSave: (Character) -> Unit) {
+fun HpDialog(s: SheetInfo, start: HpMode, onDismiss: () -> Unit, onDamage: (DamageResult) -> Unit, onKilled: () -> Unit, onSave: (Character) -> Unit) {
     val c = s.char
     var mode by remember { mutableStateOf(start) }
     val amounts = remember { mutableStateListOf("") }
     val types = remember { mutableStateListOf("") }
     var halved by remember { mutableStateOf(false) }
+    var crit by remember { mutableStateOf(false) }
     var amount by remember { mutableStateOf("") }
     val n = amount.toIntOrNull()
     val parts = amounts.indices.mapNotNull { j -> amounts[j].toIntOrNull()?.takeIf { it > 0 }?.let { DamagePart(it, types[j]) } }
-    val result = if (parts.isEmpty()) null else s.takeDamage(parts, halved)
+    val result = if (parts.isEmpty()) null else s.takeDamage(parts, halved, crit)
     fun digits(t: String) = t.filter { it.isDigit() }.take(4)
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -101,6 +107,10 @@ fun HpDialog(s: SheetInfo, start: HpMode, onDismiss: () -> Unit, onDamage: (Dama
                             Checkbox(halved, { halved = it })
                             Text("Halve it first (Sentinel at Death's Door, Uncanny Dodge)", style = MaterialTheme.typography.bodySmall)
                         }
+                        if (c.hp.current == 0) Row(Modifier.clickable { crit = !crit }, verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(crit, { crit = it })
+                            Text("Critical Hit: two failed death saves (any hit from within 5 ft while Unconscious)", style = MaterialTheme.typography.bodySmall)
+                        }
                         if (result != null) {
                             for ((p, after) in result.parts) MutedText("${p.amount} ${p.type.ifEmpty { "damage" }} → $after")
                             Text(listOfNotNull(
@@ -108,7 +118,9 @@ fun HpDialog(s: SheetInfo, start: HpMode, onDismiss: () -> Unit, onDamage: (Dama
                                 if (result.temp > 0) "temp HP −${result.temp}" else null,
                                 "HP ${c.hp.current} → ${result.character.hp.current}",
                             ).joinToString(" · "), fontWeight = FontWeight.SemiBold)
+                            result.savedBy?.let { Text("$it keeps you at 1 HP and ends.", color = Gold, style = MaterialTheme.typography.bodySmall) }
                         }
+                        if (!c.dead) TextButton(onKilled) { Text("Killed without damage (Power Word Kill)", color = Danger, style = MaterialTheme.typography.bodySmall) }
                     }
                     HpMode.HEAL -> NumberField("Hit points regained", amount, { amount = digits(it) }, Modifier.fillMaxWidth())
                     HpMode.TEMP -> {
@@ -143,7 +155,7 @@ val DamageResult.needsAttention: Boolean get() = concentrationDc != null || drop
  * happens at 0 HP.
  */
 @Composable
-fun AftermathDialog(s: SheetInfo, r: DamageResult, onSave: (Character) -> Unit, onDismiss: () -> Unit) {
+fun AftermathDialog(s: SheetInfo, r: DamageResult, onSave: (Character) -> Unit, onSaver: (DamageResult) -> Unit, onDismiss: () -> Unit) {
     val roller = LocalRoller.current
     val dc = r.concentrationDc
     val spell = s.char.concentration
@@ -156,7 +168,7 @@ fun AftermathDialog(s: SheetInfo, r: DamageResult, onSave: (Character) -> Unit, 
         title = {
             Text(when {
                 dc != null -> "Concentration save"
-                r.dead -> "Killed outright"
+                r.dead -> "You died"
                 r.dropped -> "Down at 0 HP"
                 r.savedBy != null -> "${r.savedBy} saves you"
                 else -> "Hit at 0 HP"
@@ -164,11 +176,16 @@ fun AftermathDialog(s: SheetInfo, r: DamageResult, onSave: (Character) -> Unit, 
         },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (r.savedBy != null) Text("You drop to 1 HP instead of 0, and ${r.savedBy} ends.")
-                if (r.dead) Text("The damage left over was at least your HP maximum: you die.", color = Danger)
-                else if (r.dropped) Text("You are Unconscious (switched on in Effects). Make a Death Saving Throw at the start of each of your turns: 10 or higher succeeds." +
+                if (r.savedBy != null) Text("You have ${s.char.hp.current} HP instead of 0. ${r.savedBy} is used up.")
+                for (f in r.savers) {
+                    Text("You can use ${f.baseName} now to stay up.")
+                    Button({ onSaver(r.useSaver(f)) }, Modifier.fillMaxWidth()) { Text("Use ${f.baseName}") }
+                }
+                if (r.dead) Text(if (r.deathSaveFailed) "That was your third failed death save, or more damage than your HP maximum: you die."
+                    else "The damage left over was at least your HP maximum: you die.", color = Danger)
+                else if (r.dropped) Text("You are Unconscious (switched on in Effects). Next turn on the Battle tab asks for a death save; you can also roll it under Hit points." +
                     if (r.concentrationLost) " Your concentration has ended." else "")
-                if (r.deathSaveFailed && !r.dead) Text("Damage at 0 HP counts as a failed Death Saving Throw (two if it was a Critical Hit).", color = Danger)
+                if (r.deathSaveFailed && !r.dead) Text("Damage at 0 HP is a failed death save: you now have ${s.char.deathSaves.failures} of 3.", color = Danger)
                 if (dc != null && spell != null) {
                     Text("Constitution save, DC $dc, to keep concentrating on $spell.")
                     if (total == null) {

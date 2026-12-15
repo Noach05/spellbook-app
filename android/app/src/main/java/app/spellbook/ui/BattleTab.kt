@@ -1,5 +1,9 @@
 package app.spellbook.ui
 
+import app.spellbook.core.spendHitDie
+import app.spellbook.core.hitDiceLeft
+import app.spellbook.core.dying
+import app.spellbook.core.Dice
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -49,25 +53,24 @@ import app.spellbook.core.useReaction
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun BattleTab(s: SheetInfo, onSave: (Character) -> Unit, onHp: (HpMode) -> Unit, onIntervene: (Economy) -> Unit, onCast: (CastRequest) -> Unit) {
+fun BattleTab(s: SheetInfo, onSave: (Character) -> Unit, onHp: (HpMode) -> Unit, onDeathSave: () -> Unit, onIntervene: (Economy) -> Unit, onCast: (CastRequest) -> Unit) {
     val c = s.char
     val t = c.turn
-    val roller = LocalRoller.current
     var list by rememberSaveable { mutableStateOf(Economy.ACTION) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (s.incapacitated) Panel {
             val why = s.effects.filter { it.incapacitated || "incapacitated" in it.implies }.filter { it.id != "incapacitated" }.joinToString { it.name }
             Text("Incapacitated${if (why.isNotEmpty()) " ($why)" else ""}", color = Danger, fontWeight = FontWeight.Bold)
-            MutedText("You can't take actions, Bonus Actions or Reactions. You can still make saving throws:")
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                for (k in ABILITIES) {
-                    val m = s.d20("save", k)
-                    SmallButton("${k.uppercase()} ${if (m.autoFail) "fails" else signed(s.saveBonus(k))}", { roller.d20("${k.uppercase()} save", s.saveBonus(k), m) })
-                }
-            }
+            MutedText("You can't take actions, Bonus Actions or Reactions. You can still make saving throws.")
         }
 
-        HpPanel(s, onHp)
+        HpPanel(s, onSave, onHp)
+
+        Panel {
+            Text("Saving throws", fontWeight = FontWeight.SemiBold)
+            Gap(4)
+            SaveButtons(s)
+        }
 
         // Movement
         Panel {
@@ -109,7 +112,7 @@ fun BattleTab(s: SheetInfo, onSave: (Character) -> Unit, onHp: (HpMode) -> Unit,
             if (s.effects.any { it.actionOrBonus }) MutedText("Slowed: an action or a Bonus Action this turn, not both; no Reactions; only one attack.")
             else if (s.noReactions && !s.incapacitated) MutedText("You can't take Reactions.")
             Gap(4)
-            Button({ onSave(c.nextTurn(s.rules)) }, Modifier.fillMaxWidth()) { Text("Next turn (reset)") }
+            Button({ onSave(c.nextTurn(s.rules)); if (c.dying) onDeathSave() }, Modifier.fillMaxWidth()) { Text("Next turn (reset)") }
             MutedText("Next turn resets movement and actions, and counts down effects like Shield, Dodge and Haste's lethargy.")
         }
 
@@ -118,6 +121,19 @@ fun BattleTab(s: SheetInfo, onSave: (Character) -> Unit, onHp: (HpMode) -> Unit,
         if (!available) MutedText(if (s.incapacitated) "Incapacitated: nothing to do but saving throws." else "Already used this turn (or not allowed).")
         if (list != Economy.REACTION) MutedText("You can expend only one spell slot per turn to cast a spell (cantrips and free casts are fine).")
         for (o in s.battleOptions(list)) OptionRow(s, o, available, onSave, onIntervene, onCast)
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SaveButtons(s: SheetInfo) {
+    val roller = LocalRoller.current
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        for (k in ABILITIES) {
+            val m = s.d20("save", k)
+            SmallButton("${k.uppercase()} ${if (m.autoFail) "fails" else signed(s.saveBonus(k)) + (if (m.extra.isNotEmpty()) " ${m.extra}" else "")}",
+                { roller.d20("${k.uppercase()} save", s.saveBonus(k), m) })
+        }
     }
 }
 
@@ -166,6 +182,12 @@ private fun OptionRow(s: SheetInfo, o: BattleOption, available: Boolean, onSave:
                 o.spell != null -> SmallButton("Cast", { onCast(CastRequest(o.spell!!, o.economy)) }, enabled = available)
                 o.special == "dash" -> SmallButton("Dash", { onSave(c.dash()) }, enabled = available)
                 o.effect != null -> SmallButton("Use", { s.rules.effect(o.effect!!)?.let { e -> onSave(use(c).addEffect(e)) } }, enabled = available)
+                // Durable: a Hit Die as a Bonus Action, without CON
+                f?.action == "speedyRecovery" -> SmallButton("Spend a Hit Die (${s.hitDiceLeft} left)", {
+                    val r = Dice.roll("Speedy Recovery", Dice.parse("1d${s.cls.hitDie}"))
+                    roller.show(r)
+                    onSave(use(s.spendHitDie(r.total, addCon = false)))
+                }, enabled = available && s.hitDiceLeft > 0 && c.hp.current in 1 until c.hp.total)
                 else -> SmallButton("Use", { onSave(use(c)) }, enabled = available)
             }
         }

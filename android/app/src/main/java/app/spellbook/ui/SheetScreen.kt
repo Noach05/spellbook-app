@@ -1,5 +1,8 @@
 package app.spellbook.ui
 
+import app.spellbook.core.killOutright
+import app.spellbook.core.hitDiceLeft
+import app.spellbook.core.canRest
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -91,6 +94,11 @@ fun SheetScreen(rules: Rules, char: Character, onSave: (Character) -> Unit, onLe
     var casting by remember { mutableStateOf<CastRequest?>(null) }
     var restDone by remember { mutableStateOf(false) }
     var prep by remember { mutableStateOf<List<String>?>(null) }
+    var prepOne by remember { mutableStateOf(false) } // Memorize Spell: swap a single prepared spell
+    var shortRest by remember { mutableStateOf(false) }
+    var recovery by remember { mutableStateOf<List<Int>?>(null) }
+    var deathSave by remember { mutableStateOf(false) }
+    var killed by remember { mutableStateOf<String?>(null) } // what stopped an instant kill, "" for nothing
     // Divine Intervention's spell list is open; the request holds the part of the turn it uses, if any
     var intervene by remember { mutableStateOf(false) }
     var interveneEconomy by remember { mutableStateOf<Economy?>(null) }
@@ -108,8 +116,8 @@ fun SheetScreen(rules: Rules, char: Character, onSave: (Character) -> Unit, onLe
         }
         Box(Modifier.weight(1f)) {
             when (tab) {
-                0 -> StatsTab(rules, s, onSave, onLevelUp, onLongRest = { onSave(char.longRest(s)); restDone = true }, onEffects = { tab = 2 }, onHp = { hpMode = it })
-                1 -> BattleTab(s, onSave, onHp = { hpMode = it }, onIntervene = { interveneEconomy = it; intervene = true }) { casting = it }
+                0 -> StatsTab(rules, s, onSave, onLevelUp, onShortRest = { onSave(char.shortRest(s)); shortRest = true }, onLongRest = { onSave(char.longRest(s)); restDone = true }, onEffects = { tab = 2 }, onHp = { hpMode = it })
+                1 -> BattleTab(s, onSave, onHp = { hpMode = it }, onDeathSave = { deathSave = true }, onIntervene = { interveneEconomy = it; intervene = true }) { casting = it }
                 2 -> EffectsTab(s, onSave)
                 3 -> AbilitiesTab(s, onSave) { interveneEconomy = null; intervene = true }
                 4 -> SpellsTab(s, onSave, onCast = { casting = CastRequest(it) }, onPrepare = { prep = char.prepared })
@@ -146,16 +154,25 @@ fun SheetScreen(rules: Rules, char: Character, onSave: (Character) -> Unit, onLe
         intervene = false
     }
     hpMode?.let { m ->
-        HpDialog(s, m, { hpMode = null }, onDamage = { r -> onSave(r.character); hpMode = null; aftermath = r.takeIf { it.needsAttention } }) { onSave(it); hpMode = null }
+        HpDialog(s, m, { hpMode = null }, onDamage = { r -> onSave(r.character); hpMode = null; aftermath = r.takeIf { it.needsAttention } },
+            onKilled = { val (c, by) = s.killOutright(); onSave(c); hpMode = null; killed = by ?: "" }) { onSave(it); hpMode = null }
     }
-    aftermath?.let { r -> AftermathDialog(s, r, onSave) { aftermath = null } }
+    aftermath?.let { r -> AftermathDialog(s, r, onSave, onSaver = { onSave(it.character); aftermath = it }) { aftermath = null } }
+    killed?.let { by ->
+        AlertDialog({ killed = null }, title = { Text(if (by.isEmpty()) "You died" else "$by saves you") },
+            text = { Text(if (by.isEmpty()) "Heal brings you back when someone revives you." else "The effect that would kill you does nothing, and $by ends.") },
+            confirmButton = { Button({ killed = null }) { Text("OK") } })
+    }
+    if (deathSave) DeathSaveDialog(s, onSave) { deathSave = false }
+    if (shortRest) ShortRestDialog(s, onSave, onRecover = { recovery = s.slots.map { 0 } }, onPrepareOne = { prepOne = true; prep = char.prepared }) { shortRest = false }
+    recovery?.let { a -> ArcaneRecoveryDialog(s, a, { recovery = it }, { recovery = null }) { onSave(char.recover(s, a)); recovery = null } }
     if (restDone) LongRestDialog(s, onSave, onPrepare = { prep = char.prepared }) { restDone = false }
-    prep?.let { draft -> PrepareDialog(s, draft, { prep = it }, { prep = null }) { onSave(char.copy(prepared = draft)); prep = null } }
+    prep?.let { draft -> PrepareDialog(s, draft, prepOne, { prep = it }, { prep = null; prepOne = false }) { onSave(char.copy(prepared = draft)); prep = null; prepOne = false } }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun StatsTab(rules: Rules, s: SheetInfo, onSave: (Character) -> Unit, onLevelUp: () -> Unit, onLongRest: () -> Unit, onEffects: () -> Unit, onHp: (HpMode) -> Unit) {
+private fun StatsTab(rules: Rules, s: SheetInfo, onSave: (Character) -> Unit, onLevelUp: () -> Unit, onShortRest: () -> Unit, onLongRest: () -> Unit, onEffects: () -> Unit, onHp: (HpMode) -> Unit) {
     val c = s.char
     val roller = LocalRoller.current
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
@@ -194,10 +211,13 @@ private fun StatsTab(rules: Rules, s: SheetInfo, onSave: (Character) -> Unit, on
             horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             for (e in s.effects) Tag(if (e.id == "exhaustion") "${e.name} ${s.exhaustion}" else e.name, if (e.kind == "condition") Danger else Red, outlined = true)
         }
-        Box(Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp)) { HpPanel(s, onHp) }
+        Box(Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp)) { HpPanel(s, onSave, onHp) }
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton({ onSave(c.shortRest(s)) }, Modifier.weight(1f)) { Text("Short rest") }
-            OutlinedButton(onLongRest, Modifier.weight(1f)) { Text("Long rest") }
+            OutlinedButton(onShortRest, Modifier.weight(1f), enabled = c.canRest) { Text("Short rest") }
+            OutlinedButton(onLongRest, Modifier.weight(1f), enabled = c.canRest) { Text("Long rest") }
+        }
+        Box(Modifier.padding(horizontal = 16.dp)) {
+            MutedText(if (c.canRest) "Hit Dice: ${s.hitDiceLeft} / ${c.level} d${s.cls.hitDie}" else "You need at least 1 HP to start a rest.")
         }
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("Heroic Inspiration", Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
@@ -361,7 +381,7 @@ private fun LongRestDialog(s: SheetInfo, onSave: (Character) -> Unit, onPrepare:
         title = { Text("Long rest finished") },
         text = {
             Column(Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                MutedText("Hit points, spell slots and feature uses are back. Spell effects and concentration ended." +
+                MutedText("Hit points, Hit Dice, spell slots and feature uses are back. Spell effects and concentration ended." +
                     (if (s.exhaustion > 0) " Exhaustion is now level ${s.exhaustion}." else "") +
                     (if (s.inspirationOnLongRest) " You have Heroic Inspiration (Resourceful)." else ""))
                 if (s.portentDice > 0) Panel {
@@ -379,22 +399,13 @@ private fun LongRestDialog(s: SheetInfo, onSave: (Character) -> Unit, onPrepare:
                     MutedText("You can change your prepared spells now.")
                     SmallButton("Change prepared spells", onPrepare)
                 }
-                if (s.cls.spellbook && s.cantripsKnown > 0) Panel {
-                    Text("Cantrips", fontWeight = FontWeight.SemiBold)
-                    MutedText("You may swap one cantrip for another ${s.cls.name} cantrip (edit it at level-up for now).")
-                }
-                for (sc in s.spellChoices.filter { it.spellChoice.key == "spellMastery" }) Panel {
-                    Text(sc.name, fontWeight = FontWeight.SemiBold)
-                    MutedText("You may replace one Spell Mastery spell with another of the same level from your book.")
-                }
+                RestPrompts(s, "long", onSave)
             }
         },
         confirmButton = { Button(onDismiss) { Text("Done") } },
     )
     if (portentOpen) PortentDialog(s.portentDice, { portentOpen = false }) { onSave(s.char.setPortent(it)); portentOpen = false }
 }
-
-private val SheetInfo.cantripsKnown: Int get() = char.cantrips.size
 
 @Composable
 private fun SpellsTab(s: SheetInfo, onSave: (Character) -> Unit, onCast: (Spell) -> Unit, onPrepare: () -> Unit) {
@@ -454,7 +465,7 @@ fun SpellRow(sp: Spell, range: String, free: String?, onClick: () -> Unit) = Pan
         if (sp.concentration) Tag("Conc.")
         if (sp.ritual) Tag("Ritual")
         if (free != null) Tag(free, Red, outlined = true)
-        if (sp.expanded) Tag("Expanded", Warn, outlined = true)
+        sp.bookTag?.let { Tag(it, Warn, outlined = true) }
     }
 }
 
@@ -560,12 +571,13 @@ private fun plainText(t: String) = t.replace("**", "").replace("  \n", "\n")
 
 /** Prepare spells from the spellbook, or from the class list for classes without one: sorted by level then name, with level filter chips. */
 @Composable
-private fun PrepareDialog(s: SheetInfo, draft: List<String>, onChange: (List<String>) -> Unit, onDismiss: () -> Unit, onSave: () -> Unit) {
+private fun PrepareDialog(s: SheetInfo, draft: List<String>, onlyOne: Boolean, onChange: (List<String>) -> Unit, onDismiss: () -> Unit, onSave: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Prepare spells (${draft.size}/${s.preparedLimit})") },
         text = {
             Column(Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState())) {
+                if (onlyOne) MutedText("Memorize Spell: take one spell out and put one other in.")
                 if (s.alwaysPrepared.isNotEmpty()) MutedText("Always prepared, not counted: ${s.alwaysPrepared.joinToString()}")
                 FilteredSpellPicker(s.preparable, draft, { n ->
                     onChange(if (n in draft) draft - n else if (draft.size < s.preparedLimit) draft + n else draft)
@@ -573,7 +585,7 @@ private fun PrepareDialog(s: SheetInfo, draft: List<String>, onChange: (List<Str
             }
         },
         dismissButton = { TextButton(onDismiss) { Text("Cancel") } },
-        confirmButton = { Button(onSave) { Text("Save") } },
+        confirmButton = { Button(onSave, enabled = !onlyOne || (draft - s.char.prepared.toSet()).size <= 1 && (s.char.prepared - draft.toSet()).size <= 1) { Text("Save") } },
     )
 }
 

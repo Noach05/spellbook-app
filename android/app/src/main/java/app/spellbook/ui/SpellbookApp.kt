@@ -1,5 +1,8 @@
 package app.spellbook.ui
 
+import app.spellbook.core.Book
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.material3.Switch
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -54,6 +57,12 @@ fun SpellbookApp(vm: AppViewModel) = WithMagic {
                 TextButton(onClick = { vm.error = null; if (rules == null) vm.load() }) { Text(if (rules == null) "Retry" else "OK") }
             }
         }
+        // The open character uses something from a book that is off
+        if (cur != null && vm.screen != Screen.LIST && vm.screen != Screen.CREATE) vm.missing(cur).takeIf { it.isNotEmpty() }?.let { m ->
+            Text("From books that are off: ${m.keys.take(4).joinToString()}${if (m.size > 4) " and ${m.size - 4} more" else ""} (${m.values.map { it.first() }.distinct().joinToString()}). " +
+                "Some numbers can be wrong. Turn the books on in Settings if you own them.",
+                Modifier.fillMaxWidth().background(ErrorBg).padding(horizontal = 12.dp, vertical = 6.dp), style = MaterialTheme.typography.bodySmall)
+        }
         Box(Modifier.weight(1f)) {
             when {
                 rules == null && vm.loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
@@ -98,13 +107,15 @@ fun ListScreen(vm: AppViewModel, rules: Rules?) {
             for (c in vm.chars.sortedBy { it.name.lowercase() }) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     OutlinedButton(
-                        onClick = { vm.open(c) }, modifier = Modifier.weight(1f),
+                        onClick = { vm.open(c) }, enabled = rules.classOf(c) != null, modifier = Modifier.weight(1f),
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = Ink),
                     ) { Text("${c.name} — ${c.race} ${rules.classOf(c)?.name ?: c.cls} ${c.level}") }
                     OutlinedButton(onClick = { del = c }, colors = ButtonDefaults.outlinedButtonColors(contentColor = Danger)) { Text("Delete") }
                 }
             }
-            Button(onClick = vm::newCharacter, modifier = Modifier.fillMaxWidth(), enabled = rules.classes.isNotEmpty()) { Text("New character") }
+            if (vm.chars.any { rules.classOf(it) == null }) MutedText("A greyed-out character has a class from a book that is off. Turn it on in Settings.")
+            if (rules.classes.isEmpty() || rules.races.isEmpty() || rules.backgrounds.isEmpty()) MutedText("Turn on the SRD or the Player's Handbook in Settings to make a character.")
+            Button(onClick = vm::newCharacter, modifier = Modifier.fillMaxWidth(), enabled = rules.classes.isNotEmpty() && rules.races.isNotEmpty() && rules.backgrounds.isNotEmpty()) { Text("New character") }
         }
         OutlinedButton(
             onClick = { settingsOpen = true }, modifier = Modifier.fillMaxWidth(),
@@ -124,15 +135,17 @@ fun ListScreen(vm: AppViewModel, rules: Rules?) {
             },
         )
     }
-    if (settingsOpen) SettingsDialog(vm.settings, onDismiss = { settingsOpen = false }) { vm.updateSettings(it); settingsOpen = false }
+    if (settingsOpen) SettingsDialog(vm.settings, vm.allRules, onDismiss = { settingsOpen = false }) { vm.updateSettings(it); settingsOpen = false }
 }
 
 @Composable
-private fun SettingsDialog(s: Settings, onDismiss: () -> Unit, onSave: (Settings) -> Unit) {
+private fun SettingsDialog(s: Settings, rules: Rules?, onDismiss: () -> Unit, onSave: (Settings) -> Unit) {
     var mode by remember { mutableStateOf(s.mode) }
     var url by remember { mutableStateOf(s.serverUrl) }
     var theme by remember { mutableStateOf(s.theme) }
-    var srdOnly by remember { mutableStateOf(s.srdOnly) }
+    var books by remember { mutableStateOf(s.books) }
+    var told by remember { mutableStateOf(s.ownershipTold) }
+    var ask by remember { mutableStateOf<Book?>(null) } // first book being switched on: ask about owning it
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Settings") },
@@ -141,12 +154,21 @@ private fun SettingsDialog(s: Settings, onDismiss: () -> Unit, onSave: (Settings
                 Section("Appearance")
                 Segmented(listOf(ThemeMode.DARK to "Dark", ThemeMode.LIGHT to "Parchment", ThemeMode.SYSTEM to "Like phone"), theme) { theme = it }
 
-                Section("Content")
-                Segmented(listOf(false to "SRD + expanded", true to "SRD only"), srdOnly) { srdOnly = it }
-                MutedText(
-                    if (srdOnly) "Only the free SRD 5.2 rules. Expanded options (Diviner, Lucky, PHB-only spells...) are hidden; characters that use them keep them but the app may not show their details."
-                    else "Includes your private expanded pack. Don't share screenshots of expanded content publicly.",
-                )
+                Section("Source books")
+                MutedText("Choose which books the app uses. Something that is in two books shows when either is on.")
+                for (b in rules?.books ?: emptyList()) {
+                    val n = rules?.bookCounts?.get(b.name) ?: 0
+                    val on = b.name in books
+                    fun flip() { if (on) books = books - b.name else if (b.free || told) books = books + b.name else ask = b }
+                    Row(Modifier.fillMaxWidth().clickable(enabled = n > 0 || on) { flip() }, verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(b.name, fontWeight = FontWeight.SemiBold, color = if (n > 0) Ink else Muted)
+                            Text("${b.title} · ${if (n == 0) "nothing in the app yet" else "$n entries"}${if (b.free) " · free" else ""}",
+                                style = MaterialTheme.typography.bodySmall, color = Muted)
+                        }
+                        Switch(on, { flip() }, enabled = n > 0 || on)
+                    }
+                }
 
                 Section("Storage")
                 Segmented(listOf(StorageMode.LOCAL to "On this phone", StorageMode.SERVER to "Backend server"), mode) { mode = it }
@@ -160,7 +182,16 @@ private fun SettingsDialog(s: Settings, onDismiss: () -> Unit, onSave: (Settings
         },
         dismissButton = { TextButton(onDismiss) { Text("Cancel") } },
         confirmButton = {
-            Button({ onSave(Settings(mode, url, theme, srdOnly)) }, enabled = mode == StorageMode.LOCAL || url.startsWith("http")) { Text("Save") }
+            Button({ onSave(Settings(mode, url, theme, books, told)) }, enabled = mode == StorageMode.LOCAL || url.startsWith("http")) { Text("Save") }
         },
     )
+    ask?.let { b ->
+        AlertDialog(
+            onDismissRequest = { ask = null },
+            title = { Text("Do you own this book?") },
+            text = { Text("You are turning on ${b.title}. Please don't turn on any book you do not own. This message is only shown once and counts for all the books in this list.") },
+            dismissButton = { TextButton({ ask = null }) { Text("Cancel") } },
+            confirmButton = { Button({ told = true; books = books + b.name; ask = null }) { Text("I own it") } },
+        )
+    }
 }
