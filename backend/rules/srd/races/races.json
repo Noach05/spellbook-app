@@ -134,7 +134,10 @@
    },
    {
     "name": "Dwarven Resilience",
-    "text": "Resistance to Poison damage; advantage on saves vs Poisoned."
+    "text": "Resistance to Poison damage; advantage on saves vs Poisoned.",
+    "resist": [
+     "Poison"
+    ]
    },
    {
     "name": "Dwarven Toughness",
@@ -157,7 +160,89 @@
   "traits": [
    {
     "name": "Draconic Ancestry",
-    "text": "Your lineage stems from a dragon progenitor. Choose the kind of dragon from the Draconic Ancestors table. Your choice affects your Breath Weapon and Damage Resistance traits as well as your appearance.\n\n**Draconic Ancestors**\n\nDragon: Damage Type\nBlack: Acid\nBlue: Lightning\nBrass: Fire\nBronze: Lightning\nCopper: Acid\nGold: Fire\nGreen: Poison\nRed: Fire\nSilver: Cold\nWhite: Cold"
+    "text": "Sets the damage type of your Breath Weapon and your Damage Resistance.",
+    "lineage": [
+     {
+      "id": "black",
+      "name": "Black",
+      "text": "Acid: Breath Weapon damage and Resistance.",
+      "resist": [
+       "Acid"
+      ]
+     },
+     {
+      "id": "blue",
+      "name": "Blue",
+      "text": "Lightning: Breath Weapon damage and Resistance.",
+      "resist": [
+       "Lightning"
+      ]
+     },
+     {
+      "id": "brass",
+      "name": "Brass",
+      "text": "Fire: Breath Weapon damage and Resistance.",
+      "resist": [
+       "Fire"
+      ]
+     },
+     {
+      "id": "bronze",
+      "name": "Bronze",
+      "text": "Lightning: Breath Weapon damage and Resistance.",
+      "resist": [
+       "Lightning"
+      ]
+     },
+     {
+      "id": "copper",
+      "name": "Copper",
+      "text": "Acid: Breath Weapon damage and Resistance.",
+      "resist": [
+       "Acid"
+      ]
+     },
+     {
+      "id": "gold",
+      "name": "Gold",
+      "text": "Fire: Breath Weapon damage and Resistance.",
+      "resist": [
+       "Fire"
+      ]
+     },
+     {
+      "id": "green",
+      "name": "Green",
+      "text": "Poison: Breath Weapon damage and Resistance.",
+      "resist": [
+       "Poison"
+      ]
+     },
+     {
+      "id": "red",
+      "name": "Red",
+      "text": "Fire: Breath Weapon damage and Resistance.",
+      "resist": [
+       "Fire"
+      ]
+     },
+     {
+      "id": "silver",
+      "name": "Silver",
+      "text": "Cold: Breath Weapon damage and Resistance.",
+      "resist": [
+       "Cold"
+      ]
+     },
+     {
+      "id": "white",
+      "name": "White",
+      "text": "Cold: Breath Weapon damage and Resistance.",
+      "resist": [
+       "Cold"
+      ]
+     }
+    ]
    },
    {
     "name": "Breath Weapon",
@@ -291,6 +376,9 @@
         "level": 5,
         "spell": "Hold Person"
        }
+      ],
+      "resist": [
+       "Poison"
       ]
      },
      {
@@ -314,6 +402,9 @@
         "level": 5,
         "spell": "Ray of Enfeeblement"
        }
+      ],
+      "resist": [
+       "Necrotic"
       ]
      },
      {
@@ -337,6 +428,9 @@
         "level": 5,
         "spell": "Darkness"
        }
+      ],
+      "resist": [
+       "Fire"
       ]
      }
     ]

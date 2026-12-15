@@ -312,7 +312,10 @@
   "ac": "14 + Dex modifier (max of +2)",
   "strength": 13,
   "stealthDisadvantage": true,
-  "text": "You have Resistance to acid damage while you wear this armor.\n\n**Variants**:\n- Breastplate of Acid Resistance\n- Chain Mail of Acid Resistance\n- Chain Shirt of Acid Resistance\n- Half Plate Armor of Acid Resistance\n- Hide Armor of Acid Resistance\n- Leather Armor of Acid Resistance\n- Padded Armor of Acid Resistance\n- Plate Armor of Acid Resistance\n- Ring Mail of Acid Resistance\n- Scale Mail of Acid Resistance\n- Splint Armor of Acid Resistance\n- Studded Leather Armor of Acid Resistance\n\n### Breastplate of Acid Resistance\n\n### Chain Mail of Acid Resistance\n\n### Chain Shirt of Acid Resistance\n\n### Half Plate Armor of Acid Resistance\n\n### Hide Armor of Acid Resistance\n\n### Leather Armor of Acid Resistance\n\n### Padded Armor of Acid Resistance\n\n### Plate Armor of Acid Resistance\n\n### Ring Mail of Acid Resistance\n\n### Scale Mail of Acid Resistance\n\n### Splint Armor of Acid Resistance\n\n### Studded Leather Armor of Acid Resistance"
+  "text": "You have Resistance to acid damage while you wear this armor.\n\n**Variants**:\n- Breastplate of Acid Resistance\n- Chain Mail of Acid Resistance\n- Chain Shirt of Acid Resistance\n- Half Plate Armor of Acid Resistance\n- Hide Armor of Acid Resistance\n- Leather Armor of Acid Resistance\n- Padded Armor of Acid Resistance\n- Plate Armor of Acid Resistance\n- Ring Mail of Acid Resistance\n- Scale Mail of Acid Resistance\n- Splint Armor of Acid Resistance\n- Studded Leather Armor of Acid Resistance\n\n### Breastplate of Acid Resistance\n\n### Chain Mail of Acid Resistance\n\n### Chain Shirt of Acid Resistance\n\n### Half Plate Armor of Acid Resistance\n\n### Hide Armor of Acid Resistance\n\n### Leather Armor of Acid Resistance\n\n### Padded Armor of Acid Resistance\n\n### Plate Armor of Acid Resistance\n\n### Ring Mail of Acid Resistance\n\n### Scale Mail of Acid Resistance\n\n### Splint Armor of Acid Resistance\n\n### Studded Leather Armor of Acid Resistance",
+  "resist": [
+   "Acid"
+  ]
  },
  {
   "name": "Armor of Cold Resistance",
@@ -328,7 +331,10 @@
   "ac": "14 + Dex modifier (max of +2)",
   "strength": 13,
   "stealthDisadvantage": true,
-  "text": "You have Resistance to cold damage while you wear this armor.\n\n**Variants**:\n- Breastplate of Cold Resistance\n- Chain Mail of Cold Resistance\n- Chain Shirt of Cold Resistance\n- Half Plate Armor of Cold Resistance\n- Hide Armor of Cold Resistance\n- Leather Armor of Cold Resistance\n- Padded Armor of Cold Resistance\n- Plate Armor of Cold Resistance\n- Ring Mail of Cold Resistance\n- Scale Mail of Cold Resistance\n- Splint Armor of Cold Resistance\n- Studded Leather Armor of Cold Resistance\n\n### Breastplate of Cold Resistance\n\n### Chain Mail of Cold Resistance\n\n### Chain Shirt of Cold Resistance\n\n### Half Plate Armor of Cold Resistance\n\n### Hide Armor of Cold Resistance\n\n### Leather Armor of Cold Resistance\n\n### Padded Armor of Cold Resistance\n\n### Plate Armor of Cold Resistance\n\n### Ring Mail of Cold Resistance\n\n### Scale Mail of Cold Resistance\n\n### Splint Armor of Cold Resistance\n\n### Studded Leather Armor of Cold Resistance"
+  "text": "You have Resistance to cold damage while you wear this armor.\n\n**Variants**:\n- Breastplate of Cold Resistance\n- Chain Mail of Cold Resistance\n- Chain Shirt of Cold Resistance\n- Half Plate Armor of Cold Resistance\n- Hide Armor of Cold Resistance\n- Leather Armor of Cold Resistance\n- Padded Armor of Cold Resistance\n- Plate Armor of Cold Resistance\n- Ring Mail of Cold Resistance\n- Scale Mail of Cold Resistance\n- Splint Armor of Cold Resistance\n- Studded Leather Armor of Cold Resistance\n\n### Breastplate of Cold Resistance\n\n### Chain Mail of Cold Resistance\n\n### Chain Shirt of Cold Resistance\n\n### Half Plate Armor of Cold Resistance\n\n### Hide Armor of Cold Resistance\n\n### Leather Armor of Cold Resistance\n\n### Padded Armor of Cold Resistance\n\n### Plate Armor of Cold Resistance\n\n### Ring Mail of Cold Resistance\n\n### Scale Mail of Cold Resistance\n\n### Splint Armor of Cold Resistance\n\n### Studded Leather Armor of Cold Resistance",
+  "resist": [
+   "Cold"
+  ]
  },
  {
   "name": "Armor of Fire Resistance",
@@ -344,7 +350,10 @@
   "ac": "14 + Dex modifier (max of +2)",
   "strength": 13,
   "stealthDisadvantage": true,
-  "text": "You have Resistance to fire damage while you wear this armor.\n\n**Variants**:\n- Breastplate of Fire Resistance\n- Chain Mail of Fire Resistance\n- Chain Shirt of Fire Resistance\n- Half Plate Armor of Fire Resistance\n- Hide Armor of Fire Resistance\n- Leather Armor of Fire Resistance\n- Padded Armor of Fire Resistance\n- Plate Armor of Fire Resistance\n- Ring Mail of Fire Resistance\n- Scale Mail of Fire Resistance\n- Splint Armor of Fire Resistance\n- Studded Leather Armor of Fire Resistance\n\n### Breastplate of Fire Resistance\n\n### Chain Mail of Fire Resistance\n\n### Chain Shirt of Fire Resistance\n\n### Half Plate Armor of Fire Resistance\n\n### Hide Armor of Fire Resistance\n\n### Leather Armor of Fire Resistance\n\n### Padded Armor of Fire Resistance\n\n### Plate Armor of Fire Resistance\n\n### Ring Mail of Fire Resistance\n\n### Scale Mail of Fire Resistance\n\n### Splint Armor of Fire Resistance\n\n### Studded Leather Armor of Fire Resistance"
+  "text": "You have Resistance to fire damage while you wear this armor.\n\n**Variants**:\n- Breastplate of Fire Resistance\n- Chain Mail of Fire Resistance\n- Chain Shirt of Fire Resistance\n- Half Plate Armor of Fire Resistance\n- Hide Armor of Fire Resistance\n- Leather Armor of Fire Resistance\n- Padded Armor of Fire Resistance\n- Plate Armor of Fire Resistance\n- Ring Mail of Fire Resistance\n- Scale Mail of Fire Resistance\n- Splint Armor of Fire Resistance\n- Studded Leather Armor of Fire Resistance\n\n### Breastplate of Fire Resistance\n\n### Chain Mail of Fire Resistance\n\n### Chain Shirt of Fire Resistance\n\n### Half Plate Armor of Fire Resistance\n\n### Hide Armor of Fire Resistance\n\n### Leather Armor of Fire Resistance\n\n### Padded Armor of Fire Resistance\n\n### Plate Armor of Fire Resistance\n\n### Ring Mail of Fire Resistance\n\n### Scale Mail of Fire Resistance\n\n### Splint Armor of Fire Resistance\n\n### Studded Leather Armor of Fire Resistance",
+  "resist": [
+   "Fire"
+  ]
  },
  {
   "name": "Armor of Force Resistance",
@@ -360,7 +369,10 @@
   "ac": "14 + Dex modifier (max of +2)",
   "strength": 13,
   "stealthDisadvantage": true,
-  "text": "You have Resistance to force damage while you wear this armor.\n\n**Variants**:\n- Breastplate of Force Resistance\n- Chain Mail of Force Resistance\n- Chain Shirt of Force Resistance\n- Half Plate Armor of Force Resistance\n- Hide Armor of Force Resistance\n- Leather Armor of Force Resistance\n- Padded Armor of Force Resistance\n- Plate Armor of Force Resistance\n- Ring Mail of Force Resistance\n- Scale Mail of Force Resistance\n- Splint Armor of Force Resistance\n- Studded Leather Armor of Force Resistance\n\n### Breastplate of Force Resistance\n\n### Chain Mail of Force Resistance\n\n### Chain Shirt of Force Resistance\n\n### Half Plate Armor of Force Resistance\n\n### Hide Armor of Force Resistance\n\n### Leather Armor of Force Resistance\n\n### Padded Armor of Force Resistance\n\n### Plate Armor of Force Resistance\n\n### Ring Mail of Force Resistance\n\n### Scale Mail of Force Resistance\n\n### Splint Armor of Force Resistance\n\n### Studded Leather Armor of Force Resistance"
+  "text": "You have Resistance to force damage while you wear this armor.\n\n**Variants**:\n- Breastplate of Force Resistance\n- Chain Mail of Force Resistance\n- Chain Shirt of Force Resistance\n- Half Plate Armor of Force Resistance\n- Hide Armor of Force Resistance\n- Leather Armor of Force Resistance\n- Padded Armor of Force Resistance\n- Plate Armor of Force Resistance\n- Ring Mail of Force Resistance\n- Scale Mail of Force Resistance\n- Splint Armor of Force Resistance\n- Studded Leather Armor of Force Resistance\n\n### Breastplate of Force Resistance\n\n### Chain Mail of Force Resistance\n\n### Chain Shirt of Force Resistance\n\n### Half Plate Armor of Force Resistance\n\n### Hide Armor of Force Resistance\n\n### Leather Armor of Force Resistance\n\n### Padded Armor of Force Resistance\n\n### Plate Armor of Force Resistance\n\n### Ring Mail of Force Resistance\n\n### Scale Mail of Force Resistance\n\n### Splint Armor of Force Resistance\n\n### Studded Leather Armor of Force Resistance",
+  "resist": [
+   "Force"
+  ]
  },
  {
   "name": "Armor of Invulnerability",
@@ -376,7 +388,12 @@
   "ac": "18",
   "strength": 15,
   "stealthDisadvantage": true,
-  "text": "You have Resistance to Bludgeoning, Piercing, and Slashing damage while you wear this armor.\n\n## Metal Shell\n\nYou can take a Magic action to give yourself Immunity to Bludgeoning, Piercing, and Slashing damage for 10 minutes or until you are no longer wearing the armor. Once this property is used, it can't be used again until the next dawn."
+  "text": "You have Resistance to Bludgeoning, Piercing, and Slashing damage while you wear this armor.\n\n## Metal Shell\n\nYou can take a Magic action to give yourself Immunity to Bludgeoning, Piercing, and Slashing damage for 10 minutes or until you are no longer wearing the armor. Once this property is used, it can't be used again until the next dawn.",
+  "resist": [
+   "Bludgeoning",
+   "Piercing",
+   "Slashing"
+  ]
  },
  {
   "name": "Armor of Lightning Resistance",
@@ -392,7 +409,10 @@
   "ac": "14 + Dex modifier (max of +2)",
   "strength": 13,
   "stealthDisadvantage": true,
-  "text": "You have Resistance to lightning damage while you wear this armor.\n\n**Variants**:\n- Breastplate of Lightning Resistance\n- Chain Mail of Lightning Resistance\n- Chain Shirt of Lightning Resistance\n- Half Plate Armor of Lightning Resistance\n- Hide Armor of Lightning Resistance\n- Leather Armor of Lightning Resistance\n- Padded Armor of Lightning Resistance\n- Plate Armor of Lightning Resistance\n- Ring Mail of Lightning Resistance\n- Scale Mail of Lightning Resistance\n- Splint Armor of Lightning Resistance\n- Studded Leather Armor of Lightning Resistance\n\n### Breastplate of Lightning Resistance\n\n### Chain Mail of Lightning Resistance\n\n### Chain Shirt of Lightning Resistance\n\n### Half Plate Armor of Lightning Resistance\n\n### Hide Armor of Lightning Resistance\n\n### Leather Armor of Lightning Resistance\n\n### Padded Armor of Lightning Resistance\n\n### Plate Armor of Lightning Resistance\n\n### Ring Mail of Lightning Resistance\n\n### Scale Mail of Lightning Resistance\n\n### Splint Armor of Lightning Resistance\n\n### Studded Leather Armor of Lightning Resistance"
+  "text": "You have Resistance to lightning damage while you wear this armor.\n\n**Variants**:\n- Breastplate of Lightning Resistance\n- Chain Mail of Lightning Resistance\n- Chain Shirt of Lightning Resistance\n- Half Plate Armor of Lightning Resistance\n- Hide Armor of Lightning Resistance\n- Leather Armor of Lightning Resistance\n- Padded Armor of Lightning Resistance\n- Plate Armor of Lightning Resistance\n- Ring Mail of Lightning Resistance\n- Scale Mail of Lightning Resistance\n- Splint Armor of Lightning Resistance\n- Studded Leather Armor of Lightning Resistance\n\n### Breastplate of Lightning Resistance\n\n### Chain Mail of Lightning Resistance\n\n### Chain Shirt of Lightning Resistance\n\n### Half Plate Armor of Lightning Resistance\n\n### Hide Armor of Lightning Resistance\n\n### Leather Armor of Lightning Resistance\n\n### Padded Armor of Lightning Resistance\n\n### Plate Armor of Lightning Resistance\n\n### Ring Mail of Lightning Resistance\n\n### Scale Mail of Lightning Resistance\n\n### Splint Armor of Lightning Resistance\n\n### Studded Leather Armor of Lightning Resistance",
+  "resist": [
+   "Lightning"
+  ]
  },
  {
   "name": "Armor of Necrotic Resistance",
@@ -408,7 +428,10 @@
   "ac": "14 + Dex modifier (max of +2)",
   "strength": 13,
   "stealthDisadvantage": true,
-  "text": "You have Resistance to necrotic damage while you wear this armor.\n\n**Variants**:\n- Breastplate of Necrotic Resistance\n- Chain Mail of Necrotic Resistance\n- Chain Shirt of Necrotic Resistance\n- Half Plate Armor of Necrotic Resistance\n- Hide Armor of Necrotic Resistance\n- Leather Armor of Necrotic Resistance\n- Padded Armor of Necrotic Resistance\n- Plate Armor of Necrotic Resistance\n- Ring Mail of Necrotic Resistance\n- Scale Mail of Necrotic Resistance\n- Splint Armor of Necrotic Resistance\n- Studded Leather Armor of Necrotic Resistance\n\n### Breastplate of Necrotic Resistance\n\n### Chain Mail of Necrotic Resistance\n\n### Chain Shirt of Necrotic Resistance\n\n### Half Plate Armor of Necrotic Resistance\n\n### Hide Armor of Necrotic Resistance\n\n### Leather Armor of Necrotic Resistance\n\n### Padded Armor of Necrotic Resistance\n\n### Plate Armor of Necrotic Resistance\n\n### Ring Mail of Necrotic Resistance\n\n### Scale Mail of Necrotic Resistance\n\n### Splint Armor of Necrotic Resistance\n\n### Studded Leather Armor of Necrotic Resistance"
+  "text": "You have Resistance to necrotic damage while you wear this armor.\n\n**Variants**:\n- Breastplate of Necrotic Resistance\n- Chain Mail of Necrotic Resistance\n- Chain Shirt of Necrotic Resistance\n- Half Plate Armor of Necrotic Resistance\n- Hide Armor of Necrotic Resistance\n- Leather Armor of Necrotic Resistance\n- Padded Armor of Necrotic Resistance\n- Plate Armor of Necrotic Resistance\n- Ring Mail of Necrotic Resistance\n- Scale Mail of Necrotic Resistance\n- Splint Armor of Necrotic Resistance\n- Studded Leather Armor of Necrotic Resistance\n\n### Breastplate of Necrotic Resistance\n\n### Chain Mail of Necrotic Resistance\n\n### Chain Shirt of Necrotic Resistance\n\n### Half Plate Armor of Necrotic Resistance\n\n### Hide Armor of Necrotic Resistance\n\n### Leather Armor of Necrotic Resistance\n\n### Padded Armor of Necrotic Resistance\n\n### Plate Armor of Necrotic Resistance\n\n### Ring Mail of Necrotic Resistance\n\n### Scale Mail of Necrotic Resistance\n\n### Splint Armor of Necrotic Resistance\n\n### Studded Leather Armor of Necrotic Resistance",
+  "resist": [
+   "Necrotic"
+  ]
  },
  {
   "name": "Armor of Poison Resistance",
@@ -424,7 +447,10 @@
   "ac": "14 + Dex modifier (max of +2)",
   "strength": 13,
   "stealthDisadvantage": true,
-  "text": "You have Resistance to poison damage while you wear this armor.\n\n**Variants**:\n- Breastplate of Poison Resistance\n- Chain Mail of Poison Resistance\n- Chain Shirt of Poison Resistance\n- Half Plate Armor of Poison Resistance\n- Hide Armor of Poison Resistance\n- Leather Armor of Poison Resistance\n- Padded Armor of Poison Resistance\n- Plate Armor of Poison Resistance\n- Ring Mail of Poison Resistance\n- Scale Mail of Poison Resistance\n- Splint Armor of Poison Resistance\n- Studded Leather Armor of Poison Resistance\n\n### Breastplate of Poison Resistance\n\n### Chain Mail of Poison Resistance\n\n### Chain Shirt of Poison Resistance\n\n### Half Plate Armor of Poison Resistance\n\n### Hide Armor of Poison Resistance\n\n### Leather Armor of Poison Resistance\n\n### Padded Armor of Poison Resistance\n\n### Plate Armor of Poison Resistance\n\n### Ring Mail of Poison Resistance\n\n### Scale Mail of Poison Resistance\n\n### Splint Armor of Poison Resistance\n\n### Studded Leather Armor of Poison Resistance"
+  "text": "You have Resistance to poison damage while you wear this armor.\n\n**Variants**:\n- Breastplate of Poison Resistance\n- Chain Mail of Poison Resistance\n- Chain Shirt of Poison Resistance\n- Half Plate Armor of Poison Resistance\n- Hide Armor of Poison Resistance\n- Leather Armor of Poison Resistance\n- Padded Armor of Poison Resistance\n- Plate Armor of Poison Resistance\n- Ring Mail of Poison Resistance\n- Scale Mail of Poison Resistance\n- Splint Armor of Poison Resistance\n- Studded Leather Armor of Poison Resistance\n\n### Breastplate of Poison Resistance\n\n### Chain Mail of Poison Resistance\n\n### Chain Shirt of Poison Resistance\n\n### Half Plate Armor of Poison Resistance\n\n### Hide Armor of Poison Resistance\n\n### Leather Armor of Poison Resistance\n\n### Padded Armor of Poison Resistance\n\n### Plate Armor of Poison Resistance\n\n### Ring Mail of Poison Resistance\n\n### Scale Mail of Poison Resistance\n\n### Splint Armor of Poison Resistance\n\n### Studded Leather Armor of Poison Resistance",
+  "resist": [
+   "Poison"
+  ]
  },
  {
   "name": "Armor of Psychic Resistance",
@@ -440,7 +466,10 @@
   "ac": "14 + Dex modifier (max of +2)",
   "strength": 13,
   "stealthDisadvantage": true,
-  "text": "You have Resistance to psychic damage while you wear this armor.\n\n**Variants**:\n- Breastplate of Psychic Resistance\n- Chain Mail of Psychic Resistance\n- Chain Shirt of Psychic Resistance\n- Half Plate Armor of Psychic Resistance\n- Hide Armor of Psychic Resistance\n- Leather Armor of Psychic Resistance\n- Padded Armor of Psychic Resistance\n- Plate Armor of Psychic Resistance\n- Ring Mail of Psychic Resistance\n- Scale Mail of Psychic Resistance\n- Splint Armor of Psychic Resistance\n- Studded Leather Armor of Psychic Resistance\n\n### Breastplate of Psychic Resistance\n\n### Chain Mail of Psychic Resistance\n\n### Chain Shirt of Psychic Resistance\n\n### Half Plate Armor of Psychic Resistance\n\n### Hide Armor of Psychic Resistance\n\n### Leather Armor of Psychic Resistance\n\n### Padded Armor of Psychic Resistance\n\n### Plate Armor of Psychic Resistance\n\n### Ring Mail of Psychic Resistance\n\n### Scale Mail of Psychic Resistance\n\n### Splint Armor of Psychic Resistance\n\n### Studded Leather Armor of Psychic Resistance"
+  "text": "You have Resistance to psychic damage while you wear this armor.\n\n**Variants**:\n- Breastplate of Psychic Resistance\n- Chain Mail of Psychic Resistance\n- Chain Shirt of Psychic Resistance\n- Half Plate Armor of Psychic Resistance\n- Hide Armor of Psychic Resistance\n- Leather Armor of Psychic Resistance\n- Padded Armor of Psychic Resistance\n- Plate Armor of Psychic Resistance\n- Ring Mail of Psychic Resistance\n- Scale Mail of Psychic Resistance\n- Splint Armor of Psychic Resistance\n- Studded Leather Armor of Psychic Resistance\n\n### Breastplate of Psychic Resistance\n\n### Chain Mail of Psychic Resistance\n\n### Chain Shirt of Psychic Resistance\n\n### Half Plate Armor of Psychic Resistance\n\n### Hide Armor of Psychic Resistance\n\n### Leather Armor of Psychic Resistance\n\n### Padded Armor of Psychic Resistance\n\n### Plate Armor of Psychic Resistance\n\n### Ring Mail of Psychic Resistance\n\n### Scale Mail of Psychic Resistance\n\n### Splint Armor of Psychic Resistance\n\n### Studded Leather Armor of Psychic Resistance",
+  "resist": [
+   "Psychic"
+  ]
  },
  {
   "name": "Armor of Radiant Resistance",
@@ -456,7 +485,10 @@
   "ac": "14 + Dex modifier (max of +2)",
   "strength": 13,
   "stealthDisadvantage": true,
-  "text": "You have Resistance to radiant damage while you wear this armor.\n\n**Variants**:\n- Breastplate of Radiant Resistance\n- Chain Mail of Radiant Resistance\n- Chain Shirt of Radiant Resistance\n- Half Plate Armor of Radiant Resistance\n- Hide Armor of Radiant Resistance\n- Leather Armor of Radiant Resistance\n- Padded Armor of Radiant Resistance\n- Plate Armor of Radiant Resistance\n- Ring Mail of Radiant Resistance\n- Scale Mail of Radiant Resistance\n- Splint Armor of Radiant Resistance\n- Studded Leather Armor of Radiant Resistance\n\n### Breastplate of Radiant Resistance\n\n### Chain Mail of Radiant Resistance\n\n### Chain Shirt of Radiant Resistance\n\n### Half Plate Armor of Radiant Resistance\n\n### Hide Armor of Radiant Resistance\n\n### Leather Armor of Radiant Resistance\n\n### Padded Armor of Radiant Resistance\n\n### Plate Armor of Radiant Resistance\n\n### Ring Mail of Radiant Resistance\n\n### Scale Mail of Radiant Resistance\n\n### Splint Armor of Radiant Resistance\n\n### Studded Leather Armor of Radiant Resistance"
+  "text": "You have Resistance to radiant damage while you wear this armor.\n\n**Variants**:\n- Breastplate of Radiant Resistance\n- Chain Mail of Radiant Resistance\n- Chain Shirt of Radiant Resistance\n- Half Plate Armor of Radiant Resistance\n- Hide Armor of Radiant Resistance\n- Leather Armor of Radiant Resistance\n- Padded Armor of Radiant Resistance\n- Plate Armor of Radiant Resistance\n- Ring Mail of Radiant Resistance\n- Scale Mail of Radiant Resistance\n- Splint Armor of Radiant Resistance\n- Studded Leather Armor of Radiant Resistance\n\n### Breastplate of Radiant Resistance\n\n### Chain Mail of Radiant Resistance\n\n### Chain Shirt of Radiant Resistance\n\n### Half Plate Armor of Radiant Resistance\n\n### Hide Armor of Radiant Resistance\n\n### Leather Armor of Radiant Resistance\n\n### Padded Armor of Radiant Resistance\n\n### Plate Armor of Radiant Resistance\n\n### Ring Mail of Radiant Resistance\n\n### Scale Mail of Radiant Resistance\n\n### Splint Armor of Radiant Resistance\n\n### Studded Leather Armor of Radiant Resistance",
+  "resist": [
+   "Radiant"
+  ]
  },
  {
   "name": "Armor of Resistance",
@@ -482,7 +514,10 @@
   "ac": "14 + Dex modifier (max of +2)",
   "strength": 13,
   "stealthDisadvantage": true,
-  "text": "You have Resistance to thunder damage while you wear this armor.\n\n**Variants**:\n- Breastplate of Thunder Resistance\n- Chain Mail of Thunder Resistance\n- Chain Shirt of Thunder Resistance\n- Half Plate Armor of Thunder Resistance\n- Hide Armor of Thunder Resistance\n- Leather Armor of Thunder Resistance\n- Padded Armor of Thunder Resistance\n- Plate Armor of Thunder Resistance\n- Ring Mail of Thunder Resistance\n- Scale Mail of Thunder Resistance\n- Splint Armor of Thunder Resistance\n- Studded Leather Armor of Thunder Resistance\n\n### Breastplate of Thunder Resistance\n\n### Chain Mail of Thunder Resistance\n\n### Chain Shirt of Thunder Resistance\n\n### Half Plate Armor of Thunder Resistance\n\n### Hide Armor of Thunder Resistance\n\n### Leather Armor of Thunder Resistance\n\n### Padded Armor of Thunder Resistance\n\n### Plate Armor of Thunder Resistance\n\n### Ring Mail of Thunder Resistance\n\n### Scale Mail of Thunder Resistance\n\n### Splint Armor of Thunder Resistance\n\n### Studded Leather Armor of Thunder Resistance"
+  "text": "You have Resistance to thunder damage while you wear this armor.\n\n**Variants**:\n- Breastplate of Thunder Resistance\n- Chain Mail of Thunder Resistance\n- Chain Shirt of Thunder Resistance\n- Half Plate Armor of Thunder Resistance\n- Hide Armor of Thunder Resistance\n- Leather Armor of Thunder Resistance\n- Padded Armor of Thunder Resistance\n- Plate Armor of Thunder Resistance\n- Ring Mail of Thunder Resistance\n- Scale Mail of Thunder Resistance\n- Splint Armor of Thunder Resistance\n- Studded Leather Armor of Thunder Resistance\n\n### Breastplate of Thunder Resistance\n\n### Chain Mail of Thunder Resistance\n\n### Chain Shirt of Thunder Resistance\n\n### Half Plate Armor of Thunder Resistance\n\n### Hide Armor of Thunder Resistance\n\n### Leather Armor of Thunder Resistance\n\n### Padded Armor of Thunder Resistance\n\n### Plate Armor of Thunder Resistance\n\n### Ring Mail of Thunder Resistance\n\n### Scale Mail of Thunder Resistance\n\n### Splint Armor of Thunder Resistance\n\n### Studded Leather Armor of Thunder Resistance",
+  "resist": [
+   "Thunder"
+  ]
  },
  {
   "name": "Armor of Vulnerability",
@@ -510,7 +545,14 @@
   "ac": "14 + Dex modifier (max of +2)",
   "strength": 13,
   "stealthDisadvantage": true,
-  "text": "While wearing this armor, you have Resistance to Bludgeoning damage.\n\n## Curse\n\nThis armor is cursed, a fact that is revealed only when the Identify spell is cast on the armor or you attune to it. Attuning to the armor curses you until you are targeted by a Remove Curse spell or similar magic; removing the armor fails to end the curse. While cursed, you have Vulnerability to Piercing and Slashing damage.\n\n**Variants**:\n- Breastplate of Vulnerability (Bludgeoning))\n- Chain Mail of Vulnerability (Bludgeoning))\n- Chain Shirt of Vulnerability (Bludgeoning))\n- Half Plate Armor of Vulnerability (Bludgeoning))\n- Hide Armor of Vulnerability (Bludgeoning))\n- Leather Armor of Vulnerability (Bludgeoning))\n- Padded Armor of Vulnerability (Bludgeoning))\n- Plate Armor of Vulnerability (Bludgeoning))\n- Ring Mail of Vulnerability (Bludgeoning))\n- Scale Mail of Vulnerability (Bludgeoning))\n- Splint Armor of Vulnerability (Bludgeoning))\n- Studded Leather Armor of Vulnerability (Bludgeoning))\n\n### Breastplate of Vulnerability (Bludgeoning)\n\n### Chain Mail of Vulnerability (Bludgeoning)\n\n### Chain Shirt of Vulnerability (Bludgeoning)\n\n### Half Plate Armor of Vulnerability (Bludgeoning)\n\n### Hide Armor of Vulnerability (Bludgeoning)\n\n### Leather Armor of Vulnerability (Bludgeoning)\n\n### Padded Armor of Vulnerability (Bludgeoning)\n\n### Plate Armor of Vulnerability (Bludgeoning)\n\n### Ring Mail of Vulnerability (Bludgeoning)\n\n### Scale Mail of Vulnerability (Bludgeoning)\n\n### Splint Armor of Vulnerability (Bludgeoning)\n\n### Studded Leather Armor of Vulnerability (Bludgeoning)"
+  "text": "While wearing this armor, you have Resistance to Bludgeoning damage.\n\n## Curse\n\nThis armor is cursed, a fact that is revealed only when the Identify spell is cast on the armor or you attune to it. Attuning to the armor curses you until you are targeted by a Remove Curse spell or similar magic; removing the armor fails to end the curse. While cursed, you have Vulnerability to Piercing and Slashing damage.\n\n**Variants**:\n- Breastplate of Vulnerability (Bludgeoning))\n- Chain Mail of Vulnerability (Bludgeoning))\n- Chain Shirt of Vulnerability (Bludgeoning))\n- Half Plate Armor of Vulnerability (Bludgeoning))\n- Hide Armor of Vulnerability (Bludgeoning))\n- Leather Armor of Vulnerability (Bludgeoning))\n- Padded Armor of Vulnerability (Bludgeoning))\n- Plate Armor of Vulnerability (Bludgeoning))\n- Ring Mail of Vulnerability (Bludgeoning))\n- Scale Mail of Vulnerability (Bludgeoning))\n- Splint Armor of Vulnerability (Bludgeoning))\n- Studded Leather Armor of Vulnerability (Bludgeoning))\n\n### Breastplate of Vulnerability (Bludgeoning)\n\n### Chain Mail of Vulnerability (Bludgeoning)\n\n### Chain Shirt of Vulnerability (Bludgeoning)\n\n### Half Plate Armor of Vulnerability (Bludgeoning)\n\n### Hide Armor of Vulnerability (Bludgeoning)\n\n### Leather Armor of Vulnerability (Bludgeoning)\n\n### Padded Armor of Vulnerability (Bludgeoning)\n\n### Plate Armor of Vulnerability (Bludgeoning)\n\n### Ring Mail of Vulnerability (Bludgeoning)\n\n### Scale Mail of Vulnerability (Bludgeoning)\n\n### Splint Armor of Vulnerability (Bludgeoning)\n\n### Studded Leather Armor of Vulnerability (Bludgeoning)",
+  "resist": [
+   "Bludgeoning"
+  ],
+  "vulnerable": [
+   "Piercing",
+   "Slashing"
+  ]
  },
  {
   "name": "Armor of Vulnerability (Piercing)",
@@ -527,7 +569,14 @@
   "ac": "14 + Dex modifier (max of +2)",
   "strength": 13,
   "stealthDisadvantage": true,
-  "text": "While wearing this armor, you have Resistance to Piercing damage.\n\n## Curse\n\nThis armor is cursed, a fact that is revealed only when the Identify spell is cast on the armor or you attune to it. Attuning to the armor curses you until you are targeted by a Remove Curse spell or similar magic; removing the armor fails to end the curse. While cursed, you have Vulnerability to Bludgeoning and Slashing damage.\n\n**Variants**:\n- Breastplate of Vulnerability (Piercing))\n- Chain Mail of Vulnerability (Piercing))\n- Chain Shirt of Vulnerability (Piercing))\n- Half Plate Armor of Vulnerability (Piercing))\n- Hide Armor of Vulnerability (Piercing))\n- Leather Armor of Vulnerability (Piercing))\n- Padded Armor of Vulnerability (Piercing))\n- Plate Armor of Vulnerability (Piercing))\n- Ring Mail of Vulnerability (Piercing))\n- Scale Mail of Vulnerability (Piercing))\n- Splint Armor of Vulnerability (Piercing))\n- Studded Leather Armor of Vulnerability (Piercing))\n\n### Breastplate of Vulnerability (Piercing)\n\n### Chain Mail of Vulnerability (Piercing)\n\n### Chain Shirt of Vulnerability (Piercing)\n\n### Half Plate Armor of Vulnerability (Piercing)\n\n### Hide Armor of Vulnerability (Piercing)\n\n### Leather Armor of Vulnerability (Piercing)\n\n### Padded Armor of Vulnerability (Piercing)\n\n### Plate Armor of Vulnerability (Piercing)\n\n### Ring Mail of Vulnerability (Piercing)\n\n### Scale Mail of Vulnerability (Piercing)\n\n### Splint Armor of Vulnerability (Piercing)\n\n### Studded Leather Armor of Vulnerability (Piercing)"
+  "text": "While wearing this armor, you have Resistance to Piercing damage.\n\n## Curse\n\nThis armor is cursed, a fact that is revealed only when the Identify spell is cast on the armor or you attune to it. Attuning to the armor curses you until you are targeted by a Remove Curse spell or similar magic; removing the armor fails to end the curse. While cursed, you have Vulnerability to Bludgeoning and Slashing damage.\n\n**Variants**:\n- Breastplate of Vulnerability (Piercing))\n- Chain Mail of Vulnerability (Piercing))\n- Chain Shirt of Vulnerability (Piercing))\n- Half Plate Armor of Vulnerability (Piercing))\n- Hide Armor of Vulnerability (Piercing))\n- Leather Armor of Vulnerability (Piercing))\n- Padded Armor of Vulnerability (Piercing))\n- Plate Armor of Vulnerability (Piercing))\n- Ring Mail of Vulnerability (Piercing))\n- Scale Mail of Vulnerability (Piercing))\n- Splint Armor of Vulnerability (Piercing))\n- Studded Leather Armor of Vulnerability (Piercing))\n\n### Breastplate of Vulnerability (Piercing)\n\n### Chain Mail of Vulnerability (Piercing)\n\n### Chain Shirt of Vulnerability (Piercing)\n\n### Half Plate Armor of Vulnerability (Piercing)\n\n### Hide Armor of Vulnerability (Piercing)\n\n### Leather Armor of Vulnerability (Piercing)\n\n### Padded Armor of Vulnerability (Piercing)\n\n### Plate Armor of Vulnerability (Piercing)\n\n### Ring Mail of Vulnerability (Piercing)\n\n### Scale Mail of Vulnerability (Piercing)\n\n### Splint Armor of Vulnerability (Piercing)\n\n### Studded Leather Armor of Vulnerability (Piercing)",
+  "resist": [
+   "Piercing"
+  ],
+  "vulnerable": [
+   "Bludgeoning",
+   "Slashing"
+  ]
  },
  {
   "name": "Armor of Vulnerability (Slashing)",
@@ -544,7 +593,14 @@
   "ac": "14 + Dex modifier (max of +2)",
   "strength": 13,
   "stealthDisadvantage": true,
-  "text": "While wearing this armor, you have Resistance to Slashing damage.\n\n## Curse\n\nThis armor is cursed, a fact that is revealed only when the Identify spell is cast on the armor or you attune to it. Attuning to the armor curses you until you are targeted by a Remove Curse spell or similar magic; removing the armor fails to end the curse. While cursed, you have Vulnerability to Bludgeoning and Piercing damage.\n\n**Variants**:\n- Breastplate of Vulnerability (Slashing))\n- Chain Mail of Vulnerability (Slashing))\n- Chain Shirt of Vulnerability (Slashing))\n- Half Plate Armor of Vulnerability (Slashing))\n- Hide Armor of Vulnerability (Slashing))\n- Leather Armor of Vulnerability (Slashing))\n- Padded Armor of Vulnerability (Slashing))\n- Plate Armor of Vulnerability (Slashing))\n- Ring Mail of Vulnerability (Slashing))\n- Scale Mail of Vulnerability (Slashing))\n- Splint Armor of Vulnerability (Slashing))\n- Studded Leather Armor of Vulnerability (Slashing))\n\n### Breastplate of Vulnerability (Slashing)\n\n### Chain Mail of Vulnerability (Slashing)\n\n### Chain Shirt of Vulnerability (Slashing)\n\n### Half Plate Armor of Vulnerability (Slashing)\n\n### Hide Armor of Vulnerability (Slashing)\n\n### Leather Armor of Vulnerability (Slashing)\n\n### Padded Armor of Vulnerability (Slashing)\n\n### Plate Armor of Vulnerability (Slashing)\n\n### Ring Mail of Vulnerability (Slashing)\n\n### Scale Mail of Vulnerability (Slashing)\n\n### Splint Armor of Vulnerability (Slashing)\n\n### Studded Leather Armor of Vulnerability (Slashing)"
+  "text": "While wearing this armor, you have Resistance to Slashing damage.\n\n## Curse\n\nThis armor is cursed, a fact that is revealed only when the Identify spell is cast on the armor or you attune to it. Attuning to the armor curses you until you are targeted by a Remove Curse spell or similar magic; removing the armor fails to end the curse. While cursed, you have Vulnerability to Bludgeoning and Piercing damage.\n\n**Variants**:\n- Breastplate of Vulnerability (Slashing))\n- Chain Mail of Vulnerability (Slashing))\n- Chain Shirt of Vulnerability (Slashing))\n- Half Plate Armor of Vulnerability (Slashing))\n- Hide Armor of Vulnerability (Slashing))\n- Leather Armor of Vulnerability (Slashing))\n- Padded Armor of Vulnerability (Slashing))\n- Plate Armor of Vulnerability (Slashing))\n- Ring Mail of Vulnerability (Slashing))\n- Scale Mail of Vulnerability (Slashing))\n- Splint Armor of Vulnerability (Slashing))\n- Studded Leather Armor of Vulnerability (Slashing))\n\n### Breastplate of Vulnerability (Slashing)\n\n### Chain Mail of Vulnerability (Slashing)\n\n### Chain Shirt of Vulnerability (Slashing)\n\n### Half Plate Armor of Vulnerability (Slashing)\n\n### Hide Armor of Vulnerability (Slashing)\n\n### Leather Armor of Vulnerability (Slashing)\n\n### Padded Armor of Vulnerability (Slashing)\n\n### Plate Armor of Vulnerability (Slashing)\n\n### Ring Mail of Vulnerability (Slashing)\n\n### Scale Mail of Vulnerability (Slashing)\n\n### Splint Armor of Vulnerability (Slashing)\n\n### Studded Leather Armor of Vulnerability (Slashing)",
+  "resist": [
+   "Slashing"
+  ],
+  "vulnerable": [
+   "Bludgeoning",
+   "Piercing"
+  ]
  },
  {
   "name": "Arrow",
@@ -847,7 +903,10 @@
   "dexMax": 99,
   "ac": "14 + Dex modifier (max of +2)",
   "stealthDisadvantage": true,
-  "text": "Dragon Scale Mail is made of the scales of one kind of dragon. Sometimes dragons collect their cast-off scales and gift them. Other times, hunters carefully preserve the hide of a dead dragon. In either case, Dragon Scale Mail is highly valued.\n\nWhile wearing this armor, you gain a +1 bonus to Armor Class, you have Advantage on saving throws against the breath weapons of Dragons, and you have Resistance to acid damage.\n\nAdditionally, you can focus your senses as a Magic action to discern the distance and direction to the closest black dragon within 30 miles of yourself. This action can't be used again until the next dawn."
+  "text": "Dragon Scale Mail is made of the scales of one kind of dragon. Sometimes dragons collect their cast-off scales and gift them. Other times, hunters carefully preserve the hide of a dead dragon. In either case, Dragon Scale Mail is highly valued.\n\nWhile wearing this armor, you gain a +1 bonus to Armor Class, you have Advantage on saving throws against the breath weapons of Dragons, and you have Resistance to acid damage.\n\nAdditionally, you can focus your senses as a Magic action to discern the distance and direction to the closest black dragon within 30 miles of yourself. This action can't be used again until the next dawn.",
+  "resist": [
+   "Acid"
+  ]
  },
  {
   "name": "Blanket",
@@ -889,7 +948,10 @@
   "dexMax": 99,
   "ac": "14 + Dex modifier (max of +2)",
   "stealthDisadvantage": true,
-  "text": "Dragon Scale Mail is made of the scales of one kind of dragon. Sometimes dragons collect their cast-off scales and gift them. Other times, hunters carefully preserve the hide of a dead dragon. In either case, Dragon Scale Mail is highly valued.\n\nWhile wearing this armor, you gain a +1 bonus to Armor Class, you have Advantage on saving throws against the breath weapons of Dragons, and you have Resistance to lightning damage.\n\nAdditionally, you can focus your senses as a Magic action to discern the distance and direction to the closest blue dragon within 30 miles of yourself. This action can't be used again until the next dawn."
+  "text": "Dragon Scale Mail is made of the scales of one kind of dragon. Sometimes dragons collect their cast-off scales and gift them. Other times, hunters carefully preserve the hide of a dead dragon. In either case, Dragon Scale Mail is highly valued.\n\nWhile wearing this armor, you gain a +1 bonus to Armor Class, you have Advantage on saving throws against the breath weapons of Dragons, and you have Resistance to lightning damage.\n\nAdditionally, you can focus your senses as a Magic action to discern the distance and direction to the closest blue dragon within 30 miles of yourself. This action can't be used again until the next dawn.",
+  "resist": [
+   "Lightning"
+  ]
  },
  {
   "name": "Bolt",
@@ -962,7 +1024,10 @@
   "weight": 0,
   "rarity": "uncommon",
   "attunement": true,
-  "text": "These furred boots are snug and feel warm. While wearing them, you gain the following benefits.\n\n## Cold Resistance\n\nYou have Resistance to Cold damage and can tolerate temperatures of 0 degrees Fahrenheit or lower without any additional protection.\n\n## Winter Strider\n\nYou ignore Difficult Terrain created by ice or snow."
+  "text": "These furred boots are snug and feel warm. While wearing them, you gain the following benefits.\n\n## Cold Resistance\n\nYou have Resistance to Cold damage and can tolerate temperatures of 0 degrees Fahrenheit or lower without any additional protection.\n\n## Winter Strider\n\nYou ignore Difficult Terrain created by ice or snow.",
+  "resist": [
+   "Cold"
+  ]
  },
  {
   "name": "Bowl of Commanding Water Elementals",
@@ -1008,7 +1073,10 @@
   "dexMax": 99,
   "ac": "14 + Dex modifier (max of +2)",
   "stealthDisadvantage": true,
-  "text": "Dragon Scale Mail is made of the scales of one kind of dragon. Sometimes dragons collect their cast-off scales and gift them. Other times, hunters carefully preserve the hide of a dead dragon. In either case, Dragon Scale Mail is highly valued.\n\nWhile wearing this armor, you gain a +1 bonus to Armor Class, you have Advantage on saving throws against the breath weapons of Dragons, and you have Resistance to fire damage.\n\nAdditionally, you can focus your senses as a Magic action to discern the distance and direction to the closest brass dragon within 30 miles of yourself. This action can't be used again until the next dawn."
+  "text": "Dragon Scale Mail is made of the scales of one kind of dragon. Sometimes dragons collect their cast-off scales and gift them. Other times, hunters carefully preserve the hide of a dead dragon. In either case, Dragon Scale Mail is highly valued.\n\nWhile wearing this armor, you gain a +1 bonus to Armor Class, you have Advantage on saving throws against the breath weapons of Dragons, and you have Resistance to fire damage.\n\nAdditionally, you can focus your senses as a Magic action to discern the distance and direction to the closest brass dragon within 30 miles of yourself. This action can't be used again until the next dawn.",
+  "resist": [
+   "Fire"
+  ]
  },
  {
   "name": "Brazier of Commanding Fire Elementals",
@@ -1058,7 +1126,10 @@
   "dexMax": 99,
   "ac": "14 + Dex modifier (max of +2)",
   "stealthDisadvantage": true,
-  "text": "Dragon Scale Mail is made of the scales of one kind of dragon. Sometimes dragons collect their cast-off scales and gift them. Other times, hunters carefully preserve the hide of a dead dragon. In either case, Dragon Scale Mail is highly valued.\n\nWhile wearing this armor, you gain a +1 bonus to Armor Class, you have Advantage on saving throws against the breath weapons of Dragons, and you have Resistance to lightning damage.\n\nAdditionally, you can focus your senses as a Magic action to discern the distance and direction to the closest bronze dragon within 30 miles of yourself. This action can't be used again until the next dawn."
+  "text": "Dragon Scale Mail is made of the scales of one kind of dragon. Sometimes dragons collect their cast-off scales and gift them. Other times, hunters carefully preserve the hide of a dead dragon. In either case, Dragon Scale Mail is highly valued.\n\nWhile wearing this armor, you gain a +1 bonus to Armor Class, you have Advantage on saving throws against the breath weapons of Dragons, and you have Resistance to lightning damage.\n\nAdditionally, you can focus your senses as a Magic action to discern the distance and direction to the closest bronze dragon within 30 miles of yourself. This action can't be used again until the next dawn.",
+  "resist": [
+   "Lightning"
+  ]
  },
  {
   "name": "Brooch of Shielding",
@@ -1068,7 +1139,10 @@
   "weight": 0,
   "rarity": "uncommon",
   "attunement": true,
-  "text": "While wearing this brooch, you have Resistance to Force damage, and you have Immunity to damage from the Magic Missile spell."
+  "text": "While wearing this brooch, you have Resistance to Force damage, and you have Immunity to damage from the Magic Missile spell.",
+  "resist": [
+   "Force"
+  ]
  },
  {
   "name": "Broom of Flying",
@@ -1362,7 +1436,10 @@
   "weight": 0,
   "rarity": "very rare",
   "attunement": true,
-  "text": "This fine garment is made of black silk interwoven with faint, silvery threads. While wearing it, you gain the following benefits.\n\n## Poison Resistance\n\nYou have Resistance to Poison damage.\n\n## Spider Climb\n\nYou have a Climb Speed equal to your Speed and can move up, down, and across vertical surfaces and along ceilings, while leaving your hands free.\n\n## Spider Walk\n\nYou can't be caught in webs of any sort and can move through webs as if they were Difficult Terrain.\n\n## Web\n\nYou can cast Web (save DC 13). The web created by the spell fills twice its normal area. Once used, this property can't be used again until the next dawn."
+  "text": "This fine garment is made of black silk interwoven with faint, silvery threads. While wearing it, you gain the following benefits.\n\n## Poison Resistance\n\nYou have Resistance to Poison damage.\n\n## Spider Climb\n\nYou have a Climb Speed equal to your Speed and can move up, down, and across vertical surfaces and along ceilings, while leaving your hands free.\n\n## Spider Walk\n\nYou can't be caught in webs of any sort and can move through webs as if they were Difficult Terrain.\n\n## Web\n\nYou can cast Web (save DC 13). The web created by the spell fills twice its normal area. Once used, this property can't be used again until the next dawn.",
+  "resist": [
+   "Poison"
+  ]
  },
  {
   "name": "Cloak of Displacement",
@@ -1493,7 +1570,10 @@
   "dexMax": 99,
   "ac": "14 + Dex modifier (max of +2)",
   "stealthDisadvantage": true,
-  "text": "Dragon Scale Mail is made of the scales of one kind of dragon. Sometimes dragons collect their cast-off scales and gift them. Other times, hunters carefully preserve the hide of a dead dragon. In either case, Dragon Scale Mail is highly valued.\n\nWhile wearing this armor, you gain a +1 bonus to Armor Class, you have Advantage on saving throws against the breath weapons of Dragons, and you have Resistance to acid damage.\n\nAdditionally, you can focus your senses as a Magic action to discern the distance and direction to the closest copper dragon within 30 miles of yourself. This action can't be used again until the next dawn."
+  "text": "Dragon Scale Mail is made of the scales of one kind of dragon. Sometimes dragons collect their cast-off scales and gift them. Other times, hunters carefully preserve the hide of a dead dragon. In either case, Dragon Scale Mail is highly valued.\n\nWhile wearing this armor, you gain a +1 bonus to Armor Class, you have Advantage on saving throws against the breath weapons of Dragons, and you have Resistance to acid damage.\n\nAdditionally, you can focus your senses as a Magic action to discern the distance and direction to the closest copper dragon within 30 miles of yourself. This action can't be used again until the next dawn.",
+  "resist": [
+   "Acid"
+  ]
  },
  {
   "name": "Costume",
@@ -2215,7 +2295,10 @@
   "attunement": true,
   "damage": "1d10 slashing",
   "properties": "Heavy, Reach, Two-Handed",
-  "text": "When you hit with an attack roll using this magic weapon, the target takes an extra 1d6 Cold damage. In addition, while you hold the weapon, you have Resistance to Fire damage.\n\nIn freezing temperatures, the weapon sheds Bright Light in a 10-foot radius and Dim Light for an additional 10 feet.\n\nWhen you draw this weapon, you can extinguish all nonmagical flames within 30 feet of yourself. Once used, this property can't be used again for 1 hour.\n\n**Variants**:\n- Frost Brand Glaive\n- Frost Brand Greatsword\n- Frost Brand Longsword\n- Frost Brand Rapier\n- Frost Brand Scimitar\n- Frost Brand Shortsword\n\n### Frost Brand Glaive\n\n### Frost Brand Greatsword\n\n### Frost Brand Longsword\n\n### Frost Brand Rapier\n\n### Frost Brand Scimitar\n\n### Frost Brand Shortsword"
+  "text": "When you hit with an attack roll using this magic weapon, the target takes an extra 1d6 Cold damage. In addition, while you hold the weapon, you have Resistance to Fire damage.\n\nIn freezing temperatures, the weapon sheds Bright Light in a 10-foot radius and Dim Light for an additional 10 feet.\n\nWhen you draw this weapon, you can extinguish all nonmagical flames within 30 feet of yourself. Once used, this property can't be used again for 1 hour.\n\n**Variants**:\n- Frost Brand Glaive\n- Frost Brand Greatsword\n- Frost Brand Longsword\n- Frost Brand Rapier\n- Frost Brand Scimitar\n- Frost Brand Shortsword\n\n### Frost Brand Glaive\n\n### Frost Brand Greatsword\n\n### Frost Brand Longsword\n\n### Frost Brand Rapier\n\n### Frost Brand Scimitar\n\n### Frost Brand Shortsword",
+  "resist": [
+   "Fire"
+  ]
  },
  {
   "name": "Galley",
@@ -2377,7 +2460,10 @@
   "dexMax": 99,
   "ac": "14 + Dex modifier (max of +2)",
   "stealthDisadvantage": true,
-  "text": "Dragon Scale Mail is made of the scales of one kind of dragon. Sometimes dragons collect their cast-off scales and gift them. Other times, hunters carefully preserve the hide of a dead dragon. In either case, Dragon Scale Mail is highly valued.\n\nWhile wearing this armor, you gain a +1 bonus to Armor Class, you have Advantage on saving throws against the breath weapons of Dragons, and you have Resistance to fire damage.\n\nAdditionally, you can focus your senses as a Magic action to discern the distance and direction to the closest gold dragon within 30 miles of yourself. This action can't be used again until the next dawn."
+  "text": "Dragon Scale Mail is made of the scales of one kind of dragon. Sometimes dragons collect their cast-off scales and gift them. Other times, hunters carefully preserve the hide of a dead dragon. In either case, Dragon Scale Mail is highly valued.\n\nWhile wearing this armor, you gain a +1 bonus to Armor Class, you have Advantage on saving throws against the breath weapons of Dragons, and you have Resistance to fire damage.\n\nAdditionally, you can focus your senses as a Magic action to discern the distance and direction to the closest gold dragon within 30 miles of yourself. This action can't be used again until the next dawn.",
+  "resist": [
+   "Fire"
+  ]
  },
  {
   "name": "Grappling Hook",
@@ -2431,7 +2517,10 @@
   "dexMax": 99,
   "ac": "14 + Dex modifier (max of +2)",
   "stealthDisadvantage": true,
-  "text": "Dragon Scale Mail is made of the scales of one kind of dragon. Sometimes dragons collect their cast-off scales and gift them. Other times, hunters carefully preserve the hide of a dead dragon. In either case, Dragon Scale Mail is highly valued.\n\nWhile wearing this armor, you gain a +1 bonus to Armor Class, you have Advantage on saving throws against the breath weapons of Dragons, and you have Resistance to poison damage.\n\nAdditionally, you can focus your senses as a Magic action to discern the distance and direction to the closest green dragon within 30 miles of yourself. This action can't be used again until the next dawn."
+  "text": "Dragon Scale Mail is made of the scales of one kind of dragon. Sometimes dragons collect their cast-off scales and gift them. Other times, hunters carefully preserve the hide of a dead dragon. In either case, Dragon Scale Mail is highly valued.\n\nWhile wearing this armor, you gain a +1 bonus to Armor Class, you have Advantage on saving throws against the breath weapons of Dragons, and you have Resistance to poison damage.\n\nAdditionally, you can focus your senses as a Magic action to discern the distance and direction to the closest green dragon within 30 miles of yourself. This action can't be used again until the next dawn.",
+  "resist": [
+   "Poison"
+  ]
  },
  {
   "name": "Halberd",
@@ -2559,7 +2648,10 @@
   "weight": 0,
   "rarity": "very rare",
   "attunement": true,
-  "text": "This helm is set with 1d10 diamonds, 2d10 rubies, 3d10 fire opals, and 4d10 opals. Any gem pried from the helm crumbles to dust. When all the gems are removed or destroyed, the helm loses its magic.\n\nYou gain the following benefits while wearing the helm.\n\n## Diamond Light\n\nAs long as it has at least one diamond, the helm emits a 30-foot Emanation. When at least one Undead is within that area, the Emanation is filled with Dim Light. Any Undead that starts its turn in that area takes 1d6 Radiant damage.\n\n## Fire Opal Flames\n\nAs long as the helm has at least one fire opal, you can take a Magic action to cause one weapon you are holding to burst into flames. The flames emit Bright Light in a 10-foot radius and Dim Light for an additional 10 feet. The flames are harmless to you and the weapon. When you hit with an attack using the blazing weapon, the target takes an extra 1d6 Fire damage. The flames last until you take a Bonus Action to extinguish them or until you drop or stow the weapon.\n\n## Ruby Resistance\n\nAs long as the helm has at least one ruby, you have Resistance to Fire damage.\n\n## Spells\n\nYou can cast one of the following spells (save DC 18), using one of the helm's gems of the specified type as a component: Daylight (opal), Fireball (fire opal), Prismatic Spray (diamond), or Wall of Fire (ruby). The gem is destroyed when the spell is cast and disappears from the helm.\n\n## Taking Fire Damage\n\nRoll 1d20 if you are wearing the helm and take Fire damage as a result of failing a saving throw against a spell. On a roll of 1, the helm emits beams of light from its remaining gems and is then destroyed. Each creature within a 60-foot Emanation originating from you must succeed on a DC 17 Dexterity saving throw or be struck by a beam, taking Radiant damage equal to the number of gems in the helm."
+  "text": "This helm is set with 1d10 diamonds, 2d10 rubies, 3d10 fire opals, and 4d10 opals. Any gem pried from the helm crumbles to dust. When all the gems are removed or destroyed, the helm loses its magic.\n\nYou gain the following benefits while wearing the helm.\n\n## Diamond Light\n\nAs long as it has at least one diamond, the helm emits a 30-foot Emanation. When at least one Undead is within that area, the Emanation is filled with Dim Light. Any Undead that starts its turn in that area takes 1d6 Radiant damage.\n\n## Fire Opal Flames\n\nAs long as the helm has at least one fire opal, you can take a Magic action to cause one weapon you are holding to burst into flames. The flames emit Bright Light in a 10-foot radius and Dim Light for an additional 10 feet. The flames are harmless to you and the weapon. When you hit with an attack using the blazing weapon, the target takes an extra 1d6 Fire damage. The flames last until you take a Bonus Action to extinguish them or until you drop or stow the weapon.\n\n## Ruby Resistance\n\nAs long as the helm has at least one ruby, you have Resistance to Fire damage.\n\n## Spells\n\nYou can cast one of the following spells (save DC 18), using one of the helm's gems of the specified type as a component: Daylight (opal), Fireball (fire opal), Prismatic Spray (diamond), or Wall of Fire (ruby). The gem is destroyed when the spell is cast and disappears from the helm.\n\n## Taking Fire Damage\n\nRoll 1d20 if you are wearing the helm and take Fire damage as a result of failing a saving throw against a spell. On a roll of 1, the helm emits beams of light from its remaining gems and is then destroyed. Each creature within a 60-foot Emanation originating from you must succeed on a DC 17 Dexterity saving throw or be struck by a beam, taking Radiant damage equal to the number of gems in the helm.",
+  "resist": [
+   "Fire"
+  ]
  },
  {
   "name": "Helm of Comprehending Languages",
@@ -3688,7 +3780,10 @@
   "weight": 1,
   "rarity": "rare",
   "attunement": true,
-  "text": "This delicate silver chain has a brilliant-cut black gem pendant. While you wear it, you have Immunity to the Poisoned condition and Poison damage."
+  "text": "This delicate silver chain has a brilliant-cut black gem pendant. While you wear it, you have Immunity to the Poisoned condition and Poison damage.",
+  "immune": [
+   "Poison"
+  ]
  },
  {
   "name": "Periapt of Wound Closure",
@@ -4355,7 +4450,10 @@
   "dexMax": 99,
   "ac": "14 + Dex modifier (max of +2)",
   "stealthDisadvantage": true,
-  "text": "Dragon Scale Mail is made of the scales of one kind of dragon. Sometimes dragons collect their cast-off scales and gift them. Other times, hunters carefully preserve the hide of a dead dragon. In either case, Dragon Scale Mail is highly valued.\n\nWhile wearing this armor, you gain a +1 bonus to Armor Class, you have Advantage on saving throws against the breath weapons of Dragons, and you have Resistance to fire damage.\n\nAdditionally, you can focus your senses as a Magic action to discern the distance and direction to the closest red dragon within 30 miles of yourself. This action can't be used again until the next dawn."
+  "text": "Dragon Scale Mail is made of the scales of one kind of dragon. Sometimes dragons collect their cast-off scales and gift them. Other times, hunters carefully preserve the hide of a dead dragon. In either case, Dragon Scale Mail is highly valued.\n\nWhile wearing this armor, you gain a +1 bonus to Armor Class, you have Advantage on saving throws against the breath weapons of Dragons, and you have Resistance to fire damage.\n\nAdditionally, you can focus your senses as a Magic action to discern the distance and direction to the closest red dragon within 30 miles of yourself. This action can't be used again until the next dawn.",
+  "resist": [
+   "Fire"
+  ]
  },
  {
   "name": "Reliquary",
@@ -4399,7 +4497,10 @@
   "cost": "",
   "weight": 0,
   "rarity": "rare",
-  "text": "You have Resistance to acid damage while wearing this ring. The ring is set with pearl."
+  "text": "You have Resistance to acid damage while wearing this ring. The ring is set with pearl.",
+  "resist": [
+   "Acid"
+  ]
  },
  {
   "name": "Ring of Animal Influence",
@@ -4417,7 +4518,10 @@
   "cost": "",
   "weight": 0,
   "rarity": "rare",
-  "text": "You have Resistance to cold damage while wearing this ring. The ring is set with tourmaline."
+  "text": "You have Resistance to cold damage while wearing this ring. The ring is set with tourmaline.",
+  "resist": [
+   "Cold"
+  ]
  },
  {
   "name": "Ring of Djinni Summoning",
@@ -4506,7 +4610,10 @@
   "cost": "",
   "weight": 0,
   "rarity": "rare",
-  "text": "You have Resistance to fire damage while wearing this ring. The ring is set with garnet."
+  "text": "You have Resistance to fire damage while wearing this ring. The ring is set with garnet.",
+  "resist": [
+   "Fire"
+  ]
  },
  {
   "name": "Ring of Force Resistance",
@@ -4515,7 +4622,10 @@
   "cost": "",
   "weight": 0,
   "rarity": "rare",
-  "text": "You have Resistance to force damage while wearing this ring. The ring is set with sapphire."
+  "text": "You have Resistance to force damage while wearing this ring. The ring is set with sapphire.",
+  "resist": [
+   "Force"
+  ]
  },
  {
   "name": "Ring of Free Action",
@@ -4554,7 +4664,10 @@
   "cost": "",
   "weight": 0,
   "rarity": "rare",
-  "text": "You have Resistance to lightning damage while wearing this ring. The ring is set with citrine."
+  "text": "You have Resistance to lightning damage while wearing this ring. The ring is set with citrine.",
+  "resist": [
+   "Lightning"
+  ]
  },
  {
   "name": "Ring of Mind Shielding",
@@ -4573,7 +4686,10 @@
   "cost": "",
   "weight": 0,
   "rarity": "rare",
-  "text": "You have Resistance to necrotic damage while wearing this ring. The ring is set with jet."
+  "text": "You have Resistance to necrotic damage while wearing this ring. The ring is set with jet.",
+  "resist": [
+   "Necrotic"
+  ]
  },
  {
   "name": "Ring of Poison Resistance",
@@ -4582,7 +4698,10 @@
   "cost": "",
   "weight": 0,
   "rarity": "rare",
-  "text": "You have Resistance to poison damage while wearing this ring. The ring is set with amethyst."
+  "text": "You have Resistance to poison damage while wearing this ring. The ring is set with amethyst.",
+  "resist": [
+   "Poison"
+  ]
  },
  {
   "name": "Ring of Protection",
@@ -4603,7 +4722,10 @@
   "cost": "",
   "weight": 0,
   "rarity": "rare",
-  "text": "You have Resistance to psychic damage while wearing this ring. The ring is set with jade."
+  "text": "You have Resistance to psychic damage while wearing this ring. The ring is set with jade.",
+  "resist": [
+   "Psychic"
+  ]
  },
  {
   "name": "Ring of Radiant Resistance",
@@ -4612,7 +4734,10 @@
   "cost": "",
   "weight": 0,
   "rarity": "rare",
-  "text": "You have Resistance to radiant damage while wearing this ring. The ring is set with topaz."
+  "text": "You have Resistance to radiant damage while wearing this ring. The ring is set with topaz.",
+  "resist": [
+   "Radiant"
+  ]
  },
  {
   "name": "Ring of Regeneration",
@@ -4708,7 +4833,10 @@
   "cost": "",
   "weight": 0,
   "rarity": "rare",
-  "text": "You have Resistance to thunder damage while wearing this ring. The ring is set with spinel."
+  "text": "You have Resistance to thunder damage while wearing this ring. The ring is set with spinel.",
+  "resist": [
+   "Thunder"
+  ]
  },
  {
   "name": "Ring of Warmth",
@@ -5136,7 +5264,10 @@
   "dexMax": 99,
   "ac": "14 + Dex modifier (max of +2)",
   "stealthDisadvantage": true,
-  "text": "Dragon Scale Mail is made of the scales of one kind of dragon. Sometimes dragons collect their cast-off scales and gift them. Other times, hunters carefully preserve the hide of a dead dragon. In either case, Dragon Scale Mail is highly valued.\n\nWhile wearing this armor, you gain a +1 bonus to Armor Class, you have Advantage on saving throws against the breath weapons of Dragons, and you have Resistance to cold damage.\n\nAdditionally, you can focus your senses as a Magic action to discern the distance and direction to the closest silver dragon within 30 miles of yourself. This action can't be used again until the next dawn."
+  "text": "Dragon Scale Mail is made of the scales of one kind of dragon. Sometimes dragons collect their cast-off scales and gift them. Other times, hunters carefully preserve the hide of a dead dragon. In either case, Dragon Scale Mail is highly valued.\n\nWhile wearing this armor, you gain a +1 bonus to Armor Class, you have Advantage on saving throws against the breath weapons of Dragons, and you have Resistance to cold damage.\n\nAdditionally, you can focus your senses as a Magic action to discern the distance and direction to the closest silver dragon within 30 miles of yourself. This action can't be used again until the next dawn.",
+  "resist": [
+   "Cold"
+  ]
  },
  {
   "name": "Sled",
@@ -5389,7 +5520,10 @@
   "attunement": true,
   "damage": "One-handed: 1d6 bludgeoning; Two-handed: 1d8 bludgeoning",
   "properties": "Versatile",
-  "text": "You have Resistance to Fire damage while you hold this staff.\n\n## Spells\n\nThe staff has 10 charges. While holding the staff, you can cast one of the spells on the following table from it, using your spell save DC. The table indicates how many charges you must expend to cast the spell.\n\nSpell: Charge Cost\nBurning Hands: 1\nFireball: 3\nWall of Fire: 4\n\n## Regaining Charges\n\nThe staff regains 1d6 + 4 expended charges daily at dawn. If you expend the last charge, roll 1d20. On a 1, the staff crumbles into cinders and is destroyed."
+  "text": "You have Resistance to Fire damage while you hold this staff.\n\n## Spells\n\nThe staff has 10 charges. While holding the staff, you can cast one of the spells on the following table from it, using your spell save DC. The table indicates how many charges you must expend to cast the spell.\n\nSpell: Charge Cost\nBurning Hands: 1\nFireball: 3\nWall of Fire: 4\n\n## Regaining Charges\n\nThe staff regains 1d6 + 4 expended charges daily at dawn. If you expend the last charge, roll 1d20. On a 1, the staff crumbles into cinders and is destroyed.",
+  "resist": [
+   "Fire"
+  ]
  },
  {
   "name": "Staff of Frost",
@@ -5402,7 +5536,10 @@
   "attunement": true,
   "damage": "One-handed: 1d6 bludgeoning; Two-handed: 1d8 bludgeoning",
   "properties": "Versatile",
-  "text": "You have Resistance to Cold damage while you hold this staff.\n\n## Spells\n\nThe staff has 10 charges. While holding the staff, you can cast one of the spells on the following table from it, using your spell save DC. The table indicates how many charges you must expend to cast the spell.\n\nSpell: Charge Cost\nCone of Cold: 5\nFog Cloud: 1\nIce Storm: 4\nWall of Ice: 4\n\n## Regaining Charges\n\nThe staff regains 1d6 + 4 expended charges daily at dawn. If you expend the last charge, roll 1d20. On a 1, the staff turns to water and is destroyed."
+  "text": "You have Resistance to Cold damage while you hold this staff.\n\n## Spells\n\nThe staff has 10 charges. While holding the staff, you can cast one of the spells on the following table from it, using your spell save DC. The table indicates how many charges you must expend to cast the spell.\n\nSpell: Charge Cost\nCone of Cold: 5\nFog Cloud: 1\nIce Storm: 4\nWall of Ice: 4\n\n## Regaining Charges\n\nThe staff regains 1d6 + 4 expended charges daily at dawn. If you expend the last charge, roll 1d20. On a 1, the staff turns to water and is destroyed.",
+  "resist": [
+   "Cold"
+  ]
  },
  {
   "name": "Staff of Healing",
@@ -6040,7 +6177,10 @@
   "dexMax": 99,
   "ac": "14 + Dex modifier (max of +2)",
   "stealthDisadvantage": true,
-  "text": "Dragon Scale Mail is made of the scales of one kind of dragon. Sometimes dragons collect their cast-off scales and gift them. Other times, hunters carefully preserve the hide of a dead dragon. In either case, Dragon Scale Mail is highly valued.\n\nWhile wearing this armor, you gain a +1 bonus to Armor Class, you have Advantage on saving throws against the breath weapons of Dragons, and you have Resistance to cold damage.\n\nAdditionally, you can focus your senses as a Magic action to discern the distance and direction to the closest white dragon within 30 miles of yourself. This action can't be used again until the next dawn."
+  "text": "Dragon Scale Mail is made of the scales of one kind of dragon. Sometimes dragons collect their cast-off scales and gift them. Other times, hunters carefully preserve the hide of a dead dragon. In either case, Dragon Scale Mail is highly valued.\n\nWhile wearing this armor, you gain a +1 bonus to Armor Class, you have Advantage on saving throws against the breath weapons of Dragons, and you have Resistance to cold damage.\n\nAdditionally, you can focus your senses as a Magic action to discern the distance and direction to the closest white dragon within 30 miles of yourself. This action can't be used again until the next dawn.",
+  "resist": [
+   "Cold"
+  ]
  },
  {
   "name": "Wind Fan",

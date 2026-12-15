@@ -1,0 +1,56 @@
+{
+ "class": "cleric",
+ "id": "life",
+ "name": "Life Domain",
+ "spells": {
+  "3": [
+   "Aid",
+   "Bless",
+   "Cure Wounds",
+   "Lesser Restoration"
+  ],
+  "5": [
+   "Mass Healing Word",
+   "Revivify"
+  ],
+  "7": [
+   "Aura of Life",
+   "Death Ward"
+  ],
+  "9": [
+   "Greater Restoration",
+   "Mass Cure Wounds"
+  ]
+ },
+ "features": {
+  "3": [
+   {
+    "name": "Disciple of Life",
+    "text": "When a spell you cast with a slot restores Hit Points, the target regains 2 + the slot level more (included in the cast dialog).",
+    "healBonus": {
+     "flat": 2,
+     "perSlotLevel": 1
+    }
+   },
+   {
+    "name": "Preserve Life",
+    "uses": "Channel Divinity",
+    "pool": "Channel Divinity",
+    "text": "Magic action: divide a pool of 5 x your Cleric level Hit Points among Bloodied creatures within 30 ft (you included). None can go above half its maximum."
+   }
+  ],
+  "6": [
+   {
+    "name": "Blessed Healer",
+    "text": "When a spell you cast with a slot restores Hit Points to someone else, you regain 2 + the slot level."
+   }
+  ],
+  "17": [
+   {
+    "name": "Supreme Healing",
+    "text": "Healing dice of your spells and Channel Divinity count as their highest number (included in the cast dialog).",
+    "maxHealing": "always"
+   }
+  ]
+ }
+}

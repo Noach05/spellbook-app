@@ -1,0 +1,402 @@
+{
+ "id": "cleric",
+ "name": "Cleric",
+ "edition": "2024 rules (SRD 5.2)",
+ "hitDie": 8,
+ "maxLevel": 20,
+ "spellAbility": "wis",
+ "spellbook": false,
+ "abilityPriority": [
+  "wis",
+  "str",
+  "con",
+  "cha",
+  "int",
+  "dex"
+ ],
+ "saveProficiencies": [
+  "wis",
+  "cha"
+ ],
+ "skillChoices": {
+  "count": 2,
+  "from": [
+   "History",
+   "Insight",
+   "Medicine",
+   "Persuasion",
+   "Religion"
+  ]
+ },
+ "weapons": [
+  "simple"
+ ],
+ "armor": [
+  "light",
+  "medium",
+  "shield"
+ ],
+ "asiLevels": [
+  4,
+  8,
+  12,
+  16,
+  19
+ ],
+ "subclassLevel": 3,
+ "cantrips": {
+  "1": 3,
+  "2": 3,
+  "3": 3,
+  "4": 4,
+  "5": 4,
+  "6": 4,
+  "7": 4,
+  "8": 4,
+  "9": 4,
+  "10": 5,
+  "11": 5,
+  "12": 5,
+  "13": 5,
+  "14": 5,
+  "15": 5,
+  "16": 5,
+  "17": 5,
+  "18": 5,
+  "19": 5,
+  "20": 5
+ },
+ "prepared": {
+  "1": 4,
+  "2": 5,
+  "3": 6,
+  "4": 7,
+  "5": 9,
+  "6": 10,
+  "7": 11,
+  "8": 12,
+  "9": 14,
+  "10": 15,
+  "11": 16,
+  "12": 16,
+  "13": 17,
+  "14": 17,
+  "15": 18,
+  "16": 18,
+  "17": 19,
+  "18": 20,
+  "19": 21,
+  "20": 22
+ },
+ "slots": {
+  "1": [
+   2
+  ],
+  "2": [
+   3
+  ],
+  "3": [
+   4,
+   2
+  ],
+  "4": [
+   4,
+   3
+  ],
+  "5": [
+   4,
+   3,
+   2
+  ],
+  "6": [
+   4,
+   3,
+   3
+  ],
+  "7": [
+   4,
+   3,
+   3,
+   1
+  ],
+  "8": [
+   4,
+   3,
+   3,
+   2
+  ],
+  "9": [
+   4,
+   3,
+   3,
+   3,
+   1
+  ],
+  "10": [
+   4,
+   3,
+   3,
+   3,
+   2
+  ],
+  "11": [
+   4,
+   3,
+   3,
+   3,
+   2,
+   1
+  ],
+  "12": [
+   4,
+   3,
+   3,
+   3,
+   2,
+   1
+  ],
+  "13": [
+   4,
+   3,
+   3,
+   3,
+   2,
+   1,
+   1
+  ],
+  "14": [
+   4,
+   3,
+   3,
+   3,
+   2,
+   1,
+   1
+  ],
+  "15": [
+   4,
+   3,
+   3,
+   3,
+   2,
+   1,
+   1,
+   1
+  ],
+  "16": [
+   4,
+   3,
+   3,
+   3,
+   2,
+   1,
+   1,
+   1
+  ],
+  "17": [
+   4,
+   3,
+   3,
+   3,
+   2,
+   1,
+   1,
+   1,
+   1
+  ],
+  "18": [
+   4,
+   3,
+   3,
+   3,
+   3,
+   1,
+   1,
+   1,
+   1
+  ],
+  "19": [
+   4,
+   3,
+   3,
+   3,
+   3,
+   2,
+   1,
+   1,
+   1
+  ],
+  "20": [
+   4,
+   3,
+   3,
+   3,
+   3,
+   2,
+   2,
+   1,
+   1
+  ]
+ },
+ "features": {
+  "1": [
+   {
+    "name": "Spellcasting",
+    "text": "Cast with Wisdom, Holy Symbol as focus. After a long rest you can change your prepared spells: any Cleric spells of levels you have slots for."
+   },
+   {
+    "name": "Divine Order",
+    "text": "Choose your sacred role.",
+    "options": [
+     {
+      "name": "Protector",
+      "text": "Proficiency with Martial weapons and training with Heavy armor.",
+      "proficiencies": {
+       "weapons": [
+        "martial"
+       ],
+       "armor": [
+        "heavy"
+       ]
+      }
+     },
+     {
+      "name": "Thaumaturge",
+      "text": "One extra Cleric cantrip. Add your Wisdom modifier (minimum +1) to Intelligence (Arcana or Religion) checks.",
+      "cantripBonus": 1,
+      "skillBonus": {
+       "skills": [
+        "Arcana",
+        "Religion"
+       ],
+       "ability": "wis",
+       "min": 1
+      }
+     }
+    ]
+   }
+  ],
+  "2": [
+   {
+    "name": "Channel Divinity",
+    "uses": "one back per short rest, all on a long rest",
+    "text": "Fuels the features marked Channel Divinity. Saves use your spell save DC.",
+    "limit": "short",
+    "shortRestRegain": 1,
+    "countByLevel": {
+     "2": 2,
+     "6": 3,
+     "18": 4
+    }
+   },
+   {
+    "name": "Divine Spark",
+    "uses": "Channel Divinity",
+    "pool": "Channel Divinity",
+    "text": "Magic action: one creature you can see within 30 ft regains Hit Points, or makes a Constitution save against Necrotic or Radiant damage (your choice), half on a success.",
+    "rolls": [
+     {
+      "label": "Heal",
+      "heal": true,
+      "dice": {
+       "2": "1d8",
+       "7": "2d8",
+       "13": "3d8",
+       "18": "4d8"
+      },
+      "add": "wis"
+     },
+     {
+      "label": "Damage",
+      "type": "Necrotic or Radiant",
+      "save": "con",
+      "dice": {
+       "2": "1d8",
+       "7": "2d8",
+       "13": "3d8",
+       "18": "4d8"
+      },
+      "add": "wis"
+     }
+    ]
+   },
+   {
+    "name": "Turn Undead",
+    "uses": "Channel Divinity",
+    "pool": "Channel Divinity",
+    "text": "Magic action: each Undead of your choice within 30 ft makes a Wisdom save or is Frightened and Incapacitated for 1 minute and tries to move away from you. Ends early if it takes damage, or if you are Incapacitated or die.",
+    "rolls": [
+     {
+      "label": "Sear Undead",
+      "type": "Radiant",
+      "save": "wis",
+      "dice": {
+       "5": "1d8"
+      },
+      "timesAbility": "wis"
+     }
+    ]
+   }
+  ],
+  "5": [
+   {
+    "name": "Sear Undead",
+    "text": "When you use Turn Undead, roll d8s equal to your Wisdom modifier (minimum 1d8). Each Undead that fails its save takes that much Radiant damage. This damage does not end the turning."
+   }
+  ],
+  "7": [
+   {
+    "name": "Blessed Strikes",
+    "text": "Choose how your strikes are blessed.",
+    "options": [
+     {
+      "name": "Divine Strike",
+      "text": "Once on each of your turns, when you hit with a weapon attack: extra Necrotic or Radiant damage (your choice).",
+      "rolls": [
+       {
+        "label": "Extra damage",
+        "type": "Necrotic or Radiant",
+        "dice": {
+         "7": "1d8",
+         "14": "2d8"
+        }
+       }
+      ]
+     },
+     {
+      "name": "Potent Spellcasting",
+      "text": "Add your Wisdom modifier to the damage of your Cleric cantrips (included in the cast dialog).",
+      "cantripDamageMod": true
+     }
+    ]
+   }
+  ],
+  "10": [
+   {
+    "name": "Divine Intervention",
+    "uses": "1 / long rest",
+    "limit": "long",
+    "action": "divineIntervention",
+    "text": "Magic action: cast any Cleric spell of level 5 or lower that does not need a Reaction, without a slot or Material components."
+   }
+  ],
+  "14": [
+   {
+    "name": "Improved Blessed Strikes",
+    "text": "Divine Strike: 2d8 instead of 1d8. Potent Spellcasting: when a Cleric cantrip deals damage, you or a creature within 60 ft gains Temporary Hit Points equal to twice your Wisdom modifier."
+   }
+  ],
+  "19": [
+   {
+    "name": "Epic Boon",
+    "text": "Gain an Epic Boon feat or another feat you qualify for."
+   }
+  ],
+  "20": [
+   {
+    "name": "Greater Divine Intervention",
+    "text": "Divine Intervention can also cast Wish. If it does, you cannot use Divine Intervention again until you finish 2d4 long rests (not tracked: count them yourself)."
+   }
+  ]
+ }
+}

@@ -1,7 +1,7 @@
 {
  "id": "wizard",
  "name": "Wizard",
- "edition": "2024 rules (SRD 5.2). Levels 5-20 written from memory: VERIFY against the SRD/PHB table.",
+ "edition": "2024 rules (SRD 5.2)",
  "hitDie": 6,
  "maxLevel": 20,
  "spellAbility": "int",
@@ -335,5 +335,13 @@
  "weapons": [
   "simple"
  ],
- "armor": []
+ "armor": [],
+ "abilityPriority": [
+  "int",
+  "dex",
+  "con",
+  "wis",
+  "cha",
+  "str"
+ ]
 }
