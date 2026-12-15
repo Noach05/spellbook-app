@@ -8,6 +8,7 @@
 // Records marked "Available in the SRD" go to rules/srd, everything else to rules/expanded (private, never commit).
 // Spells and items are replaced by name (the imported text is the source of truth). Feats, backgrounds and species
 // are only added when no pack has that name yet, so hand-tuned records (mechanics like "limit", "lineage") are kept.
+// Run tools/tag_sources.mjs afterwards: it adds the source books. Without them the app hides expanded records.
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
