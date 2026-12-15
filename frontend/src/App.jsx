@@ -123,7 +123,7 @@ function Create({ R, onStart }) {
 function LevelUp({ R, char, onDone }) {
   const W = classOf(R, char), lvl = char.level + 1, all = spellsOf(R, W), conM = mod(char.abilities.con)
   const [d, setD] = useState({ roll: null, own: '', feat: null, asi: null, subclass: null, grant: [], cls: [], rsk: [], exp: [], rfeat: [], fsk: [], cantrips: [], spells: [] })
-  const gainC = (W.cantrips[lvl] || 0) - (W.cantrips[lvl - 1] || 0), gainS = W.spellbookGain[lvl] || 0, maxSL = W.slots[lvl].length
+  const gainC = (W.cantrips[lvl] || 0) - (W.cantrips[lvl - 1] || 0), gainS = W.spellbookGain?.[lvl] || 0, maxSL = W.slots[lvl].length
   const feat = R.feats.find(f => f.name === d.feat), sub = d.subclass || char.subclass
   const auto = [...(W.features[lvl] || []), ...(sub ? W.subclasses[sub]?.features[lvl] || [] : [])]
   // Savant-style subclass grant: `initial` free spellbook spells when the feature is gained, then `perNewSlotLevel`
@@ -244,7 +244,11 @@ function Sheet({ R, char, onSave, onLevelUp }) {
       <Typography variant="caption" color="text.secondary">{s.time} · {s.range}</Typography></Stack>
     <Stack direction="row" spacing={0.5} mt={0.5}><Chip size="small" label={s.school} />
       {s.concentration && <Chip size="small" label="Conc." />}{s.ritual && <Chip size="small" label="Ritual" />}{s.pack && s.pack !== 'srd' && <Chip size="small" color="warning" variant="outlined" label="Expanded" />}</Stack></Paper>
-  const known = [...char.cantrips, ...prepared].map(byName).filter(Boolean)
+  // Subclass spells (Domain Spells) are always prepared; classes without a spellbook prepare from their whole list
+  const always = sub ? Object.entries(sub.spells || {}).filter(([l]) => +l <= char.level).flatMap(([, n]) => n) : []
+  const preparable = (W.spellbook ? char.spellbook.map(byName).filter(Boolean) : all.filter(s => s.level > 0 && s.level <= slots.length)).filter(s => !always.includes(s.name))
+  const anySpell = n => byName(n) || Object.entries(R).filter(([k]) => k.startsWith('spells/')).flatMap(([k, a]) => a.map(s => ({ level: +k.split('-')[1], ...s }))).find(s => s.name === n)
+  const known = [...new Set([...char.cantrips, ...prepared, ...always])].map(anySpell).filter(Boolean)
   return <Box>
     <Tabs value={tab} onChange={(_, v) => setTab(v)} variant="fullWidth">{['Stats', 'Abilities', 'Spells', 'Items'].map(t => <Tab key={t} label={t} />)}</Tabs>
     {tab === 0 && <Box>
@@ -303,7 +307,7 @@ function Sheet({ R, char, onSave, onLevelUp }) {
         <Button variant="contained" disabled={cast.level > 0 && !levels.includes(lvl)} onClick={() => doCast(false)}>Cast</Button></DialogActions></>}</Dialog>
 
     <Dialog open={prep} onClose={() => setPrep(false)} fullWidth maxWidth="xs"><DialogTitle>Prepare spells ({draft.length}/{limit})</DialogTitle>
-      <DialogContent>{char.spellbook.map(byName).filter(Boolean).map(s => <FormControlLabel key={s.name} sx={{ display: 'flex' }} label={`${s.name} (L${s.level})`}
+      <DialogContent>{preparable.map(s => <FormControlLabel key={s.name} sx={{ display: 'flex' }} label={`${s.name} (L${s.level})`}
         control={<Checkbox checked={draft.includes(s.name)} disabled={!draft.includes(s.name) && draft.length >= limit}
           onChange={() => setDraft(d => d.includes(s.name) ? d.filter(x => x !== s.name) : [...d, s.name])} />} />)}</DialogContent>
       <DialogActions><Button onClick={() => setPrep(false)}>Cancel</Button><Button variant="contained" onClick={() => { onSave({ ...char, prepared: draft }); setPrep(false) }}>Save</Button></DialogActions></Dialog>

@@ -1,4 +1,4 @@
-# Handover: D&D Wizard Companion (prototype v0.11)
+# Handover: D&D Wizard Companion (prototype v0.12)
 
 ## Goal
 Replacement for D&D Beyond's character manager: simpler, PWA (web + phone), Java backend. Scope for now: **Wizard only, Evocation only, levels 1-4**. Designs: Figma "Android Compact" frames (character sheet with AC/HP/initiative hero + 6 ability tiles; level-up banner; spell table modal; spell card with Cast; spell list rows).
@@ -107,3 +107,15 @@ Replacement for D&D Beyond's character manager: simpler, PWA (web + phone), Java
 - **Long rest prompt:** after a long rest a dialog offers Portent (roll or enter), changing prepared spells, and reminds about cantrip and Spell Mastery swaps. Long rest also lowers Exhaustion by 1, ends spell effects and the Arcane Ward.
 - **Stats tab:** portrait (photo picker, stored in app storage, not synced) and the Level up button at the top; active effects shown as tags.
 - Not modelled: cantrip/Spell Mastery swap UI, Projected Ward, temporary HP (Heroism), Mirror Image duplicates, Extra Attack, magic weapon +N to hit, Light weapon nuances.
+
+## v0.12 changes: damage, cleric, new look
+- **Damage** (core `Damage.kt`, UI `HpDialogs.kt`): amount + type, several types per hit, optional halving first. Order: Resistance, Vulnerability, Arcane Ward, temporary HP, HP. Immunity wins; sources don't stack. Defences come from species, lineage, features, feats, active effects and equipped/attuned items, plus manual ones (`defences`). Dragonborn ancestry is now a lineage choice. Dropping to 0 HP turns on Unconscious; healing turns it into Prone. Death saves themselves are not tracked.
+- **Concentration**: damage taken while concentrating asks for the CON save (DC 10 or half, max 30), rolled in the app or at the table. War Caster gives Advantage. 0 HP ends it.
+- **Dash adds base movement** (Noah's table rule): `SheetInfo.dashSpeed`. Feet added or removed (Longstrider, Exhaustion, heavy armour without the STR) count; Haste's doubling does not; Slow still halves and Speed 0 is 0. The 2024 rulebook text instead adds your Speed after all modifiers.
+- **Spellcasting is class-independent**: `preparable`, `alwaysPrepared` (subclass spells), `spellDamage`. See "Spellcasting class" in SCHEMA.md. A new full caster is a class JSON plus subclass files.
+- **Cleric 1-20** with Life (srd), Light, Trickery, War and Grave (expanded). Channel Divinity is one pool shared through `pool`.
+- **Grave Domain is the official 2025 Unearthed Arcana playtest text**, not the printed Ravenloft: The Horrors Within version. That book is not in the vault. When Noah supplies it: replace `expanded/subclass/cleric-grave.json` (keep id `grave`), and add its backgrounds, feats and spells.
+- Changeling (MPMM), and 12 older cleric spells (XGE, TCE, FRHoF) that were not reprinted in the 2024 PHB, in expanded. Importer options `--class` and `--new`.
+- **Look** (`Ornate.kt`): own frame design (scooped corners, double line, diamond studs), drawn in code. `Button`/`OutlinedButton` in the ui package replace Material's: do not import those from material3. `MagicFx.kt`: casting and level-up animations.
+- PWA (built, not tried in a browser): no longer assumes a spellbook, prepares from the class list and shows domain spells. Feature options, pools and typed damage are Android only.
+- Not done: swapping a cantrip at level-up, hit dice, Greater Divine Intervention's 2d4 long rests.

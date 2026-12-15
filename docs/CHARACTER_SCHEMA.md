@@ -30,3 +30,9 @@ Stored as one JSON object per character (`backend/data/characters/<id>.json` or 
 | `portrait` | string \| null | portrait image file name in the app's private storage (not synced). Android only |
 
 Not modelled yet: tool proficiencies, hit dice, multiclassing. `featureCounts["Arcane Ward HP"]` holds the Abjurer ward's hit points (cleared on a long rest).
+
+Added in v0.12 (older characters get the defaults):
+- `hp.temp` (temporary HP, default 0) and `hp.bonus` (extra maximum HP until a long rest, default 0).
+- `featureOptions`: `{"Divine Order": "Protector"}`.
+- `defences`: damage types set by hand, `{"Fire": "resist" | "immune" | "vulnerable"}`.
+- `featureCounts["Channel Divinity"]`: spent uses of the shared pool; features with a `pool` have no counter of their own.

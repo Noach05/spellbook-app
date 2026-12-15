@@ -69,7 +69,21 @@ rules/
   "proficiencies": { "weapons": ["martial"], "armor": ["light", "shield"] } }   // also on feats (Lightly Armored) (Android only)
 // spellChoice also takes "list": "any" (every class list) and "schools": ["Divination", "Enchantment"] (Fey-Touched)
 ```
+Added in v0.12 (all optional):
+- `options`: list of FEATUREs, pick one when gained (Divine Order). The pick is stored as `featureOptions[feature name]`.
+- `count` may also be an ability key ("wis": its modifier, at least 1). `countByLevel`: `{"2": 2, "6": 3}`, only the levels where it changes.
+- `shortRestRegain`: with `limit: "short"`, how many uses a short rest gives back (Channel Divinity: 1). `shortRestFor`: name of a long-rest feature that now also resets on a short rest.
+- `pool`: name of the limited feature whose uses this one spends (`"Channel Divinity"`).
+- `rolls`: `[{"label", "dice": {"2": "1d8", "7": "2d8"}, "timesAbility": "wis", "add": "wis" | "level", "type", "heal": true, "save": "con"}]`. Shown as dice buttons on the Abilities and Battle tabs.
+- `cantripBonus`, `cantripDamageMod` (spell modifier on class cantrip damage), `healBonus` (`{"flat": 2, "perSlotLevel": 1}`), `maxHealing` ("always" or "atZero"), `skillBonus` (`{"skills", "ability", "min"}`).
+- `resist`, `immune`, `vulnerable`: lists of damage types, or `["all"]`. Also on lineages, feats, items (count while equipped, and attuned if needed) and conditions.
+- `action: "divineIntervention"`: opens a list of class spells up to level 5 to cast without a slot.
+
+**Spellcasting class.** Two kinds share all code: `spellbook: true` with `spellbookGain` (learns into a book and prepares from it), or `spellbook: false` with only `prepared` (prepares from the class list). `abilityPriority` sets how the creator assigns the standard array.
+
 ## subclass/<class>-<id>.json
+`spells`: `{"3": ["Aid", ...]}` are always prepared from that class level and need not be on the class list. `note` is shown when choosing the subclass.
+
 ```json
 { "class": "wizard", "id": "evocation", "name": "Evoker", "features": { "3": [ FEATURE ] } }
 ```
@@ -114,6 +128,8 @@ Fields: `levels` (Exhaustion: 6), `turns` (0 = ends at the start of your next tu
 ("1d4", "-1d4"), `saveFlat` ({"dex": -2}), `adv`/`dis`/`autoFail` (tokens `attack`, `check`, `initiative`, `save`, `save:dex`,
 `attackedBy`), `incapacitated`, `noReactions`, `actionOrBonus` (Slow), `extraAction` (Haste), `endsInto`, `endOnArmour` (Mage Armor).
 `id`s are stored on characters: never rename them. Exhaustion's -2 per level and -5 ft per level are built in.
+
+Added in v0.12: `resist`/`immune`/`vulnerable`, `dropTo1` (Death Ward), `self: false` (the cast dialog doesn't offer it on you by default), `maxHpPerSlot` (Aid).
 
 ## Importing your own books
 `node tools/import.mjs "<CLI folder>"` imports ttrpg-convert-cli markdown (an Obsidian vault's `3-Mechanics/CLI` folder): spells, feats, backgrounds, species and mundane items from one source (`--source xphb` = PHB 2024, the default). Options: `--only spells,items`, `--dry-run`, `--magic` (also magic items, e.g. `--source xdmg --magic --only items` for the DMG 2024: rarity, attunement, AC/save bonuses). Records marked "Available in the SRD" go to `srd/`, the rest to `expanded/`. Spells and items are replaced by name; feats, backgrounds and species are only added when the name is new, so hand-tuned mechanics stay. Limited uses ("PB times per Long Rest", "once per Long Rest") and feat ability increases are detected from the text: check the output. The older `tools/import_spells.py` (Python, spells only) still works.
