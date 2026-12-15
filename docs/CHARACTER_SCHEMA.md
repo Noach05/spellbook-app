@@ -36,3 +36,7 @@ Added in v0.12 (older characters get the defaults):
 - `featureOptions`: `{"Divine Order": "Protector"}`.
 - `defences`: damage types set by hand, `{"Fire": "resist" | "immune" | "vulnerable"}`.
 - `featureCounts["Channel Divinity"]`: spent uses of the shared pool; features with a `pool` have no counter of their own.
+
+Added in v0.13 (older characters get the defaults):
+- `deathSaves`: `{"successes": 0, "failures": 0, "stable": false}`. Three failures = dead. Cleared when HP are regained.
+- `hitDiceUsed`: spent Hit Dice (you have one per level). 0 after a long rest.

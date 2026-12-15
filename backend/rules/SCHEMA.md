@@ -24,6 +24,13 @@ rules/
 - Files starting with `_` and missing folders are ignored. Use `rules.packs=srd` for an SRD-only build.
 - **SRD membership was assigned from memory and from labels on the user's spell files. Verify against the official SRD 5.2 before publishing.** Records with `"unverified": true` have paraphrased text.
 
+## Source books (v0.13)
+`srd/books/books.json` lists the books: `{"name": "PHB5.5", "title": "Player's Handbook (2024)", "free": false}`. Every class, subclass, spell, species, feat, background, item and effect has `"source": ["SRD5.5", "PHB5.5"]`: all books it is in. The app shows it when **any** of them is on. Skills, conditions and standard actions always show.
+- After an import run `node tools/tag_sources.mjs "<vault CLI folder>"`. It tags by vault page and writes the private index `expanded/INDEX.md`. Subclasses, and records without a vault page, need `source` by hand.
+- A new book: add it to `books.json`, and its vault code to `GROUPS` in the script.
+- An expanded record without `source` is hidden; a test fails on it.
+- Packs still decide what is **in the APK** (licensing); books decide what the player **sees**.
+
 ## pack.json
 ```json
 { "id": "srd", "name": "SRD 5.2", "license": "CC-BY-4.0", "distributable": true, "attribution": "text shown on the character list" }
@@ -78,6 +85,11 @@ Added in v0.12 (all optional):
 - `cantripBonus`, `cantripDamageMod` (spell modifier on class cantrip damage), `healBonus` (`{"flat": 2, "perSlotLevel": 1}`), `maxHealing` ("always" or "atZero"), `skillBonus` (`{"skills", "ability", "min"}`).
 - `resist`, `immune`, `vulnerable`: lists of damage types, or `["all"]`. Also on lineages, feats, items (count while equipped, and attuned if needed) and conditions.
 - `action: "divineIntervention"`: opens a list of class spells up to level 5 to cast without a slot.
+
+Added in v0.13 (features, feats; `restPrompt` also on lineages):
+- `restPrompt`: `[{"rest": "short" | "long" | "any", "text", "action", "heal", "tempHp"}]`. Shown in the dialog after that rest. `action`: `arcaneRecovery`, `prepareOne`, `cantrip`. `heal`: dice (`"1d8"`). `tempHp`: ability keys, gives level + the best modifier. **Anything done at the end of a rest needs one; a test checks the texts for it.**
+- `dropTo1`: "one" or "half", with a `limit`: offered when you drop to 0 HP (Relentless Endurance, Last Stand).
+- `deathSaveAdv` (feats), `deathSaveMin` and `hitDieTimes` (items), and the roll token `save:death` in an effect's `adv`/`dis`.
 
 **Spellcasting class.** Two kinds share all code: `spellbook: true` with `spellbookGain` (learns into a book and prepares from it), or `spellbook: false` with only `prepared` (prepares from the class list). `abilityPriority` sets how the creator assigns the standard array.
 

@@ -257,7 +257,7 @@ function Sheet({ R, char, onSave, onLevelUp }) {
           <Box key={l}><Typography variant="overline" color="text.secondary">{l}</Typography><Typography variant="h5">{v}</Typography></Box>)}</Paper>
       <Stack direction="row" spacing={1} justifyContent="center" p={2}>
         <Button variant="outlined" onClick={() => hp(-1)}>−1 HP</Button><Button variant="outlined" onClick={() => hp(1)}>+1 HP</Button>
-        <Button variant="outlined" onClick={() => onSave({ ...char, hp: { ...char.hp, current: char.hp.max }, slotsUsed: [], featureUses: {} })}>Long rest</Button></Stack>
+        <Button variant="outlined" onClick={() => onSave({ ...char, hp: { ...char.hp, current: char.hp.max }, slotsUsed: [], featureUses: {}, featureCounts: {}, hitDiceUsed: 0, deathSaves: {} })}>Long rest</Button></Stack>
       <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 1.5, px: 2 }}>{AB.map(k => <Paper key={k} sx={{ p: 1, textAlign: 'center', border: '2px solid #4a4a4a' }}>
         <Typography variant="overline" sx={{ lineHeight: 1.6, display: 'block' }}>{AB_NAME[k]}</Typography><Typography variant="h4">{sg(mod(A[k]))}</Typography>
         <Chip size="small" label={A[k]} sx={{ mt: 0.5, bgcolor: '#111' }} /></Paper>)}</Box>

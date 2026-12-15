@@ -1,4 +1,4 @@
-# Handover: D&D Wizard Companion (prototype v0.12)
+# Handover: D&D Wizard Companion (prototype v0.13)
 
 ## Goal
 Replacement for D&D Beyond's character manager: simpler, PWA (web + phone), Java backend. Scope for now: **Wizard only, Evocation only, levels 1-4**. Designs: Figma "Android Compact" frames (character sheet with AC/HP/initiative hero + 6 ability tiles; level-up banner; spell table modal; spell card with Cast; spell list rows).
@@ -109,7 +109,7 @@ Replacement for D&D Beyond's character manager: simpler, PWA (web + phone), Java
 - Not modelled: cantrip/Spell Mastery swap UI, Projected Ward, temporary HP (Heroism), Mirror Image duplicates, Extra Attack, magic weapon +N to hit, Light weapon nuances.
 
 ## v0.12 changes: damage, cleric, new look
-- **Damage** (core `Damage.kt`, UI `HpDialogs.kt`): amount + type, several types per hit, optional halving first. Order: Resistance, Vulnerability, Arcane Ward, temporary HP, HP. Immunity wins; sources don't stack. Defences come from species, lineage, features, feats, active effects and equipped/attuned items, plus manual ones (`defences`). Dragonborn ancestry is now a lineage choice. Dropping to 0 HP turns on Unconscious; healing turns it into Prone. Death saves themselves are not tracked.
+- **Damage** (core `Damage.kt`, UI `HpDialogs.kt`): amount + type, several types per hit, optional halving first. Order: Resistance, Vulnerability, Arcane Ward, temporary HP, HP. Immunity wins; sources don't stack. Defences come from species, lineage, features, feats, active effects and equipped/attuned items, plus manual ones (`defences`). Dragonborn ancestry is now a lineage choice. Dropping to 0 HP turns on Unconscious; healing turns it into Prone.
 - **Concentration**: damage taken while concentrating asks for the CON save (DC 10 or half, max 30), rolled in the app or at the table. War Caster gives Advantage. 0 HP ends it.
 - **Dash adds base movement** (Noah's table rule): `SheetInfo.dashSpeed`. Feet added or removed (Longstrider, Exhaustion, heavy armour without the STR) count; Haste's doubling does not; Slow still halves and Speed 0 is 0. The 2024 rulebook text instead adds your Speed after all modifiers.
 - **Spellcasting is class-independent**: `preparable`, `alwaysPrepared` (subclass spells), `spellDamage`. See "Spellcasting class" in SCHEMA.md. A new full caster is a class JSON plus subclass files.
@@ -118,4 +118,12 @@ Replacement for D&D Beyond's character manager: simpler, PWA (web + phone), Java
 - Changeling (MPMM), and 12 older cleric spells (XGE, TCE, FRHoF) that were not reprinted in the 2024 PHB, in expanded. Importer options `--class` and `--new`.
 - **Look** (`Ornate.kt`): own frame design (scooped corners, double line, diamond studs), drawn in code. `Button`/`OutlinedButton` in the ui package replace Material's: do not import those from material3. `MagicFx.kt`: casting and level-up animations.
 - PWA (built, not tried in a browser): no longer assumes a spellbook, prepares from the class list and shows domain spells. Feature options, pools and typed damage are Android only.
-- Not done: swapping a cantrip at level-up, hit dice, Greater Divine Intervention's 2d4 long rests.
+- Not done: swapping a cantrip at level-up, Greater Divine Intervention's 2d4 long rests.
+
+## v0.13 changes: death saves, rests, source books
+- **Death saves** (core `Rest.kt`, UI `RestDialogs.kt`): shown under Hit points at 0 HP; Next turn asks for one. Rolled in the app or typed. Bless, Exhaustion, Beacon of Hope, Durable and Periapt of Wound Closure count. Damage at 0 HP is a failure, a crit two.
+- **Death Ward** also stops "Killed without damage" (button in the damage dialog). Relentless Endurance and Boon of Recovery are offered when you drop to 0.
+- **Short rest dialog**: Hit Dice (rolled or typed), Arcane Recovery, Memorize Spell, Chef, Inspiring Leader, Musician. The long rest dialog uses the same data-driven `restPrompt`. Rests need at least 1 HP. A long rest returns all Hit Dice (2024 rule).
+- **Source books** replace the "SRD only" switch: every record has `source`, and Settings has a switch per book. Only the SRD is on at first; the first non-free book asks about ownership, once. Characters that use a book that is off show a warning.
+- Besides the books Noah listed there are switches for FR:HoF, XGE14, TCE14 (imported cleric spells) and UA25 (the playtest Grave Domain). MM5.5 and R:HW are listed but empty.
+- Books are an Android feature; the PWA still shows every loaded pack.
