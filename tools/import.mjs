@@ -2,6 +2,8 @@
 // Import 5e compendium markdown (ttrpg-convert-cli output, e.g. an Obsidian vault's "CLI" folder) into the rules packs.
 // Runs with Node (no Python needed), works the same in PowerShell and bash:
 //   node tools/import.mjs "<path to CLI folder>" [--source xphb] [--only spells,feats,backgrounds,races,items] [--dry-run]
+// --class Cleric limits spells to one class list. --new never replaces a spell that is already there (older books whose
+// spells were reprinted in the 2024 PHB), e.g. --source xge --only spells --class Cleric --new.
 // --magic also imports magic items (rarity, attunement), e.g. --source xdmg --magic --only items.
 // Records marked "Available in the SRD" go to rules/srd, everything else to rules/expanded (private, never commit).
 // Spells and items are replaced by name (the imported text is the source of truth). Feats, backgrounds and species
@@ -12,10 +14,11 @@ import { fileURLToPath } from 'node:url'
 
 const args = process.argv.slice(2)
 const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d }
-const folder = args.find((a, i) => !a.startsWith('--') && !['--source', '--only'].includes(args[i - 1]))
+const folder = args.find((a, i) => !a.startsWith('--') && !['--source', '--only', '--class'].includes(args[i - 1]))
 if (!folder) { console.error('Usage: node tools/import.mjs <CLI folder> [--source xphb] [--only spells,feats,backgrounds,races,items] [--dry-run]'); process.exit(1) }
 const source = opt('--source', 'xphb')
 const only = (opt('--only', 'spells,feats,backgrounds,races,items')).split(',')
+const onlyClass = opt('--class', null), onlyNew = args.includes('--new')
 const dry = args.includes('--dry-run')
 const RULES = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'backend', 'rules')
 const PACKS = ['srd', 'expanded']
@@ -34,6 +37,7 @@ function clean(t) {
     .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
     .replace(/<[^>]+>/g, '')
     .replace(/`/g, '')
+    .replace(/^#{2,6} (.+)$/gm, '**$1.**')
     .replace(/^\^[\w-]+$/gm, '')
     .split('\n').filter(l => !/^\|[-| :]+\|$/.test(l.trim()))
     .map(l => l.trim().startsWith('|') ? l.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim()).filter(Boolean)
@@ -48,6 +52,17 @@ function limitOf(t) {
   if (/can't (use|do) (it|this|so) again until you finish a Short or Long Rest/i.test(t)) return { limit: 'short', uses: '1 / short rest' }
   if (/can't (use|do) (it|this|so) again until you finish a Long Rest/i.test(t)) return { limit: 'long', uses: '1 / long rest' }
   return {}
+}
+const TYPES = 'Bludgeoning|Piercing|Slashing|Acid|Cold|Fire|Force|Lightning|Necrotic|Poison|Psychic|Radiant|Thunder'
+/** Damage types the wearer is resistant or immune to ("you have Resistance to Cold damage"). Potions and "attacks from..." are skipped. */
+function defencesOf(text, category = '') {
+  if (/potion/i.test(category)) return {}
+  const find = word => {
+    const m = text.replace(/\*\*/g, '').match(new RegExp(`you (?:also )?have (?:a \\+\\d bonus [^.]*?)?${word} to ((?:(?:${TYPES}|and|the Poisoned condition)[, ]*)+) ?damage`, 'i'))
+    return m ? [...new Set((m[1].match(new RegExp(TYPES, 'gi')) || []).map(x => x[0].toUpperCase() + x.slice(1).toLowerCase()))] : []
+  }
+  const resist = find('Resistance'), immune = find('Immunity')
+  return { ...(resist.length ? { resist } : {}), ...(immune.length ? { immune } : {}) }
 }
 const ABIL = { Strength: 'str', Dexterity: 'dex', Constitution: 'con', Intelligence: 'int', Wisdom: 'wis', Charisma: 'cha' }
 
@@ -78,12 +93,13 @@ if (only.includes('spells')) for (const f of files('spells')) {
   const paras = tail.trim().split('\n\n').map(clean).filter(Boolean)
   const hi = paras.filter(p => /^\*\*?(Cantrip Upgrade|Using a Higher)/.test(p))
   const classes = [...new Set((s.match(/^classes:\n((?:- .+\n)+)/m)?.[1] || '').split('\n').map(l => l.replace(/^- /, '').trim()).filter(l => l && !l.includes('(')))]
+  if (onlyClass && !classes.includes(onlyClass)) continue
   const dur = g('Duration'), level = m[1] === 'cantrip' ? 0 : +m[2], pack = isSrd(s) ? 'srd' : 'expanded'
   put(pack, `spells/level-${level}.json`, {
     name: title(b), level, school: m[3], ritual: !!m[4], time: g('Casting time'), range: g('Range'), components: g('Components'),
     duration: dur, concentration: dur.startsWith('Concentration'), text: paras.filter(p => !hi.includes(p)).join('\n\n'),
     higher: hi.length ? hi[0].replace(/^\*\*[^*]+\*\*\s*/, '').trim() : '', classes,
-  }, true) && note('spells', pack)
+  }, !onlyNew) && note('spells', pack)
 }
 
 // ---------- feats ----------
@@ -190,6 +206,7 @@ if (only.includes('items')) for (const f of files('items')) {
   if (/Requires (\d+) STR/.test(b)) rec.strength = +b.match(/Requires (\d+) STR/)[1]
   if (/disadvantage on Stealth/i.test(b)) rec.stealthDisadvantage = true
   if (desc) rec.text = desc
+  if (magic) Object.assign(rec, defencesOf(desc, category + name))
   const pack = isSrd(s) ? 'srd' : 'expanded'
   put(pack, 'items/items.json', rec, true) && note('items', pack)
 }
