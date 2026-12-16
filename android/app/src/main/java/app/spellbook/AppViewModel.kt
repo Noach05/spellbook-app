@@ -19,7 +19,9 @@ import app.spellbook.core.Rules
 import app.spellbook.core.RulesLoader
 import app.spellbook.core.ddbId
 import app.spellbook.core.fetchDdb
+import app.spellbook.core.fetchDdbPicture
 import app.spellbook.core.importDdb
+import app.spellbook.ui.savePortrait
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -171,6 +173,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** A downloaded character waiting for the player's OK. */
     var imported by mutableStateOf<DdbImport?>(null)
 
+    /** The picture that came with [imported]. */
+    var importedPicture by mutableStateOf<ByteArray?>(null)
+        private set
+
     fun importDdb(link: String) {
         val all = allRules ?: return
         val id = ddbId(link)
@@ -179,7 +185,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         importError = null
         viewModelScope.launch {
             try {
-                imported = withContext(Dispatchers.IO) { importDdb(fetchDdb(id), all) { UUID.randomUUID().toString() } }
+                val (got, picture) = withContext(Dispatchers.IO) {
+                    val got = importDdb(fetchDdb(id), all) { UUID.randomUUID().toString() }
+                    got to got.portraitUrl?.let(::fetchDdbPicture)
+                }
+                importedPicture = picture
+                imported = got
             } catch (e: DdbException) {
                 importError = e.message
             } catch (e: Exception) {
@@ -193,10 +204,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** A character imported from the same D&D Beyond character before. */
     fun importedBefore(c: Character): Character? = c.ddbId?.let { id -> chars.find { it.ddbId == id } }
 
-    /** Saves the imported character and opens it; with [replace] it takes that one's place and keeps its portrait. */
+    /** Saves the imported character and opens it; with [replace] it takes that one's place and keeps a portrait set in the app. */
     fun keepImported(c: Character, replace: Character? = null) {
-        val done = if (replace == null) c else c.copy(id = replace.id, portrait = replace.portrait)
+        val id = replace?.id ?: c.id
+        val picture = importedPicture
+        val portrait = replace?.portrait ?: picture?.let { savePortrait(getApplication(), id) { it.inputStream() } }
+        val done = c.copy(id = id, portrait = portrait)
         imported = null
+        importedPicture = null
         save(done)
         open(done)
     }

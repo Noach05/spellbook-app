@@ -14,7 +14,9 @@
   "skills": [
    "Insight",
    "Religion"
-  ]
+  ],
+  "tool": "Calligrapher's Supplies",
+  "equipment": "Choose A or B: (A) Calligrapher's Supplies, Book (prayers), Holy Symbol, Parchment (10 sheets), Robe, 8 GP; or (B) 50 GP"
  },
  {
   "name": "Criminal",
@@ -31,7 +33,9 @@
   "skills": [
    "Sleight of Hand",
    "Stealth"
-  ]
+  ],
+  "tool": "Thieves' Tools",
+  "equipment": "Choose A or B: (A) 2 Daggers, Thieves' Tools, Crowbar, 2 Pouches, Traveler's Clothes, 16 GP; or (B) 50 GP"
  },
  {
   "name": "Sage",
@@ -48,7 +52,9 @@
   "skills": [
    "Arcana",
    "History"
-  ]
+  ],
+  "tool": "Calligrapher's Supplies",
+  "equipment": "Choose A or B: (A) Quarterstaff, Calligrapher's Supplies, Book (history), Parchment (8 sheets), Robe, 8 GP; or (B) 50 GP"
  },
  {
   "name": "Soldier",
@@ -65,6 +71,8 @@
   "skills": [
    "Athletics",
    "Intimidation"
-  ]
+  ],
+  "tool": "Choose one kind of Gaming Set",
+  "equipment": "Choose A or B: (A) Spear, Shortbow, 20 Arrows, Gaming Set (same as above), Healer's Kit, Quiver, Traveler's Clothes, 14 GP; or (B) 50 GP"
  }
 ]

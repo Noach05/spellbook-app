@@ -27,6 +27,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.spellbook.core.ABILITY_NAME
 import app.spellbook.core.Character
+import app.spellbook.core.Economy
 import app.spellbook.core.Item
 import app.spellbook.core.MAX_ATTUNED
 import app.spellbook.core.SheetFeature
@@ -36,24 +37,28 @@ import app.spellbook.core.attune
 import app.spellbook.core.baseName
 import app.spellbook.core.hitDiceLeft
 import app.spellbook.core.restoreUse
+import app.spellbook.core.featureEconomy
 import app.spellbook.core.spendUse
+import app.spellbook.core.useAction
+import app.spellbook.core.useBonus
 
 /** The feature has uses to track or dice to roll. */
 val SheetFeature.hasControls: Boolean get() = limit != null || pool != null || rolls.isNotEmpty() || save != null || drawback != null
 
 /**
  * Uses and dice of a feature, on the Abilities and Battle tabs. Channel Divinity options share one pool of uses.
+ * [showUses] false leaves out the counter and Undo, for a list that shows them once above it.
  * [onUse] replaces the Use button's action (Battle tab: also marks the action; Divine Intervention: pick a spell).
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun FeatureControls(s: SheetInfo, f: SheetFeature, onSave: (Character) -> Unit, available: Boolean = true, onUse: (() -> Unit)? = null) {
+fun FeatureControls(s: SheetInfo, f: SheetFeature, onSave: (Character) -> Unit, available: Boolean = true, showUses: Boolean = true, onUse: (() -> Unit)? = null) {
     val roller = LocalRoller.current
     val limited = f.limit != null || f.pool != null
     val left = s.usesLeft(f)
     var rolledOne by remember { mutableStateOf(false) }
     Gap(4)
-    if (limited && (f.max > 1 || f.pool != null)) {
+    if (limited && showUses && (f.max > 1 || f.pool != null)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { repeat(f.max) { x -> Dot(x < left) } }
             Text("  $left / ${f.max}${f.pool?.let { " $it" } ?: ""}", style = MaterialTheme.typography.bodyMedium)
@@ -64,7 +69,7 @@ fun FeatureControls(s: SheetInfo, f: SheetFeature, onSave: (Character) -> Unit, 
         if (limited) {
             val label = if (left <= 0) "Used up" else if (f.hitDie) "Use a Hit Die (${s.hitDiceLeft} left)" else if (f.action == "divineIntervention") "Choose a spell" else "Use"
             SmallButton(label, onUse ?: { onSave(s.char.spendUse(f)) }, enabled = s.canUse(f) && available)
-            SmallButton("Undo", { onSave(s.char.spendUse(f, -1)) }, enabled = left < f.max, color = Ink)
+            if (showUses) SmallButton("Undo", { onSave(s.char.spendUse(f, -1)) }, enabled = left < f.max, color = Ink)
             // Keeper of Souls: a high slot brings a use back
             if (f.restoreSlot > 0 && left < f.max) for (l in f.restoreSlot..s.slots.size) if (s.left(l - 1) > 0)
                 SmallButton("Back for a level $l slot", { onSave(s.char.restoreUse(s, f, l)) }, color = Ink)
@@ -95,6 +100,47 @@ fun FeatureControls(s: SheetInfo, f: SheetFeature, onSave: (Character) -> Unit, 
     if (f.limit != null) MutedText(
         if (f.shortRestRegain > 0) "A short rest gives ${f.shortRestRegain} back, a long rest all."
         else "Resets on a ${f.limit} rest${if (f.limit == "short") " or long rest" else ""}.",
+    )
+}
+
+/**
+ * What a shared feature (Channel Divinity) can be spent on: every option this character has, with its text, use and dice.
+ * [inBattle] also marks the action or Bonus Action the option takes.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun PoolDialog(s: SheetInfo, pool: SheetFeature, inBattle: Boolean, onSave: (Character) -> Unit, onDismiss: () -> Unit) {
+    val left = s.usesLeft(pool)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(pool.name) },
+        text = {
+            Column(Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    repeat(pool.max) { x -> Dot(x < left) }
+                    Text("  $left / ${pool.max} uses left", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                    SmallButton("Undo", { onSave(s.char.spendUse(pool, -1)) }, enabled = left < pool.max, color = Ink)
+                }
+                for (o in s.poolOptions(pool)) Panel {
+                    val economy = featureEconomy(o.text)
+                    Text(o.name, fontFamily = Heading, fontWeight = FontWeight.Bold)
+                    Text(o.src, style = MaterialTheme.typography.labelSmall, color = Muted)
+                    o.text?.let { Text(it.replace("**", ""), style = MaterialTheme.typography.bodySmall, color = Muted) }
+                    if (inBattle && (economy == Economy.ACTION && !s.canAction || economy == Economy.BONUS && !s.canBonus))
+                        Text("Your ${if (economy == Economy.ACTION) "action" else "Bonus Action"} is already used this turn.", color = Warn, style = MaterialTheme.typography.bodySmall)
+                    FeatureControls(s, o, onSave, showUses = false) {
+                        val c = s.char.spendUse(o)
+                        // A Reaction is left to the player: Guided Strike only takes one when it helps somebody else
+                        onSave(if (!inBattle) c else when (economy) {
+                            Economy.ACTION -> if (s.canAction) c.useAction() else c
+                            Economy.BONUS -> c.useBonus()
+                            else -> c
+                        })
+                    }
+                }
+            }
+        },
+        confirmButton = { Button(onDismiss) { Text("Close") } },
     )
 }
 

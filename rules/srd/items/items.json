@@ -8796,5 +8796,15 @@
   "costGp": 10,
   "cost": "10 gp",
   "weight": 1
+ },
+ {
+  "name": "Spellbook",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
+  "category": "Adventuring gear",
+  "weight": 3,
+  "text": "Holds the Wizard spells you know. 100 pages; only you or someone casting Identify can read it."
  }
 ]

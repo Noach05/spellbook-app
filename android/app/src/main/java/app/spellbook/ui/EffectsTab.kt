@@ -30,6 +30,7 @@ import app.spellbook.core.endConcentration
 import app.spellbook.core.endEffect
 import app.spellbook.core.endSpellEffects
 import app.spellbook.core.setEffectLevel
+import app.spellbook.core.signed
 
 /**
  * Effects tab: every condition and spell effect can be switched on or off. The Stats and Battle tabs take the active
@@ -47,6 +48,7 @@ fun EffectsTab(s: SheetInfo, onSave: (Character) -> Unit) {
                 Text(c.concentration ?: "", Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
                 SmallButton("End concentration", { onSave(c.endConcentration(rules)) })
             }
+            Text("Your concentration save: ${signed(s.saveBonus("con"))}${s.concentrationMod.extra.let { if (it.isEmpty()) "" else " $it" }}", style = MaterialTheme.typography.bodyMedium)
             MutedText("When you take damage: CON save, DC 10 or half the damage (max 30). Use Take damage on the Stats or Battle tab and the app asks for it. Incapacitated ends it.")
             if (s.incapacitated) Text("You are Incapacitated: concentration ends.", color = Danger, style = MaterialTheme.typography.bodySmall)
         }

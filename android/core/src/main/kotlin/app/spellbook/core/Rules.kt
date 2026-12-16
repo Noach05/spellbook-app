@@ -240,6 +240,8 @@ data class ClassDef(
     val weapons: List<String> = emptyList(),
     /** Armour types the class is trained with ("light", "medium", "heavy", "shield"). */
     val armor: List<String> = emptyList(),
+    /** Starting equipment, read by [startOptions]: "Choose A or B: (A) Mace, 2 Daggers, 7 GP; or (B) 110 GP". */
+    val equipment: String? = null,
     /** Books this is in (ids from `books`): shown when any of them is switched on. */
     val source: List<String> = emptyList(),
     val pack: String? = null,
@@ -362,6 +364,7 @@ data class Background(
     val featFrom: String? = null,
     val skills: List<String>,
     val tool: String? = null,
+    /** Starting equipment, read by [startOptions]. */
     val equipment: String? = null,
     /** Books this is in (ids from `books`): shown when any of them is switched on. */
     val source: List<String> = emptyList(),

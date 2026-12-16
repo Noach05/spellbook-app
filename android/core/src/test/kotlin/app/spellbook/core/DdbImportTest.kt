@@ -177,4 +177,12 @@ class DdbImportTest {
         assertEquals(1, c.level)
         assertEquals(c, CharacterJson.decode(CharacterJson.encode(c)))
     }
+
+    @Test fun `the picture comes only from D&D Beyond`() {
+        val json = wizard(extra = ""","decorations":{"avatarUrl":"https://www.dndbeyond.com/avatars/1/2/3.jpeg?width=150&height=150"}""")
+        assertEquals("https://www.dndbeyond.com/avatars/1/2/3.jpeg", read(json).portraitUrl)
+        assertNull(read(wizard()).portraitUrl)
+        for (bad in listOf("http://www.dndbeyond.com/a.png", "https://example.com/a.png", "https://notdndbeyond.com/a.png", "https://www.dndbeyond.com@example.com/a.png", "https://www.dndbeyond.com:81/a.png", "file:///a.png", "x", null))
+            assertNull(ddbPictureUrl(bad), "$bad")
+    }
 }

@@ -10,6 +10,7 @@
  "maxLevel": 20,
  "spellAbility": "wis",
  "spellbook": false,
+ "equipment": "Choose A or B: (A) Chain Shirt, Shield, Mace, Holy Symbol, Priest's Pack, 7 GP; or (B) 110 GP",
  "abilityPriority": [
   "wis",
   "str",

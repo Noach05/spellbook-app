@@ -16,8 +16,8 @@ import java.net.URL
 /** Why an import could not be done, in words for the player. */
 class DdbException(message: String) : IOException(message)
 
-/** [notes]: what could not be taken over, or needs checking by the player. */
-data class DdbImport(val character: Character, val notes: List<String>)
+/** [portraitUrl]: the picture chosen on D&D Beyond, if any. [notes]: what could not be taken over, or needs checking by the player. */
+data class DdbImport(val character: Character, val notes: List<String>, val portraitUrl: String? = null)
 
 /** The character number in a D&D Beyond link (".../characters/12345", with or without a name behind it) or typed alone. */
 fun ddbId(text: String): String? =
@@ -48,6 +48,38 @@ fun fetchDdb(id: String): String {
         con.disconnect()
     }
 }
+
+/** Only D&D Beyond's own pictures, without the part of the address that asks for a small version. */
+fun ddbPictureUrl(url: String?): String? = runCatching { URL(url ?: return null) }.getOrNull()
+    ?.takeIf { it.protocol == "https" && it.userInfo == null && it.port == -1 && (it.host == "dndbeyond.com" || it.host.endsWith(".dndbeyond.com")) }
+    ?.let { "https://${it.host}${it.path}" }
+
+private const val MAX_PICTURE = 15_000_000
+
+/** Downloads a picture from [ddbPictureUrl]; null when that fails, the import goes on without it. Blocks like [fetchDdb]. */
+fun fetchDdbPicture(url: String): ByteArray? = runCatching {
+    val con = URL(ddbPictureUrl(url) ?: return null).openConnection() as HttpURLConnection
+    try {
+        con.connectTimeout = 10000
+        con.readTimeout = 20000
+        con.instanceFollowRedirects = false
+        con.setRequestProperty("User-Agent", "character-import/1.0")
+        if (con.responseCode != 200 || con.contentLength > MAX_PICTURE) return null
+        con.inputStream.use { input ->
+            val out = java.io.ByteArrayOutputStream()
+            val buf = ByteArray(16384)
+            while (true) {
+                val n = input.read(buf)
+                if (n < 0) break
+                out.write(buf, 0, n)
+                if (out.size() > MAX_PICTURE) return null
+            }
+            out.toByteArray()
+        }
+    } finally {
+        con.disconnect()
+    }
+}.getOrNull()
 
 // ---- Reading JSON that may miss anything ----
 
@@ -331,7 +363,7 @@ private class DdbReader(text: String, val rules: Rules, val newId: () -> String)
         for (f in s.openChoices) notes += "Choose your ${f.name} on the sheet."
         for (p in s.openSpellPicks) notes += "Choose ${p.count} ${if (p.level == 0) "cantrip(s)" else "level ${p.level} spell(s)"} for ${p.source} on the sheet."
         s.race?.lineageTrait?.let { if (lineage == null && notes.none { n -> it.name in n }) notes += "Choose your ${it.name} on the Features tab." }
-        return DdbImport(c, notes.distinct())
+        return DdbImport(c, notes.distinct(), ddbPictureUrl(data["decorations"]["avatarUrl"].text))
     }
 
     /** Uses already spent: limited features by name, Arcane Recovery and free casts. */

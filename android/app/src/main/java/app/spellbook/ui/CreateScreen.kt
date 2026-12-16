@@ -29,6 +29,7 @@ import app.spellbook.core.Character
 import app.spellbook.core.DARK_GIFT
 import app.spellbook.core.DEFAULT_ASSIGNMENT
 import app.spellbook.core.Rules
+import app.spellbook.core.StartOption
 import app.spellbook.core.arrayAssignment
 import app.spellbook.core.assignAbility
 import app.spellbook.core.backgroundBonus
@@ -37,6 +38,9 @@ import app.spellbook.core.finalAbilities
 import app.spellbook.core.fullText
 import app.spellbook.core.initialPool
 import app.spellbook.core.newCharacter
+import app.spellbook.core.startOptions
+import app.spellbook.core.startPicksDone
+import app.spellbook.core.withStartingEquipment
 import java.util.UUID
 
 /** Name, class, race, start level, ability scores and background. Makes a level 0 character; level-up runs next. */
@@ -75,6 +79,18 @@ fun CreateScreen(rules: Rules, onStart: (Character, Int) -> Unit) {
     val chosenFeat = if (bg.featFrom == null) bg.feat else (feat ?: bg.feat).takeIf { n -> feats.any { it.name == n } }
     val ok = race.isNotEmpty() && chosenFeat != null && canCreate(name, pool, assignment, threeWay, plus2, plus1)
     val ab = finalAbilities(pool, assignment, bonus)
+
+    // Starting equipment: an option of the class and one of the background (-1 = nothing), and the items picked from a group
+    val clsOptions = remember(rules, cls) { rules.startOptions(rules.classes.getValue(cls).equipment) }
+    val bgOptions = remember(rules, bg) { rules.startOptions(bg.equipment) }
+    var clsPick by remember(cls) { mutableStateOf(0) }
+    var bgPick by remember(bg) { mutableStateOf(0) }
+    var clsItems by remember(cls) { mutableStateOf(emptyMap<Int, String>()) }
+    var bgItems by remember(bg) { mutableStateOf(emptyMap<Int, String>()) }
+    val none = StartOption("", emptyList(), 0)
+    val gear = listOf(clsOptions.getOrNull(clsPick) ?: none, bgOptions.getOrNull(bgPick) ?: none)
+    val gearPicks = clsItems.mapKeys { 0 to it.key } + bgItems.mapKeys { 1 to it.key }
+    val gearDone = startPicksDone(gear, gearPicks)
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("NEW CHARACTER", style = MaterialTheme.typography.titleLarge)
@@ -131,9 +147,33 @@ fun CreateScreen(rules: Rules, onStart: (Character, Int) -> Unit) {
         } else MutedText("+1 to ${bg.abilities.joinToString(", ") { ABILITY_NAME.getValue(it) }}")
         Text("Final: " + ABILITIES.joinToString(" · ") { "${it.uppercase()} ${ab[it]}" }, style = MaterialTheme.typography.bodyMedium)
 
+        Section("Starting equipment")
+        StartChoice("From your class", clsOptions, clsPick, { clsPick = it }, clsItems) { i, n -> clsItems = clsItems + (i to n) }
+        StartChoice("From your background", bgOptions, bgPick, { bgPick = it }, bgItems) { i, n -> bgItems = bgItems + (i to n) }
+        if (!gearDone) Text("Choose which item you get for each group above.", color = Warn, style = MaterialTheme.typography.bodySmall)
+        MutedText("This goes in your inventory and purse. Armour you are trained with is put on; change that on the Inventory tab.")
+
         Button(
-            onClick = { onStart(newCharacter(UUID.randomUUID().toString(), name, race, cls, bg, ab, chosenFeat!!), lvl) },
-            enabled = ok, modifier = Modifier.fillMaxWidth(),
+            onClick = {
+                val c = newCharacter(UUID.randomUUID().toString(), name, race, cls, bg, ab, chosenFeat!!)
+                onStart(c.withStartingEquipment(rules, gear, gearPicks) { UUID.randomUUID().toString() }, lvl)
+            },
+            enabled = ok && gearDone, modifier = Modifier.fillMaxWidth(),
         ) { Text("Continue") }
+    }
+}
+
+/** One set of starting equipment: option A, B or nothing, and which item you take where the rules name a group. */
+@Composable
+private fun StartChoice(title: String, options: List<StartOption>, picked: Int, onPick: (Int) -> Unit, items: Map<Int, String>, onItem: (Int, String) -> Unit) {
+    if (options.isEmpty()) return
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(title, fontWeight = FontWeight.SemiBold)
+        options.forEachIndexed { j, o -> ChoiceWithText(picked == j, "Option ${o.label}", o.summary) { onPick(j) } }
+        ChoiceWithText(picked == -1, "Nothing", "Your DM gives you something else.") { onPick(-1) }
+        options.getOrNull(picked)?.items?.forEachIndexed { i, item ->
+            if (item.choices.isNotEmpty()) SelectField("Which ${item.name}?", items[i], item.choices, { it }, { v -> onItem(i, v) },
+                Modifier.fillMaxWidth(), isError = items[i] == null)
+        }
     }
 }

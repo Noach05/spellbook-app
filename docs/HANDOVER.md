@@ -1,4 +1,4 @@
-# Handover: D&D Wizard Companion (prototype v0.15)
+# Handover: D&D Wizard Companion (prototype v0.16)
 
 > The project was moved into this repository after v0.13: `backend/rules/` became `rules/`, `frontend/` became `pwa/`, and this file moved to `docs/`.
 > Notes for v0.13 and older use the old paths.
@@ -144,7 +144,7 @@ Entered by hand from Noah's own copy, in the private pack, tagged `R:HW`. Only t
 - **Import from D&D Beyond** (button on the character list): paste the link of a character whose privacy is Public. `core/DdbImport.kt` has `ddbId` (link to number), `fetchDdb` (download) and `importDdb` (pure: JSON to `Character` plus notes for the player). The dialog (`ui/ImportDialog.kt`) shows what came in and what to check before saving. `Character.ddbId` lets a second import replace the first.
   - Source: `https://character-service.dndbeyond.com/character/v5/character/<number>`. D&D Beyond does not document it, so it can change or stop. Field names were learned from the open-source DDB Importer for Foundry; no code was copied.
   - Comes over: scores, HP, species and lineage, background, subclass, feats, skills, Expertise, extra saves, spells, spent slots and uses, Hit Dice, conditions, death saves, coins, items. Names are matched to the app's records; what doesn't match is in the notes.
-  - Not possible: classes the app lacks, multiclass characters. Tool and language proficiencies, notes and the portrait are not taken over.
+  - Not possible: classes the app lacks, multiclass characters. Tool and language proficiencies, and notes are not taken over (the portrait is, since v0.16).
   - Magic items the app doesn't know keep their bonus to AC, saves, spell attacks and spell DC (`Item.bonus`). Their other effects and charges are not counted.
   - Checked against one real character (level 4 Grave Domain cleric). Wizards, spent uses and conditions are only tested with made-up JSON.
 - Picks an imported character lacks (Divine Order, Magic Initiate spells) are asked for at the top of the Stats tab (`openChoices`, `openSpellPicks`).
@@ -152,3 +152,10 @@ Entered by hand from Noah's own copy, in the private pack, tagged `R:HW`. Only t
 - **Six subclasses of classes the app doesn't have** (Artificer, Bard, Ranger, Rogue, Sorcerer, Warlock) are in the private pack as data. The loader skips them until a file `class/<class>.json` exists, so nothing shows them yet. Numbers that depend on those classes (Bardic Inspiration die, Sorcery Points) are only text.
 - A feat's skill `choice.from` list is now respected (it offered every skill).
 - New data fields: see "Added in v0.15" in `rules/SCHEMA.md`. The PWA has none of this.
+
+## v0.16 changes: starting equipment, Channel Divinity list, dice shapes, imported portrait (Android only)
+- **Starting equipment** in the creator: option A, B or nothing, for the class and for the background. The `equipment` text is read by `startOptions` (`core/StartingEquipment.kt`); `withStartingEquipment` fills the inventory and purse. "Gaming Set", "Artisan's Tools", "Musical Instrument" and "Holy Symbol" ask which one. Armour and shields the class is trained with start equipped. Packs stay one item; tool proficiencies are still not modelled. A character started above level 1 gets the same equipment as at level 1.
+- **Channel Divinity**: tapping it (Abilities tab, and a new row on the Battle tab) opens `PoolDialog` with every feature whose `pool` is that feature (`SheetInfo.poolOptions`), with text, uses and dice. From the Battle tab it also marks the action or Bonus Action; a Reaction is left to the player.
+- **Dice** are drawn in their own shape (`core/DieShape.kt`: outline, edges, number position). A d100 looks like a d10.
+- **War Caster** was already giving Advantage on concentration saves and only on those. It now has its own test, the Effects tab shows the concentration save bonus, and the save dialog says to roll two d20s.
+- **D&D Beyond import** takes the character's picture (`decorations.avatarUrl`; only https addresses of dndbeyond.com are downloaded). A portrait set in the app is kept when you replace an earlier import. If the download fails, the import goes on without it.

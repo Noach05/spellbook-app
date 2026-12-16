@@ -266,4 +266,37 @@ class ClericTest {
         val plate = Item(id = "p", name = "Plate Armor", qty = 1, weight = 65.0, equipped = true)
         assertEquals(40, max(c = cleric(5).copy(inventory = listOf(plate)))) // STR 14 < 15: 20 + 20
     }
+
+    @Test fun `War Caster rolls two dice to keep concentrating and for nothing else`() {
+        if (!Fixtures.hasExpanded) return
+        val c = cleric(5).copy(feats = listOf("War Caster"))
+        val s = SheetInfo(all, c)
+        assertTrue(s.concentrationMod.adv); assertEquals("adv", s.concentrationMod.extra)
+        assertTrue(!s.d20("save", "con").adv && !s.d20("save", "wis").adv)
+        assertTrue(!SheetInfo(all, cleric(5)).concentrationMod.adv)
+        val r = Dice.d20("Concentration", s.saveBonus("con"), s.concentrationMod.dice, s.concentrationMod.adv, s.concentrationMod.dis)
+        assertEquals(2, r.dice.size); assertEquals(1, r.dice.count { it.dropped })
+        assertEquals(r.dice.maxOf { it.value } + s.saveBonus("con"), r.total)
+    }
+
+    @Test fun `Channel Divinity lists everything it can be spent on`() {
+        fun options(c: Character, rules: Rules = all) = SheetInfo(rules, c).let { s -> s.features.find { it.name == "Channel Divinity" }?.let { s.poolOptions(it) }?.map { it.name } }
+        assertNull(options(cleric(1)))
+        assertEquals(listOf("Divine Spark", "Turn Undead"), options(cleric(2), srd))
+        val s = SheetInfo(srd, cleric(5))
+        assertTrue(s.features.filter { it.name != "Channel Divinity" }.all { s.poolOptions(it).isEmpty() })
+        if (!Fixtures.hasExpanded) return
+        assertEquals(setOf("Divine Spark", "Turn Undead", "Path to the Grave"), options(cleric(3).copy(subclass = "grave"))!!.toSet())
+    }
+
+    @Test fun `every die has its own shape inside its box`() {
+        val corners = mapOf(4 to 3, 6 to 4, 8 to 4, 10 to 6, 12 to 10, 20 to 6)
+        for ((sides, n) in corners) {
+            val d = dieShape(sides)
+            assertEquals(n, d.outline.size, "d$sides")
+            assertTrue((d.outline + d.edges.flatMap { listOf(it.first, it.second) }).all { it.first in 0f..1f && it.second in 0f..1f })
+        }
+        assertEquals(corners.size, corners.keys.map { dieShape(it) }.distinct().size)
+        assertEquals(dieShape(10), dieShape(100))
+    }
 }

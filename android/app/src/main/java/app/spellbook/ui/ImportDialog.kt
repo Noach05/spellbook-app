@@ -1,10 +1,14 @@
 package app.spellbook.ui
 
+import android.graphics.BitmapFactory
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -19,6 +23,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.spellbook.AppViewModel
@@ -47,11 +54,16 @@ fun ImportDialog(vm: AppViewModel, onDismiss: () -> Unit) {
         val before = vm.importedBefore(c)
         val cls = vm.allRules?.classOf(c)
         val off = vm.missing(c)
+        val picture = remember(vm.importedPicture) {
+            vm.importedPicture?.let { BitmapFactory.decodeByteArray(it, 0, it.size, BitmapFactory.Options().apply { inSampleSize = 2 })?.asImageBitmap() }
+        }
         AlertDialog(
             onDismissRequest = onDismiss,
             title = { Text(c.name) },
             text = {
                 Column(Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (picture != null) Image(picture, "Portrait", Modifier.size(96.dp).clip(CircleShape), contentScale = ContentScale.Crop)
+                    else if (got.portraitUrl != null) MutedText("The picture could not be downloaded. You can set one by tapping the portrait on the sheet.")
                     Text(listOfNotNull("${c.race} ${cls?.name ?: c.cls} ${c.level}", c.subclass?.let { cls?.subclasses?.get(it)?.name }, c.background).joinToString(" · "), fontWeight = FontWeight.SemiBold)
                     Text("${c.hp.current}/${c.hp.total} HP · " + ABILITIES.joinToString(" · ") { "${it.uppercase()} ${c.ability(it)}" })
                     if (c.feats.isNotEmpty()) Text("Feats: ${c.feats.joinToString()}")

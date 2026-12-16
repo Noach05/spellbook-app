@@ -323,6 +323,8 @@ class SheetInfo(val rules: Rules, val char: Character) {
     fun usesLeft(f: SheetFeature): Int = f.max - usedCount(f)
     fun used(f: SheetFeature): Boolean = usesLeft(f) <= 0
     /** A use is left, and a Hit Die if it costs one. */
+    /** Everything this character can spend a use of [f] on (Channel Divinity: Divine Spark, Turn Undead, the subclass's). */
+    fun poolOptions(f: SheetFeature): List<SheetFeature> = features.filter { it.pool == f.baseName }
     fun canUse(f: SheetFeature): Boolean = !used(f) && (!f.hitDie || hitDiceLeft > 0)
 
     val spellbookSpells: List<Spell> = char.spellbook.mapNotNull { n -> all.find { it.name == n } }

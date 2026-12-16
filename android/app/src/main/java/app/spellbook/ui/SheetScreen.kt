@@ -50,6 +50,7 @@ import app.spellbook.core.Rules
 import app.spellbook.core.DamageResult
 import app.spellbook.core.DARK_GIFT
 import app.spellbook.core.INITIATIVE
+import app.spellbook.core.SheetFeature
 import app.spellbook.core.SheetInfo
 import app.spellbook.core.restSaves
 import app.spellbook.core.Spell
@@ -280,6 +281,7 @@ private fun AbilitiesTab(s: SheetInfo, onSave: (Character) -> Unit, onIntervene:
     var arc by remember { mutableStateOf<List<Int>?>(null) }
     var portentOpen by remember { mutableStateOf(false) }
     var gift by remember { mutableStateOf(false) }
+    var pool by remember { mutableStateOf<SheetFeature?>(null) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (s.needsLineage) s.race?.lineageTrait?.let { t ->
             Panel {
@@ -291,7 +293,7 @@ private fun AbilitiesTab(s: SheetInfo, onSave: (Character) -> Unit, onIntervene:
                 }
             }
         }
-        for (a in s.features) Panel {
+        for (a in s.features) Panel(onClick = if (s.poolOptions(a).isEmpty()) null else { { pool = a } }) {
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(a.name, fontWeight = FontWeight.SemiBold)
                 Text("  ${a.src}${a.uses?.let { " · $it" } ?: ""}", style = MaterialTheme.typography.labelSmall, color = Muted)
@@ -306,13 +308,16 @@ private fun AbilitiesTab(s: SheetInfo, onSave: (Character) -> Unit, onIntervene:
                 )
             }
             if (a.action == "arcaneWard") WardControls(s, onSave)
-            if (a.hasControls) FeatureControls(s, a, onSave, onUse = if (a.action == "divineIntervention") onIntervene else null)
+            val options = s.poolOptions(a)
+            if (options.isNotEmpty()) MutedText("Tap to use it for: ${options.joinToString { it.name }}.")
+            if (a.hasControls) FeatureControls(s, a, onSave, onUse = if (a.action == "divineIntervention") onIntervene else if (options.isNotEmpty()) ({ pool = a }) else null)
             if (a.action == "portent") PortentControls(s, onSave) { portentOpen = true }
         }
         if (s.rules.feats.any { it.category == DARK_GIFT && it.name !in s.char.feats })
             OutlinedButton({ gift = true }, Modifier.fillMaxWidth()) { Text("My DM gives me a Dark Gift") }
     }
     if (portentOpen) PortentDialog(s.portentDice, { portentOpen = false }) { onSave(s.char.setPortent(it)); portentOpen = false }
+    pool?.let { PoolDialog(s, it, false, onSave) { pool = null } }
     if (gift) GiftDialog(s, { gift = false }) { onSave(it); gift = false }
     arc?.let { a -> ArcaneRecoveryDialog(s, a, { arc = it }, { arc = null }) { onSave(s.char.recover(s, a)); arc = null } }
 }

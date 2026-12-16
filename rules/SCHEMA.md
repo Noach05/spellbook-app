@@ -108,6 +108,9 @@ Added in v0.15 (Android only, all optional):
 - Items: `spellAttackBonus`, `spellDcBonus` (while equipped, and attuned if needed).
 - A subclass file for a class that isn't in any pack is skipped without an error.
 
+Added in v0.16 (Android only, optional):
+- Classes and backgrounds: `equipment`, starting equipment in exactly this form: `"Choose A or B: (A) 2 Daggers, 20 Arrows, Oil (3 flasks), Gaming Set (same as above), 14 GP; or (B) 50 GP"`. Item names must be in `items/items.json` (plurals are found). `Gaming Set`, `Artisan's Tools`, `Musical Instrument` and `Holy Symbol` let the player choose one. Other text in brackets is shown as a note.
+
 **Spellcasting class.** Two kinds share all code: `spellbook: true` with `spellbookGain` (learns into a book and prepares from it), or `spellbook: false` with only `prepared` (prepares from the class list). `abilityPriority` sets how the creator assigns the standard array.
 
 ## subclass/<class>-<id>.json
@@ -135,7 +138,7 @@ Records are keyed by **file name**, so new records go into the existing file (`f
 { "name": "Skilled", "origin": true, "choice": { "type": "skills", "count": 3, "from": "any" }, "text": "..." }   // feat that grants skill picks
 { "name": "Tough", "origin": true, "hpPerLevel": 2, "text": "..." }   // feat HP per level, earlier levels included when taken (Android)
 { "name": "Grappler", "minLevel": 4, "prerequisite": "Strength 13 or higher or Dexterity 13 or higher", "text": "..." }   // ability minimums in the text are enforced (Android)
-{ "name": "Sage", "abilities": ["con", "int", "wis"], "feat": "Magic Initiate (Wizard)", "skills": ["Arcana", "History"], "tool": "...", "equipment": "..." }   // tool, equipment: shown only
+{ "name": "Sage", "abilities": ["con", "int", "wis"], "feat": "Magic Initiate (Wizard)", "skills": ["Arcana", "History"], "tool": "...", "equipment": "..." }   // tool: text only; equipment: see "Added in v0.16"
 { "name": "Chain Mail", "category": "Heavy armor", "costGp": 75, "cost": "75 gp", "weight": 55, "armorBase": 16, "dexMax": 0, "strength": 13, "stealthDisadvantage": true }
 { "name": "Shield", "category": "Armor (shield)", "costGp": 10, "weight": 6, "shieldBonus": 2 }
 { "name": "Dagger", "category": "Weapon", "costGp": 2, "weight": 1, "damage": "1d4 piercing", "properties": "Finesse, Light, Thrown" }

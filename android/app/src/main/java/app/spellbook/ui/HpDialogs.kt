@@ -198,6 +198,7 @@ fun AftermathDialog(s: SheetInfo, r: DamageResult, onSave: (Character) -> Unit, 
                             roll = x
                             roller.show(x)
                         }, Modifier.fillMaxWidth()) { Text("Roll ${signed(s.saveBonus("con"))}${if (m.extra.isNotEmpty()) " ${m.extra}" else ""}") }
+                        if (m.adv && !m.dis) MutedText("You have Advantage: roll two d20s and take the higher.")
                         MutedText("Or rolled at the table:")
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             SmallButton("Passed", onDismiss, color = Ink)

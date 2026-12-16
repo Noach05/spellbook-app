@@ -3,19 +3,16 @@ package app.spellbook.ui
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CutCornerShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -29,10 +26,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
@@ -41,7 +44,9 @@ import app.spellbook.core.D20Mod
 import app.spellbook.core.Dice
 import app.spellbook.core.DiceExpr
 import app.spellbook.core.Die
+import app.spellbook.core.DiePoint
 import app.spellbook.core.RollResult
+import app.spellbook.core.dieShape
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.random.Random
@@ -118,20 +123,32 @@ private fun RollDialog(r: RollResult, serial: Int, onDismiss: () -> Unit, after:
     )
 }
 
+private val DIE_SIZE = 64.dp
+
+/** One die in its own shape (d4 triangle, d6 square, d8 diamond...), showing [value]. */
 @Composable
 private fun DieFace(d: Die, value: Int, angle: Float, settled: Boolean) {
-    // d20 drawn as a cut-corner gem, other dice as rounded squares
-    val shape = if (d.sides == 20) CutCornerShape(30) else RoundedCornerShape(10.dp)
-    Surface(
-        Modifier.size(52.dp).rotate(angle).scale(if (settled) 1f else 0.9f).alpha(if (d.dropped && settled) 0.4f else 1f),
-        shape = shape, color = if (d.negative) Danger.copy(alpha = 0.15f) else Paper, border = BorderStroke(2.dp, if (d.sides == 20) Gold else Red),
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text((if (d.negative) "-" else "") + value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
-                    textDecoration = if (d.dropped && settled) TextDecoration.LineThrough else null)
-                Text("d${d.sides}", style = MaterialTheme.typography.labelSmall, color = Muted, modifier = Modifier.padding(top = 0.dp))
+    val shape = dieShape(d.sides)
+    val line = if (d.sides == 20) Gold else Red
+    val fill = if (d.negative) Danger.copy(alpha = 0.15f) else Paper
+    val text = (if (d.negative) "-" else "") + value
+    Column(Modifier.alpha(if (d.dropped && settled) 0.4f else 1f), horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.size(DIE_SIZE).rotate(angle).scale(if (settled) 1f else 0.9f)) {
+            Canvas(Modifier.fillMaxSize()) {
+                fun at(p: DiePoint) = Offset(p.first * size.width, p.second * size.height)
+                val outline = Path().apply {
+                    shape.outline.forEachIndexed { i, p -> at(p).let { if (i == 0) moveTo(it.x, it.y) else lineTo(it.x, it.y) } }
+                    close()
+                }
+                drawPath(outline, fill)
+                for ((a, b) in shape.edges) drawLine(line.copy(alpha = 0.4f), at(a), at(b), 1.dp.toPx())
+                drawPath(outline, line, style = Stroke(2.dp.toPx(), join = StrokeJoin.Round))
             }
+            // Centred on the face that shows the number; long numbers are drawn smaller. Sized in dp: it has to fit the die
+            val size = with(LocalDensity.current) { (DIE_SIZE * shape.textSize * (if (text.length > 2) 0.75f else 1f)).toSp() }
+            Text(text, Modifier.align(BiasAlignment(0f, shape.textY * 2 - 1)), fontSize = size, lineHeight = size, fontWeight = FontWeight.Bold,
+                textDecoration = if (d.dropped && settled) TextDecoration.LineThrough else null)
         }
+        Text("d${d.sides}", style = MaterialTheme.typography.labelSmall, color = Muted)
     }
 }

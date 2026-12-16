@@ -34,6 +34,7 @@ import app.spellbook.core.ABILITIES
 import app.spellbook.core.BattleOption
 import app.spellbook.core.Character
 import app.spellbook.core.Economy
+import app.spellbook.core.SheetFeature
 import app.spellbook.core.SheetInfo
 import app.spellbook.core.addEffect
 import app.spellbook.core.battleOptions
@@ -61,6 +62,7 @@ fun BattleTab(s: SheetInfo, onSave: (Character) -> Unit, onHp: (HpMode) -> Unit,
     val t = c.turn
     var list by rememberSaveable { mutableStateOf(Economy.ACTION) }
     var turnEnd by remember { mutableStateOf(false) }
+    var pool by remember { mutableStateOf<SheetFeature?>(null) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (s.incapacitated) Panel {
             val why = s.effects.filter { it.incapacitated || "incapacitated" in it.implies }.filter { it.id != "incapacitated" }.joinToString { it.name }
@@ -122,6 +124,19 @@ fun BattleTab(s: SheetInfo, onSave: (Character) -> Unit, onHp: (HpMode) -> Unit,
             Button({ if (s.repeatSaves("turnEnd").isNotEmpty()) turnEnd = true else next() }, Modifier.fillMaxWidth()) { Text("Next turn (reset)") }
             MutedText("Next turn resets movement and actions, and counts down effects like Shield, Dodge and Haste's lethargy.")
         }
+
+        // Channel Divinity: one tap to everything it can be spent on
+        for (f in s.features) {
+            val options = s.poolOptions(f)
+            if (options.isNotEmpty()) Panel(onClick = { pool = f }) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(f.name, Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
+                    repeat(f.max) { x -> Dot(x < s.usesLeft(f)) }
+                }
+                MutedText("Tap to use it for: ${options.joinToString { it.name }}.")
+            }
+        }
+        pool?.let { PoolDialog(s, it, true, onSave) { pool = null } }
 
         Segmented(listOf(Economy.ACTION to "Actions", Economy.BONUS to "Bonus actions", Economy.REACTION to "Reactions"), list) { list = it }
         val available = when (list) { Economy.ACTION -> s.canAction; Economy.BONUS -> s.canBonus; Economy.REACTION -> s.canReaction }

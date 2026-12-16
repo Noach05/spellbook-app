@@ -33,17 +33,21 @@ import androidx.compose.ui.unit.dp
 import app.spellbook.core.Character
 import app.spellbook.core.setPortrait
 import java.io.File
+import java.io.InputStream
 
 /** Portrait files live in the app's private storage, not in the character JSON (they are not synced to a server). */
 private fun portraitDir(ctx: Context) = File(ctx.filesDir, "portraits").apply { mkdirs() }
 
 /** Copies the picked image, scaled to at most 512 px, into app storage. Returns the file name, or null on failure. */
-private fun savePortrait(ctx: Context, charId: String, uri: Uri): String? = runCatching {
+private fun savePortrait(ctx: Context, charId: String, uri: Uri): String? = savePortrait(ctx, charId) { ctx.contentResolver.openInputStream(uri) }
+
+/** The same for a picture read from [open], which is called twice. */
+fun savePortrait(ctx: Context, charId: String, open: () -> InputStream?): String? = runCatching {
     val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-    ctx.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+    open()?.use { BitmapFactory.decodeStream(it, null, bounds) }
     var sample = 1
     while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= 512) sample *= 2
-    val bmp = ctx.contentResolver.openInputStream(uri)?.use {
+    val bmp = open()?.use {
         BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = sample })
     } ?: return null
     val name = "$charId-${System.currentTimeMillis()}.jpg"

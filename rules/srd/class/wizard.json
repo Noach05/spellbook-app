@@ -368,6 +368,7 @@
   "simple"
  ],
  "armor": [],
+ "equipment": "Choose A or B: (A) 2 Daggers, Quarterstaff (arcane focus), Robe, Spellbook, Scholar's Pack, 5 GP; or (B) 55 GP",
  "abilityPriority": [
   "int",
   "dex",
