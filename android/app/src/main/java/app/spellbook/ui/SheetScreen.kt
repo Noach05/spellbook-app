@@ -89,6 +89,12 @@ import app.spellbook.core.ComponentCheck
 import app.spellbook.core.checkComponents
 import app.spellbook.core.needsMaterial
 import app.spellbook.core.useMaterials
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
+import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 /**
  * A spell being cast. From the Battle tab, [economy] is marked as used when it is cast. [intervention]: cast through
@@ -198,16 +204,27 @@ fun SheetScreen(rules: Rules, char: Character, onSave: (Character) -> Unit, onLe
 private fun StatsTab(rules: Rules, s: SheetInfo, onSave: (Character) -> Unit, onLevelUp: () -> Unit, onShortRest: () -> Unit, onLongRest: () -> Unit, onEffects: () -> Unit, onHp: (HpMode) -> Unit) {
     val c = s.char
     val roller = LocalRoller.current
+    var newName by remember { mutableStateOf<String?>(null) }
+    newName?.let { n ->
+        AlertDialog(
+            onDismissRequest = { newName = null },
+            title = { Text("Change the name") },
+            text = { OutlinedTextField(n, { newName = it }, label = { Text("Character name") }, singleLine = true, modifier = Modifier.fillMaxWidth()) },
+            dismissButton = { TextButton({ newName = null }) { Text("Cancel") } },
+            confirmButton = { Button({ onSave(c.copy(name = n.trim())); newName = null }, enabled = n.isNotBlank()) { Text("Save") } },
+        )
+    }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         Surface(color = Bar, shape = RoundedCornerShape(bottomStart = 60.dp, bottomEnd = 60.dp), modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(top = 12.dp, bottom = 26.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 // Portrait, name and Level up at the top
                 Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Portrait(c, onSave)
-                    Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+                    Column(Modifier.weight(1f).clickable(onClickLabel = "Change the name") { newName = c.name }.padding(horizontal = 12.dp)) {
                         Text(c.name, style = MaterialTheme.typography.titleLarge, fontFamily = Heading, color = OnBar, maxLines = 1)
                         Text(listOfNotNull(c.race, s.cls.name, s.subclass?.name, "level ${c.level}").joinToString(" · "),
                             style = MaterialTheme.typography.labelMedium, color = OnBar.copy(alpha = 0.75f), maxLines = 2)
+                        Text("Edit name", style = MaterialTheme.typography.labelSmall, color = Gold)
                     }
                     if (s.canLevelUp) Button(onLevelUp, contentPadding = PaddingValues(horizontal = 12.dp)) { Text("Level up") }
                 }
@@ -444,20 +461,31 @@ private fun LongRestDialog(s: SheetInfo, onSave: (Character) -> Unit, onPrepare:
 private fun SpellsTab(s: SheetInfo, onSave: (Character) -> Unit, onCast: (Spell) -> Unit, onPrepare: () -> Unit) {
     val c = s.char
     var learnOpen by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    val scroll = rememberScrollState()
+    val scope = rememberCoroutineScope()
+    val headings = remember { mutableMapOf<Int, Int>() } // where each spell level starts on the page
+    val levels = s.known.map { it.level }.distinct().sorted()
+    Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (s.casts) Panel {
             Text("SPELL SLOTS", style = MaterialTheme.typography.titleSmall)
             Gap(4)
             for ((j, n) in s.slots.withIndex()) Row(Modifier.padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("Level ${j + 1}", Modifier.width(58.dp), style = MaterialTheme.typography.bodyMedium)
-                Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(4.dp)) { repeat(n) { x -> Dot(x < s.left(j)) } }
+                // The level and its dots together are the button to its spells
+                val here = j + 1 in levels
+                Row(
+                    Modifier.weight(1f).clickable(enabled = here, onClickLabel = "Go to level ${j + 1} spells") { headings[j + 1]?.let { y -> scope.launch { scroll.animateScrollTo(y) } } }.padding(vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text("Level ${j + 1}", Modifier.width(58.dp), style = MaterialTheme.typography.bodyMedium, color = if (here) Red else Ink, fontWeight = if (here) FontWeight.SemiBold else null)
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { repeat(n) { x -> Dot(x < s.left(j)) } }
+                }
                 Text("${s.left(j)} / $n  ", style = MaterialTheme.typography.bodyMedium)
                 SmallButton("Use", { onSave(c.adjustSlot(s, j, 1)) }, enabled = s.left(j) > 0)
                 Box(Modifier.width(4.dp))
                 SmallButton("Undo", { onSave(c.adjustSlot(s, j, -1)) }, enabled = s.left(j) < n, color = Ink)
             }
             Gap(4)
-            MutedText("Filled dot = slot available. Casting uses a slot automatically. Long rest restores all.")
+            MutedText("Tap a red level to go to its spells. Filled dot = slot available. Casting uses a slot automatically. Long rest restores all.")
         }
         if (!s.casts) MutedText(if (s.known.isEmpty()) "A ${s.cls.name} has no spells of its own. Spells from a species, feat or ability show up here." else "Your class has no spell slots. These spells come from something else.")
         if (s.casts || s.known.isNotEmpty() || c.concentration != null) Column {
@@ -474,8 +502,10 @@ private fun SpellsTab(s: SheetInfo, onSave: (Character) -> Unit, onCast: (Spell)
         if (!s.casts) {} else if (full) OutlinedButton(onPrepare, Modifier.fillMaxWidth()) { Text(prepLabel) }
         else Button(onPrepare, Modifier.fillMaxWidth()) { Text(prepLabel) }
         if (s.cls.spellbook) OutlinedButton({ learnOpen = true }, Modifier.fillMaxWidth()) { Text("Learn spell from scroll or book") }
-        for (l in s.known.map { it.level }.distinct().sorted()) {
-            Section(levelName(l), if (l > 0 && l <= s.slots.size) "${s.left(l - 1)} / ${s.slots[l - 1]} slots" else null)
+        for (l in levels) {
+            Box(Modifier.onGloballyPositioned { headings[l] = it.positionInParent().y.roundToInt() }) {
+                Section(levelName(l), if (l > 0 && l <= s.slots.size) "${s.left(l - 1)} / ${s.slots[l - 1]} slots" else null)
+            }
             for (sp in s.known.filter { it.level == l }) SpellRow(sp, s.rangeText(sp), s.freeCasts[sp.name]?.label) { onCast(sp) }
         }
         if (s.ritualOnly.isNotEmpty()) {
