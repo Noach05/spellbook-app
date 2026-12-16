@@ -169,4 +169,5 @@ Built and covered by core tests; the screens have not been seen running yet.
 - **Sharing** (`core/HomebrewShare.kt`): `SPELLBOOK1:...` code as text, `.spellbook` file or QR code (up to 2300 characters; ZXing, camera permission only for scanning). Shared records are cleaned and checked before they are added.
 - **Small:** on the Spells tab, tapping a spell level in the slots panel scrolls to its spells; "Edit name" next to the portrait renames the character. Importing again from D&D Beyond brings back the name used there.
 - **CI/CD:** GitHub Actions, SonarQube Cloud and a Docker image of the web version, see `docs/CICD.md`. The backend got its first tests and a `data.dir` setting.
+- **Website:** the PWA also runs without the backend (`pwa/src/api.js`, `pwa/rules.mjs`) and is put on GitHub Pages by the pipeline. `rules.mjs` merges packs like `RulesLoader.java`: change both together.
 - Gaps: no pact magic or multiclass, no lineages in homebrew species; homebrew stays on the device, also with the backend.

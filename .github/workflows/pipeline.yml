@@ -1,7 +1,7 @@
 name: CI/CD
 
 # Every push and pull request: test, build, check quality.
-# main also publishes the Docker image as "edge"; a tag like v0.17.0 publishes that version and makes a release.
+# main also puts the web version online with GitHub Pages and publishes the Docker image as "edge"; a tag like v0.17.0 publishes that version and makes a release.
 on:
   push:
     branches: [main]
@@ -68,8 +68,30 @@ jobs:
       - run: npm ci
       - run: npm run test:coverage
       - run: npm run build
+      - name: Build the version without a backend, for GitHub Pages
+        run: |
+          npm run build:pages
+          test "$(jq -c '[._packs[].id]' dist/rules.json)" = '["srd"]'
+      - uses: actions/upload-pages-artifact@v5
+        with: { path: pwa/dist, retention-days: 3 }
       - uses: actions/upload-artifact@v7
         with: { name: pwa-coverage, path: pwa/coverage.lcov, if-no-files-found: error, retention-days: 3 }
+
+  # Only waits for the web app, so a problem elsewhere doesn't keep the site offline
+  pages:
+    name: Put online
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: pwa
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5
 
   quality:
     name: SonarQube

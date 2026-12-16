@@ -6,6 +6,7 @@
  "scripts": {
   "dev": "vite",
   "build": "vite build",
+  "build:pages": "vite build --mode pages",
   "test": "node --test",
   "test:coverage": "node --test --experimental-test-coverage --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage.lcov"
  },

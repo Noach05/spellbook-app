@@ -25,7 +25,7 @@ docs/                     HANDOVER.md (version-by-version notes), API.md, CHARAC
 ## Commands
 - Android: `cd android`, then `./gradlew :core:test` (JDK 17+) and `./gradlew :app:assembleDebug` (Android SDK). The default APK contains the private pack; use `-PrulesPacks=srd` for one to share.
 - Backend: `cd backend && mvn spring-boot:run` (serves :8080). Maven uses `JAVA_HOME`, not the `java` on PATH; `java.version` in `pom.xml` is 21.
-- PWA: `cd pwa && npm install && npm run dev` (Vite proxies `/api` to :8080). `npm test` runs the logic tests.
+- PWA: `cd pwa && npm install && npm run dev` (Vite proxies `/api` to :8080). `npm test` runs the logic tests. `npm run build:pages` builds the version without a backend for GitHub Pages (SRD only, characters in localStorage).
 - Import rules: `node tools/import.mjs "<CLI folder>"`, then `node tools/tag_sources.mjs "<CLI folder>"`.
 
 ## Architecture in brief

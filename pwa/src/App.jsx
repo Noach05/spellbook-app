@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { COINS, COIN_CP, COIN_NAME, totalCp, fmtGp, gain, pay, convert, consolidate, coinWeightLb, itemsWeightLb, carryCapacityLb, normalizeChar } from './logic.js'
+import { backendApi, browserApi } from './api.js'
 import { ThemeProvider, createTheme, CssBaseline, Container, AppBar, Toolbar, Typography, Tabs, Tab, Button, Stack, Paper, Chip, TextField,
   MenuItem, LinearProgress, Dialog, DialogTitle, DialogContent, DialogActions, Box, Checkbox, FormControlLabel, Alert, ToggleButton, ToggleButtonGroup } from '@mui/material'
 
@@ -16,7 +17,8 @@ const theme = createTheme({
     MuiTab: { styleOverrides: { root: { ...head, fontWeight: 700 } } },
   },
 })
-const API = (p, o) => fetch('/api' + p, o).then(r => (r.ok ? r.json() : Promise.reject(r)))
+const NO_BACKEND = import.meta.env.MODE === 'pages'
+const api = NO_BACKEND ? browserApi(localStorage, import.meta.env.BASE_URL + 'rules.json') : backendApi()
 const AB = ['str', 'dex', 'con', 'int', 'wis', 'cha']
 const AB_NAME = { str: 'Strength', dex: 'Dexterity', con: 'Constitution', int: 'Intelligence', wis: 'Wisdom', cha: 'Charisma' }
 const STD = [15, 14, 13, 12, 10, 8]
@@ -34,13 +36,13 @@ const Section = ({ children, right }) => <Stack direction="row" alignItems="cent
   <Box sx={{ flex: 1, borderBottom: '1px solid #4a4a4a' }} />{right && <Typography variant="caption" color="text.secondary">{right}</Typography>}</Stack>
 
 export default function App() {
-  const [R, setR] = useState(null), [chars, setChars] = useState([])
+  const [R, setR] = useState(null), [failed, setFailed] = useState(false), [chars, setChars] = useState([])
   const [cur, setCur] = useState(null), [view, setView] = useState('list'), [goal, setGoal] = useState(0)
-  useEffect(() => { API('/rules').then(setR); API('/characters').then(cs => setChars(cs.map(normalizeChar))) }, [])
-  const save = c => API('/characters/' + c.id, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(c) })
+  useEffect(() => { api.rules().then(setR).catch(() => setFailed(true)); api.characters().then(cs => setChars(cs.map(normalizeChar))).catch(() => setFailed(true)) }, [])
+  const save = c => api.save(c)
     .then(() => { setCur(c); setChars(cs => [...cs.filter(x => x.id !== c.id), c]) })
   const finishLevel = async c => { await save(c); setView(c.level < goal ? 'levelup' : 'sheet') }
-  const remove = id => fetch('/api/characters/' + id, { method: 'DELETE' }).then(() => { setChars(cs => cs.filter(c => c.id !== id)); if (cur?.id === id) setCur(null) })
+  const remove = id => api.remove(id).then(() => { setChars(cs => cs.filter(c => c.id !== id)); if (cur?.id === id) setCur(null) })
   const home = R && cur && view !== 'list'
   return <ThemeProvider theme={theme}><CssBaseline />
     <Container maxWidth="xs" disableGutters sx={{ minHeight: '100vh', bgcolor: 'background.default' }}>
@@ -49,7 +51,7 @@ export default function App() {
           <Typography variant="h6" sx={{ cursor: 'pointer' }} onClick={() => setView('list')}>{home ? cur.name || 'New character' : 'Spellbook'}</Typography>
           <Typography variant="caption" color="text.secondary">{home ? `${cur.race} ${classOf(R, cur)?.name} ${cur.level}${cur.subclass ? ' (' + cur.subclass + ')' : ''}${cur.background ? ' · ' + cur.background : ''}` : 'Characters'}</Typography>
         </Toolbar></AppBar>
-      {!R ? <Alert severity="info" sx={{ m: 2 }}>Loading rules… is the backend running on :8080?</Alert> : <>
+      {!R ? <Alert severity={failed ? 'error' : 'info'} sx={{ m: 2 }}>{!failed ? 'Loading rules…' : NO_BACKEND ? 'The rules could not be loaded. Check your connection and reload the page.' : 'The rules could not be loaded. Is the backend running on :8080?'}</Alert> : <>
         {view === 'list' && <List chars={chars} R={R} onOpen={c => { setCur(c); setView('sheet') }} onNew={() => setView('create')} onDelete={remove} />}
         {view === 'create' && <Create R={R} onStart={(c, lvl) => { setCur(c); setGoal(lvl); setView('levelup') }} />}
         {view === 'levelup' && <LevelUp key={cur.level} R={R} char={cur} onDone={finishLevel} />}
@@ -65,6 +67,7 @@ function List({ chars, R, onOpen, onNew, onDelete }) {
       <Button fullWidth variant="outlined" color="inherit" onClick={() => onOpen(c)}>{c.name} — {c.race} {classOf(R, c)?.name} {c.level}</Button>
       <Button color="error" variant="outlined" onClick={() => setDel(c)}>Delete</Button></Stack>)}
     <Button variant="contained" onClick={onNew}>New character</Button>
+    {NO_BACKEND && <Typography variant="caption" color="text.secondary">Characters are saved in this browser only. Clearing the browser data deletes them.</Typography>}
     {(R._packs || []).filter(pk => pk.attribution).map(pk => <Typography key={pk.id} variant="caption" color="text.secondary">{pk.attribution}</Typography>)}
     <Dialog open={!!del} onClose={() => setDel(null)}><DialogTitle>Delete {del?.name}?</DialogTitle>
       <DialogContent><Typography variant="body2">This permanently removes the character and cannot be undone.</Typography></DialogContent>
