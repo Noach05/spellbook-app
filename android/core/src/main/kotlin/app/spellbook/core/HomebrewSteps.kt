@@ -64,7 +64,7 @@ fun Homebrew.problem(step: HbStep, rules: Rules, mine: List<Homebrew>, checkName
         cls != null && cls.hitDie !in listOf(6, 8, 10, 12) -> "Choose a Hit Die."
         else -> null
     }
-    HbStep.CASTING -> spell?.let { if (it.time.isBlank() || it.range.isBlank() || it.duration.isBlank()) "Fill in the casting time, range and duration." else null }
+    HbStep.CASTING -> spell?.let { if (it.time.isBlank() || it.range.isBlank() || it.duration.removePrefix("Concentration, up to").isBlank()) "Fill in the casting time, range and duration." else null }
     HbStep.COMPONENTS -> spell?.parts?.let { if (it.m && it.material.isBlank()) "Say what the material is." else null }
     HbStep.EFFECT -> spell?.let { s -> when {
         s.text.isBlank() -> "Describe what the spell does."

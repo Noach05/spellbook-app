@@ -213,7 +213,7 @@ private fun Summary(info: LevelUpInfo) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         InfoCard("Hit points", "+${info.hpGain} (${if (lvl == 1) "max die" else "roll ${d.roll}"}, CON ${signed(info.conMod)})$conBonus$racial")
         for (f in info.autoFeatures) InfoCard("${f.name} (automatic)", f.text)
-        InfoCard("Spell slots", info.slots.mapIndexed { j, n -> "L${j + 1}: $n" }.joinToString("  "))
+        if (info.slots.isNotEmpty()) InfoCard("Spell slots", info.slots.mapIndexed { j, n -> "L${j + 1}: $n" }.joinToString("  "))
         info.cls.prepared?.get(lvl)?.let { InfoCard("Prepared spells", "You can prepare $it. Do this on the Spells tab.") }
         info.lineage?.let { l -> if (info.newLineageSpells.isNotEmpty()) InfoCard("${l.name} spells", info.newLineageSpells.joinToString(", ") + ". Always prepared; levelled ones free once per long rest.") }
         if (d.raceFeats.isNotEmpty()) InfoCard("Origin feat", d.raceFeats.joinToString(", "))

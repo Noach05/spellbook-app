@@ -27,6 +27,15 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.UUID
+import app.spellbook.core.Homebrew
+import app.spellbook.core.HomebrewKind
+import app.spellbook.core.HomebrewStore
+import app.spellbook.core.IncomingItem
+import app.spellbook.core.Resolve
+import app.spellbook.core.nameTaken
+import app.spellbook.core.renamedUse
+import app.spellbook.core.resolveIncoming
+import app.spellbook.core.withHomebrew
 
 /** Rule packs bundled by the build (app/build.gradle.kts, copyRules) under assets/rules/<pack>/. */
 class AssetRuleSource(private val assets: AssetManager, private val root: String = "rules") : RuleSource {
@@ -37,7 +46,7 @@ class AssetRuleSource(private val assets: AssetManager, private val root: String
         runCatching { assets.open("$root/$path").bufferedReader().use { it.readText() } }.getOrNull()
 }
 
-enum class Screen { LIST, CREATE, LEVEL_UP, SHEET }
+enum class Screen { LIST, CREATE, LEVEL_UP, SHEET, HOMEBREW, HOMEBREW_EDIT }
 
 /** Where characters (and rules) come from. LOCAL works offline; SERVER uses the Spring Boot backend like the PWA. */
 enum class StorageMode { LOCAL, SERVER }
@@ -78,12 +87,21 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         ),
     )
         private set
-    /** The rules from the books that are on. */
+    /** The rules from the books that are on, with the homebrew. */
     var rules by mutableStateOf<Rules?>(null)
         private set
-    /** Everything in the app, also from books that are off: for Settings and [missing]. */
+    /** Everything in the app, also from books that are off, with the homebrew: for Settings and [missing]. */
     var allRules by mutableStateOf<Rules?>(null)
         private set
+    /** The same without homebrew. */
+    var officialRules by mutableStateOf<Rules?>(null)
+        private set
+    /** What the player made. Always on this device, also with a backend server. */
+    var homebrew by mutableStateOf<List<Homebrew>>(emptyList())
+        private set
+    /** What is being made or changed in the builder, and the page it is on. */
+    var draft by mutableStateOf<Homebrew?>(null)
+    var draftStep by mutableStateOf(0)
     var chars by mutableStateOf<List<Character>>(emptyList())
         private set
     var cur by mutableStateOf<Character?>(null)
@@ -97,6 +115,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private var goal = 0
 
     private var store: CharacterStore = makeStore(settings)
+    private val homebrewStore = HomebrewStore(File(app.filesDir, "homebrew"))
 
     init { load() }
 
@@ -110,14 +129,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         error = null
         viewModelScope.launch {
             try {
-                val (r, cs) = withContext(Dispatchers.IO) {
+                val (r, cs, hb) = withContext(Dispatchers.IO) {
                     val s = store
                     val r = if (s is RemoteBackend) Rules.parse(s.rulesJson())
                     else RulesLoader(AssetRuleSource(getApplication<Application>().assets), BuildConfig.RULES_PACKS.split(",")).load()
-                    r to s.all()
+                    Triple(r, s.all(), homebrewStore.all())
                 }
-                allRules = r
-                rules = r.onlyBooks(settings.books)
+                officialRules = r
+                homebrew = hb
+                mergeRules()
                 chars = cs
             } catch (e: Exception) {
                 error = when (settings.mode) {
@@ -137,7 +157,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val old = settings
         settings = s
         if (old.mode == s.mode && old.serverUrl == s.serverUrl) { // nothing to reload
-            if (old.books != s.books) rules = allRules?.onlyBooks(s.books)
+            if (old.books != s.books) mergeRules()
             return
         }
         store = makeStore(s)
@@ -146,6 +166,70 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         rules = null
         chars = emptyList()
         load()
+    }
+
+    private fun mergeRules() {
+        val r = officialRules ?: return
+        allRules = r.withHomebrew(homebrew)
+        rules = r.onlyBooks(settings.books).withHomebrew(homebrew)
+    }
+
+    // ---- Homebrew ----
+
+    fun openHomebrew() { screen = Screen.HOMEBREW }
+    fun newHomebrew(kind: HomebrewKind) = edit(Homebrew.blank(kind, UUID.randomUUID().toString()))
+    fun editHomebrew(h: Homebrew) = edit(h)
+    private fun edit(h: Homebrew) { draft = h; draftStep = 0; screen = Screen.HOMEBREW_EDIT }
+    fun closeDraft() { draft = null; screen = Screen.HOMEBREW }
+
+    fun copyHomebrew(h: Homebrew) {
+        val all = officialRules ?: return
+        val c = h.copy(id = UUID.randomUUID().toString())
+        val name = generateSequence(2) { it + 1 }.map { "${h.name.take(50)} ($it)" }.first { !nameTaken(c, it, all, homebrew) }
+        edit(c.withName(name))
+    }
+
+    fun saveDraft() {
+        val h = draft?.let { it.withName(it.name.trim()) } ?: return
+        keepHomebrew(listOf(h))
+        closeDraft()
+    }
+
+    /** Saves [list]; when one got another name, the rest of the homebrew and the characters follow. */
+    private fun keepHomebrew(list: List<Homebrew>) {
+        var all = homebrew
+        var people = chars
+        for (h in list) {
+            val old = all.find { it.id == h.id }
+            all = all.filter { it.id != h.id } + h
+            if (old != null && old.name != h.name) {
+                all = all.map { if (it.id == h.id) it else it.renamedUse(h.kind, old.name, h.name) }
+                people = people.map { it.renamedUse(h.kind, old.name, h.name) }
+            }
+        }
+        val changed = all.filter { it !in homebrew }
+        val moved = people.filter { it !in chars }
+        homebrew = all.sortedBy { it.name.lowercase() }
+        chars = people
+        cur = cur?.let { c -> people.find { it.id == c.id } ?: c }
+        mergeRules()
+        val s = store
+        viewModelScope.launch {
+            try { withContext(Dispatchers.IO) { changed.forEach(homebrewStore::save); moved.forEach(s::save) } } catch (e: Exception) { error = "Saving failed: ${e.message}" }
+        }
+    }
+
+    fun addShared(items: List<IncomingItem>, choices: Map<String, Resolve>) {
+        val all = officialRules ?: return
+        keepHomebrew(resolveIncoming(items, choices, all, homebrew) { UUID.randomUUID().toString() })
+    }
+
+    fun deleteHomebrew(h: Homebrew) {
+        homebrew = homebrew.filter { it.id != h.id }
+        mergeRules()
+        viewModelScope.launch {
+            try { withContext(Dispatchers.IO) { homebrewStore.delete(h.id) } } catch (e: Exception) { error = "Deleting failed: ${e.message}" }
+        }
     }
 
     /** Shows the change at once and writes it in the background. */

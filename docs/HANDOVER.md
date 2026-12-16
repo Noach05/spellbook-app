@@ -1,4 +1,4 @@
-# Handover: D&D Wizard Companion (prototype v0.16)
+# Handover: D&D Wizard Companion (prototype v0.17)
 
 > The project was moved into this repository after v0.13: `backend/rules/` became `rules/`, `frontend/` became `pwa/`, and this file moved to `docs/`.
 > Notes for v0.13 and older use the old paths.
@@ -159,3 +159,12 @@ Entered by hand from Noah's own copy, in the private pack, tagged `R:HW`. Only t
 - **Dice** are drawn in their own shape (`core/DieShape.kt`: outline, edges, number position). A d100 looks like a d10.
 - **War Caster** was already giving Advantage on concentration saves and only on those. It now has its own test, the Effects tab shows the concentration save bonus, and the save dialog says to roll two d20s.
 - **D&D Beyond import** takes the character's picture (`decorations.avatarUrl`; only https addresses of dndbeyond.com are downloaded). A portrait set in the app is kept when you replace an earlier import. If the download fails, the import goes on without it.
+
+## v0.17 changes: material components, item charges, homebrew (Android only)
+Built and covered by core tests; the screens have not been seen running yet.
+- **Material components** (`core/Materials.kt`): casting needs a pouch or focus, or the priced material in the inventory; it is only used up when the spell says so. Prices are read from the spell's `components`; a test fails when a price isn't read. Setting "Material components", on by default; the first cast tells the player. Divine Intervention skips the check.
+- **Item charges** (`core/Charges.kt`): read from the item's text or its `charges`, or set by hand by tapping an item. Dawn counts as a long rest; dice are rolled or typed in the rest dialog. D&D Beyond uses are imported. The Amulet of the Devout is in the private pack (TCE14).
+- **Bonuses** (`core/Bonuses.kt`): items and features can change AC, saves, skills, scores, Speed, Initiative, spell and weapon numbers, Advantage. A higher Constitution from an item does not change maximum HP.
+- **Homebrew** (`core/Homebrew*.kt`, `ui/Homebrew*.kt`): spells, items, feats, backgrounds, species, classes (full, half or no casting) and subclasses, made step by step, one JSON file each in the app's `homebrew` folder, merged by `Rules.withHomebrew` whatever books are on. Classes and subclasses are stored on characters as `hb-<id>`, the rest by name; a rename is followed.
+- **Sharing** (`core/HomebrewShare.kt`): `SPELLBOOK1:...` code as text, `.spellbook` file or QR code (up to 2300 characters; ZXing, camera permission only for scanning). Shared records are cleaned and checked before they are added.
+- Gaps: no pact magic or multiclass, no lineages in homebrew species; homebrew stays on the device, also with the backend.

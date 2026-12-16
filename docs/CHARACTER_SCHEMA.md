@@ -44,3 +44,6 @@ Added in v0.13 (older characters get the defaults):
 Added in v0.15:
 - `ddbId`: number of the D&D Beyond character it was imported from, or null. Only used to recognise it when importing again.
 - `inventory[].bonus`: `{ac, save, spellAttack, spellDc, attunement}` or null: what an imported item does that the rules don't have.
+
+## Inventory fields added in v0.17 (all optional)
+`value` (gp, when not the price in the rules), `focus`, `charges` (set by the player), `chargesUsed`. `class` and `subclass` can be `hb-<id>` for homebrew.

@@ -101,6 +101,7 @@ private fun Feature.cleaned() = Feature(
     save = save?.takeIf { it.ability in ABILITIES && it.dc in ABILITIES }, bonuses = bonuses?.cleaned(),
     skills = skills.cut(), expertise = expertise.cut(), saves = saves.filter { it in ABILITIES },
     skillGrant = skillGrant?.let { Choice("skills", it.count.coerceIn(0, 6), it.from) }, featGrant = featGrant?.let { FeatGrant(true, 1) },
+    restPrompt = restPrompt.take(4).filter { it.rest == RESET_LONG || it.rest == RESET_SHORT }.map { RestPrompt(it.rest, it.text.cut(500)) },
 )
 
 private fun Spell.cleaned() = Spell(

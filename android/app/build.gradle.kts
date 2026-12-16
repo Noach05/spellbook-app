@@ -16,8 +16,8 @@ android {
         applicationId = "app.spellbook"
         minSdk = 26
         targetSdk = 35
-        versionCode = 16
-        versionName = "0.16"
+        versionCode = 17
+        versionName = "0.17"
         buildConfigField("String", "RULES_PACKS", "\"${rulesPacks.joinToString(",")}\"")
     }
 
@@ -60,5 +60,8 @@ dependencies {
     implementation(libs.compose.ui)
     implementation(libs.compose.ui.tooling.preview)
     implementation(libs.compose.material3)
+    // QR codes for homebrew: making them, and scanning with the camera
+    implementation(libs.zxing.core)
+    implementation(libs.zxing.embedded)
     debugImplementation(libs.compose.ui.tooling)
 }

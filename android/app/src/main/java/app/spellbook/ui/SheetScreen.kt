@@ -445,7 +445,7 @@ private fun SpellsTab(s: SheetInfo, onSave: (Character) -> Unit, onCast: (Spell)
     val c = s.char
     var learnOpen by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Panel {
+        if (s.casts) Panel {
             Text("SPELL SLOTS", style = MaterialTheme.typography.titleSmall)
             Gap(4)
             for ((j, n) in s.slots.withIndex()) Row(Modifier.padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -458,7 +458,10 @@ private fun SpellsTab(s: SheetInfo, onSave: (Character) -> Unit, onCast: (Spell)
             }
             Gap(4)
             MutedText("Filled dot = slot available. Casting uses a slot automatically. Long rest restores all.")
-            MutedText("Save DC ${s.saveDc} · Attack ${signed(s.spellAttack)}")
+        }
+        if (!s.casts) MutedText(if (s.known.isEmpty()) "A ${s.cls.name} has no spells of its own. Spells from a species, feat or ability show up here." else "Your class has no spell slots. These spells come from something else.")
+        if (s.casts || s.known.isNotEmpty() || c.concentration != null) Column {
+            if (s.casts || s.known.isNotEmpty()) MutedText("Save DC ${s.saveDc} · Attack ${signed(s.spellAttack)}")
             c.concentration?.let {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("Concentrating on $it  ", color = Red, fontWeight = FontWeight.SemiBold)
@@ -468,7 +471,7 @@ private fun SpellsTab(s: SheetInfo, onSave: (Character) -> Unit, onCast: (Spell)
         }
         val full = c.prepared.size == s.preparedLimit
         val prepLabel = "Prepared spells ${c.prepared.size}/${s.preparedLimit}"
-        if (full) OutlinedButton(onPrepare, Modifier.fillMaxWidth()) { Text(prepLabel) }
+        if (!s.casts) {} else if (full) OutlinedButton(onPrepare, Modifier.fillMaxWidth()) { Text(prepLabel) }
         else Button(onPrepare, Modifier.fillMaxWidth()) { Text(prepLabel) }
         if (s.cls.spellbook) OutlinedButton({ learnOpen = true }, Modifier.fillMaxWidth()) { Text("Learn spell from scroll or book") }
         for (l in s.known.map { it.level }.distinct().sorted()) {

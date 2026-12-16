@@ -165,3 +165,10 @@ Added in v0.12: `resist`/`immune`/`vulnerable`, `dropTo1` (Death Ward), `self: f
 
 ## Importing your own books
 `node tools/import.mjs "<CLI folder>"` imports ttrpg-convert-cli markdown (an Obsidian vault's `3-Mechanics/CLI` folder): spells, feats, backgrounds, species and mundane items from one source (`--source xphb` = PHB 2024, the default). Options: `--only spells,items`, `--dry-run`, `--magic` (also magic items, e.g. `--source xdmg --magic --only items` for the DMG 2024: rarity, attunement, AC/save bonuses). Records marked "Available in the SRD" go to `srd/`, the rest to `expanded/`. Spells and items are replaced by name; feats, backgrounds and species are only added when the name is new, so hand-tuned mechanics stay. Limited uses ("PB times per Long Rest", "once per Long Rest") and feat ability increases are detected from the text: check the output. The older `tools/import_spells.py` (Python, spells only) still works.
+
+## Added in v0.17 (Android)
+- Items: `charges` `{max, reset: "long"|"short"|"none", regain: "1d6 + 1"}` (read from `text` when absent), `focus`, `weaponBonus`, `bonuses`.
+- `bonuses` (items and features): `ac`, `saves`, `skills`, `abilities`, `abilityMin`, `initiative`, `speed`, `spellAttack`, `spellDc`, `weaponAttack`, `weaponDamage`, `adv`, `dis`. Key `all` in `saves` and `skills` counts for every one.
+- Features: `skills`, `expertise`, `saves` (fixed proficiencies).
+- Spells: write prices in `components` as "worth 300+ GP", and "which the spell consumes". `dice`, `materials` and `effect` are for homebrew.
+- Classes: `casting`, `spellList` and `extraSpells` are for homebrew.

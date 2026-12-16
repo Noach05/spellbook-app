@@ -48,7 +48,8 @@ fun SpellbookApp(vm: AppViewModel) = WithMagic {
     val fx = LocalFx.current
     val rules = vm.rules
     val cur = vm.cur
-    BackHandler(enabled = vm.screen != Screen.LIST) { vm.goList() }
+    BackHandler(enabled = vm.screen != Screen.LIST) { if (vm.screen == Screen.HOMEBREW_EDIT) vm.closeDraft() else vm.goList() }
+    val making = vm.screen == Screen.HOMEBREW || vm.screen == Screen.HOMEBREW_EDIT
     Column(Modifier.fillMaxSize().background(Bg).safeDrawingPadding()) {
         Header(vm, rules, cur)
         vm.error?.let { msg ->
@@ -58,7 +59,7 @@ fun SpellbookApp(vm: AppViewModel) = WithMagic {
             }
         }
         // The open character uses something from a book that is off
-        if (cur != null && vm.screen != Screen.LIST && vm.screen != Screen.CREATE) vm.missing(cur).takeIf { it.isNotEmpty() }?.let { m ->
+        if (cur != null && !making && vm.screen != Screen.LIST && vm.screen != Screen.CREATE) vm.missing(cur).takeIf { it.isNotEmpty() }?.let { m ->
             Text("From books that are off: ${m.keys.take(4).joinToString()}${if (m.size > 4) " and ${m.size - 4} more" else ""} (${m.values.map { it.first() }.distinct().joinToString()}). " +
                 "Some numbers can be wrong. Turn the books on in Settings if you own them.",
                 Modifier.fillMaxWidth().background(ErrorBg).padding(horizontal = 12.dp, vertical = 6.dp), style = MaterialTheme.typography.bodySmall)
@@ -67,6 +68,8 @@ fun SpellbookApp(vm: AppViewModel) = WithMagic {
             when {
                 rules == null && vm.loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                 rules == null -> ListScreen(vm, null)
+                vm.screen == Screen.HOMEBREW_EDIT && vm.draft != null -> HomebrewEditor(vm, rules)
+                making -> HomebrewScreen(vm, rules)
                 vm.screen == Screen.LIST || cur == null && vm.screen != Screen.CREATE -> ListScreen(vm, rules)
                 vm.screen == Screen.CREATE -> CreateScreen(rules) { c, lvl -> vm.startCreated(c, lvl) }
                 vm.screen == Screen.LEVEL_UP -> key(cur!!.id, cur.level) { LevelUpScreen(rules, cur) { fx.levelUp(it.level); vm.finishLevel(it) } }
@@ -80,12 +83,13 @@ fun SpellbookApp(vm: AppViewModel) = WithMagic {
 
 @Composable
 private fun Header(vm: AppViewModel, rules: Rules?, cur: Character?) {
-    val home = rules != null && cur != null && vm.screen != Screen.LIST && vm.screen != Screen.CREATE
+    val making = vm.screen == Screen.HOMEBREW || vm.screen == Screen.HOMEBREW_EDIT
+    val home = rules != null && cur != null && !making && vm.screen != Screen.LIST && vm.screen != Screen.CREATE
     Column(
-        Modifier.fillMaxWidth().background(Bar).clickable { vm.goList() }.padding(horizontal = 16.dp, vertical = 10.dp),
+        Modifier.fillMaxWidth().background(Bar).clickable(enabled = vm.screen != Screen.HOMEBREW_EDIT) { vm.goList() }.padding(horizontal = 16.dp, vertical = 10.dp),
     ) {
         Text(
-            if (home) cur!!.name.ifBlank { "New character" } else if (vm.screen == Screen.CREATE) "New character" else "Spellbook",
+            if (home) cur!!.name.ifBlank { "New character" } else if (vm.screen == Screen.CREATE) "New character" else if (making) "Homebrew" else "Spellbook",
             style = MaterialTheme.typography.titleLarge,
             color = OnBar,
         )
@@ -93,7 +97,8 @@ private fun Header(vm: AppViewModel, rules: Rules?, cur: Character?) {
             val cls = rules.classOf(cur)
             val sub = cur.subclass?.let { cls?.subclasses?.get(it)?.name ?: it }
             "${cur.race} ${cls?.name ?: cur.cls} ${cur.level}" + (sub?.let { " ($it)" } ?: "") + (cur.background?.let { " · $it" } ?: "")
-        } else "Characters"
+        } else vm.draft?.takeIf { vm.screen == Screen.HOMEBREW_EDIT }?.let { d -> "${if (vm.homebrew.any { it.id == d.id }) "Edit" else "New"} ${d.kind.label}" + if (d.name.isBlank()) "" else ": ${d.name}" }
+            ?: if (making) "Tap here to go back" else "Characters"
         Text(caption, style = MaterialTheme.typography.bodySmall, color = OnBar.copy(alpha = 0.75f))
     }
     Box(Modifier.fillMaxWidth().height(2.dp).background(Gold))
@@ -116,13 +121,17 @@ fun ListScreen(vm: AppViewModel, rules: Rules?) {
                     OutlinedButton(onClick = { del = c }, colors = ButtonDefaults.outlinedButtonColors(contentColor = Danger)) { Text("Delete") }
                 }
             }
-            if (vm.chars.any { rules.classOf(it) == null }) MutedText("A greyed-out character has a class from a book that is off. Turn it on in Settings.")
+            if (vm.chars.any { rules.classOf(it) == null }) MutedText("A greyed-out character has a class from a book that is off, or a homebrew class that isn't on this device.")
             if (rules.classes.isEmpty() || rules.races.isEmpty() || rules.backgrounds.isEmpty()) MutedText("Turn on the SRD or the Player's Handbook in Settings to make a character.")
             Button(onClick = vm::newCharacter, modifier = Modifier.fillMaxWidth(), enabled = rules.classes.isNotEmpty() && rules.races.isNotEmpty() && rules.backgrounds.isNotEmpty()) { Text("New character") }
             OutlinedButton(
                 onClick = { vm.importError = null; importOpen = true }, modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = Ink),
             ) { Text("Import from D&D Beyond") }
+            OutlinedButton(
+                onClick = vm::openHomebrew, modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = Ink),
+            ) { Text("Homebrew") }
         }
         OutlinedButton(
             onClick = { settingsOpen = true }, modifier = Modifier.fillMaxWidth(),
