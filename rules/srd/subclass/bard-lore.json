@@ -1,0 +1,73 @@
+{
+ "name": "College of Lore",
+ "source": [
+  "SRD5.5",
+  "PHB5.5"
+ ],
+ "class": "bard",
+ "id": "lore",
+ "features": {
+  "3": [
+   {
+    "name": "Bonus Proficiencies",
+    "text": "You gain proficiency with three skills of your choice.",
+    "choice": {
+     "type": "skills",
+     "count": 3,
+     "from": "any"
+    }
+   },
+   {
+    "name": "Cutting Words",
+    "text": "Reaction when a creature you can see within 60 ft makes a damage roll or succeeds on an ability check or attack roll: roll your Bardic Inspiration die and subtract it.",
+    "pool": "Bardic Inspiration",
+    "rolls": [
+     {
+      "label": "Subtract",
+      "dice": {
+       "1": "1d6",
+       "5": "1d8",
+       "10": "1d10",
+       "15": "1d12"
+      }
+     }
+    ]
+   }
+  ],
+  "6": [
+   {
+    "name": "Magical Discoveries",
+    "text": "Two spells of your choice from the Cleric, Druid or Wizard list (cantrips, or a level you have slots for) are always prepared.",
+    "spellChoice": {
+     "key": "magicalDiscoveries",
+     "list": "Cleric/Druid/Wizard",
+     "picks": [
+      {
+       "level": 3,
+       "count": 2,
+       "upTo": true
+      }
+     ]
+    }
+   }
+  ],
+  "14": [
+   {
+    "name": "Peerless Skill",
+    "text": "When you fail an ability check or attack roll, roll your Bardic Inspiration die and add it. If it still fails, the use is not spent.",
+    "pool": "Bardic Inspiration",
+    "rolls": [
+     {
+      "label": "Add",
+      "dice": {
+       "1": "1d6",
+       "5": "1d8",
+       "10": "1d10",
+       "15": "1d12"
+      }
+     }
+    ]
+   }
+  ]
+ }
+}

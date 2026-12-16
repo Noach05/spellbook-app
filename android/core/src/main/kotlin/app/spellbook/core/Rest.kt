@@ -101,7 +101,8 @@ fun SheetInfo.restSaves(rest: String): List<Feature> = allFeatures.filter { it.r
 data class RestPrompt(
     val rest: String,
     val text: String,
-    /** "arcaneRecovery", "prepareOne" (swap one prepared spell), "cantrip" (swap one cantrip) or "expertise" (another skill for `swapExpertise`). */
+    /** "arcaneRecovery", "prepareOne" (swap one prepared spell), "cantrip" (swap one cantrip) "expertise" (another skill for `swapExpertise`),
+     * "option" (another of the feature's `options`), "use" (use the feature now) or "picks:weapon" (change picks of that type). */
     val action: String? = null,
     /** Dice of extra healing (Chef: 1d8). */
     val heal: String? = null,

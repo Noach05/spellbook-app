@@ -12,7 +12,7 @@ import { LongRest, RestSave, ShortRest } from './Rest.jsx'
 import { AfterRoll } from './Saves.jsx'
 import Battle from './Battle.jsx'
 import Effects from './Effects.jsx'
-import Features, { InterventionDialog } from './Features.jsx'
+import Features, { InterventionDialog, PickPanels } from './Features.jsx'
 import Spells, { CastDialog, PrepareDialog } from './Spells.jsx'
 import Items, { Attuned } from './Items.jsx'
 
@@ -151,10 +151,11 @@ const Stat = ({ rank, name, tag, bonus, extra, onClick }) => <button type="butto
 /** Picks that still have to be made, above every tab. */
 function OpenChoices() {
   const { s, save } = useSheet()
-  if (!s.openChoices.length && !s.openSpellPicks.length && !s.lineageChoice) return null
+  if (!s.openChoices.length && !s.openSpellPicks.length && !s.lineageChoice && !s.picks.some(g => g.open > 0)) return null
   return <div className="stack" style={{ marginBottom: 16 }}>
     {s.lineageChoice && <Panel strong><div className="stack tight"><h3>Choose your {s.lineageChoice.name}</h3><Muted>Not chosen yet. Pick one to get its spells and traits.</Muted>
       <div className="row">{s.lineageChoice.options.map(l => <Small key={l.id} onClick={() => save(s.setLineage(l.id))}>{l.name}</Small>)}</div></div></Panel>}
+    <PickPanels openOnly />
     {s.openChoices.map(f => <Panel strong key={f.name}><div className="stack tight"><h3>Choose: {f.name}</h3><Rules className="rules muted" text={f.text} />
       {f.options.map(o => <Choice key={o.name} title={o.name} caption={o.text || ' '} onClick={() => save(s.setOption(f.name, o.name))} />)}
       {f.roll && <div><Small onClick={() => save(s.setOption(f.name, f.options[Math.floor(Math.random() * f.options.length)].name))}>Roll 1d{f.options.length}</Small></div>}</div></Panel>)}

@@ -19,6 +19,8 @@ data class BattleOption(
     val special: String? = null,
     /** The feature, for its dice and its limited or Channel Divinity uses. */
     val feature: SheetFeature? = null,
+    /** It takes no part of the turn (Action Surge). */
+    val anytime: Boolean = false,
 )
 
 private val STANDARD_ACTIONS = listOf(
@@ -59,10 +61,10 @@ fun featureEconomy(text: String?): Economy? {
 fun SheetInfo.battleOptions(e: Economy): List<BattleOption> = buildList {
     if (e == Economy.ACTION) {
         for (w in weapons) {
-            val dmg = w.damageOptions().joinToString(" / ") { it.first }
-            add(BattleOption(w.name, "Attack ${signed(weaponAttack(w))} · $dmg${if (!proficientWith(w)) " · not proficient" else ""}", e, weapon = w))
+            val dmg = weaponDice(w).joinToString(" / ") { it.first }
+            add(BattleOption(w.name, "Attack ${signed(weaponAttack(w))} · $dmg${masteryOf(w)?.let { " · ${it.name}" } ?: ""}${if (!proficientWith(w)) " · not proficient" else ""}", e, weapon = w))
         }
-        STANDARD_ACTIONS.forEach { (n, t, sp) -> add(BattleOption(n, t, e, effect = if (sp == "dodge") "dodge" else null, special = if (sp == "dash") "dash" else null)) }
+        STANDARD_ACTIONS.forEach { (n, t, sp) -> add(BattleOption(n, if (n == "Attack" && attacks > 1) "Make $attacks attacks, each with a weapon or an Unarmed Strike." else t, e, effect = if (sp == "dodge") "dodge" else null, special = if (sp == "dash") "dash" else null)) }
     }
     if (e == Economy.BONUS) {
         val light = weapons.filter { it.isLight && !it.isRanged }
@@ -77,6 +79,7 @@ fun SheetInfo.battleOptions(e: Economy): List<BattleOption> = buildList {
         val how = s.roll()?.let { r -> listOfNotNull(if (r.attack) "attack ${signed(spellAttack)}" else null, r.save?.let { "DC $saveDc ${it.uppercase()}" }).joinToString(" · ") } ?: ""
         add(BattleOption(s.name, listOf(levelName(s.level), rangeText(s), how).filter { it.isNotEmpty() }.joinToString(" · "), e, spell = s))
     }
+    if (e == Economy.ACTION) for (f in features) if (f.action == "actionSurge") add(BattleOption(f.name, f.text ?: "", e, feature = f, anytime = true))
     for (f in features) if (featureEconomy(f.text) == e && f.name !in map { it.name }) {
         add(BattleOption(f.name, (f.text ?: "").replace("**", "").lineSequence().first().take(160), e, feature = f))
     }

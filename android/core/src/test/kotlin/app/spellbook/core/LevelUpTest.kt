@@ -45,6 +45,7 @@ class LevelUpTest {
                 Step.EXPERTISE -> d.copy(expertise = inf.expertiseOptions.take(inf.choice!!.count))
                 Step.SUBCLASS -> d.copy(subclass = subclass)
                 Step.OPTIONS -> d.copy(options = inf.optionFeatures.associate { f -> f.name to f.options!!.last().name })
+                Step.PICKS -> d // the wizard has none
                 Step.GRANT -> d.copy(grant = inf.grantOptions.take(inf.grantCount).map { it.name })
                 Step.SPELLS -> d.copy(
                     cantrips = inf.cantripOptions.take(inf.needCantrips).map { it.name },

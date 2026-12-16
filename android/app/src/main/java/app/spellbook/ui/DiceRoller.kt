@@ -65,7 +65,7 @@ class DiceRoller {
     /** A D20 Test with its modifiers (Bless dice, advantage, Exhaustion are in [m]; [bonus] already includes m.flat). */
     fun d20(label: String, bonus: Int, m: D20Mod = D20Mod()) {
         if (m.autoFail) { show(RollResult("$label: automatic failure", emptyList(), 0, "auto-fail")); return }
-        show(Dice.d20(label, bonus, m.dice, m.adv, m.dis))
+        show(Dice.d20(label, bonus, m.dice, m.adv, m.dis, m.min))
     }
 
     fun damage(label: String, e: DiceExpr, crit: Boolean = false) =

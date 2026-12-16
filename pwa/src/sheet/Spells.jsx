@@ -3,11 +3,13 @@ import { signedText, walletValue } from '../core.js'
 import { useApp } from '../App.jsx'
 import { useMagic } from '../Dice.jsx'
 import { Ask, Btn, Check, Dlg, Gems, Muted, Panel, Rules, Section, Select, Small, SpellPicker, Tag, Title, bySpellLevel, levelName, spellKind } from '../ui.jsx'
+import { CantripDialog } from './Rest.jsx'
 import { useSheet } from './Sheet.jsx'
 
 export default function Spells() {
   const { s, char, save, cast, prepare } = useSheet()
   const [learning, setLearning] = useState(false)
+  const [swapping, setSwapping] = useState(false)
   const levels = bySpellLevel(s.known, r => r.spell.level)
   const full = char.prepared.length === s.preparedLimit
   const jump = l => document.getElementById('spells-' + l)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -16,25 +18,27 @@ export default function Spells() {
     {!s.casts && <Muted>{s.known.length === 0 ? `A ${s.className} has no spells of its own. Spells from a species, feat or ability show up here.` : 'Your class has no spell slots. These spells come from something else.'}</Muted>}
     <div className="cards wide">
       {s.casts && <Panel strong><div className="stack tight"><h3>Spell slots</h3>
-        {s.slots.map(x => <div className="row nowrap" key={x.level}>
+        {s.slots.filter(x => x.max > 0 || x.left > 0).map(x => <div className="row nowrap" key={x.level}>
           <Small kind={levels.includes(x.level) ? 'red' : 'muted'} disabled={!levels.includes(x.level)} title={`Go to the level ${x.level} spells`} onClick={() => jump(x.level)}>Level {x.level}</Small>
-          <span className="grow"><Gems left={x.left} max={x.max} /></span><span className="small">{x.left} / {x.max}</span>
+          <span className="grow"><Gems left={x.left} max={Math.max(x.left, x.max)} /></span><span className="small">{x.left} / {x.max}</span>
           <Small disabled={x.left === 0} onClick={() => save(s.adjustSlot(x.level, 1))}>Use</Small><Small kind="plain" disabled={x.left >= x.max} onClick={() => save(s.adjustSlot(x.level, -1))}>Undo</Small></div>)}
         <Muted>Click a level to go to its spells. Filled gem: slot available. Casting uses a slot by itself.</Muted></div></Panel>}
       {(anything || char.concentration) && <Panel strong><div className="stack">
         {anything && <div className="row" style={{ gap: 24 }}><span>Save DC <b>{s.saveDc}</b></span><span>Attack <b>{signedText(s.spellAttack)}</b></span></div>}
         {char.concentration && <div className="row"><span className="red strong">Concentrating on {char.concentration}</span><Small onClick={() => save(s.endConcentration())}>End</Small></div>}
         {s.casts && <Btn kind={full ? 'plain' : 'filled'} onClick={() => prepare(false)}>Prepared spells {char.prepared.length}/{s.preparedLimit}</Btn>}
+        {s.casts && !s.hasSpellbook && char.cantrips.length > 0 && <Btn onClick={() => setSwapping(true)}>Swap a cantrip</Btn>}
         {s.hasSpellbook && <Btn onClick={() => setLearning(true)}>Learn spell from scroll or book</Btn>}
       </div></Panel>}
     </div>
     {levels.map(l => {
       const slot = s.slots[l - 1]
-      return <div key={l} id={'spells-' + l} className="stack" style={{ scrollMarginTop: 120 }}><Section title={levelName(l)} right={slot && `${slot.left} / ${slot.max} slots`} />
+      return <div key={l} id={'spells-' + l} className="stack" style={{ scrollMarginTop: 120 }}><Section title={levelName(l)} right={slot && (slot.max > 0 || slot.left > 0) && `${slot.left} / ${slot.max} slots`} />
         <div className="cards" style={{ '--min': '260px' }}>{s.known.filter(r => r.spell.level === l).map(r => <SpellCard key={r.spell.name} row={r} onClick={() => cast(r.spell.name)} />)}</div></div>
     })}
     {s.ritualOnly.length > 0 && <><Section title="Rituals" right="from spellbook" /><Muted>Not prepared, but you can cast these as rituals (+10 minutes, no slot).</Muted>
       <div className="cards" style={{ '--min': '260px' }}>{s.ritualOnly.map(r => <SpellCard key={r.spell.name} row={r} onClick={() => cast(r.spell.name)} />)}</div></>}
+    {swapping && <CantripDialog note="When you gain a level you can change one cantrip." onClose={() => setSwapping(false)} />}
     {learning && <LearnDialog onClose={() => setLearning(false)} />}
   </div>
 }
@@ -122,11 +126,12 @@ export function PrepareDialog({ one, onClose }) {
   const { s, char, save } = useSheet()
   const [draft, setDraft] = useState(char.prepared)
   const spells = useMemo(() => s.preparable(), [s])
-  const added = draft.filter(n => !char.prepared.includes(n)).length, gone = char.prepared.filter(n => !draft.includes(n)).length
+  const gone = char.prepared.filter(n => !draft.includes(n)).length
   const flip = n => setDraft(draft.includes(n) ? draft.filter(x => x !== n) : draft.length < s.preparedLimit ? [...draft, n] : draft)
   return <Dlg wide title={`Prepare spells (${draft.length}/${s.preparedLimit})`} onClose={onClose}
-    actions={<><Btn onClick={onClose}>Cancel</Btn><Btn kind="filled" disabled={one && (added > 1 || gone > 1)} onClick={() => { save(s.setPrepared(draft)); onClose() }}>Save</Btn></>}>
-    {one && <Muted>Memorize Spell: take one spell out and put one other in.</Muted>}
+    actions={<><Btn onClick={onClose}>Cancel</Btn><Btn kind="filled" disabled={one && gone > 1} onClick={() => { save(s.setPrepared(draft)); onClose() }}>Save</Btn></>}>
+    {one && <Muted>Take at most one spell out and put another one in.</Muted>}
+    {!one && s.prepareNote && <Muted>{s.prepareNote}</Muted>}
     {s.alwaysPrepared.length > 0 && <Muted>Always prepared, not counted: {s.alwaysPrepared.join(', ')}</Muted>}
     <SpellPicker startAll spells={spells} selected={draft} onToggle={flip} caption={x => x.school + (x.ritual ? ' · ritual' : '')} />
   </Dlg>

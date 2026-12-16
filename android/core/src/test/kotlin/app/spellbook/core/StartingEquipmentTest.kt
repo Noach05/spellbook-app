@@ -16,13 +16,13 @@ class StartingEquipmentTest {
         return newCharacter("x", "Test", "Human", cls, b, ABILITIES.associateWith { 10 }).withStartingEquipment(srd, options, picks) { "i${n++}" }
     }
 
-    @Test fun `every class and background has two options with items the rules know`() {
+    @Test fun `every class and background has options with items the rules know`() {
         val texts = all.classes.values.map { it.name to it.equipment } + all.backgrounds.map { it.name to it.equipment }
         for ((name, text) in texts) {
             val o = all.startOptions(text)
-            assertEquals(listOf("A", "B"), o.map { it.label }, name)
-            assertTrue(o[1].items.isEmpty() && o[1].gp >= 50, name)
-            for (i in o[0].items) if (i.choices.isEmpty()) assertNotNull(all.item(i.name), "$name: ${i.name}")
+            assertEquals(if (name == "Fighter") listOf("A", "B", "C") else listOf("A", "B"), o.map { it.label }, name)
+            assertTrue(o.last().items.isEmpty() && o.last().gp >= 50, name)
+            for (i in o.dropLast(1).flatMap { it.items }) if (i.choices.isEmpty()) assertNotNull(all.item(i.name), "$name: ${i.name}")
             assertTrue(o[0].items.size >= 3 && o[0].gp > 0, name)
         }
     }

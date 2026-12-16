@@ -49,7 +49,7 @@ class FilesTest {
         dir.deleteRecursively()
     }
 
-    @Test fun `subclass files are complete, also for classes that aren't in the app`() {
+    @Test fun `subclass files are complete, also for classes that aren't in the app yet`() {
         assumeTrue(Fixtures.hasExpanded)
         val spells = Fixtures.all.spells.map { it.name }.toSet()
         val levels = mapOf("artificer" to 3, "bard" to 3, "ranger" to 3, "rogue" to 3, "sorcerer" to 3, "warlock" to 3)
@@ -59,6 +59,6 @@ class FilesTest {
             for (n in s.spells.values.flatten() + s.features.values.flatten().flatMap { it.spells }) assertTrue(n in spells, "${f.name}: $n")
             levels[f.name.substringBefore('-')]?.let { assertTrue(it in s.features, f.name) }
         }
-        assertTrue("rogue" !in Fixtures.all.classes)
+        assertTrue("ranger" !in Fixtures.all.classes)
     }
 }

@@ -1,5 +1,9 @@
 package app.spellbook.ui
 
+import app.spellbook.core.useOption
+import app.spellbook.core.use
+import app.spellbook.core.hasControls
+import app.spellbook.core.FeatureRoll
 import app.spellbook.core.bookTag
 import app.spellbook.core.spendHitDie
 import app.spellbook.core.hitDiceLeft
@@ -37,15 +41,12 @@ import app.spellbook.core.Character
 import app.spellbook.core.Economy
 import app.spellbook.core.SheetFeature
 import app.spellbook.core.SheetInfo
-import app.spellbook.core.addEffect
 import app.spellbook.core.battleOptions
-import app.spellbook.core.damageOptions
 import app.spellbook.core.dash
 import app.spellbook.core.move
 import app.spellbook.core.nextTurn
 import app.spellbook.core.repeatSaves
 import app.spellbook.core.signed
-import app.spellbook.core.spendUse
 import app.spellbook.core.undoAction
 import app.spellbook.core.useAction
 import app.spellbook.core.useBonus
@@ -64,6 +65,8 @@ fun BattleTab(s: SheetInfo, onSave: (Character) -> Unit, onHp: (HpMode) -> Unit,
     var list by rememberSaveable { mutableStateOf(Economy.ACTION) }
     var turnEnd by remember { mutableStateOf(false) }
     var pool by remember { mutableStateOf<SheetFeature?>(null) }
+    var extra by remember { mutableStateOf(mapOf<String, Boolean>()) } // extra damage the player switched on or off this turn
+    val hits = s.hitRolls.filter { (_, r) -> extra[r.label] ?: (r.always || r.effect != null) }.map { it.second }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (s.incapacitated) Panel {
             val why = s.effects.filter { it.incapacitated || "incapacitated" in it.implies }.filter { it.id != "incapacitated" }.joinToString { it.name }
@@ -106,9 +109,8 @@ fun BattleTab(s: SheetInfo, onSave: (Character) -> Unit, onHp: (HpMode) -> Unit,
             Text("This turn", fontWeight = FontWeight.SemiBold)
             Gap(4)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                for (j in 0 until maxOf(1, s.actionsMax)) {
+                for ((j, label) in s.actionLabels.withIndex()) {
                     val used = t.actions > j
-                    val label = if (s.actionsMax > 1) (if (j == 0) "Action" else "Haste action") else "Action"
                     EconomyChip(label, used, enabled = used || (s.canAction && t.actions == j)) {
                         onSave(if (used) c.undoAction() else c.useAction())
                     }
@@ -120,7 +122,7 @@ fun BattleTab(s: SheetInfo, onSave: (Character) -> Unit, onHp: (HpMode) -> Unit,
             if (s.effects.any { it.actionOrBonus }) MutedText("Slowed: an action or a Bonus Action this turn, not both; no Reactions; only one attack.")
             else if (s.noReactions && !s.incapacitated) MutedText("You can't take Reactions.")
             Gap(4)
-            fun next() { onSave(c.nextTurn(s.rules)); if (c.dying) onDeathSave() }
+            fun next() { extra = emptyMap(); onSave(c.nextTurn(s.rules)); if (c.dying) onDeathSave() }
             if (turnEnd) TurnEndDialog(s, onSave, { turnEnd = false }) { turnEnd = false; next() }
             Button({ if (s.repeatSaves("turnEnd").isNotEmpty()) turnEnd = true else next() }, Modifier.fillMaxWidth()) { Text("Next turn (reset)") }
             MutedText("Next turn resets movement and actions, and counts down effects like Shield, Dodge and Haste's lethargy.")
@@ -128,13 +130,12 @@ fun BattleTab(s: SheetInfo, onSave: (Character) -> Unit, onHp: (HpMode) -> Unit,
 
         // Channel Divinity: one tap to everything it can be spent on
         for (f in s.features) {
-            val options = s.poolOptions(f)
-            if (options.isNotEmpty()) Panel(onClick = { pool = f }) {
+            if (s.opensPool(f)) Panel(onClick = { pool = f }) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(f.name, Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
-                    repeat(f.max) { x -> Dot(x < s.usesLeft(f)) }
+                    UsesLeft(s.usesLeft(f), f.max)
                 }
-                MutedText("Tap to use it for: ${options.joinToString { it.name }}.")
+                MutedText("Tap to use it for: ${(listOfNotNull("spell slots".takeIf { f.action == "fontOfMagic" }) + s.poolOptions(f).map { it.name }).joinToString()}.")
             }
         }
         pool?.let { PoolDialog(s, it, true, onSave) { pool = null } }
@@ -142,8 +143,18 @@ fun BattleTab(s: SheetInfo, onSave: (Character) -> Unit, onHp: (HpMode) -> Unit,
         Segmented(listOf(Economy.ACTION to "Actions", Economy.BONUS to "Bonus actions", Economy.REACTION to "Reactions"), list) { list = it }
         val available = when (list) { Economy.ACTION -> s.canAction; Economy.BONUS -> s.canBonus; Economy.REACTION -> s.canReaction }
         if (!available) MutedText(if (s.incapacitated) "Incapacitated: nothing to do but saving throws." else "Already used this turn (or not allowed).")
-        if (list != Economy.REACTION) MutedText("You can expend only one spell slot per turn to cast a spell (cantrips and free casts are fine).")
-        for (o in s.battleOptions(list)) OptionRow(s, o, available, onSave, onIntervene, onCast)
+        if (list != Economy.REACTION && s.casts) MutedText("You can expend only one spell slot per turn to cast a spell (cantrips and free casts are fine).")
+        if (list == Economy.ACTION && s.hitRolls.isNotEmpty()) Panel {
+            Text("Extra damage on a hit", fontWeight = FontWeight.SemiBold)
+            MutedText("What is on is added to the damage buttons of your weapons. Uses are counted at the feature itself. Next turn resets this.")
+            Gap(4)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                for ((_, r) in s.hitRolls) ChoiceButton(r in hits, { extra = extra + (r.label to (r !in hits)) }) {
+                    Text("${r.label} ${s.rollExpr(r)}${if (r.type.isEmpty()) "" else " " + r.type.lowercase()}", style = MaterialTheme.typography.labelMedium)
+                }
+            }
+        }
+        for (o in s.battleOptions(list)) OptionRow(s, o, available || o.anytime, hits, onSave, onIntervene, { pool = it }, onCast)
     }
 }
 
@@ -172,14 +183,9 @@ private fun EconomyChip(label: String, used: Boolean, enabled: Boolean, onClick:
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun OptionRow(s: SheetInfo, o: BattleOption, available: Boolean, onSave: (Character) -> Unit, onIntervene: (Economy) -> Unit, onCast: (CastRequest) -> Unit) {
+private fun OptionRow(s: SheetInfo, o: BattleOption, available: Boolean, hits: List<FeatureRoll>, onSave: (Character) -> Unit, onIntervene: (Economy) -> Unit, onPool: (SheetFeature) -> Unit, onCast: (CastRequest) -> Unit) {
     val c = s.char
     val roller = LocalRoller.current
-    fun use(ch: Character) = when (o.economy) {
-        Economy.ACTION -> ch.useAction()
-        Economy.BONUS -> ch.useBonus()
-        Economy.REACTION -> ch.useReaction()
-    }
     Panel {
         TitleRow(o.name, o.spell?.bookTag ?: o.weapon?.bookTag ?: o.feature?.book)
         if (o.detail.isNotEmpty()) Text(o.detail, style = MaterialTheme.typography.bodySmall, color = Muted)
@@ -187,32 +193,36 @@ private fun OptionRow(s: SheetInfo, o: BattleOption, available: Boolean, onSave:
         val f = o.feature
         if (f != null && f.hasControls) FeatureControls(s, f, onSave, available) {
             if (f.action == "divineIntervention") onIntervene(o.economy)
-            else onSave(use(if (f.limit != null || f.pool != null) c.spendUse(f) else c))
-        } else FlowRow(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            else if (s.opensPool(f)) onPool(f)
+            else onSave(c.useOption(s, o))
+        } else {
+        o.weapon?.let(s::masteryOf)?.let { MutedText("${it.name}: ${it.text}") }
+        FlowRow(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             when {
                 o.weapon != null -> {
                     val w = o.weapon!!
                     SmallButton("Attack ${signed(s.weaponAttack(w))}", {
-                        roller.d20("${w.name} attack", s.weaponAttack(w), s.d20("attack"))
+                        roller.d20("${w.name} attack", s.weaponAttack(w), s.d20("weaponAttack"))
                         if (c.turn.actions == 0 && s.canAction) onSave(c.useAction())
                     }, enabled = available || c.turn.actions > 0 && !s.incapacitated)
-                    for ((label, dice) in w.damageOptions()) {
-                        val d = dice.plus(s.weaponDamageMod(w))
+                    for ((j, option) in s.weaponDice(w).withIndex()) {
+                        val label = option.first
+                        val d = s.hitDamage(w, j, hits)
                         SmallButton("Dmg ${d}", { roller.damage("${w.name}: ${label}", d) }, color = Ink)
                         SmallButton("Crit", { roller.damage("${w.name}: ${label}", d, crit = true) }, color = Ink)
                     }
                 }
                 o.spell != null -> SmallButton("Cast", { onCast(CastRequest(o.spell!!, o.economy)) }, enabled = available)
                 o.special == "dash" -> SmallButton("Dash", { onSave(c.dash()) }, enabled = available)
-                o.effect != null -> SmallButton("Use", { s.rules.effect(o.effect!!)?.let { e -> onSave(use(c).addEffect(e)) } }, enabled = available)
                 // Durable: a Hit Die as a Bonus Action, without CON
                 f?.action == "speedyRecovery" -> SmallButton("Spend a Hit Die (${s.hitDiceLeft} left)", {
                     val r = Dice.roll("Speedy Recovery", Dice.parse("1d${s.cls.hitDie}"))
                     roller.show(r)
-                    onSave(use(s.spendHitDie(r.total, addCon = false)))
+                    onSave(s.spendHitDie(r.total, addCon = false).use(o.economy))
                 }, enabled = available && s.hitDiceLeft > 0 && c.hp.current in 1 until c.hp.total)
-                else -> SmallButton("Use", { onSave(use(c)) }, enabled = available)
+                else -> SmallButton("Use", { onSave(c.useOption(s, o)) }, enabled = available)
             }
+        }
         }
     }
 }

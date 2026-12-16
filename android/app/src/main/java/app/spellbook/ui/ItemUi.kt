@@ -29,7 +29,6 @@ import androidx.compose.ui.unit.dp
 import app.spellbook.core.Character
 import app.spellbook.core.ComponentCheck
 import app.spellbook.core.Dice
-import app.spellbook.core.Equipment
 import app.spellbook.core.Item
 import app.spellbook.core.ItemCharges
 import app.spellbook.core.RESET_LONG

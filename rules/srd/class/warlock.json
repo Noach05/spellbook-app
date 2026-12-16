@@ -1,0 +1,338 @@
+{
+ "id": "warlock",
+ "name": "Warlock",
+ "source": [
+  "SRD5.5",
+  "PHB5.5"
+ ],
+ "edition": "2024 rules (SRD 5.2)",
+ "hitDie": 8,
+ "maxLevel": 20,
+ "equipment": "Choose A or B: (A) Leather Armor, Sickle, 2 Daggers, Arcane Focus (orb), Book (occult lore), Scholar's Pack, and 15 GP; or (B) 100 GP",
+ "saveProficiencies": [
+  "cha",
+  "wis"
+ ],
+ "skillChoices": {
+  "count": 2,
+  "from": [
+   "Arcana",
+   "Deception",
+   "History",
+   "Intimidation",
+   "Investigation",
+   "Nature",
+   "Religion"
+  ]
+ },
+ "weapons": [
+  "simple"
+ ],
+ "armor": [
+  "light"
+ ],
+ "asiLevels": [
+  4,
+  8,
+  12,
+  16,
+  19
+ ],
+ "subclassLevel": 3,
+ "cantrips": {
+  "1": 2,
+  "2": 2,
+  "3": 2,
+  "4": 3,
+  "5": 3,
+  "6": 3,
+  "7": 3,
+  "8": 3,
+  "9": 3,
+  "10": 4,
+  "11": 4,
+  "12": 4,
+  "13": 4,
+  "14": 4,
+  "15": 4,
+  "16": 4,
+  "17": 4,
+  "18": 4,
+  "19": 4,
+  "20": 4
+ },
+ "prepared": {
+  "1": 2,
+  "2": 3,
+  "3": 4,
+  "4": 5,
+  "5": 6,
+  "6": 7,
+  "7": 8,
+  "8": 9,
+  "9": 10,
+  "10": 10,
+  "11": 11,
+  "12": 11,
+  "13": 12,
+  "14": 12,
+  "15": 13,
+  "16": 13,
+  "17": 14,
+  "18": 14,
+  "19": 15,
+  "20": 15
+ },
+ "slots": {
+  "1": [
+   1
+  ],
+  "2": [
+   2
+  ],
+  "3": [
+   0,
+   2
+  ],
+  "4": [
+   0,
+   2
+  ],
+  "5": [
+   0,
+   0,
+   2
+  ],
+  "6": [
+   0,
+   0,
+   2
+  ],
+  "7": [
+   0,
+   0,
+   0,
+   2
+  ],
+  "8": [
+   0,
+   0,
+   0,
+   2
+  ],
+  "9": [
+   0,
+   0,
+   0,
+   0,
+   2
+  ],
+  "10": [
+   0,
+   0,
+   0,
+   0,
+   2
+  ],
+  "11": [
+   0,
+   0,
+   0,
+   0,
+   3
+  ],
+  "12": [
+   0,
+   0,
+   0,
+   0,
+   3
+  ],
+  "13": [
+   0,
+   0,
+   0,
+   0,
+   3
+  ],
+  "14": [
+   0,
+   0,
+   0,
+   0,
+   3
+  ],
+  "15": [
+   0,
+   0,
+   0,
+   0,
+   3
+  ],
+  "16": [
+   0,
+   0,
+   0,
+   0,
+   3
+  ],
+  "17": [
+   0,
+   0,
+   0,
+   0,
+   4
+  ],
+  "18": [
+   0,
+   0,
+   0,
+   0,
+   4
+  ],
+  "19": [
+   0,
+   0,
+   0,
+   0,
+   4
+  ],
+  "20": [
+   0,
+   0,
+   0,
+   0,
+   4
+  ]
+ },
+ "spellAbility": "cha",
+ "abilityPriority": [
+  "cha",
+  "con",
+  "dex",
+  "wis",
+  "int",
+  "str"
+ ],
+ "prepareWhen": "level",
+ "pact": true,
+ "features": {
+  "1": [
+   {
+    "name": "Eldritch Invocations",
+    "text": "Invocations of your choice. When you gain a Warlock level you can replace one of them.",
+    "picks": [
+     {
+      "type": "invocation",
+      "count": {
+       "1": 1,
+       "2": 3,
+       "5": 5,
+       "7": 6,
+       "9": 7,
+       "12": 8,
+       "15": 9,
+       "18": 10
+      }
+     }
+    ]
+   },
+   {
+    "name": "Pact Magic",
+    "text": "Cast with Charisma, an Arcane Focus as focus. All your slots are of the same level and come back on a short rest. When you gain a Warlock level you can replace one prepared spell and one cantrip."
+   }
+  ],
+  "2": [
+   {
+    "name": "Magical Cunning",
+    "text": "A 1-minute rite: regain Pact Magic slots, up to half your maximum (rounded up). All of them from level 20.",
+    "limit": "long",
+    "action": "magicalCunning"
+   }
+  ],
+  "9": [
+   {
+    "name": "Contact Patron",
+    "text": "Contact Other Plane is always prepared. Once per long rest you can cast it without a slot to contact your patron, and you succeed on the spell's save.",
+    "spells": [
+     "Contact Other Plane"
+    ],
+    "spellsFree": "longRest"
+   }
+  ],
+  "11": [
+   {
+    "name": "Mystic Arcanum (level 6)",
+    "text": "A level 6 Warlock spell of your choice, cast once per long rest without a slot.",
+    "spellChoice": {
+     "key": "arcanum6",
+     "list": "Warlock",
+     "free": "longRest",
+     "picks": [
+      {
+       "level": 6,
+       "count": 1
+      }
+     ]
+    }
+   }
+  ],
+  "13": [
+   {
+    "name": "Mystic Arcanum (level 7)",
+    "text": "A level 7 Warlock spell of your choice, cast once per long rest without a slot.",
+    "spellChoice": {
+     "key": "arcanum7",
+     "list": "Warlock",
+     "free": "longRest",
+     "picks": [
+      {
+       "level": 7,
+       "count": 1
+      }
+     ]
+    }
+   }
+  ],
+  "15": [
+   {
+    "name": "Mystic Arcanum (level 8)",
+    "text": "A level 8 Warlock spell of your choice, cast once per long rest without a slot.",
+    "spellChoice": {
+     "key": "arcanum8",
+     "list": "Warlock",
+     "free": "longRest",
+     "picks": [
+      {
+       "level": 8,
+       "count": 1
+      }
+     ]
+    }
+   }
+  ],
+  "17": [
+   {
+    "name": "Mystic Arcanum (level 9)",
+    "text": "A level 9 Warlock spell of your choice, cast once per long rest without a slot.",
+    "spellChoice": {
+     "key": "arcanum9",
+     "list": "Warlock",
+     "free": "longRest",
+     "picks": [
+      {
+       "level": 9,
+       "count": 1
+      }
+     ]
+    }
+   }
+  ],
+  "20": [
+   {
+    "name": "Eldritch Master",
+    "text": "Magical Cunning gives back all your Pact Magic slots."
+   }
+  ]
+ }
+}

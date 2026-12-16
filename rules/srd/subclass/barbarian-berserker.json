@@ -1,0 +1,52 @@
+{
+ "name": "Path of the Berserker",
+ "source": [
+  "SRD5.5",
+  "PHB5.5"
+ ],
+ "class": "barbarian",
+ "id": "berserker",
+ "features": {
+  "3": [
+   {
+    "name": "Frenzy",
+    "text": "With Reckless Attack while raging, the first target you hit on your turn with a Strength attack takes extra damage: as many d6s as your Rage Damage bonus.",
+    "rolls": [
+     {
+      "label": "Frenzy",
+      "onHit": true,
+      "dice": {
+       "3": "2d6",
+       "9": "3d6",
+       "16": "4d6"
+      }
+     }
+    ]
+   }
+  ],
+  "6": [
+   {
+    "name": "Mindless Rage",
+    "text": "You are immune to the Charmed and Frightened conditions while raging, and entering your Rage ends them on you."
+   }
+  ],
+  "10": [
+   {
+    "name": "Retaliation",
+    "text": "Reaction when a creature within 5 ft damages you: one melee attack against it."
+   }
+  ],
+  "14": [
+   {
+    "name": "Intimidating Presence",
+    "text": "Bonus Action: each creature of your choice within 30 ft makes a Wisdom save or is Frightened for 1 minute (new save at the end of each of its turns).",
+    "limit": "long",
+    "restorePool": "Rage",
+    "save": {
+     "ability": "wis",
+     "dc": "str"
+    }
+   }
+  ]
+ }
+}

@@ -1,23 +1,28 @@
 import { useState } from 'react'
-import { Ask, Btn, Choice, Dlg, Gems, Muted, Num, Panel, Rules, Select, Small, SpellPicker, Title, toggle } from '../ui.jsx'
+import { Ask, Btn, Choice, Count, Dlg, Muted, Num, Panel, Rules, Select, Small, SpellPicker, Title, toggle } from '../ui.jsx'
 import { DrawbackSave } from './Saves.jsx'
 import { useSheet } from './Sheet.jsx'
+
+/** The feature opens a dialog instead of being used right away. */
+export const opensPool = f => f.options.length > 0 || f.action === 'fontOfMagic'
 
 /** Everything the class, subclass, species and feats give, with their uses and dice. */
 export default function Features() {
   const { s, intervene } = useSheet()
   const [open, setOpen] = useState(null) // "recovery", "gift" or the number of a feature with options
+  const gifts = s.gifts()
   return <div className="stack">
+    <PickPanels />
     <div className="cards">{s.features.map(f => <Panel key={f.i}><div className="stack tight">
       <div><Title book={f.book}>{f.name}</Title><span className="muted tiny">{f.source}{f.uses && ' · ' + f.uses}</span></div>
       <Rules className="rules muted" text={f.text} />
       {f.action === 'arcaneRecovery' && <div><Small disabled={s.recoveryUsed || !s.anySpent} onClick={() => setOpen('recovery')}>{s.recoveryUsed ? 'Used (resets on long rest)' : 'Use (after a short rest)'}</Small></div>}
       {f.action === 'arcaneWard' && <Ward />}
       {f.options.length > 0 && <Muted>Use it for: {f.options.map(i => s.features[i].name).join(', ')}.</Muted>}
-      {f.hasControls && <FeatureControls f={f} onUse={f.action === 'divineIntervention' ? () => intervene(null) : f.options.length ? () => setOpen(f.i) : undefined} />}
+      {f.hasControls && <FeatureControls f={f} onUse={f.action === 'divineIntervention' ? () => intervene(null) : opensPool(f) ? () => setOpen(f.i) : undefined} />}
       {f.action === 'portent' && <PortentRolls />}
     </div></Panel>)}</div>
-    {s.gifts().length > 0 && <div><Btn onClick={() => setOpen('gift')}>My DM gives me a Dark Gift</Btn></div>}
+    {gifts.length > 0 && <div><Btn onClick={() => setOpen('gift')}>{gifts.some(g => !g.gift) ? 'Add a feat' : 'My DM gives me a Dark Gift'}</Btn></div>}
     {open === 'recovery' && <RecoveryDialog onClose={() => setOpen(null)} />}
     {open === 'gift' && <GiftDialog onClose={() => setOpen(null)} />}
     {typeof open === 'number' && <PoolDialog i={open} onClose={() => setOpen(null)} />}
@@ -28,32 +33,96 @@ export default function Features() {
 export function FeatureControls({ f, available = true, hideUses, onUse }) {
   const { s, save, dice } = useSheet()
   const [rolledOne, setRolledOne] = useState(false)
-  const use = onUse ?? (() => save(s.use(f.i)))
-  const label = f.left <= 0 ? 'Used up' : f.hitDie ? `Use a Hit Die (${s.hitDiceLeft} left)` : f.action === 'divineIntervention' ? 'Choose a spell' : 'Use'
+  const [healing, setHealing] = useState(false)
+  const use = f.action === 'healPool' ? () => setHealing(true) : onUse ?? (() => save(s.use(f.i)))
+  const label = f.limited && f.left <= 0 ? 'Used up' : f.hitDie ? `Use a Hit Die (${s.hitDiceLeft} left)` : f.action === 'divineIntervention' ? 'Choose a spell' : 'Use'
+  /** A roll that heals or gives temporary HP can go straight to this character. */
+  const forMe = r => { const n = dice.dice(r.title, r.dice).total; save(r.temp ? s.gainTempHp(n) : s.heal(n)) }
   return <div className="stack tight">
-    {f.limited && !hideUses && (f.max > 1 || f.pool) && <div className="row"><Gems left={f.left} max={f.max} /><span className="small">{f.left} / {f.max} {f.pool}</span></div>}
+    {f.limited && !hideUses && (f.max > 1 || f.pool) && <div className="row"><Count left={f.left} max={f.max} unit={f.unit} /></div>}
+    {f.cost && <Muted>Costs {f.cost}.</Muted>}
     <div className="row" style={{ gap: 6 }}>
-      {f.limited ? <><Small disabled={!f.canUse || !available} onClick={use}>{label}</Small>
-        {!hideUses && <Small kind="plain" disabled={f.left >= f.max} onClick={() => save(s.undoUse(f.i))}>Undo</Small>}
+      {f.limited || f.doesSomething ? <><Small disabled={!f.canUse || !available} onClick={use}>{label}</Small>
+        {f.limited && !hideUses && f.action !== 'healPool' && <Small kind="plain" disabled={f.left >= f.max} onClick={() => save(s.undoUse(f.i))}>Undo</Small>}
+        {f.back && <Small kind="plain" disabled={!f.back.can} onClick={() => save(s.restoreWithPool(f.i))}>Back for {f.back.text}</Small>}
         {f.restoreSlots.map(l => <Small key={l} kind="plain" onClick={() => save(s.restoreUse(f.i, l))}>Back for a level {l} slot</Small>)}</>
         : onUse && <Small disabled={!available} onClick={onUse}>Use</Small>}
+      {f.effect?.on && <Small kind="plain" onClick={() => save(s.setEffect(f.effect.id, false))}>End {f.effect.name}</Small>}
       {f.rolls.map(r => <span key={r.label} className="row" style={{ gap: 6 }}><Small kind="plain" onClick={() => dice.dice(r.title, r.dice)}>{r.label} {r.dice.text}</Small>
+        {(r.heal || r.temp) && <Small kind="plain" onClick={() => forMe(r)}>{r.temp ? 'Give it to me' : 'Heal me'}</Small>}
         {r.atZero && <Small kind="plain" onClick={() => dice.dice(r.title, r.atZero)}>{r.label} at 0 HP: {r.atZero.text}</Small>}</span>)}
       {f.drawback && <Small kind="plain" onClick={() => setRolledOne(true)}>{f.drawback.trigger ?? 'I rolled a natural 1'}</Small>}
     </div>
+    {f.effect?.on && <Muted>{f.effect.name} is active.</Muted>}
     {f.saves.map(t => <Muted key={t}>{t}</Muted>)}
     {f.limit && <Muted>{f.shortRestRegain > 0 ? `A short rest gives ${f.shortRestRegain} back, a long rest all.` : `Resets on a ${f.limit} rest${f.limit === 'short' ? ' or long rest' : ''}.`}</Muted>}
     {rolledOne && <Dlg title={f.drawback.trigger ? f.name : 'Natural 1'} onClose={() => setRolledOne(false)} actions={<Btn kind="filled" onClick={() => setRolledOne(false)}>Close</Btn>}><DrawbackSave i={f.i} /></Dlg>}
+    {healing && <HealPoolDialog f={f} onClose={() => setHealing(false)} />}
   </div>
 }
 
-/** What Channel Divinity can be spent on. In battle an option also takes its action or Bonus Action. */
+/** Lay on Hands: how many points, and for whom. */
+function HealPoolDialog({ f, onClose }) {
+  const { s, char, save, book } = useSheet()
+  const [text, setText] = useState('')
+  const n = Number(text)
+  const ok = n >= 1 && n <= f.left
+  const spend = me => {
+    const spent = s.use(f.i, n)
+    save(me ? book.sheet(spent).heal(n) : spent)
+    onClose()
+  }
+  return <Dlg title={f.name} onClose={onClose} actions={<><Btn onClick={onClose}>Cancel</Btn><Btn disabled={!ok} onClick={() => spend(false)}>For someone else</Btn><Btn kind="filled" disabled={!ok} onClick={() => spend(true)}>Heal me</Btn></>}>
+    <p>{f.left} / {f.max} points left. You have {char.hp.current} / {s.hp.total} HP.</p>
+    <Num label="Points to spend" value={text} max={3} onChange={setText} autoFocus error={text !== '' && !ok} />
+    {f.left < f.max && <div><Small kind="plain" disabled={!(n >= 1 && n <= f.max - f.left)} onClick={() => { save(s.use(f.i, -n)); onClose() }}>Undo: give these points back</Small></div>}
+    <Muted>For ending a condition, spend its points with "For someone else". You can end your own conditions on the Effects tab.</Muted>
+  </Dlg>
+}
+
+/** What you picked from a list (invocations, maneuvers, Weapon Mastery), with a way to change it. */
+export function PickPanels({ openOnly }) {
+  const { s } = useSheet()
+  const [type, setType] = useState(null)
+  const groups = s.picks.filter(g => !openOnly || g.open > 0)
+  if (groups.length === 0) return null
+  return <><div className="cards">{groups.map(g => <Panel strong key={g.type}><div className="stack tight">
+    <div className="row nowrap"><h3 className="grow">{openOnly && 'Choose: '}{g.label}</h3><span className="small">{g.picked.length} / {g.count}</span></div>
+    {!openOnly && <Muted>{g.picked.join(', ') || 'Nothing picked yet.'}</Muted>}
+    <div><Small kind={g.open > 0 ? 'red' : 'plain'} onClick={() => setType(g.type)}>{g.open > 0 ? `Choose ${g.open} more` : 'Change'}</Small></div></div></Panel>)}</div>
+    {type && <PicksDialog type={type} onClose={() => setType(null)} />}</>
+}
+
+/** Pick again from the list of one type. */
+export function PicksDialog({ type, onClose }) {
+  const { s, save } = useSheet()
+  const g = s.picks.find(x => x.type === type)
+  const [draft, setDraft] = useState([...g.picked])
+  return <Dlg wide title={`${g.label} (${draft.length}/${g.count})`} onClose={onClose}
+    actions={<><Btn onClick={onClose}>Cancel</Btn><Btn kind="filled" onClick={() => { save(s.setPicks(type, draft)); onClose() }}>Save</Btn></>}>
+    <Muted>{g.note}</Muted>
+    <div className="cards">{g.options.map(o => <Choice key={o.name} selected={draft.includes(o.name)} title={o.name} book={o.book} caption={o.text || ' '} onClick={() => setDraft(toggle(draft, o.name, g.count))} />)}</div>
+  </Dlg>
+}
+
+/** Font of Magic: slots to Sorcery Points and back. */
+function FontOfMagic({ f }) {
+  const { s, save } = useSheet()
+  return <Panel strong><div className="stack tight"><h3>Slots and points</h3>
+    <Muted>A slot becomes as many points as its level (no action). Making a slot takes a Bonus Action; it is gone after a long rest.</Muted>
+    <div className="row" style={{ gap: 6 }}>{s.slots.filter(x => x.left > 0).map(x => <Small key={x.level} kind="plain" disabled={f.left >= f.max} onClick={() => save(s.slotToPoints(f.i, x.level))}>Level {x.level} slot: +{x.level} {x.level === 1 ? 'point' : 'points'}</Small>)}</div>
+    <div className="row" style={{ gap: 6 }}>{s.slotCosts.map(x => <Small key={x.level} disabled={f.left < x.cost} onClick={() => save(s.pointsToSlot(f.i, x.level))}>{x.cost} points: level {x.level} slot</Small>)}</div>
+  </div></Panel>
+}
+
+/** What a shared pool (Channel Divinity, Focus Points) can be spent on. In battle an option also takes its action or Bonus Action. */
 export function PoolDialog({ i, inBattle, onClose }) {
   const { s, save } = useSheet()
   const pool = s.features[i]
   return <Dlg wide title={pool.name} onClose={onClose} actions={<Btn kind="filled" onClick={onClose}>Close</Btn>}>
-    <div className="row"><Gems left={pool.left} max={pool.max} /><span className="grow small">{pool.left} / {pool.max} uses left</span>
+    <div className="row"><Count left={pool.left} max={pool.max} unit={pool.unit ?? 'uses'} /><span className="grow" />
       <Small kind="plain" disabled={pool.left >= pool.max} onClick={() => save(s.undoUse(i))}>Undo</Small></div>
+    {pool.action === 'fontOfMagic' && <FontOfMagic f={pool} />}
     <div className="cards">{pool.options.map(n => s.features[n]).map(o => {
       const taken = inBattle && ((o.economy === 'ACTION' && !s.turn.canAction) || (o.economy === 'BONUS' && !s.turn.canBonus))
       return <Panel key={o.i}><div className="stack tight"><Title book={o.book}>{o.name}</Title><span className="tiny muted">{o.source}</span><Rules className="rules muted" text={o.text} />
@@ -99,9 +168,9 @@ export function RecoveryDialog({ onClose }) {
   const { s, save } = useSheet()
   const [slots, setSlots] = useState(s.slots.map(() => 0))
   const total = s.recoverySum(slots)
-  return <Ask title="Arcane Recovery" confirm="Recover" disabled={total === 0} onClose={onClose} onConfirm={() => { save(s.recover(slots)); onClose() }}>
+  return <Ask title={s.recoveryName} confirm="Recover" disabled={total === 0} onClose={onClose} onConfirm={() => { save(s.recover(slots)); onClose() }}>
     <Muted>Recover spent slots with combined level up to {s.recoveryBudget} (none above 5th). Chosen: {total}/{s.recoveryBudget}.</Muted>
-    {s.slots.map((x, j) => <div className="row nowrap" key={x.level}><span className="grow">Level {x.level} <span className="muted">({x.spent} spent)</span></span>
+    {s.slots.map((x, j) => x.max > 0 && <div className="row nowrap" key={x.level}><span className="grow">Level {x.level} <span className="muted">({x.spent} spent)</span></span>
       <Small disabled={slots[j] === 0} onClick={() => setSlots(slots.with(j, slots[j] - 1))}>−</Small><b>{slots[j]}</b>
       <Small disabled={!s.canRecoverSlot(slots, j)} onClick={() => setSlots(slots.with(j, slots[j] + 1))}>+</Small></div>)}</Ask>
 }
@@ -110,13 +179,14 @@ export function RecoveryDialog({ onClose }) {
 function GiftDialog({ onClose }) {
   const { s, char, save } = useSheet()
   const [gifts] = useState(() => s.gifts())
+  const feats = gifts.some(g => !g.gift)
   const [gift, setGift] = useState(null)
   const [skills, setSkills] = useState([])
   const [expertise, setExpertise] = useState(null)
   const pickSkill = n => { const next = toggle(skills, n, gift.skillCount); setSkills(next); if (![...char.skills, ...next].includes(expertise)) setExpertise(null) }
-  return <Ask title="Gain a Dark Gift" confirm="Take it" disabled={!gift || skills.length !== gift.skillCount || (gift.expertise && !expertise)} onClose={onClose}
+  return <Ask title={feats ? 'Add a feat' : 'Gain a Dark Gift'} confirm="Take it" disabled={!gift || skills.length !== gift.skillCount || (gift.expertise && !expertise)} onClose={onClose}
     onConfirm={() => { save(s.gainGift(gift.name, skills, expertise)); onClose() }}>
-    <Muted>For a gift your DM gives you during the adventure.</Muted>
+    <Muted>{feats ? 'The Origin feat of Lessons of the First Ones, or a gift your DM gives you during the adventure.' : 'For a gift your DM gives you during the adventure.'}</Muted>
     {gifts.map(g => <Choice key={g.name} selected={gift?.name === g.name} title={g.name} book={g.book} caption={g.text} onClick={() => { setGift(g); setSkills([]); setExpertise(null) }} />)}
     {gift?.skillCount > 0 && <><p className="strong">Choose {gift.skillCount} skills: {skills.length}/{gift.skillCount}</p>{gift.skillOptions.map(n => <Choice key={n} selected={skills.includes(n)} title={n} onClick={() => pickSkill(n)} />)}</>}
     {gift?.expertise && <Select label="Expertise in" value={expertise} options={[...s.giftExpertise(skills)]} onChange={setExpertise} />}

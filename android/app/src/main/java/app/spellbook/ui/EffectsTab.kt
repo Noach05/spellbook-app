@@ -22,7 +22,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.spellbook.core.Character
-import app.spellbook.core.DRAWBACK
 import app.spellbook.core.Effect
 import app.spellbook.core.SheetInfo
 import app.spellbook.core.addEffect
@@ -64,9 +63,8 @@ fun EffectsTab(s: SheetInfo, onSave: (Character) -> Unit) {
         Section("Conditions")
         for (e in rules.effects.filter { it.kind == "condition" }) EffectRow(s, e, onSave)
 
-        // Drawbacks only for characters who have the Dark Gift
-        val mine = s.drawbacks.mapNotNull { it.drawback?.effect } + c.conditions.keys
-        val other = rules.effects.filter { it.kind != "spell" && it.kind != "condition" && (it.kind != DRAWBACK || it.id in mine) }
+        // Those of features and drawbacks only for characters who have them
+        val other = s.otherEffects
         if (other.isNotEmpty()) {
             Section("Other")
             for (e in other) EffectRow(s, e, onSave)

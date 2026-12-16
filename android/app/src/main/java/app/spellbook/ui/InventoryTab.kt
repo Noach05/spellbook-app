@@ -36,7 +36,6 @@ import androidx.compose.foundation.BorderStroke
 import app.spellbook.core.Character
 import app.spellbook.core.Coin
 import app.spellbook.core.Equipment
-import app.spellbook.core.MAX_ATTUNED
 import app.spellbook.core.SheetInfo
 import app.spellbook.core.attune
 import app.spellbook.core.equip
@@ -115,7 +114,7 @@ fun InventoryTab(s: SheetInfo, onSave: (Character) -> Unit) {
                     ChargeRow(s, i, onSave)
                     if (ref != null && !s.proficientWith(ref)) Text("Not proficient", style = MaterialTheme.typography.labelSmall, color = Danger)
                     if (ref?.attunement == true) Row(verticalAlignment = Alignment.CenterVertically) {
-                        val full = s.attunedCount >= MAX_ATTUNED && !i.attuned
+                        val full = s.attunedCount >= s.maxAttuned && !i.attuned
                         SmallButton(if (i.attuned) "Attuned · end" else if (full) "Attune (3 already)" else "Attune", {
                             char.attune(i.id, !i.attuned)?.let(onSave)
                         }, enabled = !full, color = if (i.attuned) Red else Ink)

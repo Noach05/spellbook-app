@@ -228,7 +228,7 @@ private class DdbReader(text: String, val rules: Rules, val newId: () -> String)
         if (found == null) {
             // Ability score increases of a background or species are feats behind the scenes
             val hidden = d["categories"].list.any { it["tagName"].text in setOf("__INITIAL_ASI", "__DISGUISE_FEAT") }
-            if (!hidden && !Regex("Ability Score( Improvement)?s$").containsMatchIn(name)) notes += "Feat not in the app: $name."
+            if (!hidden && rules.option(name)?.type != "fightingStyle" && !Regex("Ability Score( Improvement)?s$").containsMatchIn(name)) notes += "Feat not in the app: $name."
             null
         } else d["id"].text to found
     }
@@ -328,7 +328,7 @@ private class DdbReader(text: String, val rules: Rules, val newId: () -> String)
             data["characterValues"].list.find { it["typeId"].int == CUSTOM_SAVE && it["valueId"].int == i + 1 }?.get("value").int?.takeIf { it > 0 }?.let { it != CUSTOM_NONE }
                 ?: ownMods.of("proficiency", ABILITY_NAME.getValue(k).lowercase() + "-saving-throws").isNotEmpty()
         }.map { it.value }
-        val slots = data["spellSlots"].list.mapNotNull { s -> s["level"].int?.let { it to (s["used"].int ?: 0) } }.toMap()
+        val slots = (if (cls.pact) data["pactMagic"] else data["spellSlots"]).list.mapNotNull { s -> s["level"].int?.let { it to (s["used"].int ?: 0) } }.toMap()
 
         var c = Character(
             id = newId(), name = data["name"].text ?: "Imported character", race = race, cls = cls.id, background = background(), subclass = sub?.key,
@@ -346,8 +346,13 @@ private class DdbReader(text: String, val rules: Rules, val newId: () -> String)
 
         // Picks inside features (Divine Order), then everything that depends on which features there are
         val labels = picks("class") + picks("race") + picks("feat")
+        // A Fighting Style is a feat on D&D Beyond
+        val names = (labels + data["feats"].list.mapNotNull { it["definition"]["name"].text }).map { norm(it.substringBefore(" (")) }
+        repeat(2) { // twice: some options need another one
+            c = c.copy(picks = SheetInfo(rules, c).pickGroups.associate { g -> g.type to g.options.filter { norm(it.name) in names }.map { it.name }.take(g.count) }.filterValues { it.isNotEmpty() })
+        }
         val known = SheetInfo(rules, c).allFeatures.filter { it.options != null }
-        c = c.copy(featureOptions = known.mapNotNull { f -> f.options!!.find { o -> labels.any { norm(it) == norm(o.name) } }?.let { f.name to it.name } }.toMap() +
+        c = c.copy(featureOptions = known.mapNotNull { f -> f.options!!.find { o -> labels.any { norm(it) == norm(o.name) } }?.let { (f.optionOf ?: f.name) to it.name } }.toMap() +
             listOfNotNull(swap?.let { s -> swapped?.let { s.second.name to it } }))
         c = c.copy(featureSpells = featureSpells(SheetInfo(rules, c)))
         val given = SheetInfo(rules, c).alwaysPrepared.toSet()
@@ -367,6 +372,7 @@ private class DdbReader(text: String, val rules: Rules, val newId: () -> String)
         val lost = extraSpells.map { it.first }.filter { it.level > 0 && it.name !in given && it.name !in c.prepared && it.name !in c.spellbook }.map { it.name }.distinct()
         if (lost.isNotEmpty()) notes += "Extra spells the app can't link to a feature: ${lost.joinToString()}."
         if (unknownSpells.isNotEmpty()) notes += "Spells not in the app: ${unknownSpells.joinToString()}."
+        for (g in s.pickGroups) if (g.open > 0) notes += "Choose ${g.open} for ${g.label} on the Abilities tab."
         for (f in s.openChoices) notes += "Choose your ${f.name} on the sheet."
         for (p in s.openSpellPicks) notes += "Choose ${p.count} ${if (p.level == 0) "cantrip(s)" else "level ${p.level} spell(s)"} for ${p.source} on the sheet."
         s.race?.lineageTrait?.let { if (lineage == null && notes.none { n -> it.name in n }) notes += "Choose your ${it.name} on the Features tab." }

@@ -1,0 +1,171 @@
+{
+ "name": "Fiend Patron",
+ "source": [
+  "SRD5.5",
+  "PHB5.5"
+ ],
+ "class": "warlock",
+ "id": "fiend",
+ "spells": {
+  "3": [
+   "Burning Hands",
+   "Command",
+   "Scorching Ray",
+   "Suggestion"
+  ],
+  "5": [
+   "Fireball",
+   "Stinking Cloud"
+  ],
+  "7": [
+   "Fire Shield",
+   "Wall of Fire"
+  ],
+  "9": [
+   "Geas",
+   "Insect Plague"
+  ]
+ },
+ "features": {
+  "3": [
+   {
+    "name": "Dark One's Blessing",
+    "text": "When you reduce an enemy to 0 Hit Points, or someone else does so within 10 ft of you: Temporary Hit Points equal to your Charisma modifier plus your Warlock level.",
+    "tempHp": "level+cha"
+   }
+  ],
+  "6": [
+   {
+    "name": "Dark One's Own Luck",
+    "text": "Add 1d10 to an ability check or save, after seeing the roll. Once per roll.",
+    "limit": "long",
+    "count": "cha",
+    "rolls": [
+     {
+      "label": "Add",
+      "dice": {
+       "6": "1d10"
+      }
+     }
+    ]
+   }
+  ],
+  "10": [
+   {
+    "name": "Fiendish Resilience",
+    "text": "Resistance to a damage type of your choice, until you choose another.",
+    "restPrompt": [
+     {
+      "rest": "any",
+      "text": "You can choose another damage type to resist.",
+      "action": "option"
+     }
+    ],
+    "options": [
+     {
+      "name": "Acid",
+      "text": "Resistance to Acid damage.",
+      "resist": [
+       "Acid"
+      ]
+     },
+     {
+      "name": "Bludgeoning",
+      "text": "Resistance to Bludgeoning damage.",
+      "resist": [
+       "Bludgeoning"
+      ]
+     },
+     {
+      "name": "Cold",
+      "text": "Resistance to Cold damage.",
+      "resist": [
+       "Cold"
+      ]
+     },
+     {
+      "name": "Fire",
+      "text": "Resistance to Fire damage.",
+      "resist": [
+       "Fire"
+      ]
+     },
+     {
+      "name": "Lightning",
+      "text": "Resistance to Lightning damage.",
+      "resist": [
+       "Lightning"
+      ]
+     },
+     {
+      "name": "Necrotic",
+      "text": "Resistance to Necrotic damage.",
+      "resist": [
+       "Necrotic"
+      ]
+     },
+     {
+      "name": "Piercing",
+      "text": "Resistance to Piercing damage.",
+      "resist": [
+       "Piercing"
+      ]
+     },
+     {
+      "name": "Poison",
+      "text": "Resistance to Poison damage.",
+      "resist": [
+       "Poison"
+      ]
+     },
+     {
+      "name": "Psychic",
+      "text": "Resistance to Psychic damage.",
+      "resist": [
+       "Psychic"
+      ]
+     },
+     {
+      "name": "Radiant",
+      "text": "Resistance to Radiant damage.",
+      "resist": [
+       "Radiant"
+      ]
+     },
+     {
+      "name": "Slashing",
+      "text": "Resistance to Slashing damage.",
+      "resist": [
+       "Slashing"
+      ]
+     },
+     {
+      "name": "Thunder",
+      "text": "Resistance to Thunder damage.",
+      "resist": [
+       "Thunder"
+      ]
+     }
+    ]
+   }
+  ],
+  "14": [
+   {
+    "name": "Hurl Through Hell",
+    "text": "Once per turn when you hit with an attack: the target makes a Charisma save or disappears until the end of your next turn, is Incapacitated and takes Psychic damage if it isn't a Fiend.",
+    "limit": "long",
+    "restoreSlot": 1,
+    "rolls": [
+     {
+      "label": "Damage",
+      "type": "Psychic",
+      "save": "cha",
+      "dice": {
+       "14": "8d10"
+      }
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -105,7 +105,7 @@ fun LevelUpInfo.summary(): List<Pair<String, String>> = buildList {
     card("Hit points", "+${hpGain} (${if (lvl == 1) "max die" else "roll ${d.roll}"}, CON ${signed(conMod)})$conBonus$racial")
     for (f in autoFeatures) card("${f.name} (automatic)", f.text)
     if (slots.isNotEmpty()) card("Spell slots", slots.mapIndexed { j, n -> "L${j + 1}: $n" }.joinToString("  "))
-    cls.prepared?.get(lvl)?.let { card("Prepared spells", "You can prepare $it. Do this on the Spells tab.") }
+    cls.prepared?.get(lvl)?.let { card("Prepared spells", "You can prepare $it. Do this on the Spells tab." + if (cls.prepareWhen == "level" && lvl > 1) " You can also change one spell you have for another." else "") }
     lineage?.let { l -> if (newLineageSpells.isNotEmpty()) card("${l.name} spells", newLineageSpells.joinToString(", ") + ". Always prepared; levelled ones free once per long rest.") }
     if (d.raceFeats.isNotEmpty()) card("Origin feat", d.raceFeats.joinToString(", "))
     val newSkills = d.classSkills + d.raceSkills + d.featSkills
@@ -114,6 +114,7 @@ fun LevelUpInfo.summary(): List<Pair<String, String>> = buildList {
     expertiseFeat?.let { f -> d.featExpertise?.let { card("${f.name}: Expertise", it) } }
     d.subclass?.let { card("Subclass", cls.subclasses[it]?.name ?: it) }
     for ((k, v) in d.options) card(k, v)
+    for ((k, v) in d.picks) if (v.isNotEmpty()) card(pickLabel(k), v.joinToString(", "))
     if (newSubclassSpells.isNotEmpty()) card("${subclass?.name} spells", newSubclassSpells.joinToString(", ") + ". Always prepared, on top of your limit.")
     d.feat?.let { f ->
         val ups = d.asi.groupingBy { it }.eachCount().map { (k, n) -> "+$n ${ABILITY_NAME[k]}" } +

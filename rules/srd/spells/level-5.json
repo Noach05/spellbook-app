@@ -39,7 +39,6 @@
   "text": "An aura extends from you in a 10-foot Emanation for the duration. The aura prevents creatures other than Constructs and Undead from passing or reaching through it. An affected creature can cast spells or make attacks with Ranged or Reach weapons through the barrier.\n\nIf you move so that an affected creature is forced to pass through the barrier, the spell ends.",
   "higher": "",
   "classes": [
-   "Bard",
    "Druid"
   ]
  },
@@ -82,7 +81,6 @@
   "higher": "The damage of the Clenched Fist increases by 2d8 and the damage of the Grasping Hand increases by 2d6 for each spell slot level above 5.",
   "classes": [
    "Artificer",
-   "Bard",
    "Sorcerer",
    "Wizard"
   ]
@@ -104,7 +102,6 @@
   "text": "You create a 20-foot-radius Sphere of yellow-green fog centered on a point within range. The fog lasts for the duration or until strong wind (such as the one created by Gust of Wind) disperses it, ending the spell. Its area is Heavily Obscured.\n\nEach creature in the Sphere makes a Constitution saving throw, taking 5d8 Poison damage on a failed save or half as much damage on a successful one. A creature must also make this save when the Sphere moves into its space and when it enters the Sphere or ends its turn there. A creature makes this save only once per turn.\n\nThe Sphere moves 10 feet away from you at the start of each of your turns.",
   "higher": "The damage increases by 1d8 for each spell slot level above 5.",
   "classes": [
-   "Bard",
    "Sorcerer",
    "Wizard"
   ]
@@ -126,7 +123,6 @@
   "text": "You contact a deity or a divine proxy and ask up to three questions that can be answered with yes or no. You must ask your questions before the spell ends. You receive a correct answer for each question.\n\nDivine beings aren't necessarily omniscient, so you might receive \"unclear\" as an answer if a question pertains to information that lies beyond the deity's knowledge. In a case where a one-word answer could be misleading or contrary to the deity's interests, the DM might offer a short phrase as an answer instead.\n\nIf you cast the spell more than once before finishing a Long Rest, there is a cumulative  chance for each casting after the first that you get no answer.",
   "higher": "",
   "classes": [
-   "Bard",
    "Cleric"
   ]
  },
@@ -147,7 +143,6 @@
   "text": "You commune with nature spirits and gain knowledge of the surrounding area. In the outdoors, the spell gives you knowledge of the area within 3 miles of you. In caves and other natural underground settings, the radius is limited to 300 feet. The spell doesn't function where nature has been replaced by construction, such as in castles and settlements.\n\nChoose three of the following facts; you learn those facts as they pertain to the spell's area:\n\n- Locations of settlements\n- Locations of portals to other planes of existence\n- Location of one Challenge Rating 10+ creature (DM's choice) that is a Celestial, an Elemental, a Fey, a Fiend, or an Undead\n- The most prevalent kind of plant, mineral, or Beast (you choose which to learn)\n- Locations of bodies of water\n\nFor example, you could determine the location of a powerful monster in the area, the locations of bodies of water, and the locations of any towns.",
   "higher": "",
   "classes": [
-   "Bard",
    "Druid",
    "Ranger"
   ]
@@ -169,7 +164,6 @@
   "text": "You unleash a blast of cold air. Each creature in a 60-foot Cone originating from you makes a Constitution saving throw, taking 8d8 Cold damage on a failed save or half as much damage on a successful one. A creature killed by this spell becomes a frozen statue until it thaws.",
   "higher": "The damage increases by 1d8 for each spell slot level above 5.",
   "classes": [
-   "Bard",
    "Druid",
    "Sorcerer",
    "Wizard"
@@ -192,7 +186,6 @@
   "text": "You conjure a Large, intangible spirit from the Elemental Planes that appears in an unoccupied space within range. Choose the spirit's element, which determines its damage type: air (Lightning), earth (Thunder), fire (Fire), or water (Cold). The spirit lasts for the duration.\n\nWhenever a creature you can see enters the spirit's space or starts its turn within 5 feet of the spirit, you can force that creature to make a Dexterity saving throw if the spirit has no creature Restrained. On failed save, the target takes 8d8 damage of the spirit's type, and the target has the Restrained condition until the spell ends. At the start of each of its turns, the Restrained target repeats the save. On a failed save, the target takes 4d8 damage of the spirit's type. On a successful save, the target isn't Restrained by the spirit.",
   "higher": "The damage increases by 1d8 for each spell slot level above 5.",
   "classes": [
-   "Bard",
    "Druid",
    "Wizard"
   ]
@@ -214,7 +207,6 @@
   "text": "You mentally contact a demigod, the spirit of a long-dead sage, or some other knowledgeable entity from another plane. Contacting this otherworldly intelligence can break your mind. When you cast this spell, make a DC 15 Intelligence saving throw. On a successful save, you can ask the entity up to five questions. You must ask your questions before the spell ends. The DM answers each question with one word, such as \"yes,\" \"no,\" \"maybe,\" \"never,\" \"irrelevant,\" or \"unclear\" (if the entity doesn't know the answer to the question). If a one-word answer would be misleading, the DM might instead offer a short phrase as an answer.\n\nOn a failed save, you take 6d6 Psychic damage and have the Incapacitated condition until you finish a Long Rest. A Greater Restoration spell cast on you ends this effect.",
   "higher": "",
   "classes": [
-   "Bard",
    "Warlock",
    "Wizard"
   ]
@@ -236,7 +228,6 @@
   "text": "Your touch inflicts a magical contagion. The target must succeed on a Constitution saving throw or take 11d8 Necrotic damage and have the Poisoned condition. Also, choose one ability when you cast the spell. While Poisoned, the target has Disadvantage on saving throws made with the chosen ability.\n\nThe target must repeat the saving throw at the end of each of its turns until it gets three successes or failures. If the target succeeds on three of these saves, the spell ends on the target. If the target fails three of the saves, the spell lasts for 7 days on it.\n\nWhenever the Poisoned target receives an effect that would end the Poisoned condition, the target must succeed on a Constitution saving throw, or the Poisoned condition doesn't end on it.",
   "higher": "",
   "classes": [
-   "Bard",
    "Cleric",
    "Druid"
   ]
@@ -259,7 +250,6 @@
   "higher": "The Cube increases by 5 feet for each spell slot level above 5.",
   "classes": [
    "Artificer",
-   "Bard",
    "Sorcerer",
    "Wizard"
   ]
@@ -281,7 +271,6 @@
   "text": "For the duration, Celestials, Elementals, Fey, Fiends, and Undead have Disadvantage on attack rolls against you. You can end the spell early by using either of the following special functions.\n\n## Break Enchantment\n\nAs a Magic action, you touch a creature that is possessed by or has the Charmed or Frightened condition from one or more creatures of the types above. The target is no longer possessed, Charmed, or Frightened by such creatures.\n\n## Dismissal\n\nAs a Magic action, you target one creature you can see within 5 feet of you that has one of the creature types above. The target must succeed on a Charisma saving throw or be sent back to its home plane if it isn't there already. If they aren't on their home plane, Undead are sent to the Shadowfell, and Fey are sent to the Feywild.\n\n## Summary",
   "higher": "",
   "classes": [
-   "Bard",
    "Cleric",
    "Paladin"
   ]
@@ -347,7 +336,6 @@
   "text": "A vertical column of brilliant fire roars down from above. Each creature in a 10-foot-radius, 40-foot-high Cylinder centered on a point within range makes a Dexterity saving throw, taking 5d6 Fire damage and 5d6 Radiant damage on a failed save or half as much damage on a successful one.",
   "higher": "The Fire damage and the Radiant damage increase by 1d6 for each spell slot level above 5.",
   "classes": [
-   "Bard",
    "Cleric"
   ]
  },
@@ -417,7 +405,6 @@
   "text": "You touch a point and infuse an area around it with holy or unholy power. The area can have a radius up to 60 feet, and the spell fails if the radius includes an area already under the effect of Hallow. The affected area has the following effects.\n\n## Hallowed Ward\n\nChoose any of these creature types: Aberration, Celestial, Elemental, Fey, Fiend, or Undead. Creatures of the chosen types can't willingly enter the area, and any creature that is possessed by or that has the Charmed or Frightened condition from such creatures isn't possessed, Charmed, or Frightened by them while in the area.\n\n## Extra Effect\n\nYou bind an extra effect to the area from the list below:\n\n- **Courage.** Creatures of any types you choose can't gain the Frightened condition while in the area.\n- **Darkness.** Darkness fills the area. Normal light, as well as magical light created by spells of a level lower than this spell, can't illuminate the area.\n- **Daylight.** Bright light fills the area. Magical Darkness created by spells of a level lower than this spell can't extinguish the light.\n- **Peaceful Rest.** Dead bodies interred in the area can't be turned into Undead.\n- **Extradimensional Interference.** Creatures of any types you choose can't enter or exit the area using teleportation or interplanar travel.\n- **Fear.** Creatures of any types you choose have the Frightened condition while in the area.\n- **Resistance.** Creatures of any types you choose have Resistance to one damage type of your choice while in the area.\n- **Silence.** No sound can emanate from within the area, and no sound can reach into it.\n- **Tongues.** Creatures of any types you choose can communicate with any other creature in the area even if they don't share a common language.\n- **Vulnerability.** Creatures of any types you choose have Vulnerability to one damage type of your choice while in the area.\n\n## Summary",
   "higher": "",
   "classes": [
-   "Bard",
    "Cleric"
   ]
  },
@@ -461,7 +448,6 @@
   "text": "Swarming locusts fill a 20-foot-radius Sphere centered on a point you choose within range. The Sphere remains for the duration, and its area is Lightly Obscured and Difficult Terrain.\n\nWhen the swarm appears, each creature in it makes a Constitution saving throw, taking 4d10 Piercing damage on a failed save or half as much damage on a successful one. A creature also makes this save when it enters the spell's area for the first time on a turn or ends its turn there. A creature makes this save only once per turn.",
   "higher": "The damage increases by 1d10 for each spell slot level above 5.",
   "classes": [
-   "Bard",
    "Cleric",
    "Druid",
    "Sorcerer"
@@ -571,7 +557,6 @@
   "text": "A passage appears at a point that you can see on a wooden, plaster, or stone surface (such as a wall, ceiling, or floor) within range and lasts for the duration. You choose the opening's dimensions: up to 5 feet wide, 8 feet tall, and 20 feet deep. The passage creates no instability in a structure surrounding it.\n\nWhen the opening disappears, any creatures or objects still in the passage created by the spell are safely ejected to an unoccupied space nearest to the surface on which you cast the spell.",
   "higher": "",
   "classes": [
-   "Bard",
    "Wizard"
   ]
  },
@@ -659,7 +644,6 @@
   "text": "You touch a dead Humanoid or a piece of one. If the creature has been dead no longer than 10 days, the spell forms a new body for it and calls the soul to enter that body. Roll 1d10 and consult the table below to determine the body's species, or the DM chooses another playable species.\n\ndice: 1d10: Species\n1: Aasimar\n2: Dragonborn\n3: Dwarf\n4: Elf\n5: Gnome\n6: Goliath\n7: Halfling\n8: Human\n9: Orc\n10: Tiefling\n\nThe reincarnated creature makes any choices that a species' description offers, and the creature recalls its former life. It retains the capabilities it had in its original form, except it loses the traits of its previous species and gains the traits of its new one.",
   "higher": "",
   "classes": [
-   "Bard",
    "Druid"
   ]
  },
@@ -726,7 +710,6 @@
   "text": "You call forth a Dragon spirit. It manifests in an unoccupied space that you can see within range and uses the Draconic Spirit stat block. The creature disappears when it drops to 0 Hit Points or when the spell ends.\n\nThe creature is an ally to you and your allies. In combat, the creature shares your Initiative count, but it takes its turn immediately after yours. It obeys your verbal commands (no action required by you). If you don't issue any, it takes the Dodge action and uses its movement to avoid danger.",
   "higher": "Use the spell slot's level for the spell's level in the stat block.",
   "classes": [
-   "Bard",
    "Wizard"
   ]
  },
@@ -747,7 +730,6 @@
   "text": "You gain the ability to move or manipulate creatures or objects by thought. When you cast the spell and as a Magic action on your later turns before the spell ends, you can exert your will on one creature or object that you can see within range, causing the appropriate effect below. You can affect the same target round after round or choose a new one at any time. If you switch targets, the prior target is no longer affected by the spell.\n\n## Creature\n\nYou can try to move a Huge or smaller creature. The target must succeed on a Strength saving throw, or you move it up to 30 feet in any direction within the spell's range. Until the end of your next turn, the creature has the Restrained condition, and if you lift it into the air, it is suspended there. It falls at the end of your next turn unless you use this option on it again and it fails the save.\n\n## Object\n\nYou can try to move a Huge or smaller object. If the object isn't being worn or carried, you automatically move it up to 30 feet in any direction within the spell's range.\n\nIf the object is worn or carried by a creature, that creature must succeed on a Strength saving throw, or you pull the object away and move it up to 30 feet in any direction within the spell's range.\n\nYou can exert fine control on objects with your telekinetic grip, such as manipulating a simple tool, opening a door or a container, stowing or retrieving an item from an open container, or pouring the contents from a vial.\n\n## Summary",
   "higher": "",
   "classes": [
-   "Bard",
    "Sorcerer",
    "Wizard"
   ]
@@ -792,7 +774,6 @@
   "text": "You gain the ability to enter a tree and move from inside it to inside another tree of the same kind within 500 feet. Both trees must be living and at least the same size as you. You must use 5 feet of movement to enter a tree. You instantly know the location of all other trees of the same kind within 500 feet and, as part of the move used to enter the tree, can either pass into one of those trees or step out of the tree you're in. You appear in a spot of your choice within 5 feet of the destination tree, using another 5 feet of movement. If you have no movement left, you appear within 5 feet of the tree you entered.\n\nYou can use this transportation ability only once on each of your turns. You must end each turn outside a tree.",
   "higher": "",
   "classes": [
-   "Bard",
    "Druid",
    "Ranger"
   ]
@@ -814,7 +795,6 @@
   "text": "An Invisible wall of force springs into existence at a point you choose within range. The wall appears in any orientation you choose, as a horizontal or vertical barrier or at an angle. It can be free floating or resting on a solid surface. You can form it into a hemispherical dome or a globe with a radius of up to 10 feet, or you can shape a flat surface made up of ten 10-foot-by-10-foot panels. Each panel must be contiguous with another panel. In any form, the wall is 1/4 inch thick and lasts for the duration. If the wall cuts through a creature's space when it appears, the creature is pushed to one side of the wall (you choose which side).\n\nNothing can physically pass through the wall. It is immune to all damage and can't be dispelled by Dispel Magic. A Disintegrate spell destroys the wall instantly, however. The wall also extends into the Ethereal Plane and blocks ethereal travel through the wall.",
   "higher": "",
   "classes": [
-   "Bard",
    "Wizard"
   ]
  },
@@ -836,7 +816,6 @@
   "higher": "",
   "classes": [
    "Artificer",
-   "Bard",
    "Druid",
    "Sorcerer",
    "Wizard"

@@ -5,7 +5,7 @@ import { Bar, Btn, Choice, InfoCard, Muted, Num, Problem, Rules, Section, Select
 
 const TITLE = {
   HP: 'Hit points', LINEAGE: 'Lineage', RACE_FEAT: 'Origin feat', FEAT: 'Feat', SKILLS: 'Skills', EXPERTISE: 'Expertise', SUBCLASS: 'Subclass',
-  OPTIONS: 'Choose an option', GRANT: 'Free spells', SPELLS: 'New spells', SPELL_CHOICE: 'Choose spells', SUMMARY: 'Check it',
+  OPTIONS: 'Choose an option', PICKS: 'Choose from a list', GRANT: 'Free spells', SPELLS: 'New spells', SPELL_CHOICE: 'Choose spells', SUMMARY: 'Check it',
 }
 
 /** One level up, step by step. The steps come from the rules and are skipped when they don't apply. */
@@ -75,10 +75,15 @@ function Step({ step, u, d, set, own, setOwn }) {
 
     case 'FEAT': return <FeatStep {...{ u, d, set }} />
 
-    case 'SUBCLASS': return <div className="cards">{u.subclasses().map(s => <Choice key={s.id} selected={d.subclass === s.id} title={s.name} book={s.book} caption={s.text || ' '} onClick={() => set({ subclass: s.id, grant: [], options: {} })} />)}</div>
+    case 'SUBCLASS': return <div className="cards">{u.subclasses().map(s => <Choice key={s.id} selected={d.subclass === s.id} title={s.name} book={s.book} caption={s.text || ' '} onClick={() => set({ subclass: s.id, grant: [], options: {}, picks: {} })} />)}</div>
 
     case 'OPTIONS': return u.options().map(f => <div key={f.name} className="stack"><p className="strong">{f.name}</p><Rules className="rules muted" text={f.text} />
       <div className="cards">{f.options.map(o => <Choice key={o.name} selected={d.options?.[f.name] === o.name} title={o.name} caption={o.text || ' '} onClick={() => set({ options: { ...d.options, [f.name]: o.name }, cantrips: [] })} />)}</div></div>)
+
+    case 'PICKS': return u.picks().map(g => <div key={g.type} className="stack"><p className="strong">{g.label}: choose {g.count} ({g.picked.length}/{g.count})</p>
+      {g.had.length > 0 && <Muted>You have: {g.had.join(', ')}. You can change those later on the Abilities tab.</Muted>}
+      <div className="cards">{g.options.map(o => <Choice key={o.name} selected={g.picked.includes(o.name)} title={o.name} book={o.book} caption={o.text || ' '}
+        onClick={() => set({ picks: { ...d.picks, [g.type]: toggle([...g.picked], o.name, g.count) }, featureSpells: {} })} />)}</div></div>)
 
     case 'GRANT': {
       const g = u.grant()

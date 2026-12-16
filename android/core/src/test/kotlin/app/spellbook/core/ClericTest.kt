@@ -61,6 +61,7 @@ class ClericTest {
                 if (i().feat?.asi == true) d = d.copy(asi = ABILITIES.filter { c.ability(it) < 20 }.take(2))
                 d = d.copy(classSkills = i().classSkillOptions.take(i().classSkillsNeeded))
                 d = d.copy(raceSkills = i().raceSkillOptions.take(i().raceSkillsNeeded))
+                d = d.copy(featSkills = i().featSkillOptions.take(i().featSkillsNeeded))
                 d = d.copy(cantrips = i().cantripOptions.take(i().needCantrips).map { it.name })
                 for (s in i().steps) assertTrue(i().canAdvance(s), "$id level ${i().lvl}: $s")
                 if (i().lvl == 3 && id == "life") c = c.copy(prepared = listOf("Bless", "Sanctuary"))
@@ -69,7 +70,7 @@ class ClericTest {
             }
             assertEquals(20, c.level)
             assertEquals(6, c.cantrips.size, id) // 5 + Thaumaturge
-            assertEquals(4, c.skills.size)
+            assertTrue(c.skills.size >= 4)
             val i = info(c, all)
             assertEquals(22, i.preparedLimit)
             assertTrue(i.subclassSpells.size >= 10 && i.known.map { it.name }.containsAll(i.subclassSpells))
@@ -161,7 +162,7 @@ class ClericTest {
             for (f in s.features.values.flatten()) f.pool?.let { assertTrue(it in names, "${f.name}: $it") }
         }
         assertTrue(all.effects.filter { it.kind == "spell" }.all { e -> all.spells.any { it.name == e.spell } })
-        assertEquals(setOf("life", "light", "trickery", "war", "grave"), all.classes.getValue("cleric").subclasses.keys)
+        assertEquals(setOf("life", "light", "trickery", "war", "grave", "knowledge", "forge", "order", "peace", "twilight"), all.classes.getValue("cleric").subclasses.keys)
         assertEquals(setOf("life"), srd.classes.getValue("cleric").subclasses.keys)
         assertTrue(listOf("Dawn", "Holy Weapon", "Ceremony").all { n -> all.spellsFor(all.classes.getValue("cleric")).any { it.name == n } })
     }

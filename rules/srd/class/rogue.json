@@ -1,0 +1,206 @@
+{
+ "id": "rogue",
+ "name": "Rogue",
+ "source": [
+  "SRD5.5",
+  "PHB5.5"
+ ],
+ "edition": "2024 rules (SRD 5.2)",
+ "hitDie": 8,
+ "maxLevel": 20,
+ "equipment": "Choose A or B: (A) Leather Armor, 2 Daggers, Shortsword, Shortbow, 20 Arrows, Quiver, Thieves' Tools, Burglar's Pack, and 8 GP; or (B) 100 GP",
+ "saveProficiencies": [
+  "dex",
+  "int"
+ ],
+ "skillChoices": {
+  "count": 4,
+  "from": [
+   "Acrobatics",
+   "Athletics",
+   "Deception",
+   "Insight",
+   "Intimidation",
+   "Investigation",
+   "Perception",
+   "Persuasion",
+   "Sleight of Hand",
+   "Stealth"
+  ]
+ },
+ "weapons": [
+  "simple",
+  "martialFinesse",
+  "martialLight"
+ ],
+ "armor": [
+  "light"
+ ],
+ "asiLevels": [
+  4,
+  8,
+  10,
+  12,
+  16,
+  19
+ ],
+ "subclassLevel": 3,
+ "slots": {},
+ "spellAbility": "int",
+ "abilityPriority": [
+  "dex",
+  "con",
+  "int",
+  "wis",
+  "cha",
+  "str"
+ ],
+ "features": {
+  "1": [
+   {
+    "name": "Expertise",
+    "text": "Expertise in two of your skill proficiencies.",
+    "choice": {
+     "type": "expertise",
+     "count": 2,
+     "from": "any"
+    }
+   },
+   {
+    "name": "Sneak Attack",
+    "text": "Once per turn, extra damage when you hit with a Finesse or Ranged weapon and have Advantage, or an ally who isn't Incapacitated is within 5 ft of the target and you don't have Disadvantage.",
+    "rolls": [
+     {
+      "label": "Sneak Attack",
+      "onHit": true,
+      "dice": {
+       "1": "1d6",
+       "3": "2d6",
+       "5": "3d6",
+       "7": "4d6",
+       "9": "5d6",
+       "11": "6d6",
+       "13": "7d6",
+       "15": "8d6",
+       "17": "9d6",
+       "19": "10d6"
+      }
+     }
+    ]
+   },
+   {
+    "name": "Thieves' Cant",
+    "text": "You know Thieves' Cant and one other language of your choice."
+   },
+   {
+    "name": "Weapon Mastery",
+    "text": "You can use the mastery properties of the weapons you picked.",
+    "picks": [
+     {
+      "type": "weapon",
+      "count": {
+       "1": 2
+      }
+     }
+    ],
+    "restPrompt": [
+     {
+      "rest": "long",
+      "text": "You can change your Weapon Mastery weapons.",
+      "action": "picks:weapon"
+     }
+    ]
+   }
+  ],
+  "2": [
+   {
+    "name": "Cunning Action",
+    "text": "Bonus Action: Dash, Disengage or Hide."
+   }
+  ],
+  "3": [
+   {
+    "name": "Steady Aim",
+    "text": "Bonus Action, if you haven't moved this turn: Advantage on your next attack this turn. Your Speed is 0 until the end of the turn.",
+    "effect": "steady-aim"
+   }
+  ],
+  "5": [
+   {
+    "name": "Cunning Strike",
+    "text": "Give up Sneak Attack dice for an effect. Poison (1d6, you need a Poisoner's Kit): Constitution save or Poisoned for 1 minute, new save each turn. Trip (1d6, Large or smaller): Dexterity save or Prone. Withdraw (1d6): move up to half your Speed without Opportunity Attacks.",
+    "save": {
+     "ability": "con",
+     "dc": "dex"
+    }
+   },
+   {
+    "name": "Uncanny Dodge",
+    "text": "Reaction when an attacker you can see hits you: halve the damage (rounded down)."
+   }
+  ],
+  "6": [
+   {
+    "name": "Expertise (level 6)",
+    "text": "Expertise in two more of your skill proficiencies.",
+    "choice": {
+     "type": "expertise",
+     "count": 2,
+     "from": "any"
+    }
+   }
+  ],
+  "7": [
+   {
+    "name": "Evasion",
+    "text": "Dexterity save for half damage: none on a success, half on a failure. Not while Incapacitated."
+   },
+   {
+    "name": "Reliable Talent",
+    "text": "On checks with a skill or tool you are proficient in, a d20 of 9 or lower counts as 10 (included for skills).",
+    "reliable": [
+     "proficient"
+    ]
+   }
+  ],
+  "11": [
+   {
+    "name": "Improved Cunning Strike",
+    "text": "You can use two Cunning Strike effects at once, and pay for both."
+   }
+  ],
+  "14": [
+   {
+    "name": "Devious Strikes",
+    "text": "More Cunning Strike effects. Daze (2d6): Constitution save or on its next turn it can only move, take an action or take a Bonus Action. Knock Out (6d6): Constitution save or Unconscious for 1 minute or until it takes damage, new save each turn. Obscure (3d6): Dexterity save or Blinded until the end of its next turn.",
+    "save": {
+     "ability": "con",
+     "dc": "dex"
+    }
+   }
+  ],
+  "15": [
+   {
+    "name": "Slippery Mind",
+    "text": "Proficiency in Wisdom and Charisma saves.",
+    "saves": [
+     "wis",
+     "cha"
+    ]
+   }
+  ],
+  "18": [
+   {
+    "name": "Elusive",
+    "text": "Attacks against you can't have Advantage unless you are Incapacitated."
+   }
+  ],
+  "20": [
+   {
+    "name": "Stroke of Luck",
+    "text": "When you fail a D20 Test you can turn the roll into a 20.",
+    "limit": "short"
+   }
+  ]
+ }
+}

@@ -1,0 +1,48 @@
+{
+ "name": "Thief",
+ "source": [
+  "SRD5.5",
+  "PHB5.5"
+ ],
+ "class": "rogue",
+ "id": "thief",
+ "features": {
+  "3": [
+   {
+    "name": "Fast Hands",
+    "text": "Bonus Action: a Dexterity (Sleight of Hand) check to pick a lock or disarm a trap with Thieves' Tools or to pick a pocket; or the Utilize action; or the Magic action to use a magic item that needs it."
+   },
+   {
+    "name": "Second-Story Work",
+    "text": "A Climb Speed equal to your Speed, and jumps can use Dexterity instead of Strength."
+   }
+  ],
+  "9": [
+   {
+    "name": "Supreme Sneak",
+    "text": "New Cunning Strike effect, Stealth Attack (1d6): the attack doesn't end Invisible from the Hide action if you end the turn behind Three-Quarters or Total Cover."
+   }
+  ],
+  "13": [
+   {
+    "name": "Use Magic Device",
+    "text": "You can attune to four magic items. When you spend charges of an item, roll 1d6: on a 6 they are not spent. You can use any Spell Scroll with Intelligence; above level 1 you need an Intelligence (Arcana) check, DC 10 + the spell level, or the scroll is lost.",
+    "attunement": 4,
+    "rolls": [
+     {
+      "label": "Charges (kept on a 6)",
+      "dice": {
+       "13": "1d6"
+      }
+     }
+    ]
+   }
+  ],
+  "17": [
+   {
+    "name": "Thief's Reflexes",
+    "text": "You take two turns in the first round of combat: at your Initiative and at your Initiative minus 10."
+   }
+  ]
+ }
+}

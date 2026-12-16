@@ -1,0 +1,191 @@
+{
+ "id": "fighter",
+ "name": "Fighter",
+ "source": [
+  "SRD5.5",
+  "PHB5.5"
+ ],
+ "edition": "2024 rules (SRD 5.2)",
+ "hitDie": 10,
+ "maxLevel": 20,
+ "equipment": "Choose A, B, or C: (A) Chain Mail, Greatsword, Flail, 8 Javelins, Dungeoneer's Pack, and 4 GP; (B) Studded Leather Armor, Scimitar, Shortsword, Longbow, 20 Arrows, Quiver, Dungeoneer's Pack, and 11 GP; or (C) 155 GP",
+ "saveProficiencies": [
+  "con",
+  "str"
+ ],
+ "skillChoices": {
+  "count": 2,
+  "from": [
+   "Acrobatics",
+   "Animal Handling",
+   "Athletics",
+   "History",
+   "Insight",
+   "Intimidation",
+   "Perception",
+   "Persuasion",
+   "Survival"
+  ]
+ },
+ "weapons": [
+  "simple",
+  "martial"
+ ],
+ "armor": [
+  "light",
+  "medium",
+  "heavy",
+  "shield"
+ ],
+ "asiLevels": [
+  4,
+  6,
+  8,
+  12,
+  14,
+  16,
+  19
+ ],
+ "subclassLevel": 3,
+ "slots": {},
+ "spellAbility": "int",
+ "abilityPriority": [
+  "str",
+  "con",
+  "dex",
+  "wis",
+  "cha",
+  "int"
+ ],
+ "features": {
+  "1": [
+   {
+    "name": "Fighting Style",
+    "text": "A Fighting Style feat of your choice. When you gain a Fighter level you can replace it.",
+    "picks": [
+     {
+      "type": "fightingStyle",
+      "count": {
+       "1": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "Second Wind",
+    "text": "Bonus Action: regain Hit Points.",
+    "limit": "short",
+    "shortRestRegain": 1,
+    "countByLevel": {
+     "1": 2,
+     "4": 3,
+     "10": 4
+    },
+    "rolls": [
+     {
+      "label": "Heal",
+      "heal": true,
+      "add": "level",
+      "dice": {
+       "1": "1d10"
+      }
+     }
+    ]
+   },
+   {
+    "name": "Weapon Mastery",
+    "text": "You can use the mastery properties of the weapons you picked.",
+    "picks": [
+     {
+      "type": "weapon",
+      "count": {
+       "1": 3,
+       "4": 4,
+       "10": 5,
+       "16": 6
+      }
+     }
+    ],
+    "restPrompt": [
+     {
+      "rest": "long",
+      "text": "You can change one of your Weapon Mastery weapons.",
+      "action": "picks:weapon"
+     }
+    ]
+   }
+  ],
+  "2": [
+   {
+    "name": "Action Surge",
+    "text": "On your turn you can take one more action, except the Magic action. Only once per turn.",
+    "limit": "short",
+    "countByLevel": {
+     "2": 1,
+     "17": 2
+    },
+    "action": "actionSurge"
+   },
+   {
+    "name": "Tactical Mind",
+    "text": "When you fail an ability check, spend a use of Second Wind to add 1d10. If it still fails, the use is not spent.",
+    "pool": "Second Wind",
+    "rolls": [
+     {
+      "label": "Add",
+      "dice": {
+       "2": "1d10"
+      }
+     }
+    ]
+   }
+  ],
+  "5": [
+   {
+    "name": "Extra Attack",
+    "text": "You can attack twice instead of once whenever you take the Attack action on your turn.",
+    "attacks": 2
+   },
+   {
+    "name": "Tactical Shift",
+    "text": "When you use Second Wind as a Bonus Action you can move up to half your Speed without Opportunity Attacks."
+   }
+  ],
+  "9": [
+   {
+    "name": "Indomitable",
+    "text": "When you fail a save you can reroll it with a bonus equal to your Fighter level. You must use the new roll.",
+    "limit": "long",
+    "countByLevel": {
+     "9": 1,
+     "13": 2,
+     "17": 3
+    }
+   },
+   {
+    "name": "Tactical Master",
+    "text": "When you attack with a weapon whose mastery property you can use, you can use Push, Sap or Slow instead for that attack."
+   }
+  ],
+  "11": [
+   {
+    "name": "Two Extra Attacks",
+    "text": "You can attack three times instead of once whenever you take the Attack action on your turn.",
+    "attacks": 3
+   }
+  ],
+  "13": [
+   {
+    "name": "Studied Attacks",
+    "text": "After you miss a creature with an attack, you have Advantage on your next attack against it before the end of your next turn."
+   }
+  ],
+  "20": [
+   {
+    "name": "Three Extra Attacks",
+    "text": "You can attack four times instead of once whenever you take the Attack action on your turn.",
+    "attacks": 4
+   }
+  ]
+ }
+}

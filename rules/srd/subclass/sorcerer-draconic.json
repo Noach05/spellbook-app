@@ -1,0 +1,119 @@
+{
+ "name": "Draconic Sorcery",
+ "source": [
+  "SRD5.5",
+  "PHB5.5"
+ ],
+ "class": "sorcerer",
+ "id": "draconic",
+ "spells": {
+  "3": [
+   "Alter Self",
+   "Chromatic Orb",
+   "Command",
+   "Dragon's Breath"
+  ],
+  "5": [
+   "Fear",
+   "Fly"
+  ],
+  "7": [
+   "Arcane Eye",
+   "Charm Monster"
+  ],
+  "9": [
+   "Legend Lore",
+   "Summon Dragon"
+  ]
+ },
+ "features": {
+  "3": [
+   {
+    "name": "Draconic Resilience",
+    "text": "Your Hit Point maximum is higher by your Sorcerer level (included). Without armor your AC is 10 + your Dexterity and Charisma modifiers.",
+    "hpPerLevel": 1,
+    "unarmored": {
+     "ability": "cha"
+    }
+   }
+  ],
+  "6": [
+   {
+    "name": "Elemental Affinity",
+    "text": "Choose a damage type of dragons.",
+    "options": [
+     {
+      "name": "Acid",
+      "text": "Resistance to Acid damage. Add your Charisma modifier to one damage roll of a spell that deals Acid damage (included in the cast dialog).",
+      "resist": [
+       "Acid"
+      ],
+      "spellDamageTypes": [
+       "Acid"
+      ]
+     },
+     {
+      "name": "Cold",
+      "text": "Resistance to Cold damage. Add your Charisma modifier to one damage roll of a spell that deals Cold damage (included in the cast dialog).",
+      "resist": [
+       "Cold"
+      ],
+      "spellDamageTypes": [
+       "Cold"
+      ]
+     },
+     {
+      "name": "Fire",
+      "text": "Resistance to Fire damage. Add your Charisma modifier to one damage roll of a spell that deals Fire damage (included in the cast dialog).",
+      "resist": [
+       "Fire"
+      ],
+      "spellDamageTypes": [
+       "Fire"
+      ]
+     },
+     {
+      "name": "Lightning",
+      "text": "Resistance to Lightning damage. Add your Charisma modifier to one damage roll of a spell that deals Lightning damage (included in the cast dialog).",
+      "resist": [
+       "Lightning"
+      ],
+      "spellDamageTypes": [
+       "Lightning"
+      ]
+     },
+     {
+      "name": "Poison",
+      "text": "Resistance to Poison damage. Add your Charisma modifier to one damage roll of a spell that deals Poison damage (included in the cast dialog).",
+      "resist": [
+       "Poison"
+      ],
+      "spellDamageTypes": [
+       "Poison"
+      ]
+     }
+    ]
+   }
+  ],
+  "14": [
+   {
+    "name": "Dragon Wings",
+    "text": "Bonus Action: wings for 1 hour, with a Fly Speed of 60 ft.",
+    "limit": "long",
+    "restorePool": "Font of Magic",
+    "restoreCost": 3,
+    "effect": "dragon-wings"
+   }
+  ],
+  "18": [
+   {
+    "name": "Dragon Companion",
+    "text": "You can cast Summon Dragon without Material components, and once per long rest without a slot. You can cast it without Concentration: it then lasts 1 minute.",
+    "spells": [
+     "Summon Dragon"
+    ],
+    "spellsFree": "longRest"
+   }
+  ]
+ }
+}

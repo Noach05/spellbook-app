@@ -26,7 +26,7 @@ Stored as one JSON object per character (`backend/data/characters/<id>.json` or 
 | `lineage` | string \| null | lineage id for a race trait with `lineage` (Elven Lineage: `drow`, `high`, `wood`). Android only so far |
 | `conditions` | `{ [effectId]: number }` | active conditions and spell effects (ids from `rules/*/conditions/conditions.json`): Exhaustion level, turns left for timed effects (Shield, Lethargy), else 1. Android only |
 | `concentration` | string \| null | spell you are concentrating on. Android only |
-| `turn` | `{ moved, actions, bonus, reaction, dashes }` | Battle tab: what has been used this turn; reset by Next turn and long rests. Android only |
+| `turn` | `{ moved, actions, bonus, reaction, dashes, extra }` | Battle tab: what has been used this turn; reset by Next turn and long rests. Android only |
 | `portrait` | string \| null | portrait image file name in the app's private storage (not synced). Android only |
 
 Not modelled yet: tool proficiencies, hit dice, multiclassing. `featureCounts["Arcane Ward HP"]` holds the Abjurer ward's hit points (cleared on a long rest).
@@ -47,3 +47,9 @@ Added in v0.15:
 
 ## Inventory fields added in v0.17 (all optional)
 `value` (gp, when not the price in the rules), `focus`, `charges` (set by the player), `chargesUsed`. `class` and `subclass` can be `hb-<id>` for homebrew.
+
+## Added in v0.19
+- `picks`: `{"invocation": ["Devil's Sight"], "weapon": ["Longsword"]}`. Names picked from a list, by `type` of `options/options.json`; `weapon` is Weapon Mastery. Not in `featureOptions`.
+- `turn.extra`: extra actions this turn (Action Surge).
+- `slotsUsed` can be below 0: slots made with Sorcery Points on top of the normal ones.
+- `featureOptions` also holds the cantrip of Agonizing Blast, and the land of a Circle of the Land druid.

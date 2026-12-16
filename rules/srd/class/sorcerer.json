@@ -1,0 +1,314 @@
+{
+ "id": "sorcerer",
+ "name": "Sorcerer",
+ "source": [
+  "SRD5.5",
+  "PHB5.5"
+ ],
+ "edition": "2024 rules (SRD 5.2)",
+ "hitDie": 6,
+ "maxLevel": 20,
+ "equipment": "Choose A or B: (A) Spear, 2 Daggers, Arcane Focus (crystal), Dungeoneer's Pack, and 28 GP; or (B) 50 GP",
+ "saveProficiencies": [
+  "cha",
+  "con"
+ ],
+ "skillChoices": {
+  "count": 2,
+  "from": [
+   "Arcana",
+   "Deception",
+   "Insight",
+   "Intimidation",
+   "Persuasion",
+   "Religion"
+  ]
+ },
+ "weapons": [
+  "simple"
+ ],
+ "armor": [],
+ "asiLevels": [
+  4,
+  8,
+  12,
+  16,
+  19
+ ],
+ "subclassLevel": 3,
+ "cantrips": {
+  "1": 4,
+  "2": 4,
+  "3": 4,
+  "4": 5,
+  "5": 5,
+  "6": 5,
+  "7": 5,
+  "8": 5,
+  "9": 5,
+  "10": 6,
+  "11": 6,
+  "12": 6,
+  "13": 6,
+  "14": 6,
+  "15": 6,
+  "16": 6,
+  "17": 6,
+  "18": 6,
+  "19": 6,
+  "20": 6
+ },
+ "prepared": {
+  "1": 2,
+  "2": 4,
+  "3": 6,
+  "4": 7,
+  "5": 9,
+  "6": 10,
+  "7": 11,
+  "8": 12,
+  "9": 14,
+  "10": 15,
+  "11": 16,
+  "12": 16,
+  "13": 17,
+  "14": 17,
+  "15": 18,
+  "16": 18,
+  "17": 19,
+  "18": 20,
+  "19": 21,
+  "20": 22
+ },
+ "slots": {
+  "1": [
+   2
+  ],
+  "2": [
+   3
+  ],
+  "3": [
+   4,
+   2
+  ],
+  "4": [
+   4,
+   3
+  ],
+  "5": [
+   4,
+   3,
+   2
+  ],
+  "6": [
+   4,
+   3,
+   3
+  ],
+  "7": [
+   4,
+   3,
+   3,
+   1
+  ],
+  "8": [
+   4,
+   3,
+   3,
+   2
+  ],
+  "9": [
+   4,
+   3,
+   3,
+   3,
+   1
+  ],
+  "10": [
+   4,
+   3,
+   3,
+   3,
+   2
+  ],
+  "11": [
+   4,
+   3,
+   3,
+   3,
+   2,
+   1
+  ],
+  "12": [
+   4,
+   3,
+   3,
+   3,
+   2,
+   1
+  ],
+  "13": [
+   4,
+   3,
+   3,
+   3,
+   2,
+   1,
+   1
+  ],
+  "14": [
+   4,
+   3,
+   3,
+   3,
+   2,
+   1,
+   1
+  ],
+  "15": [
+   4,
+   3,
+   3,
+   3,
+   2,
+   1,
+   1,
+   1
+  ],
+  "16": [
+   4,
+   3,
+   3,
+   3,
+   2,
+   1,
+   1,
+   1
+  ],
+  "17": [
+   4,
+   3,
+   3,
+   3,
+   2,
+   1,
+   1,
+   1,
+   1
+  ],
+  "18": [
+   4,
+   3,
+   3,
+   3,
+   3,
+   1,
+   1,
+   1,
+   1
+  ],
+  "19": [
+   4,
+   3,
+   3,
+   3,
+   3,
+   2,
+   1,
+   1,
+   1
+  ],
+  "20": [
+   4,
+   3,
+   3,
+   3,
+   3,
+   2,
+   2,
+   1,
+   1
+  ]
+ },
+ "spellAbility": "cha",
+ "abilityPriority": [
+  "cha",
+  "con",
+  "dex",
+  "wis",
+  "int",
+  "str"
+ ],
+ "prepareWhen": "level",
+ "features": {
+  "1": [
+   {
+    "name": "Innate Sorcery",
+    "text": "Bonus Action, 1 minute: your spell save DC is 1 higher and you have Advantage on the attack rolls of your Sorcerer spells.",
+    "limit": "long",
+    "count": 2,
+    "effect": "innate-sorcery"
+   },
+   {
+    "name": "Spellcasting",
+    "text": "Cast with Charisma, an Arcane Focus as focus. When you gain a Sorcerer level you can replace one prepared spell and one cantrip."
+   }
+  ],
+  "2": [
+   {
+    "name": "Font of Magic",
+    "text": "Sorcery Points: as many as your Sorcerer level. Turn a spell slot into points equal to its level (no action), or points into a slot as a Bonus Action. A level 1 slot costs 2, level 2 costs 3, level 3 costs 5 (from Sorcerer level 5), level 4 costs 6 (from 7) and level 5 costs 7 (from 9). Slots you make vanish when you finish a long rest.",
+    "limit": "long",
+    "count": "level",
+    "action": "fontOfMagic"
+   },
+   {
+    "name": "Metamagic",
+    "text": "Change a spell as you cast it with one of your Metamagic options. When you gain a Sorcerer level you can replace one.",
+    "picks": [
+     {
+      "type": "metamagic",
+      "count": {
+       "2": 2,
+       "10": 4,
+       "17": 6
+      }
+     }
+    ]
+   }
+  ],
+  "5": [
+   {
+    "name": "Sorcerous Restoration",
+    "text": "After a short rest, regain Sorcery Points up to half your Sorcerer level (rounded down).",
+    "limit": "long",
+    "refill": {
+     "pool": "Font of Magic",
+     "amount": "level/2"
+    },
+    "restPrompt": [
+     {
+      "rest": "short",
+      "text": "You can regain Sorcery Points, up to half your Sorcerer level.",
+      "action": "use"
+     }
+    ]
+   }
+  ],
+  "7": [
+   {
+    "name": "Sorcery Incarnate",
+    "text": "With no uses of Innate Sorcery left you can start it for 2 Sorcery Points. While it is active you can use two Metamagic options on each spell.",
+    "pool": "Font of Magic",
+    "cost": 2,
+    "effect": "innate-sorcery"
+   }
+  ],
+  "20": [
+   {
+    "name": "Arcane Apotheosis",
+    "text": "While Innate Sorcery is active, you can use one Metamagic option on each of your turns without spending Sorcery Points."
+   }
+  ]
+ }
+}

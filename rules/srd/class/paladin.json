@@ -1,0 +1,324 @@
+{
+ "id": "paladin",
+ "name": "Paladin",
+ "source": [
+  "SRD5.5",
+  "PHB5.5"
+ ],
+ "edition": "2024 rules (SRD 5.2)",
+ "hitDie": 10,
+ "maxLevel": 20,
+ "equipment": "Choose A or B: (A) Chain Mail, Shield, Longsword, 6 Javelins, Holy Symbol, Priest's Pack, and 9 GP; or (B) 150 GP",
+ "saveProficiencies": [
+  "cha",
+  "wis"
+ ],
+ "skillChoices": {
+  "count": 2,
+  "from": [
+   "Athletics",
+   "Insight",
+   "Intimidation",
+   "Medicine",
+   "Persuasion",
+   "Religion"
+  ]
+ },
+ "weapons": [
+  "simple",
+  "martial"
+ ],
+ "armor": [
+  "light",
+  "medium",
+  "heavy",
+  "shield"
+ ],
+ "asiLevels": [
+  4,
+  8,
+  12,
+  16,
+  19
+ ],
+ "subclassLevel": 3,
+ "prepared": {
+  "1": 2,
+  "2": 3,
+  "3": 4,
+  "4": 5,
+  "5": 6,
+  "6": 6,
+  "7": 7,
+  "8": 7,
+  "9": 9,
+  "10": 9,
+  "11": 10,
+  "12": 10,
+  "13": 11,
+  "14": 11,
+  "15": 12,
+  "16": 12,
+  "17": 14,
+  "18": 14,
+  "19": 15,
+  "20": 15
+ },
+ "slots": {
+  "1": [
+   2
+  ],
+  "2": [
+   2
+  ],
+  "3": [
+   3
+  ],
+  "4": [
+   3
+  ],
+  "5": [
+   4,
+   2
+  ],
+  "6": [
+   4,
+   2
+  ],
+  "7": [
+   4,
+   3
+  ],
+  "8": [
+   4,
+   3
+  ],
+  "9": [
+   4,
+   3,
+   2
+  ],
+  "10": [
+   4,
+   3,
+   2
+  ],
+  "11": [
+   4,
+   3,
+   3
+  ],
+  "12": [
+   4,
+   3,
+   3
+  ],
+  "13": [
+   4,
+   3,
+   3,
+   1
+  ],
+  "14": [
+   4,
+   3,
+   3,
+   1
+  ],
+  "15": [
+   4,
+   3,
+   3,
+   2
+  ],
+  "16": [
+   4,
+   3,
+   3,
+   2
+  ],
+  "17": [
+   4,
+   3,
+   3,
+   3,
+   1
+  ],
+  "18": [
+   4,
+   3,
+   3,
+   3,
+   1
+  ],
+  "19": [
+   4,
+   3,
+   3,
+   3,
+   2
+  ],
+  "20": [
+   4,
+   3,
+   3,
+   3,
+   2
+  ]
+ },
+ "spellAbility": "cha",
+ "abilityPriority": [
+  "str",
+  "cha",
+  "con",
+  "wis",
+  "dex",
+  "int"
+ ],
+ "prepareWhen": "one",
+ "features": {
+  "1": [
+   {
+    "name": "Lay on Hands",
+    "text": "Bonus Action: touch a creature (or yourself) and give it Hit Points from your pool of 5 times your Paladin level. For 5 points you can end the Poisoned condition instead.",
+    "limit": "long",
+    "count": "5*level",
+    "action": "healPool"
+   },
+   {
+    "name": "Weapon Mastery",
+    "text": "You can use the mastery properties of the weapons you picked.",
+    "picks": [
+     {
+      "type": "weapon",
+      "count": {
+       "1": 2
+      }
+     }
+    ],
+    "restPrompt": [
+     {
+      "rest": "long",
+      "text": "You can change your Weapon Mastery weapons.",
+      "action": "picks:weapon"
+     }
+    ]
+   },
+   {
+    "name": "Spellcasting",
+    "text": "Cast with Charisma, a Holy Symbol as focus. After a long rest you can replace one prepared spell with another Paladin spell you have slots for."
+   }
+  ],
+  "2": [
+   {
+    "name": "Fighting Style",
+    "text": "A Fighting Style feat of your choice, or Blessed Warrior.",
+    "picks": [
+     {
+      "type": "fightingStyle",
+      "count": {
+       "2": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "Paladin's Smite",
+    "text": "Divine Smite is always prepared, and you can cast it once per long rest without a slot.",
+    "spells": [
+     "Divine Smite"
+    ],
+    "spellsFree": "longRest"
+   }
+  ],
+  "3": [
+   {
+    "name": "Channel Divinity",
+    "text": "Fuels your Channel Divinity features. Saves use your spell save DC.",
+    "limit": "short",
+    "shortRestRegain": 1,
+    "countByLevel": {
+     "3": 2,
+     "11": 3
+    }
+   },
+   {
+    "name": "Divine Sense",
+    "text": "Bonus Action: for 10 minutes you know where Celestials, Fiends and Undead within 60 ft are and what they are, and you sense consecrated or desecrated places and objects.",
+    "pool": "Channel Divinity"
+   }
+  ],
+  "5": [
+   {
+    "name": "Extra Attack",
+    "text": "You can attack twice instead of once whenever you take the Attack action on your turn.",
+    "attacks": 2
+   },
+   {
+    "name": "Faithful Steed",
+    "text": "Find Steed is always prepared, and you can cast it once per long rest without a slot.",
+    "spells": [
+     "Find Steed"
+    ],
+    "spellsFree": "longRest"
+   }
+  ],
+  "6": [
+   {
+    "name": "Aura of Protection",
+    "text": "You and your allies within 10 ft (30 ft from level 18) add your Charisma modifier (minimum +1) to saves (included for you). Not while you are Incapacitated.",
+    "bonuses": {
+     "fromAbility": {
+      "saves": "cha"
+     }
+    }
+   }
+  ],
+  "9": [
+   {
+    "name": "Abjure Foes",
+    "text": "Magic action: as many creatures as your Charisma modifier, within 60 ft, make a Wisdom save or are Frightened for 1 minute or until they take damage. They can only move, take an action or take a Bonus Action on their turns.",
+    "pool": "Channel Divinity",
+    "save": {
+     "ability": "wis",
+     "dc": "cha"
+    }
+   }
+  ],
+  "10": [
+   {
+    "name": "Aura of Courage",
+    "text": "You and your allies in your Aura of Protection are immune to the Frightened condition."
+   }
+  ],
+  "11": [
+   {
+    "name": "Radiant Strikes",
+    "text": "Hits with a Melee weapon or Unarmed Strike deal extra Radiant damage.",
+    "rolls": [
+     {
+      "label": "Radiant Strikes (melee)",
+      "type": "Radiant",
+      "onHit": true,
+      "always": true,
+      "dice": {
+       "11": "1d8"
+      }
+     }
+    ]
+   }
+  ],
+  "14": [
+   {
+    "name": "Restoring Touch",
+    "text": "Lay on Hands can also end Blinded, Charmed, Deafened, Frightened, Paralyzed or Stunned, for 5 points each."
+   }
+  ],
+  "18": [
+   {
+    "name": "Aura Expansion",
+    "text": "Your Aura of Protection reaches 30 ft."
+   }
+  ]
+ }
+}

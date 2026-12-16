@@ -1,0 +1,287 @@
+{
+ "id": "monk",
+ "name": "Monk",
+ "source": [
+  "SRD5.5",
+  "PHB5.5"
+ ],
+ "edition": "2024 rules (SRD 5.2)",
+ "hitDie": 8,
+ "maxLevel": 20,
+ "equipment": "Choose A or B: (A) Spear, 5 Daggers, Artisan's Tools or Musical Instrument chosen for the tool proficiency above, Explorer's Pack, and 11 GP; or (B) 50 GP",
+ "saveProficiencies": [
+  "dex",
+  "str"
+ ],
+ "skillChoices": {
+  "count": 2,
+  "from": [
+   "Acrobatics",
+   "Athletics",
+   "History",
+   "Insight",
+   "Religion",
+   "Stealth"
+  ]
+ },
+ "weapons": [
+  "simple",
+  "martialLight"
+ ],
+ "armor": [],
+ "asiLevels": [
+  4,
+  8,
+  12,
+  16,
+  19
+ ],
+ "subclassLevel": 3,
+ "slots": {},
+ "spellAbility": "wis",
+ "abilityPriority": [
+  "dex",
+  "wis",
+  "con",
+  "str",
+  "int",
+  "cha"
+ ],
+ "features": {
+  "1": [
+   {
+    "name": "Martial Arts",
+    "text": "Without armor or a Shield, and with only Monk weapons (Simple Melee weapons and Martial Melee weapons with the Light property) or Unarmed Strikes: use Dexterity for attacks and damage, use your Martial Arts die for damage, and make one Unarmed Strike as a Bonus Action. Grapple and Shove can use Dexterity for the save DC.",
+    "martialArts": {
+     "1": "1d6",
+     "5": "1d8",
+     "11": "1d10",
+     "17": "1d12"
+    },
+    "rolls": [
+     {
+      "label": "Martial Arts die",
+      "dice": {
+       "1": "1d6",
+       "5": "1d8",
+       "11": "1d10",
+       "17": "1d12"
+      }
+     }
+    ]
+   },
+   {
+    "name": "Unarmored Defense",
+    "text": "Without armor or a Shield your AC is 10 + your Dexterity and Wisdom modifiers.",
+    "unarmored": {
+     "ability": "wis",
+     "shield": false
+    }
+   }
+  ],
+  "2": [
+   {
+    "name": "Monk's Focus",
+    "text": "Focus Points: as many as your Monk level. They fuel your Monk features. Save DC 8 + your Wisdom modifier + Proficiency Bonus.",
+    "limit": "short",
+    "count": "level"
+   },
+   {
+    "name": "Flurry of Blows",
+    "text": "Two Unarmed Strikes as a Bonus Action (three from level 10).",
+    "pool": "Monk's Focus"
+   },
+   {
+    "name": "Patient Defense",
+    "text": "Bonus Action: Disengage. For 1 Focus Point: Disengage and Dodge, and from level 10 Temporary Hit Points from two Martial Arts dice.",
+    "pool": "Monk's Focus",
+    "effect": "dodge",
+    "rolls": [
+     {
+      "label": "Temporary Hit Points",
+      "heal": true,
+      "temp": true,
+      "dice": {
+       "10": "2d8",
+       "11": "2d10",
+       "17": "2d12"
+      }
+     }
+    ]
+   },
+   {
+    "name": "Step of the Wind",
+    "text": "Bonus Action: Dash. For 1 Focus Point: Disengage and Dash, and your jump distance is doubled this turn. From level 10 you can take a willing creature within 5 ft with you.",
+    "pool": "Monk's Focus"
+   },
+   {
+    "name": "Unarmored Movement",
+    "text": "Extra Speed without armor or a Shield (included).",
+    "speedByLevel": {
+     "2": 10,
+     "6": 15,
+     "10": 20,
+     "14": 25,
+     "18": 30
+    },
+    "needs": "noArmor"
+   },
+   {
+    "name": "Uncanny Metabolism",
+    "text": "When you roll Initiative: regain all Focus Points, and Hit Points equal to your Monk level plus a roll of your Martial Arts die.",
+    "limit": "long",
+    "refill": {
+     "pool": "Monk's Focus"
+    },
+    "rolls": [
+     {
+      "label": "Heal",
+      "heal": true,
+      "add": "level",
+      "dice": {
+       "1": "1d6",
+       "5": "1d8",
+       "11": "1d10",
+       "17": "1d12"
+      }
+     }
+    ]
+   }
+  ],
+  "3": [
+   {
+    "name": "Deflect Attacks",
+    "text": "Reaction when an attack that deals Bludgeoning, Piercing or Slashing damage hits you (any type from level 13): the damage is lower by 1d10 + your Dexterity modifier + your Monk level.",
+    "rolls": [
+     {
+      "label": "Reduce by",
+      "add": "level+dex",
+      "dice": {
+       "3": "1d10"
+      }
+     }
+    ]
+   },
+   {
+    "name": "Redirect Attack",
+    "text": "When Deflect Attacks reduces the damage to 0: a creature within 5 ft (melee attack) or 60 ft (ranged) makes a Dexterity save or takes damage of the attack's type.",
+    "pool": "Monk's Focus",
+    "save": {
+     "ability": "dex",
+     "dc": "wis"
+    },
+    "rolls": [
+     {
+      "label": "Damage",
+      "type": "the attack's type",
+      "add": "dex",
+      "save": "dex",
+      "dice": {
+       "1": "2d6",
+       "5": "2d8",
+       "11": "2d10",
+       "17": "2d12"
+      }
+     }
+    ]
+   }
+  ],
+  "4": [
+   {
+    "name": "Slow Fall",
+    "text": "Reaction when you fall: the damage is 5 times your Monk level lower."
+   }
+  ],
+  "5": [
+   {
+    "name": "Extra Attack",
+    "text": "You can attack twice instead of once whenever you take the Attack action on your turn.",
+    "attacks": 2
+   },
+   {
+    "name": "Stunning Strike",
+    "text": "Once per turn when you hit with a Monk weapon or Unarmed Strike: the target makes a Constitution save or is Stunned until the start of your next turn. On a success its Speed is halved and the next attack against it has Advantage, until then.",
+    "pool": "Monk's Focus",
+    "save": {
+     "ability": "con",
+     "dc": "wis"
+    }
+   }
+  ],
+  "6": [
+   {
+    "name": "Empowered Strikes",
+    "text": "Your Unarmed Strikes can deal Force damage instead of their normal type."
+   }
+  ],
+  "7": [
+   {
+    "name": "Evasion",
+    "text": "Dexterity save for half damage: none on a success, half on a failure. Not while Incapacitated."
+   }
+  ],
+  "9": [
+   {
+    "name": "Acrobatic Movement",
+    "text": "Without armor or a Shield you can move along walls and over liquids on your turn without falling during the move."
+   }
+  ],
+  "10": [
+   {
+    "name": "Self-Restoration",
+    "text": "At the end of each of your turns you can end Charmed, Frightened or Poisoned on yourself. Going without food and drink gives you no Exhaustion."
+   }
+  ],
+  "13": [
+   {
+    "name": "Deflect Energy",
+    "text": "Deflect Attacks works against every damage type."
+   }
+  ],
+  "14": [
+   {
+    "name": "Disciplined Survivor",
+    "text": "Proficiency in all saving throws. When you fail a save you can spend 1 Focus Point to reroll it, and must use the new roll.",
+    "saves": [
+     "str",
+     "dex",
+     "con",
+     "int",
+     "wis",
+     "cha"
+    ],
+    "pool": "Monk's Focus"
+   }
+  ],
+  "15": [
+   {
+    "name": "Perfect Focus",
+    "text": "When you roll Initiative and don't use Uncanny Metabolism, you regain Focus Points until you have 4.",
+    "refill": {
+     "pool": "Monk's Focus",
+     "amount": "4",
+     "upTo": true
+    }
+   }
+  ],
+  "18": [
+   {
+    "name": "Superior Defense",
+    "text": "At the start of your turn: for 1 minute, Resistance to all damage except Force.",
+    "pool": "Monk's Focus",
+    "cost": 3,
+    "effect": "superior-defense"
+   }
+  ],
+  "20": [
+   {
+    "name": "Body and Mind",
+    "text": "Your Dexterity and Wisdom scores increase by 4, to a maximum of 25 (included).",
+    "abilityGain": {
+     "dex": 4,
+     "wis": 4
+    }
+   }
+  ]
+ }
+}

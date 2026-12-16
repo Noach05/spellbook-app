@@ -1011,7 +1011,8 @@
   "weight": 4,
   "weaponType": "martial",
   "damage": "One-handed: 1d8 slashing; Two-handed: 1d10 slashing",
-  "properties": "Versatile"
+  "properties": "Versatile",
+  "mastery": "Topple"
  },
  {
   "name": "Bead of Force",
@@ -1251,7 +1252,8 @@
   "weight": 1,
   "weaponType": "martial",
   "damage": "1 piercing",
-  "properties": "Ammunition, Loading"
+  "properties": "Ammunition, Loading",
+  "mastery": "Vex"
  },
  {
   "name": "Blue Dragon Scale Mail",
@@ -2085,7 +2087,8 @@
   "weight": 2,
   "weaponType": "simple",
   "damage": "1d4 bludgeoning",
-  "properties": "Light"
+  "properties": "Light",
+  "mastery": "Slow"
  },
  {
   "name": "Cobbler's Tools",
@@ -2344,7 +2347,8 @@
   "weight": 1,
   "weaponType": "simple",
   "damage": "1d4 piercing",
-  "properties": "Finesse, Light, Thrown"
+  "properties": "Finesse, Light, Thrown",
+  "mastery": "Nick"
  },
  {
   "name": "Dagger of Venom",
@@ -2391,7 +2395,8 @@
   "weight": 0.25,
   "weaponType": "simple",
   "damage": "1d4 piercing",
-  "properties": "Finesse, Thrown"
+  "properties": "Finesse, Thrown",
+  "mastery": "Vex"
  },
  {
   "name": "Decanter of Endless Water",
@@ -3102,7 +3107,8 @@
   "cost": "10 gp",
   "weight": 2,
   "weaponType": "martial",
-  "damage": "1d8 bludgeoning"
+  "damage": "1d8 bludgeoning",
+  "mastery": "Sap"
  },
  {
   "name": "Flame Tongue",
@@ -3290,7 +3296,8 @@
   "weight": 6,
   "weaponType": "martial",
   "damage": "1d10 slashing",
-  "properties": "Heavy, Reach, Two-Handed"
+  "properties": "Heavy, Reach, Two-Handed",
+  "mastery": "Graze"
  },
  {
   "name": "Glamoured Studded Leather",
@@ -3456,7 +3463,8 @@
   "weight": 7,
   "weaponType": "martial",
   "damage": "1d12 slashing",
-  "properties": "Heavy, Two-Handed"
+  "properties": "Heavy, Two-Handed",
+  "mastery": "Cleave"
  },
  {
   "name": "Greatclub",
@@ -3470,7 +3478,8 @@
   "weight": 10,
   "weaponType": "simple",
   "damage": "1d8 bludgeoning",
-  "properties": "Two-Handed"
+  "properties": "Two-Handed",
+  "mastery": "Push"
  },
  {
   "name": "Greatsword",
@@ -3484,7 +3493,8 @@
   "weight": 6,
   "weaponType": "martial",
   "damage": "2d6 slashing",
-  "properties": "Heavy, Two-Handed"
+  "properties": "Heavy, Two-Handed",
+  "mastery": "Graze"
  },
  {
   "name": "Green Dragon Scale Mail",
@@ -3521,7 +3531,8 @@
   "weight": 6,
   "weaponType": "martial",
   "damage": "1d10 slashing",
-  "properties": "Heavy, Reach, Two-Handed"
+  "properties": "Heavy, Reach, Two-Handed",
+  "mastery": "Cleave"
  },
  {
   "name": "Half Plate Armor",
@@ -3587,7 +3598,8 @@
   "weight": 3,
   "weaponType": "martial",
   "damage": "1d6 piercing",
-  "properties": "Ammunition, Light, Loading"
+  "properties": "Ammunition, Light, Loading",
+  "mastery": "Vex"
  },
  {
   "name": "Handaxe",
@@ -3601,7 +3613,8 @@
   "weight": 2,
   "weaponType": "simple",
   "damage": "1d6 slashing",
-  "properties": "Light, Thrown"
+  "properties": "Light, Thrown",
+  "mastery": "Vex"
  },
  {
   "name": "Hat of Disguise",
@@ -3669,7 +3682,8 @@
   "weight": 18,
   "weaponType": "martial",
   "damage": "1d10 piercing",
-  "properties": "Ammunition, Heavy, Loading, Two-Handed"
+  "properties": "Ammunition, Heavy, Loading, Two-Handed",
+  "mastery": "Push"
  },
  {
   "name": "Helm of Brilliance",
@@ -4269,7 +4283,8 @@
   "weight": 2,
   "weaponType": "simple",
   "damage": "1d6 piercing",
-  "properties": "Thrown"
+  "properties": "Thrown",
+  "mastery": "Slow"
  },
  {
   "name": "Javelin of Lightning",
@@ -4371,7 +4386,8 @@
   "weaponType": "martial",
   "damage": "1d10 piercing",
   "properties": "Heavy, Reach",
-  "text": "A Lance requires two hands to wield when you aren't mounted."
+  "text": "A Lance requires two hands to wield when you aren't mounted.",
+  "mastery": "Topple"
  },
  {
   "name": "Lantern of Revealing",
@@ -4424,7 +4440,8 @@
   "weight": 5,
   "weaponType": "simple",
   "damage": "1d8 piercing",
-  "properties": "Ammunition, Loading, Two-Handed"
+  "properties": "Ammunition, Loading, Two-Handed",
+  "mastery": "Slow"
  },
  {
   "name": "Light Hammer",
@@ -4438,7 +4455,8 @@
   "weight": 2,
   "weaponType": "simple",
   "damage": "1d4 bludgeoning",
-  "properties": "Light, Thrown"
+  "properties": "Light, Thrown",
+  "mastery": "Nick"
  },
  {
   "name": "Linen (1 sq. yd.)",
@@ -4488,7 +4506,8 @@
   "weight": 2,
   "weaponType": "martial",
   "damage": "1d8 piercing",
-  "properties": "Ammunition, Heavy, Two-Handed"
+  "properties": "Ammunition, Heavy, Two-Handed",
+  "mastery": "Slow"
  },
  {
   "name": "Longship",
@@ -4513,7 +4532,8 @@
   "weight": 3,
   "weaponType": "martial",
   "damage": "One-handed: 1d8 slashing; Two-handed: 1d10 slashing",
-  "properties": "Versatile"
+  "properties": "Versatile",
+  "mastery": "Sap"
  },
  {
   "name": "Luck Blade",
@@ -4565,7 +4585,8 @@
   "cost": "5 gp",
   "weight": 4,
   "weaponType": "simple",
-  "damage": "1d6 bludgeoning"
+  "damage": "1d6 bludgeoning",
+  "mastery": "Sap"
  },
  {
   "name": "Mace of Disruption",
@@ -4815,7 +4836,8 @@
   "weight": 10,
   "weaponType": "martial",
   "damage": "2d6 bludgeoning",
-  "properties": "Heavy, Two-Handed"
+  "properties": "Heavy, Two-Handed",
+  "mastery": "Topple"
  },
  {
   "name": "Medallion of Thoughts",
@@ -4911,7 +4933,8 @@
   "cost": "15 gp",
   "weight": 4,
   "weaponType": "martial",
-  "damage": "1d8 piercing"
+  "damage": "1d8 piercing",
+  "mastery": "Sap"
  },
  {
   "name": "Mule",
@@ -4936,7 +4959,8 @@
   "weight": 10,
   "weaponType": "martial",
   "damage": "1d12 piercing",
-  "properties": "Ammunition, Loading, Two-Handed"
+  "properties": "Ammunition, Loading, Two-Handed",
+  "mastery": "Slow"
  },
  {
   "name": "Navigator's Tools",
@@ -5368,7 +5392,8 @@
   "weight": 18,
   "weaponType": "martial",
   "damage": "1d10 piercing",
-  "properties": "Heavy, Reach, Two-Handed"
+  "properties": "Heavy, Reach, Two-Handed",
+  "mastery": "Push"
  },
  {
   "name": "Pipes of Haunting",
@@ -5409,7 +5434,8 @@
   "weight": 3,
   "weaponType": "martial",
   "damage": "1d10 piercing",
-  "properties": "Ammunition, Loading"
+  "properties": "Ammunition, Loading",
+  "mastery": "Vex"
  },
  {
   "name": "Plate Armor",
@@ -6187,7 +6213,8 @@
   "weight": 4,
   "weaponType": "simple",
   "damage": "One-handed: 1d6 bludgeoning; Two-handed: 1d8 bludgeoning",
-  "properties": "Versatile"
+  "properties": "Versatile",
+  "mastery": "Topple"
  },
  {
   "name": "Quarterstaff of the Acrobat",
@@ -6243,7 +6270,8 @@
   "weight": 2,
   "weaponType": "martial",
   "damage": "1d8 piercing",
-  "properties": "Finesse"
+  "properties": "Finesse",
+  "mastery": "Vex"
  },
  {
   "name": "Rations",
@@ -7180,7 +7208,8 @@
   "weight": 3,
   "weaponType": "martial",
   "damage": "1d6 slashing",
-  "properties": "Finesse, Light"
+  "properties": "Finesse, Light",
+  "mastery": "Nick"
  },
  {
   "name": "Scimitar of Speed",
@@ -7325,7 +7354,8 @@
   "weight": 2,
   "weaponType": "simple",
   "damage": "1d6 piercing",
-  "properties": "Ammunition, Two-Handed"
+  "properties": "Ammunition, Two-Handed",
+  "mastery": "Vex"
  },
  {
   "name": "Shortsword",
@@ -7339,7 +7369,8 @@
   "weight": 2,
   "weaponType": "martial",
   "damage": "1d6 piercing",
-  "properties": "Finesse, Light"
+  "properties": "Finesse, Light",
+  "mastery": "Vex"
  },
  {
   "name": "Shovel",
@@ -7365,7 +7396,8 @@
   "weight": 2,
   "weaponType": "simple",
   "damage": "1d4 slashing",
-  "properties": "Light"
+  "properties": "Light",
+  "mastery": "Nick"
  },
  {
   "name": "Signal Whistle",
@@ -7447,7 +7479,8 @@
   "weight": 0,
   "weaponType": "simple",
   "damage": "1d4 bludgeoning",
-  "properties": "Ammunition"
+  "properties": "Ammunition",
+  "mastery": "Slow"
  },
  {
   "name": "Sling Bullets (20)",
@@ -7511,7 +7544,8 @@
   "weight": 3,
   "weaponType": "simple",
   "damage": "One-handed: 1d6 piercing; Two-handed: 1d8 piercing",
-  "properties": "Thrown, Versatile"
+  "properties": "Thrown, Versatile",
+  "mastery": "Sap"
  },
  {
   "name": "Spell Scroll",
@@ -7749,7 +7783,8 @@
   "weight": 4,
   "weaponType": "simple",
   "damage": "One-handed: 1d6 bludgeoning; Two-handed: 1d8 bludgeoning",
-  "properties": "Versatile"
+  "properties": "Versatile",
+  "mastery": "Topple"
  },
  {
   "name": "Staff of Charming",
@@ -8271,7 +8306,8 @@
   "weight": 4,
   "weaponType": "martial",
   "damage": "One-handed: 1d8 piercing; Two-handed: 1d10 piercing",
-  "properties": "Thrown, Versatile"
+  "properties": "Thrown, Versatile",
+  "mastery": "Topple"
  },
  {
   "name": "Trident of Fish Command",
@@ -8585,7 +8621,8 @@
   "weight": 2,
   "weaponType": "martial",
   "damage": "One-handed: 1d8 piercing; Two-handed: 1d10 piercing",
-  "properties": "Versatile"
+  "properties": "Versatile",
+  "mastery": "Sap"
  },
  {
   "name": "Warhammer",
@@ -8599,7 +8636,8 @@
   "weight": 5,
   "weaponType": "martial",
   "damage": "One-handed: 1d8 bludgeoning; Two-handed: 1d10 bludgeoning",
-  "properties": "Versatile"
+  "properties": "Versatile",
+  "mastery": "Push"
  },
  {
   "name": "Warhorse",
@@ -8682,7 +8720,8 @@
   "weight": 3,
   "weaponType": "martial",
   "damage": "1d4 slashing",
-  "properties": "Finesse, Reach"
+  "properties": "Finesse, Reach",
+  "mastery": "Slow"
  },
  {
   "name": "White Dragon Scale Mail",
@@ -8771,7 +8810,8 @@
   "weight": 4,
   "weaponType": "simple",
   "damage": "One-handed: 1d6 bludgeoning; Two-handed: 1d8 bludgeoning",
-  "properties": "Versatile"
+  "properties": "Versatile",
+  "mastery": "Topple"
  },
  {
   "name": "Wyvern Poison",

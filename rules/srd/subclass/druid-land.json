@@ -1,0 +1,191 @@
+{
+ "name": "Circle of the Land",
+ "source": [
+  "SRD5.5",
+  "PHB5.5"
+ ],
+ "class": "druid",
+ "id": "land",
+ "features": {
+  "3": [
+   {
+    "name": "Circle of the Land Spells",
+    "text": "The spells of your land are always prepared.",
+    "restPrompt": [
+     {
+      "rest": "long",
+      "text": "You can choose another land for your circle spells.",
+      "action": "option"
+     }
+    ],
+    "options": [
+     {
+      "name": "Arid",
+      "text": "Level 3: Blur, Burning Hands, Fire Bolt. Level 5: Fireball. Level 7: Blight. Level 9: Wall of Stone.",
+      "spellsAt": {
+       "3": [
+        "Blur",
+        "Burning Hands",
+        "Fire Bolt"
+       ],
+       "5": [
+        "Fireball"
+       ],
+       "7": [
+        "Blight"
+       ],
+       "9": [
+        "Wall of Stone"
+       ]
+      }
+     },
+     {
+      "name": "Polar",
+      "text": "Level 3: Fog Cloud, Hold Person, Ray of Frost. Level 5: Sleet Storm. Level 7: Ice Storm. Level 9: Cone of Cold.",
+      "spellsAt": {
+       "3": [
+        "Fog Cloud",
+        "Hold Person",
+        "Ray of Frost"
+       ],
+       "5": [
+        "Sleet Storm"
+       ],
+       "7": [
+        "Ice Storm"
+       ],
+       "9": [
+        "Cone of Cold"
+       ]
+      }
+     },
+     {
+      "name": "Temperate",
+      "text": "Level 3: Misty Step, Shocking Grasp, Sleep. Level 5: Lightning Bolt. Level 7: Freedom of Movement. Level 9: Tree Stride.",
+      "spellsAt": {
+       "3": [
+        "Misty Step",
+        "Shocking Grasp",
+        "Sleep"
+       ],
+       "5": [
+        "Lightning Bolt"
+       ],
+       "7": [
+        "Freedom of Movement"
+       ],
+       "9": [
+        "Tree Stride"
+       ]
+      }
+     },
+     {
+      "name": "Tropical",
+      "text": "Level 3: Acid Splash, Ray of Sickness, Web. Level 5: Stinking Cloud. Level 7: Polymorph. Level 9: Insect Plague.",
+      "spellsAt": {
+       "3": [
+        "Acid Splash",
+        "Ray of Sickness",
+        "Web"
+       ],
+       "5": [
+        "Stinking Cloud"
+       ],
+       "7": [
+        "Polymorph"
+       ],
+       "9": [
+        "Insect Plague"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "name": "Land's Aid",
+    "text": "Magic action, a 10-foot-radius Sphere within 60 ft: creatures of your choice make a Constitution save against Necrotic damage (half on a success), and one creature in the area regains Hit Points.",
+    "pool": "Wild Shape",
+    "rolls": [
+     {
+      "label": "Damage",
+      "type": "Necrotic",
+      "save": "con",
+      "dice": {
+       "3": "2d6",
+       "10": "3d6",
+       "14": "4d6"
+      }
+     },
+     {
+      "label": "Heal",
+      "heal": true,
+      "dice": {
+       "3": "2d6",
+       "10": "3d6",
+       "14": "4d6"
+      }
+     }
+    ]
+   }
+  ],
+  "6": [
+   {
+    "name": "Natural Recovery",
+    "text": "Once per long rest you can cast one of your circle spells without a slot (tick the use here). Also once per long rest, after a short rest, you can recover spell slots with a combined level of up to half your Druid level (rounded up), none of level 6 or higher.",
+    "limit": "long",
+    "action": "arcaneRecovery",
+    "restPrompt": [
+     {
+      "rest": "short",
+      "text": "You can recover spell slots: combined level up to half your Druid level (rounded up).",
+      "action": "arcaneRecovery"
+     }
+    ]
+   }
+  ],
+  "10": [
+   {
+    "name": "Nature's Ward",
+    "text": "You are immune to the Poisoned condition and have the Resistance of your land.",
+    "optionOf": "Circle of the Land Spells",
+    "options": [
+     {
+      "name": "Arid",
+      "text": "You are immune to the Poisoned condition and have Resistance to Fire damage.",
+      "resist": [
+       "Fire"
+      ]
+     },
+     {
+      "name": "Polar",
+      "text": "You are immune to the Poisoned condition and have Resistance to Cold damage.",
+      "resist": [
+       "Cold"
+      ]
+     },
+     {
+      "name": "Temperate",
+      "text": "You are immune to the Poisoned condition and have Resistance to Lightning damage.",
+      "resist": [
+       "Lightning"
+      ]
+     },
+     {
+      "name": "Tropical",
+      "text": "You are immune to the Poisoned condition and have Resistance to Poison damage.",
+      "resist": [
+       "Poison"
+      ]
+     }
+    ]
+   }
+  ],
+  "14": [
+   {
+    "name": "Nature's Sanctuary",
+    "text": "Magic action: spectral trees in a 15-foot Cube within 120 ft for 1 minute. You and your allies have Half Cover there, and your allies have your Nature's Ward Resistance. Move it up to 60 ft as a Bonus Action.",
+    "pool": "Wild Shape"
+   }
+  ]
+ }
+}

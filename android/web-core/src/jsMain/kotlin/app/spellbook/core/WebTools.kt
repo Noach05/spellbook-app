@@ -41,7 +41,6 @@ val constants: dynamic = obj(
     "abilities" to ABILITIES.arr { obj("key" to it, "name" to ABILITY_NAME[it]) },
     "damageTypes" to DAMAGE_TYPES.arr(),
     "coins" to Coin.entries.arr { obj("key" to it.key, "name" to it.label) },
-    "maxAttuned" to MAX_ATTUNED,
     "maxQr" to MAX_QR,
     "initiative" to INITIATIVE,
     "kinds" to HomebrewKind.entries.arr { k ->
@@ -70,7 +69,7 @@ fun rollDice(label: String, expr: dynamic, crit: Boolean): dynamic {
 @JsExport
 fun rollD20(label: String, bonus: Int, mod: dynamic): dynamic {
     val m: D20Mod = if (mod == null) D20Mod() else read(mod)
-    return (if (m.autoFail) RollResult("$label: automatic failure", emptyList(), 0, "auto-fail") else Dice.d20(label, bonus, m.dice, m.adv, m.dis)).web()
+    return (if (m.autoFail) RollResult("$label: automatic failure", emptyList(), 0, "auto-fail") else Dice.d20(label, bonus, m.dice, m.adv, m.dis, m.min)).web()
 }
 
 /** The drawing of a die in a 1 x 1 box. */

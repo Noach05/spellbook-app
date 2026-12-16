@@ -1,0 +1,239 @@
+{
+ "id": "barbarian",
+ "name": "Barbarian",
+ "source": [
+  "SRD5.5",
+  "PHB5.5"
+ ],
+ "edition": "2024 rules (SRD 5.2)",
+ "hitDie": 12,
+ "maxLevel": 20,
+ "equipment": "Choose A or B: (A) Greataxe, 4 Handaxes, Explorer's Pack, and 15 GP; or (B) 75 GP",
+ "saveProficiencies": [
+  "con",
+  "str"
+ ],
+ "skillChoices": {
+  "count": 2,
+  "from": [
+   "Animal Handling",
+   "Athletics",
+   "Intimidation",
+   "Nature",
+   "Perception",
+   "Survival"
+  ]
+ },
+ "weapons": [
+  "simple",
+  "martial"
+ ],
+ "armor": [
+  "light",
+  "medium",
+  "shield"
+ ],
+ "asiLevels": [
+  4,
+  8,
+  12,
+  16,
+  19
+ ],
+ "subclassLevel": 3,
+ "slots": {},
+ "spellAbility": "wis",
+ "abilityPriority": [
+  "str",
+  "con",
+  "dex",
+  "wis",
+  "cha",
+  "int"
+ ],
+ "features": {
+  "1": [
+   {
+    "name": "Rage",
+    "text": "Bonus Action, not in Heavy armor: until the end of your next turn (up to 10 minutes) you have Resistance to Bludgeoning, Piercing and Slashing damage, Advantage on Strength checks and saves, and extra damage on Strength attacks. No Concentration or spells. Extend it each turn by attacking an enemy, forcing a save, or with a Bonus Action.",
+    "limit": "short",
+    "shortRestRegain": 1,
+    "countByLevel": {
+     "1": 2,
+     "3": 3,
+     "6": 4,
+     "12": 5,
+     "17": 6
+    },
+    "rolls": [
+     {
+      "label": "Rage (Strength attacks)",
+      "onHit": true,
+      "effect": "rage",
+      "dice": {
+       "1": "2",
+       "9": "3",
+       "16": "4"
+      }
+     }
+    ],
+    "effect": "rage"
+   },
+   {
+    "name": "Unarmored Defense",
+    "text": "Without armor your AC is 10 + your Dexterity and Constitution modifiers. A Shield still counts.",
+    "unarmored": {
+     "ability": "con"
+    }
+   },
+   {
+    "name": "Weapon Mastery",
+    "text": "You can use the mastery properties of the Melee weapons you picked.",
+    "picks": [
+     {
+      "type": "weapon",
+      "count": {
+       "1": 2,
+       "4": 3,
+       "10": 4
+      },
+      "only": [
+       "melee"
+      ]
+     }
+    ],
+    "restPrompt": [
+     {
+      "rest": "long",
+      "text": "You can change one of your Weapon Mastery weapons.",
+      "action": "picks:weapon"
+     }
+    ]
+   }
+  ],
+  "2": [
+   {
+    "name": "Danger Sense",
+    "text": "Advantage on Dexterity saves unless you are Incapacitated.",
+    "bonuses": {
+     "adv": [
+      "save:dex"
+     ]
+    }
+   },
+   {
+    "name": "Reckless Attack",
+    "text": "On your first attack of the turn (no action required): Advantage on Strength attacks until the start of your next turn, but attacks against you have Advantage too.",
+    "effect": "reckless-attack"
+   }
+  ],
+  "3": [
+   {
+    "name": "Primal Knowledge",
+    "text": "One more skill. While raging you can make Acrobatics, Intimidation, Perception, Stealth and Survival checks as Strength checks.",
+    "choice": {
+     "type": "skills",
+     "count": 1,
+     "from": [
+      "Animal Handling",
+      "Athletics",
+      "Intimidation",
+      "Nature",
+      "Perception",
+      "Survival"
+     ]
+    }
+   }
+  ],
+  "5": [
+   {
+    "name": "Extra Attack",
+    "text": "You can attack twice instead of once whenever you take the Attack action on your turn.",
+    "attacks": 2
+   },
+   {
+    "name": "Fast Movement",
+    "text": "Your speed increases by 10 feet while you aren't wearing Heavy armor.",
+    "speedBonus": 10,
+    "needs": "noHeavy"
+   }
+  ],
+  "7": [
+   {
+    "name": "Feral Instinct",
+    "text": "Advantage on Initiative rolls.",
+    "bonuses": {
+     "adv": [
+      "initiative"
+     ]
+    }
+   },
+   {
+    "name": "Instinctive Pounce",
+    "text": "As part of the Bonus Action you take to enter your Rage, you can move up to half your Speed."
+   }
+  ],
+  "9": [
+   {
+    "name": "Brutal Strike",
+    "text": "With Reckless Attack you can give up Advantage on one Strength attack. On a hit it deals extra damage and one effect: Forceful Blow (push 15 ft, you move up to half your Speed towards it without Opportunity Attacks) or Hamstring Blow (Speed -15 ft until the start of your next turn).",
+    "rolls": [
+     {
+      "label": "Brutal Strike",
+      "onHit": true,
+      "dice": {
+       "9": "1d10",
+       "17": "2d10"
+      }
+     }
+    ]
+   }
+  ],
+  "11": [
+   {
+    "name": "Relentless Rage",
+    "text": "If you drop to 0 Hit Points while raging, make a Constitution save: DC 10, and 5 higher each time until you rest. On a success you have Hit Points equal to twice your Barbarian level instead.",
+    "rolls": [
+     {
+      "label": "HP you have instead",
+      "heal": true,
+      "add": "level",
+      "addTimes": 2
+     }
+    ]
+   }
+  ],
+  "13": [
+   {
+    "name": "Improved Brutal Strike",
+    "text": "More Brutal Strike effects: Staggering Blow (Disadvantage on its next save, no Opportunity Attacks until the start of your next turn) and Sundering Blow (the next attack by someone else gets +5). From level 17 the extra damage is 2d10 and you can use two different effects."
+   }
+  ],
+  "15": [
+   {
+    "name": "Persistent Rage",
+    "text": "Once per long rest, when you roll Initiative, you can regain all uses of Rage. Your Rage now lasts 10 minutes without extending it, and only ends early when you are Unconscious or put on Heavy armor.",
+    "limit": "long",
+    "refill": {
+     "pool": "Rage"
+    }
+   }
+  ],
+  "18": [
+   {
+    "name": "Indomitable Might",
+    "text": "If a Strength check or save totals less than your Strength score, use the score instead."
+   }
+  ],
+  "20": [
+   {
+    "name": "Primal Champion",
+    "text": "Your Strength and Constitution scores increase by 4, to a maximum of 25 (included).",
+    "abilityGain": {
+     "str": 4,
+     "con": 4
+    }
+   }
+  ]
+ }
+}

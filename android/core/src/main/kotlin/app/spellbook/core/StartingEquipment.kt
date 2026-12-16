@@ -24,6 +24,7 @@ private fun Rules.kind(name: String): List<String> = when (name) {
     "Artisan's Tools" -> items.filter { it.category == "Artisan's tools" }.map { it.name }
     "Musical Instrument" -> items.filter { it.category == "Instrument" }.map { it.name }
     "Gaming Set" -> items.filter { it.category == "Gaming set" }.map { it.name }
+    "Artisan's Tools or Musical Instrument" -> kind("Artisan's Tools") + kind("Musical Instrument")
     "Holy Symbol" -> HOLY_SYMBOLS.filter { item(it) != null }
     else -> emptyList()
 }
@@ -34,8 +35,11 @@ private fun Rules.singular(name: String): String =
 
 private fun Rules.startItem(text: String): StartItem {
     val (count, rest) = Regex("^(\\d+) (.+)$").find(text)?.destructured?.let { (n, r) -> n.toInt() to r } ?: (1 to text)
-    val name = rest.substringBefore(" (").trim()
+    // "Artisan's Tools or Musical Instrument chosen for the tool proficiency above"
+    val name = rest.substringBefore(" (").substringBefore(" of your choice").substringBefore(" chosen for").trim()
     val inside = rest.substringAfter(" (", "").removeSuffix(")").trim()
+    // "Arcane Focus (crystal)", "Druidic Focus (Quarterstaff)": the thing inside is the item
+    if (name.endsWith(" Focus")) item(inside)?.let { return StartItem(it.name, count, note = name.lowercase()) }
     // "Oil (3 flasks)" is three of them; "(same as above)" and "(any)" say nothing the player needs here
     val units = Regex("^(\\d+) \\w+$").find(inside)?.groupValues?.get(1)?.toInt()
     val note = inside.takeIf { units == null && it.isNotEmpty() && it != "same as above" && it != "any" }
@@ -47,7 +51,7 @@ private fun Rules.startItem(text: String): StartItem {
  * Empty when there is none.
  */
 fun Rules.startOptions(text: String?): List<StartOption> {
-    val parts = Regex("\\(([A-Z])\\) (.*?)(?=;? or \\([A-Z]\\) |$)").findAll(text ?: return emptyList())
+    val parts = Regex("\\(([A-Z])\\) (.*?)(?=;? (?:or )?\\([A-Z]\\) |$)").findAll(text ?: return emptyList())
     return parts.map { m ->
         val (label, body) = m.destructured
         val things = body.trim().trimEnd(';').split(Regex(",\\s+(?![^(]*\\))")).map { it.removePrefix("and ").trim() }.filter { it.isNotEmpty() }
@@ -72,7 +76,7 @@ fun Character.withStartingEquipment(rules: Rules, options: List<StartOption>, pi
     val items = got.map { (name, n) ->
         val ref = rules.item(name)
         Item(newId(), name, n, ref?.weight ?: 0.0, equipped = ref?.armorType != null && ref.armorType in trained,
-            focus = options.any { o -> o.items.any { it.name == name && it.note == "arcane focus" } })
+            focus = options.any { o -> o.items.any { it.name == name && it.note?.endsWith(" focus") == true } })
     }
     return copy(inventory = inventory + items, currency = currency.add(Coin.GP, options.sumOf { it.gp }))
 }

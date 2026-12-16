@@ -1,0 +1,70 @@
+{
+ "name": "Warrior of the Open Hand",
+ "source": [
+  "SRD5.5",
+  "PHB5.5"
+ ],
+ "class": "monk",
+ "id": "open-hand",
+ "features": {
+  "3": [
+   {
+    "name": "Open Hand Technique",
+    "text": "When you hit with a Flurry of Blows attack, choose one. Addle: no Opportunity Attacks until the start of its next turn. Push: Strength save or pushed up to 15 ft. Topple: Dexterity save or Prone.",
+    "save": {
+     "ability": "str",
+     "dc": "wis"
+    }
+   }
+  ],
+  "6": [
+   {
+    "name": "Wholeness of Body",
+    "text": "Bonus Action: regain Hit Points.",
+    "limit": "long",
+    "count": "wis",
+    "rolls": [
+     {
+      "label": "Heal",
+      "heal": true,
+      "add": "wis",
+      "dice": {
+       "1": "1d6",
+       "5": "1d8",
+       "11": "1d10",
+       "17": "1d12"
+      }
+     }
+    ]
+   }
+  ],
+  "11": [
+   {
+    "name": "Fleet Step",
+    "text": "When you take a Bonus Action other than Step of the Wind, you can also use Step of the Wind right after it."
+   }
+  ],
+  "17": [
+   {
+    "name": "Quivering Palm",
+    "text": "When you hit with an Unarmed Strike: start vibrations that last as many days as your Monk level. End them with an action, or instead of one of your attacks, on the same plane: the target makes a Constitution save against Force damage (half on a success). One creature at a time.",
+    "pool": "Monk's Focus",
+    "cost": 4,
+    "rolls": [
+     {
+      "label": "Damage",
+      "type": "Force",
+      "save": "con",
+      "dice": {
+       "17": "10d12"
+      }
+     }
+    ],
+    "save": {
+     "ability": "con",
+     "dc": "wis"
+    }
+   }
+  ]
+ }
+}

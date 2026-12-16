@@ -28,13 +28,28 @@ data class SheetFeature(
     val restoreSlot: Int = 0,
     /** Each use also costs a Hit Die. */
     val hitDie: Boolean = false,
+    /** Uses one use costs (out of [pool]). */
+    val cost: Int = 1,
+    val effect: String? = null,
+    val tempHp: String? = null,
+    val refill: Refill? = null,
+    /** Uses of other features it costs too, and the level of the slot it gives back ([Feature.spends]). */
+    val spends: Map<String, Int> = emptyMap(),
+    val gainSlot: Int = 0,
+    /** Name of the feature that can be spent to get a use back. */
+    val restorePool: String? = null,
+    val restoreCost: Int = 1,
     /** Short name of the book it is from ([bookTag]). */
     val book: String = "",
 )
 
 /** How a spell picked by a spellChoice can be cast without a slot. */
 data class FreeCast(val featureName: String, val mode: String) {
-    val label: String get() = when (mode) { "atWill" -> "Mastery"; "shortRest" -> "Signature"; else -> featureName }
+    val label: String get() = when (mode) {
+        "atWill" -> if (featureName == "Spell Mastery") "Mastery" else "At will"
+        "shortRest" -> if (featureName == "Signature Spells") "Signature" else featureName
+        else -> featureName
+    }
     /** Key in `featureUses` once used. Short-rest casts use "free:", long-rest casts "freeLong:". */
     fun key(spell: String) = (if (mode == "longRest") "freeLong:" else "free:") + spell
 }
@@ -72,7 +87,12 @@ class SheetInfo(val rules: Rules, val char: Character) {
     val pb = proficiency(char.level)
     val spellMod: Int by lazy { mod(ability(cls.spellAbility)) }
     /** Every [Bonuses] that counts now: active items, features, traits and feats. */
-    val bonuses: List<Bonuses> by lazy { activeItems.mapNotNull { it.bonuses } + allFeatures.mapNotNull { it.bonuses } }
+    val bonuses: List<Bonuses> by lazy { activeItems.mapNotNull { it.bonuses } + allFeatures.filter(::applies).mapNotNull { it.bonuses } + effects.mapNotNull { it.bonuses } }
+    /** What the armour you wear allows ([Feature.needs]). */
+    private fun applies(f: Feature): Boolean = when (f.needs) { "noArmor" -> unarmoured; "noHeavy" -> bodyArmour?.armorType != "heavy"; "heavy" -> bodyArmour?.armorType == "heavy"; else -> true }
+    /** No armour and no shield. */
+    val unarmoured: Boolean by lazy { wornArmour.isEmpty() }
+    private fun fromAbility(what: String): Int = bonuses.sumOf { b -> b.fromAbility[what]?.let { k -> (if (k == "pb") pb else mod(ability(k))).let { if (what == "saves" || what == "weaponAttack") maxOf(1, it) else it } } ?: 0 }
     /** The ability score with items and features. [Character.ability] is the one without. */
     fun ability(k: String): Int = maxOf(char.ability(k) + bonuses.sumOf { it.abilities[k] ?: 0 }, bonuses.maxOfOrNull { it.abilityMin[k] ?: 0 } ?: 0)
     /** Features that always give these proficiencies. */
@@ -81,11 +101,16 @@ class SheetInfo(val rules: Rules, val char: Character) {
 
     private fun <T> upTo(src: Map<Int, List<T>>): List<T> = src.entries.sortedBy { it.key }.filter { it.key <= char.level }.flatMap { it.value }
 
-    /** Class and subclass features gained so far (raw rules records). */
-    val ownFeatures: List<Feature> = (upTo(cls.features) + (subclass?.let { upTo(it.features) } ?: emptyList()))
+    /** Invocations, metamagic, maneuvers and such that the character has. */
+    val optionPicks: List<ClassOption> = char.picks.filterKeys { it != WEAPON_PICKS }.values.flatten().mapNotNull(rules::option).map { o ->
+        if (!o.feature.pickCantrip) o else o.copy(feature = o.feature.copy(options = all.filter { it.level == 0 && it.name in char.cantrips && it.roll()?.damage != null }
+            .map { Feature(it.name, text = o.feature.text, spellDamageMod = if ("picked" in o.feature.spellDamageMod) listOf(it.name) else emptyList()) }))
+    }
+    /** Class and subclass features gained so far, with what was picked for them (raw rules records). */
+    val ownFeatures: List<Feature> = (upTo(cls.features) + (subclass?.let { upTo(it.features) } ?: emptyList()) + optionPicks.map { it.feature })
         .flatMap { f -> listOfNotNull(f, chosenOption(f)) }
     /** The option picked for a feature with `options` (Divine Order), or null. */
-    private fun chosenOption(f: Feature): Feature? = f.options?.find { it.name == char.featureOptions[f.name] }
+    private fun chosenOption(f: Feature): Feature? = f.options?.find { it.name == char.featureOptions[f.optionOf ?: f.name] }
 
     /** Parts of feats with their own uses (Survivor: Steel Yourself), with the feat's name. */
     val featBenefits: List<Pair<String, Feature>> = feats.distinct().flatMap { f -> f.benefits.map { f.name to it } }
@@ -93,7 +118,7 @@ class SheetInfo(val rules: Rules, val char: Character) {
     val allFeatures: List<Feature> = (race?.traits ?: emptyList()) + ownFeatures + featBenefits.map { it.second }
 
     /** Features with a pick that hasn't been made: a feat's, or on an imported character. */
-    val openChoices: List<Feature> = allFeatures.filter { it.options != null && chosenOption(it) == null }
+    val openChoices: List<Feature> = allFeatures.filter { it.asksOption && chosenOption(it) == null }
 
     // ---- Conditions and spell effects ----
 
@@ -112,7 +137,10 @@ class SheetInfo(val rules: Rules, val char: Character) {
     val armourProficiencies: Set<String> = (cls.armor + profSources.flatMap { it.armor }).toSet()
     /** Trained with this weapon or armour. Items without a weapon or armour type need no training. */
     fun proficientWith(e: Equipment): Boolean =
-        (e.weaponType == null || e.weaponType in weaponProficiencies) && (e.armorType == null || e.armorType in armourProficiencies)
+        e.trainedBy(weaponProficiencies) && (e.armorType == null || e.armorType in armourProficiencies)
+
+    /** What can be picked from a list, with how many: invocations, maneuvers, weapons for Weapon Mastery... */
+    val pickGroups: List<PickGroup> by lazy { rules.pickGroups(cls, char.level, allFeatures, char.picks, ::proficientWith) }
 
     // ---- Equipment ----
 
@@ -121,6 +149,8 @@ class SheetInfo(val rules: Rules, val char: Character) {
     /** Magic items whose bonuses count: equipped, and attuned if they need it. */
     val activeItems: List<Equipment> = equipped.filter { (i, e) -> !e.attunement || i.attuned }.map { it.second }
     val attunedCount: Int = char.inventory.count { it.attuned }
+    /** Magic items you can be attuned to: 3, or more for a Thief. */
+    val maxAttuned: Int = maxOf(MAX_ATTUNED, ownFeatures.maxOfOrNull { it.attunement } ?: 0)
     /** Equipped items that match premade armour or shields by name. */
     val wornArmour: List<Equipment> = equipped.map { it.second }.filter { it.armorBase != null || it.shieldBonus != null }
     val bodyArmour: Equipment? = wornArmour.firstOrNull { it.armorBase != null }
@@ -151,49 +181,56 @@ class SheetInfo(val rules: Rules, val char: Character) {
     val armourClass: Int = run {
         val dex = mod(ability("dex"))
         val body = bodyArmour
-        val unarmoured = (effects.mapNotNull { it.acBase } + 10).maxOf { it } + dex
-        val base = if (body == null) unarmoured else body.armorBase!! + when (val m = body.dexMax ?: 99) { 0 -> 0; else -> minOf(dex, m) }
-        val total = base + (wornArmour.mapNotNull { it.shieldBonus }.maxOrNull() ?: 0) + activeItems.sumOf { it.acBonus } + bonuses.sumOf { it.ac } + effects.sumOf { it.ac }
+        val shield = wornArmour.any { it.shieldBonus != null }
+        val without = ((effects.mapNotNull { it.acBase } + 10) + allFeatures.mapNotNull { it.unarmored }.filter { it.shield || !shield }.map { 10 + mod(ability(it.ability)) }).maxOf { it } + dex
+        val base = if (body == null) without else bonuses.sumOf { it.armouredAc } + body.armorBase!! + when (val m = body.dexMax ?: 99) { 0 -> 0; else -> minOf(dex, m) }
+        val total = base + (wornArmour.mapNotNull { it.shieldBonus }.maxOrNull() ?: 0) + activeItems.sumOf { it.acBonus } + bonuses.sumOf { it.ac } + fromAbility("ac") + effects.sumOf { it.ac }
         maxOf(total, effects.mapNotNull { it.acMin }.maxOrNull() ?: 0)
     }
     /** Where the AC comes from, for the Stats tab. */
     val armourSource: String = (wornArmour.map { it.name } +
         activeItems.filter { (it.acBonus != 0 || (it.bonuses?.ac ?: 0) != 0) && it !in wornArmour }.map { it.name } +
-        allFeatures.filter { (it.bonuses?.ac ?: 0) != 0 }.map { it.name } +
+        allFeatures.filter { f -> f.bonuses?.let { it.ac != 0 || (it.armouredAc != 0 && bodyArmour != null) } == true || (f.unarmored != null && bodyArmour == null) }.map { it.name } +
         effects.filter { it.ac != 0 || it.acMin != null || (it.acBase != null && bodyArmour == null) }.map { it.name })
         .joinToString(" + ").ifEmpty { "No armour" }
 
     /** Modifiers to a D20 Test: [kind] "save", "check", "attack" or "initiative"; [ability] for saves and checks. */
     fun d20(kind: String, ability: String? = null): D20Mod {
-        val tokens = setOfNotNull(kind, ability?.let { "$kind:$it" })
+        val attack = kind.endsWith("ttack") // "spellAttack" and "weaponAttack" are also "attack"
+        val tokens = setOfNotNull(kind, "attack".takeIf { attack }, ability?.let { "$kind:$it" })
         val armourDis = untrainedArmour.isNotEmpty() && ability in setOf("str", "dex")
         return D20Mod(
             flat = -2 * exhaustion + (if (kind == "save" && ability != null) effects.sumOf { it.saveFlat[ability] ?: 0 } else 0),
-            dice = effects.mapNotNull { if (kind == "attack") it.attackDice else if (kind == "save") it.saveDice else null },
+            dice = effects.mapNotNull { if (attack) it.attackDice else if (kind == "save") it.saveDice else null },
             adv = effects.any { e -> e.adv.any { it in tokens } } || bonuses.any { b -> b.adv.any { it in tokens } },
             dis = armourDis || effects.any { e -> e.dis.any { it in tokens } } || bonuses.any { b -> b.dis.any { it in tokens } },
             autoFail = effects.any { e -> e.autoFail.any { it in tokens } },
+            min = effects.maxOfOrNull { it.d20Min } ?: 0,
         )
+    }
+    /** The roll for a check with [sk]: Reliable Talent makes low rolls count as 10. */
+    fun skillCheck(sk: Skill): D20Mod = d20("check", sk.ability).let { m ->
+        if (ownFeatures.any { f -> sk.name in f.reliable || "proficient" in f.reliable && skillRank(sk.name) > 0 }) m.copy(min = 10) else m
     }
     /** Attack rolls against you have Advantage / Disadvantage. */
     val attackedWithAdv: Boolean = effects.any { "attackedBy" in it.adv }
     val attackedWithDis: Boolean = effects.any { "attackedBy" in it.dis }
 
     /** DEX modifier, plus the proficiency bonus with Alert, minus Exhaustion. */
-    val initiative = mod(ability("dex")) + (if (feats.any { it.initiativeBonus == "pb" }) pb else 0) + bonuses.sumOf { it.initiative } + d20("initiative").flat
+    val initiative = mod(ability("dex")) + (if (feats.any { it.initiativeBonus == "pb" }) pb else 0) + bonuses.sumOf { it.initiative } + fromAbility("initiative") + d20("initiative").flat
     val saveDc = 8 + pb + spellMod + activeItems.sumOf { it.spellDcBonus } + bonuses.sumOf { it.spellDc }
-    val spellAttack = pb + spellMod + activeItems.sumOf { it.spellAttackBonus } + bonuses.sumOf { it.spellAttack } + d20("attack").flat
+    val spellAttack = pb + spellMod + activeItems.sumOf { it.spellAttackBonus } + bonuses.sumOf { it.spellAttack } + d20("spellAttack").flat
     val canLevelUp = char.level < cls.maxLevel
 
     fun saveProficient(k: String) = k in cls.saveProficiencies || k in char.saveProficiencies || allFeatures.any { k in it.saves }
     fun saveBonus(k: String) = mod(ability(k)) + (if (saveProficient(k)) pb else 0) + itemSaveBonus +
-        bonuses.sumOf { (it.saves[k] ?: 0) + (it.saves["all"] ?: 0) } + d20("save", k).flat
+        bonuses.sumOf { (it.saves[k] ?: 0) + (it.saves["all"] ?: 0) } + fromAbility("saves") + d20("save", k).flat
 
     /** Expertise, with the changeable one of a feat (Echoing Soul). */
     private val expertise: Set<String> = (char.expertise + feats.filter { it.swapExpertise }.mapNotNull { char.featureOptions[it.name] }).toSet()
     /** 0 none, 1 proficient, 2 expertise. */
     fun skillRank(name: String) = when (name) { in expertise, in givenExpertise -> 2; in char.skills, in givenSkills -> 1; else -> 0 }
-    fun skillBonus(s: Skill) = mod(ability(s.ability)) + pb * skillRank(s.name) + d20("check", s.ability).flat +
+    fun skillBonus(s: Skill) = mod(ability(s.ability)) + pb * skillRank(s.name) + (if (skillRank(s.name) == 0 && ownFeatures.any { it.jackOfAllTrades }) pb / 2 else 0) + d20("check", s.ability).flat +
         bonuses.sumOf { (it.skills[s.name] ?: 0) + (it.skills["all"] ?: 0) } +
         ownFeatures.mapNotNull { it.skillBonus }.filter { s.name in it.skills }.sumOf { maxOf(it.min, mod(ability(it.ability))) }
 
@@ -206,7 +243,7 @@ class SheetInfo(val rules: Rules, val char: Character) {
     // ---- Speed and the turn ----
 
     /** Walking speed before effects: race or lineage, plus feats (Speedy). */
-    val baseSpeed: Int = (lineage?.speed ?: race?.speed ?: 30) + feats.sumOf { it.speedBonus } + ownFeatures.sumOf { it.speedBonus } + bonuses.sumOf { it.speed }
+    val baseSpeed: Int = (lineage?.speed ?: race?.speed ?: 30) + feats.sumOf { it.speedBonus } + ownFeatures.filter(::applies).sumOf { it.speedBonus + (it.speedByLevel.atLevel(char.level) ?: 0) } + bonuses.sumOf { it.speed } + fromAbility("speed")
     /** Wearing heavy armour without the Strength for it costs 10 feet. */
     val armourSlows: Boolean = bodyArmour?.strength?.let { ability("str") < it } == true
     private val speedZero: Boolean = effects.any { it.speedZero }
@@ -218,7 +255,9 @@ class SheetInfo(val rules: Rules, val char: Character) {
     /** What each Dash adds: base movement. Haste doesn't double it; Slow still halves it and Speed 0 makes it 0. */
     val dashSpeed: Int = scaled(effects.map { it.speedMult }.filter { it < 1 })
     val incapacitated: Boolean = effects.any { it.incapacitated }
-    val actionsMax: Int = if (incapacitated) 0 else 1 + effects.count { it.extraAction }
+    val actionsMax: Int = if (incapacitated) 0 else 1 + char.turn.extra + effects.count { it.extraAction }
+    /** What each of those actions is called, at least one. */
+    val actionLabels: List<String> = List(maxOf(1, actionsMax)) { j -> if (j == 0) "Action" else if (j <= char.turn.extra) "Extra action" else "Haste action" }
     private val oneOfActionOrBonus = effects.any { it.actionOrBonus }
     val canAction: Boolean = char.turn.actions < actionsMax && !(oneOfActionOrBonus && char.turn.bonus)
     val canBonus: Boolean = !incapacitated && !char.turn.bonus && !(oneOfActionOrBonus && char.turn.actions > 0)
@@ -228,25 +267,28 @@ class SheetInfo(val rules: Rules, val char: Character) {
     val movementMax: Int = speed + dashSpeed * char.turn.dashes
     val movementLeft: Int = maxOf(0, movementMax - char.turn.moved)
 
-    private fun Feature.maxUses(): Int = if (limit == null) 0 else countByLevel.atLevel(char.level) ?: useCount(count, pb) { mod(ability(it)) }
+    private fun Feature.maxUses(): Int = if (limit == null) 0 else countByLevel.atLevel(char.level) ?: useCount(count, pb, char.level) { mod(ability(it)) }
     private fun Feature.sheet(src: String, book: String) = SheetFeature(
         name, text, uses, action, src, if (ownFeatures.any { it.shortRestFor == name }) "short" else limit,
         max = pool?.let { p -> ownFeatures.find { it.name == p }?.maxUses() } ?: maxUses(),
         pool = pool, shortRestRegain = shortRestRegain, rolls = rolls, dropTo1 = dropTo1,
-        save = save, drawback = drawback, restoreSlot = restoreSlot, hitDie = hitDie, book = book,
+        save = save, drawback = drawback, hitDie = hitDie, book = book,
+        restoreSlot = if (restoreFor != null) 0 else maxOf(restoreSlot, ownFeatures.find { it.restoreFor == name }?.restoreSlot ?: 0),
+        cost = cost, effect = effect, tempHp = tempHp, refill = refill, restorePool = restorePool, restoreCost = restoreCost, spends = spends, gainSlot = gainSlot,
     )
     /** A feature with a picked option shows as "Divine Order: Protector" with the option's text. */
     private fun Feature.sheetChosen(src: String, book: String): SheetFeature =
-        chosenOption(this)?.sheet(src, book)?.let { it.copy(name = "$name: ${it.name}", text = it.text ?: text, drawback = it.drawback ?: drawback) } ?: sheet(src, book)
+        chosenOption(this)?.let { o -> if (o.limit == null && o.pool == null) o.copy(limit = limit, count = count, countByLevel = countByLevel, shortRestRegain = shortRestRegain, pool = pool, cost = cost) else o }
+            ?.sheet(src, book)?.let { it.copy(name = "$name: ${it.name}", text = it.text ?: text, drawback = it.drawback ?: drawback) } ?: sheet(src, book)
 
     /** The roll can be made at this level: it has dice by now, or it is a flat number. */
     fun rollReady(r: FeatureRoll): Boolean = r.dice.isEmpty() || r.dice.atLevel(char.level) != null
     /** The dice of a feature roll at this level: "2d8 + 3". */
     fun rollExpr(r: FeatureRoll): DiceExpr {
         val dice = Dice.parse(if (r.hitDie) "1d${cls.hitDie}" else r.dice.atLevel(char.level) ?: "0").let { d -> r.timesAbility?.let { d.times(maxOf(1, mod(ability(it)))) } ?: d }
-        return dice.plus(r.addTimes * when (r.add) { null -> 0; "level" -> char.level; "pb" -> pb; else -> mod(ability(r.add)) })
+        return dice.plus(r.addTimes * (r.add?.let(::amount) ?: 0))
     }
-    fun featureDc(s: FeatureSave): Int = 8 + pb + mod(ability(s.dc))
+    fun featureDc(s: FeatureSave): Int = 8 + pb + s.dc.split("/").maxOf { mod(ability(it)) }
 
     val features: List<SheetFeature> =
         (race?.traits ?: emptyList()).map { t ->
@@ -261,12 +303,13 @@ class SheetInfo(val rules: Rules, val char: Character) {
         } +
             upTo(cls.features).map { it.sheetChosen(cls.name, cls.bookTag) } +
             (subclass?.let { s -> upTo(s.features).map { it.sheetChosen(s.name, s.bookTag) } } ?: emptyList()) +
+            optionPicks.map { it.feature.sheetChosen(pickLabel(it.type), it.bookTag) } +
             char.feats.distinct().flatMap { n ->
                 val f = rules.feat(n)
                 val times = char.feats.count { it == n }
                 val uses = if (f?.swapExpertise == true) char.featureOptions[n]?.let { "Expertise: $it" } ?: "no Expertise chosen" else f?.uses
                 listOf(SheetFeature(if (times > 1) "$n ×$times" else n, f?.text, uses, f?.action, "Feat", f?.limit,
-                    if (f?.limit != null) useCount(f.count, pb) { k -> mod(ability(k)) } else 0, dropTo1 = f?.dropTo1, book = f?.bookTag ?: "")) +
+                    if (f?.limit != null) useCount(f.count, pb, char.level) { k -> mod(ability(k)) } else 0, dropTo1 = f?.dropTo1, book = f?.bookTag ?: "")) +
                     (f?.benefits?.map { it.sheetChosen(n, f.bookTag) } ?: emptyList())
             }
 
@@ -279,22 +322,21 @@ class SheetInfo(val rules: Rules, val char: Character) {
 
     /** [s] is on the list, school and casting time that [sc] asks for (not counting its level). */
     fun fits(sc: SpellChoice, s: Spell): Boolean =
-        (if (sc.list == null) s.name in char.spellbook else sc.list == "any" || sc.list in s.classes) &&
-            (!sc.actionOnly || s.isAction) && (sc.schools.isEmpty() || s.school in sc.schools)
+        (sc.list != null || s.name in char.spellbook) && sc.allows(s)
 
     /** Spell choices still to make: normally none, but an imported character can lack them. */
     val openSpellPicks: List<OpenSpellPick> get() = spellChoices.flatMap { src ->
         val have = char.featureSpells[src.spellChoice.key] ?: emptyList()
         src.spellChoice.picks.mapNotNull { p ->
-            val options = rules.spells.filter { it.level == p.level && it.name !in alwaysPrepared && it.name !in char.cantrips && fits(src.spellChoice, it) }
-            val need = minOf(p.count - have.count { spell(it)?.level == p.level }, options.size)
+            val options = rules.spells.filter { p.fits(it) && it.name !in alwaysPrepared && it.name !in char.cantrips && fits(src.spellChoice, it) }
+            val need = minOf(p.count - have.count { spell(it)?.let(p::fits) == true }, options.size)
             if (need > 0) OpenSpellPick(src.name, src.spellChoice.key, p.level, need, options) else null
         }
     }
 
     /** Spells a feature or feat always gives (Spell Breaker, Fey-Touched's Misty Step), by source name, with its free-cast rest. */
     private val grantedSpells: List<Triple<String, String, String?>> =
-        allFeatures.flatMap { f -> f.spells.map { Triple(it, f.name, f.spellsFree) } } +
+        allFeatures.flatMap { f -> f.spellsFor(char.level).map { Triple(it, f.name, f.spellsFree) } } +
             feats.flatMap { f -> f.spells.map { Triple(it, f.name, f.spellsFree) } }
 
     /** Subclass spells gained so far (Domain Spells). */
@@ -341,11 +383,11 @@ class SheetInfo(val rules: Rules, val char: Character) {
     /** Spent uses of a limited feature. */
     fun usedCount(f: SheetFeature): Int = (char.featureCounts[f.useKey] ?: 0).coerceAtMost(f.max)
     fun usesLeft(f: SheetFeature): Int = f.max - usedCount(f)
-    fun used(f: SheetFeature): Boolean = usesLeft(f) <= 0
+    fun used(f: SheetFeature): Boolean = f.limited && usesLeft(f) < f.cost
     /** Everything this character can spend a use of [f] on (Channel Divinity: Divine Spark, Turn Undead, the subclass's). */
     fun poolOptions(f: SheetFeature): List<SheetFeature> = features.filter { it.pool == f.baseName }
     /** A use is left, and a Hit Die if it costs one. */
-    fun canUse(f: SheetFeature): Boolean = !used(f) && (!f.hitDie || hitDiceLeft > 0)
+    fun canUse(f: SheetFeature): Boolean = !used(f) && (!f.hitDie || hitDiceLeft > 0) && f.spends.all { (n, cost) -> features.find { it.baseName == n }?.let(::usesLeft) ?: 0 >= cost }
 
     val spellbookSpells: List<Spell> = char.spellbook.mapNotNull { n -> all.find { it.name == n } }
     /** Spellbook sorted by level, then name (Prepare dialog). */
@@ -364,7 +406,8 @@ class SheetInfo(val rules: Rules, val char: Character) {
     fun spellDamage(s: Spell, slotLevel: Int, targetAtZero: Boolean = false, free: Boolean = false): DiceExpr? {
         var d = s.damageAt(slotLevel, char.level, spellMod) ?: return null
         if (s.roll()?.healing != true)
-            return if (s.level == 0 && cls.name in s.classes && ownFeatures.any { it.cantripDamageMod }) d.plus(spellMod) else d
+            return d.plus(spellMod * ((if (s.level == 0 && cls.name in s.classes && ownFeatures.any { it.cantripDamageMod } || ownFeatures.any { s.name in it.spellDamageMod }) 1 else 0) +
+                ownFeatures.count { f -> f.spellDamageTypes.any { it in s.roll()!!.damageType } }))
         if (s.level > 0 && !free) for (b in ownFeatures.mapNotNull { it.healBonus }) d = d.plus(b.flat + b.perSlotLevel * slotLevel)
         return if (ownFeatures.any { it.maxHealing == "always" } || (targetAtZero && maxHealAtZero)) d.maximised() else d
     }
@@ -413,24 +456,69 @@ class SheetInfo(val rules: Rules, val char: Character) {
 
     // ---- Weapons ----
 
-    /** Ability for a weapon attack: DEX for ranged, the better of STR and DEX for Finesse, else STR. */
-    fun weaponAbility(w: Equipment): String = when {
-        w.isRanged -> "dex"
-        w.isFinesse -> if (ability("dex") > ability("str")) "dex" else "str"
-        else -> "str"
+    /** Martial Arts die, while you wear no armour and no shield. */
+    private val martialDie: String? = if (!unarmoured) null else ownFeatures.mapNotNull { it.martialArts.atLevel(char.level) }.maxByOrNull { Dice.parse(it).terms.first().sides }
+    private val martialWeapons: Boolean = ownFeatures.any { it.martialArts.isNotEmpty() && !it.martialUnarmed }
+    private fun martial(w: Equipment) = martialDie != null && (w.name == UNARMED || w.martial || martialWeapons && !w.isRanged && (w.weaponType == "simple" || w.weaponType == "martial" && w.isLight))
+    /**
+     * Ability for a weapon attack: DEX for ranged, the better of STR and DEX for Finesse and Martial Arts, else STR. A
+     * feature can allow another one (Pact of the Blade: CHA), which is used when it is better.
+     */
+    fun weaponAbility(w: Equipment): String {
+        if (w.ability != null) return w.ability
+        val own = if (w.isRanged) listOf("dex") else if (w.isFinesse || martial(w)) listOf("str", "dex") else listOf("str")
+        return (own + ownFeatures.mapNotNull { it.attackAbility }).maxByOrNull { ability(it) }!!
     }
+    /** The damage dice of [w] with your features: Martial Arts can make them larger. */
+    fun weaponDice(w: Equipment): List<Pair<String, DiceExpr>> = w.damageOptions().map { (label, d) ->
+        val die = martialDie?.takeIf { martial(w) }?.let(Dice::parse)
+        if (die == null || w.name == UNARMED || (d.terms.firstOrNull()?.let { it.count * it.sides } ?: 0) >= die.terms.first().sides) label to d
+        else "$die ${w.weaponParts.type.lowercase()} (Martial Arts)" to die
+    }
+    /** Mastery property you can use with [w], if you picked that kind of weapon. */
+    fun masteryOf(w: Equipment): Mastery? {
+        if (w.ownMastery) return rules.mastery(w.mastery)
+        val base = char.picks[WEAPON_PICKS]?.filter { w.name.contains(it, ignoreCase = true) }?.maxByOrNull { it.length } ?: return null
+        return rules.mastery(w.mastery ?: rules.item(base)?.mastery)
+    }
+    /** Attacks you make with one Attack action. */
+    val attacks: Int = maxOf(1, allFeatures.maxOfOrNull { it.attacks } ?: 1)
+    /** Extra damage you can add to a weapon hit, with the feature it is from. Those of an active effect (Rage) always count. */
+    val hitRolls: List<Pair<SheetFeature, FeatureRoll>> = features.flatMap { f -> f.rolls.filter { it.onHit && rollReady(it) && (it.effect == null || hasEffect(it.effect)) }.map { f to it } }
     /** Attack bonus: ability modifier, plus proficiency if trained, plus Exhaustion. */
-    fun weaponAttack(w: Equipment): Int = mod(ability(weaponAbility(w))) + (if (proficientWith(w)) pb else 0) + w.weaponBonus + bonuses.sumOf { it.weaponAttack } + d20("attack").flat
+    fun weaponAttack(w: Equipment): Int = mod(ability(weaponAbility(w))) + (if (proficientWith(w)) pb else 0) + w.weaponBonus + bonuses.sumOf { it.weaponAttack + if (w.isRanged) it.rangedAttack else 0 } +
+        fromAbility("weaponAttack") + d20("weaponAttack").flat
+    /** Damage of a hit with [w]: [option] is one of its [weaponDice], [extra] the [hitRolls] that count. */
+    fun hitDamage(w: Equipment, option: Int, extra: List<FeatureRoll> = emptyList()): DiceExpr =
+        extra.fold(weaponDice(w)[option].second.plus(weaponDamageMod(w))) { d, r -> d + rollExpr(r) }
     fun weaponDamageMod(w: Equipment): Int = mod(ability(weaponAbility(w))) + w.weaponBonus + bonuses.sumOf { it.weaponDamage }
-    /** Weapons in the inventory (premade items with damage). */
-    val weapons: List<Equipment> = char.inventory.mapNotNull { rules.item(it.name) }.filter { it.isWeapon && it.damage != null }.distinctBy { it.name }
+    /** Unarmed Strike, for characters that are good at it. */
+    private val unarmed: Equipment? = if (ownFeatures.none { it.martialArts.isNotEmpty() || it.unarmedDie != null }) null
+        else Equipment(UNARMED, category = "Weapon", damage = "${martialDie ?: ownFeatures.firstNotNullOfOrNull { it.unarmedDie } ?: "1"} bludgeoning")
+    /** Weapons in the inventory (premade items with damage), Unarmed Strikes and weapons from features. */
+    val weapons: List<Equipment> = (char.inventory.mapNotNull { rules.item(it.name) }.filter { it.isWeapon && it.damage != null } + ownFeatures.flatMap { it.weapons } + listOfNotNull(unarmed)).distinctBy { it.name }
+
+    /** Effects that aren't conditions or spells: Dodge, and those of this character's features and drawbacks. */
+    val otherEffects: List<Effect> get() {
+        val mine = drawbacks.mapNotNull { it.drawback?.effect } + features.mapNotNull { it.effect } + char.conditions.keys
+        return rules.effects.filter { it.kind != "spell" && it.kind != "condition" && (it.kind != DRAWBACK && it.kind != FEATURE_EFFECT || it.id in mine) }
+    }
 }
+
+const val UNARMED = "Unarmed Strike"
 
 /** Spells by level, then alphabetically. */
 val BY_LEVEL_NAME: Comparator<Spell> = compareBy<Spell>({ it.level }, { it.name })
 
 /** `featureCounts` key holding the Arcane Ward's hit points. */
 const val WARD_HP = "Arcane Ward HP"
+
+/** Its uses are counted: its own or those of a [SheetFeature.pool]. */
+val SheetFeature.limited: Boolean get() = limit != null || pool != null
+/** Using it does something by itself: an effect, temporary HP, or uses and slots that come back. */
+val SheetFeature.doesSomething: Boolean get() = effect != null || tempHp != null || refill != null || spends.isNotEmpty() || gainSlot > 0
+/** It has uses to track, something to switch on or dice to roll. */
+val SheetFeature.hasControls: Boolean get() = limited || doesSomething || rolls.isNotEmpty() || save != null || drawback != null
 
 /** Feature name without the "×2" suffix used for repeated feats. */
 val SheetFeature.baseName: String get() = name.substringBefore(" ×")
@@ -466,13 +554,14 @@ fun Character.longRest(info: SheetInfo? = null): Character {
 }
 
 /**
- * Short rest: restores free Signature Spell casts and features with `limit: "short"`. Hit Dice and Arcane Recovery are
+ * Short rest: restores Pact Magic slots, free Signature Spell casts and features with `limit: "short"`. Hit Dice and Arcane Recovery are
  * choices: the rest dialog asks for them ([spendHitDie], [restPrompts]).
  */
 fun Character.shortRest(info: SheetInfo): Character {
     val short = info.features.filter { it.limit == "short" }.associateBy { it.baseName }
     return copy(
         featureUses = featureUses.filterKeys { !it.startsWith("free:") },
+        slotsUsed = if (info.cls.pact) emptyList() else slotsUsed,
         featureCounts = featureCounts.mapValues { (k, n) ->
             val f = short[k]
             when { f == null -> n; f.shortRestRegain > 0 -> n - f.shortRestRegain; else -> 0 }
@@ -480,9 +569,9 @@ fun Character.shortRest(info: SheetInfo): Character {
     ).rechargeItems(info.rules, RESET_SHORT)
 }
 
-/** Spend ([delta] = 1) or give back ([delta] = -1) one use of a limited feature, with its Hit Die if it costs one. */
+/** Spend ([delta] = 1) or give back ([delta] = -1) uses of a limited feature, with its Hit Die if it costs one. */
 fun Character.spendUse(f: SheetFeature, delta: Int = 1): Character {
-    val n = ((featureCounts[f.useKey] ?: 0) + delta).coerceIn(0, f.max)
+    val n = ((featureCounts[f.useKey] ?: 0) + delta * f.cost).coerceIn(0, f.max)
     val changed = n - (featureCounts[f.useKey] ?: 0)
     return copy(featureCounts = if (n == 0) featureCounts - f.useKey else featureCounts + (f.useKey to n),
         hitDiceUsed = if (f.hitDie) (hitDiceUsed + changed).coerceIn(0, level) else hitDiceUsed)
@@ -556,7 +645,7 @@ fun Character.restoreUse(info: SheetInfo, f: SheetFeature, slotLevel: Int): Char
 /** The Use/Undo buttons next to a slot row: [delta] is +1 (use) or -1 (undo). */
 fun Character.adjustSlot(info: SheetInfo, j: Int, delta: Int): Character {
     val u = info.spent.toMutableList()
-    u[j] = (u[j] + delta).coerceIn(0, info.slots[j])
+    u[j] = (u[j] + delta).coerceIn(minOf(0, u[j]), info.slots[j]) // below 0: extra slots made with Sorcery Points
     return copy(slotsUsed = u)
 }
 
@@ -589,9 +678,9 @@ fun Character.equip(info: SheetInfo, id: String, on: Boolean): Character {
     return if (on && armour) c.endArmourEffects(info.rules) else c
 }
 
-/** Attune (at most [MAX_ATTUNED] items) or end attunement. Returns null when already at the maximum. */
-fun Character.attune(id: String, on: Boolean): Character? {
-    if (on && inventory.count { it.attuned } >= MAX_ATTUNED) return null
+/** Attune (at most [max] items, [SheetInfo.maxAttuned]) or end attunement. Returns null when already at the maximum. */
+fun Character.attune(id: String, on: Boolean, max: Int = MAX_ATTUNED): Character? {
+    if (on && inventory.count { it.attuned } >= max) return null
     return patchItem(id) { it.copy(attuned = on) }
 }
 

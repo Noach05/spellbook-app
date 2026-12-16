@@ -1,0 +1,383 @@
+{
+ "id": "druid",
+ "name": "Druid",
+ "source": [
+  "SRD5.5",
+  "PHB5.5"
+ ],
+ "edition": "2024 rules (SRD 5.2)",
+ "hitDie": 8,
+ "maxLevel": 20,
+ "equipment": "Choose A or B: (A) Leather Armor, Shield, Sickle, Druidic Focus (Quarterstaff), Explorer's Pack, Herbalism kit, 9 GP; or (B) 50 GP",
+ "saveProficiencies": [
+  "int",
+  "wis"
+ ],
+ "skillChoices": {
+  "count": 2,
+  "from": [
+   "Animal Handling",
+   "Arcana",
+   "Insight",
+   "Medicine",
+   "Nature",
+   "Perception",
+   "Religion",
+   "Survival"
+  ]
+ },
+ "weapons": [
+  "simple"
+ ],
+ "armor": [
+  "light",
+  "shield"
+ ],
+ "asiLevels": [
+  4,
+  8,
+  12,
+  16,
+  19
+ ],
+ "subclassLevel": 3,
+ "cantrips": {
+  "1": 2,
+  "2": 2,
+  "3": 2,
+  "4": 3,
+  "5": 3,
+  "6": 3,
+  "7": 3,
+  "8": 3,
+  "9": 3,
+  "10": 4,
+  "11": 4,
+  "12": 4,
+  "13": 4,
+  "14": 4,
+  "15": 4,
+  "16": 4,
+  "17": 4,
+  "18": 4,
+  "19": 4,
+  "20": 4
+ },
+ "prepared": {
+  "1": 4,
+  "2": 5,
+  "3": 6,
+  "4": 7,
+  "5": 9,
+  "6": 10,
+  "7": 11,
+  "8": 12,
+  "9": 14,
+  "10": 15,
+  "11": 16,
+  "12": 16,
+  "13": 17,
+  "14": 17,
+  "15": 18,
+  "16": 18,
+  "17": 19,
+  "18": 20,
+  "19": 21,
+  "20": 22
+ },
+ "slots": {
+  "1": [
+   2
+  ],
+  "2": [
+   3
+  ],
+  "3": [
+   4,
+   2
+  ],
+  "4": [
+   4,
+   3
+  ],
+  "5": [
+   4,
+   3,
+   2
+  ],
+  "6": [
+   4,
+   3,
+   3
+  ],
+  "7": [
+   4,
+   3,
+   3,
+   1
+  ],
+  "8": [
+   4,
+   3,
+   3,
+   2
+  ],
+  "9": [
+   4,
+   3,
+   3,
+   3,
+   1
+  ],
+  "10": [
+   4,
+   3,
+   3,
+   3,
+   2
+  ],
+  "11": [
+   4,
+   3,
+   3,
+   3,
+   2,
+   1
+  ],
+  "12": [
+   4,
+   3,
+   3,
+   3,
+   2,
+   1
+  ],
+  "13": [
+   4,
+   3,
+   3,
+   3,
+   2,
+   1,
+   1
+  ],
+  "14": [
+   4,
+   3,
+   3,
+   3,
+   2,
+   1,
+   1
+  ],
+  "15": [
+   4,
+   3,
+   3,
+   3,
+   2,
+   1,
+   1,
+   1
+  ],
+  "16": [
+   4,
+   3,
+   3,
+   3,
+   2,
+   1,
+   1,
+   1
+  ],
+  "17": [
+   4,
+   3,
+   3,
+   3,
+   2,
+   1,
+   1,
+   1,
+   1
+  ],
+  "18": [
+   4,
+   3,
+   3,
+   3,
+   3,
+   1,
+   1,
+   1,
+   1
+  ],
+  "19": [
+   4,
+   3,
+   3,
+   3,
+   3,
+   2,
+   1,
+   1,
+   1
+  ],
+  "20": [
+   4,
+   3,
+   3,
+   3,
+   3,
+   2,
+   2,
+   1,
+   1
+  ]
+ },
+ "spellAbility": "wis",
+ "abilityPriority": [
+  "wis",
+  "con",
+  "dex",
+  "int",
+  "cha",
+  "str"
+ ],
+ "features": {
+  "1": [
+   {
+    "name": "Druidic",
+    "text": "You know Druidic and can leave hidden messages in it. Speak with Animals is always prepared.",
+    "spells": [
+     "Speak with Animals"
+    ]
+   },
+   {
+    "name": "Primal Order",
+    "text": "Choose your sacred role.",
+    "options": [
+     {
+      "name": "Magician",
+      "text": "One extra Druid cantrip. Add your Wisdom modifier (minimum +1) to Intelligence (Arcana or Nature) checks.",
+      "cantripBonus": 1,
+      "skillBonus": {
+       "skills": [
+        "Arcana",
+        "Nature"
+       ],
+       "ability": "wis",
+       "min": 1
+      }
+     },
+     {
+      "name": "Warden",
+      "text": "Proficiency with Martial weapons and training with Medium armor.",
+      "proficiencies": {
+       "weapons": [
+        "martial"
+       ],
+       "armor": [
+        "medium"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "name": "Spellcasting",
+    "text": "Cast with Wisdom, a Druidic Focus as focus. After a long rest you can change your prepared spells: any Druid spells of levels you have slots for. When you gain a Druid level you can replace one cantrip."
+   }
+  ],
+  "2": [
+   {
+    "name": "Wild Companion",
+    "text": "Magic action: spend a use of Wild Shape (or a spell slot) to cast Find Familiar without Material components. The familiar is Fey and disappears when you finish a long rest.",
+    "pool": "Wild Shape"
+   },
+   {
+    "name": "Wild Shape",
+    "text": "Bonus Action: become a Beast whose form you know, for half your Druid level in hours. You gain Temporary Hit Points equal to your Druid level and use its stat block, but keep your Hit Points, Intelligence, Wisdom, Charisma, features, and skill and save proficiencies. You cannot cast spells, but you keep Concentration. Known forms: 4 of CR 1/4 without a Fly Speed; 6 of CR 1/2 from level 4; 8 of CR 1, also flying, from level 8. Leave the form as a Bonus Action.",
+    "limit": "short",
+    "shortRestRegain": 1,
+    "countByLevel": {
+     "2": 2,
+     "6": 3,
+     "17": 4
+    },
+    "tempHp": "level",
+    "restPrompt": [
+     {
+      "rest": "long",
+      "text": "You can replace one of your known Wild Shape forms."
+     }
+    ],
+    "effect": "wild-shape"
+   }
+  ],
+  "5": [
+   {
+    "name": "Wild Resurgence",
+    "text": "Once on each of your turns, with no uses of Wild Shape left, you can spend a spell slot to get one use back. Once per long rest you can spend a use of Wild Shape to get a level 1 slot back.",
+    "limit": "long",
+    "spends": {
+     "Wild Shape": 1
+    },
+    "gainSlot": 1,
+    "restoreSlot": 1,
+    "restoreFor": "Wild Shape"
+   }
+  ],
+  "7": [
+   {
+    "name": "Elemental Fury",
+    "text": "Choose how the elements flow through you.",
+    "options": [
+     {
+      "name": "Potent Spellcasting",
+      "text": "Add your Wisdom modifier to the damage of your Druid cantrips (included in the cast dialog).",
+      "cantripDamageMod": true
+     },
+     {
+      "name": "Primal Strike",
+      "text": "Once on each of your turns, when you hit with a weapon or a Beast form's attack: extra Cold, Fire, Lightning or Thunder damage (your choice).",
+      "rolls": [
+       {
+        "label": "Primal Strike",
+        "type": "Cold, Fire, Lightning or Thunder",
+        "onHit": true,
+        "dice": {
+         "7": "1d8",
+         "15": "2d8"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "15": [
+   {
+    "name": "Improved Elemental Fury",
+    "text": "Potent Spellcasting: Druid cantrips with a range of 10 ft or more reach 300 ft further. Primal Strike: 2d8 instead of 1d8."
+   }
+  ],
+  "18": [
+   {
+    "name": "Beast Spells",
+    "text": "You can cast spells in a Beast form, except ones with a Material component that has a cost or is consumed."
+   }
+  ],
+  "20": [
+   {
+    "name": "Archdruid",
+    "text": "When you roll Initiative with no uses of Wild Shape left, you regain one. Once per long rest you can turn uses of Wild Shape into one spell slot: 2 spell levels per use.",
+    "refill": {
+     "pool": "Wild Shape",
+     "amount": "1",
+     "upTo": true
+    }
+   }
+  ]
+ }
+}

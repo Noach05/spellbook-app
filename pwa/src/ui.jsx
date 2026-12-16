@@ -98,6 +98,9 @@ export function Dlg({ title, sub, onClose, must, wide, actions, children }) {
     <DialogActions style={{ flexWrap: 'wrap', gap: 4 }}>{actions}</DialogActions>
   </Dialog>
 }
+/** How much is left: gems, or only the number when there are many. */
+export const Count = ({ left, max, unit }) => <>{max <= 10 && <Gems left={left} max={Math.max(max, left)} />}<span className="small">{left} / {max}{unit && ' ' + unit}</span></>
+
 /** A question with Cancel and one other button. */
 export const Ask = ({ title, children, confirm, cancel = 'Cancel', danger, disabled, onClose, onConfirm }) =>
   <Dlg title={title} onClose={onClose} actions={<><Btn onClick={onClose}>{cancel}</Btn><Btn kind={danger ? 'danger' : 'filled'} disabled={disabled} onClick={onConfirm}>{confirm}</Btn></>}>{children}</Dlg>

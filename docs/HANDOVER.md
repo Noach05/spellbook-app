@@ -1,4 +1,4 @@
-# Handover: D&D Wizard Companion (prototype v0.18)
+# Handover: D&D Wizard Companion (prototype v0.19)
 
 > The project was moved into this repository after v0.13: `backend/rules/` became `rules/`, `frontend/` became `pwa/`, and this file moved to `docs/`.
 > Notes for v0.13 and older use the old paths.
@@ -182,3 +182,17 @@ The old web screens are gone. The web version now has every feature of the Andro
 - **Sharing** uses the same codes, files and QR codes as Android; a QR code can be scanned with the camera or read from a picture.
 - Texts that both versions show moved from the Android screens to `core/Texts.kt`.
 - Gaps: characters can't be moved between the website and the app yet; the camera needs https (or localhost).
+
+## v0.19 changes: nine more classes, home button, new icon (Android and web)
+The web version was clicked through for every class. The Android app builds and its logic is tested, but its new screens have not been seen running.
+- **Classes:** barbarian, bard, druid, fighter, monk, paladin, rogue, sorcerer and warlock, levels 1 to 20, next to wizard and cleric. The SRD has one subclass for each; the other subclasses (also for the cleric) are in the private pack.
+- **How they are made:** `tools/import_classes.mjs` reads names, levels, tables and options from the vault, and takes the short texts and mechanics from `tools/mechanics/<class>.mjs` (SRD) and `rules/expanded/mechanics/<class>.mjs` (private). **Change the mechanics files and run it again; don't edit the generated JSON.** Order: `import.mjs`, `fix_spell_lists.mjs`, `import_classes.mjs`, `tag_sources.mjs`, each with the vault's CLI folder.
+- **Spell lists:** the vault's spell pages count every spell a Bard can get with Magical Secrets as a Bard spell. `fix_spell_lists.mjs` corrects the lists, also for spells that were already in the app.
+- **Picks** (`core/Picks.kt`): invocations, metamagic, maneuvers, fighting styles, runes, arcane shots and Weapon Mastery come from `options/options.json` and the weapons. They are a step when levelling up and can be changed on the Abilities tab, or in the long rest dialog for Weapon Mastery.
+- **Using a feature** can now put an effect on you (Rage), cost points of another feature (Focus Points, Sorcery Points), give uses, slots or temporary HP back, and cost a varying number (Lay on Hands). Font of Magic, Magical Cunning and Action Surge have their own handling.
+- **Battle tab:** masteries with their text, the number of attacks, and one panel with extra damage on a hit (Sneak Attack, Rage) that is added to the damage buttons of all weapons.
+- **Spells:** Pact Magic slots, Mystic Arcanum as a free cast, spell slots from a subclass (Eldritch Knight), and prepared spells that change on a long rest (all or one) or only with a level (`prepareWhen`). `Rules.classOf` gives the class as it is for a character.
+- **Book of everything:** spells, classes, species, feats and items show the short name of their source book at the right of their box. Species are chosen by book first.
+- **Home button** with the word Characters; the icon is a spell tome with a red dragon (`docs/icon`, `tools/render_icon.mjs`).
+- Simplified on purpose: no stat blocks for Wild Shape and companions; Wild Magic only rolls, without its table; an ability that replaces STR or DEX for attacks counts for all weapons; Agonizing Blast can be taken once; tools and languages are text only. Extra damage does not spend the use it costs, that is a tap on the feature.
+- Not there yet: ranger and artificer, multiclassing.

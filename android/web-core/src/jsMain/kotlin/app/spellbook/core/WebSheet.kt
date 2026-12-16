@@ -1,10 +1,5 @@
 package app.spellbook.core
 
-private fun Economy.use(c: Character) = when (this) {
-    Economy.ACTION -> c.useAction()
-    Economy.BONUS -> c.useBonus()
-    Economy.REACTION -> c.useReaction()
-}
 private fun economy(name: String?): Economy? = name?.let { n -> Economy.entries.first { it.name == n } }
 
 /**
@@ -39,7 +34,7 @@ class Sheet internal constructor(private val book: RuleBook, internal val s: She
         obj("key" to k, "name" to ABILITY_NAME[k], "proficient" to s.saveProficient(k), "bonus" to s.saveBonus(k), "mod" to s.d20("save", k).web())
     }
     val skills: Array<Any?> = rules.skills.arr { sk ->
-        obj("name" to sk.name, "ability" to sk.ability, "rank" to s.skillRank(sk.name), "bonus" to s.skillBonus(sk), "mod" to s.d20("check", sk.ability).web())
+        obj("name" to sk.name, "ability" to sk.ability, "rank" to s.skillRank(sk.name), "bonus" to s.skillBonus(sk), "mod" to s.skillCheck(sk).web())
     }
 
     // ---- Features ----
@@ -49,42 +44,51 @@ class Sheet internal constructor(private val book: RuleBook, internal val s: She
     private fun feature(i: Int, f: SheetFeature): dynamic {
         val always = s.ownFeatures.any { it.maxHealing == "always" }
         val rolls = f.rolls.filter { s.rollReady(it) }
+        val rollDc = if (f.save == null) s.saveDc else s.featureDc(f.save!!)
         val restore = if (f.restoreSlot > 0 && s.usesLeft(f) < f.max) (f.restoreSlot..s.slots.size).filter { s.left(it - 1) > 0 } else emptyList()
         return obj(
             "i" to i, "name" to f.name, "baseName" to f.baseName, "source" to f.src, "book" to f.book, "uses" to f.uses, "text" to f.text, "action" to f.action,
-            "limited" to (f.limit != null || f.pool != null), "limit" to f.limit, "pool" to f.pool, "max" to f.max, "left" to s.usesLeft(f), "canUse" to s.canUse(f),
+            "limited" to f.limited, "limit" to f.limit, "pool" to f.pool, "unit" to f.unit, "cost" to f.costText, "doesSomething" to f.doesSomething,
+            "effect" to f.effect?.let(rules::effect)?.let { obj("id" to it.id, "name" to it.name, "on" to s.hasEffect(it.id)) },
+            "back" to s.restorePool(f)?.let { p -> obj("text" to "${f.restoreCost} × ${p.baseName}", "can" to (s.usesLeft(f) < f.max && s.usesLeft(p) >= f.restoreCost)) },
+            "max" to f.max, "left" to s.usesLeft(f), "canUse" to s.canUse(f),
             "hitDie" to f.hitDie, "shortRestRegain" to f.shortRestRegain, "economy" to featureEconomy(f.text)?.name, "restoreSlots" to restore.toTypedArray(),
             "rolls" to rolls.arr { r ->
                 val max = always && r.heal
                 val e = s.rollExpr(r).let { if (max) it.maximised() else it }
-                obj("label" to r.label, "title" to "${f.baseName}: ${r.label}${if (r.type.isNotEmpty()) " (${r.type})" else ""}", "dice" to e.web(),
+                obj("label" to r.label, "heal" to (r.heal && !r.temp), "temp" to r.temp, "title" to "${f.baseName}: ${r.label}${if (r.type.isNotEmpty()) " (${r.type})" else ""}", "dice" to e.web(),
                     "atZero" to (if (r.heal && !max && s.maxHealAtZero && f.pool != null) e.maximised().web() else null))
             },
             "saves" to (listOfNotNull(f.save?.let { "${ABILITY_NAME[it.ability]} save, DC ${s.featureDc(it)}." }) +
-                rolls.mapNotNull { it.save }.distinct().map { "${ABILITY_NAME[it]} save, DC ${s.saveDc}." }).arr(),
+                rolls.mapNotNull { it.save }.distinct().filter { it != f.save?.ability }.map { "${ABILITY_NAME[it]} save, DC $rollDc." }).arr(),
             "drawback" to f.drawback?.let { obj("trigger" to it.trigger) },
-            "hasControls" to (f.limit != null || f.pool != null || f.rolls.isNotEmpty() || f.save != null || f.drawback != null),
+            "hasControls" to f.hasControls,
             "options" to s.poolOptions(f).map { s.features.indexOf(it) }.toTypedArray(),
         )
     }
 
-    fun use(i: Int): dynamic = c.spendUse(s.features[i]).js()
+    /** Uses it once, or spends [n] points of it. */
+    fun use(i: Int, n: Int = 1): dynamic = c.useFeature(s, s.features[i], n).js()
+    fun restoreWithPool(i: Int): dynamic = c.restoreWithPool(s, s.features[i]).js()
     fun undoUse(i: Int): dynamic = c.spendUse(s.features[i], -1).js()
     fun restoreUse(i: Int, slot: Int): dynamic = c.restoreUse(s, s.features[i], slot).js()
 
     /** Use a Channel Divinity option in battle: also the action or Bonus Action it takes. A Reaction is left to the player. */
-    fun useInBattle(i: Int): dynamic {
-        val f = s.features[i]
-        val n = c.spendUse(f)
-        return when (featureEconomy(f.text)) {
-            Economy.ACTION -> if (s.canAction) n.useAction() else n
-            Economy.BONUS -> n.useBonus()
-            else -> n
-        }.js()
+    fun useInBattle(i: Int): dynamic = c.usePoolOption(s, s.features[i]).js()
+
+    /** Font of Magic: what each slot level costs to make, and what it has now. */
+    val slotCosts: Array<Any?> = s.slotCosts.entries.arr { (l, n) -> obj("level" to l, "cost" to n) }
+    fun slotToPoints(i: Int, level: Int): dynamic = c.slotToPoints(s, s.features[i], level).js()
+    fun pointsToSlot(i: Int, level: Int): dynamic = c.pointsToSlot(s, s.features[i], level).js()
+
+    /** What is picked from a list and can be changed: invocations, maneuvers, Weapon Mastery. */
+    val picks: Array<Any?> = s.pickGroups.arr { g ->
+        obj("type" to g.type, "label" to g.label, "count" to g.count, "open" to g.open, "picked" to g.picked.arr(), "note" to g.changeNote, "options" to g.options.arr { pickJs(it) })
     }
+    fun setPicks(type: String, names: Array<String>): dynamic = c.setPicks(type, names.toList()).js()
 
     val openChoices: Array<Any?> = s.openChoices.arr { f ->
-        obj("name" to f.name, "text" to f.text, "roll" to f.optionRoll, "options" to f.options!!.arr { obj("name" to it.name, "text" to (it.text ?: "")) })
+        obj("name" to (f.optionOf ?: f.name), "text" to f.text, "roll" to f.optionRoll, "options" to f.options!!.arr { obj("name" to it.name, "text" to (it.text ?: "")) })
     }
     fun setOption(feature: String, option: String): dynamic = c.setOption(feature, option).js()
     val openSpellPicks: Array<Any?> = s.openSpellPicks.arr { p ->
@@ -106,11 +110,11 @@ class Sheet internal constructor(private val book: RuleBook, internal val s: She
     fun setWard(hp: Int): dynamic = c.setWard(s, hp).js()
     fun wardSlot(level: Int): dynamic = c.wardSpendSlot(s, level).js()
 
-    /** Dark Gifts the DM can still give, with the skills and Expertise each asks for. */
-    fun gifts(): Array<Any?> = rules.feats.filter { it.category == DARK_GIFT && it.name !in c.feats }.arr { g ->
+    /** Dark Gifts the DM can still give (and Origin feats with an invocation for it), with the skills and Expertise each asks for. */
+    fun gifts(): Array<Any?> = s.gainableFeats.arr { g ->
         val skills = g.choice?.takeIf { it.type == "skills" }
         val options = (skills?.options(rules.skillNames) ?: emptyList()).filter { it !in c.skills }
-        obj("name" to g.name, "book" to g.bookTag, "text" to g.fullText, "skillOptions" to options.arr(), "skillCount" to minOf(skills?.count ?: 0, options.size), "expertise" to g.swapExpertise)
+        obj("name" to g.name, "gift" to (g.category == DARK_GIFT), "book" to g.bookTag, "text" to g.fullText, "skillOptions" to options.arr(), "skillCount" to minOf(skills?.count ?: 0, options.size), "expertise" to g.swapExpertise)
     }
     fun giftExpertise(skills: Array<String>): Array<String> = rules.skillNames.filter { (it in c.skills || it in skills) && s.skillRank(it) < 2 }.arr()
     fun gainGift(name: String, skills: Array<String>, expertise: String?): dynamic = c.gainFeat(rules.feat(name)!!, skills.toList(), expertise).js()
@@ -164,7 +168,12 @@ class Sheet internal constructor(private val book: RuleBook, internal val s: She
     fun undoHitDie(): dynamic = c.undoHitDie().js()
     fun restPrompts(rest: String): Array<Any?> = s.restPrompts(rest).arr { (name, p) ->
         more(p.js(), "name" to name, "tempHp" to (if (p.tempHp.isEmpty()) 0 else s.restTempHp(p)),
-            "expertise" to (if (p.action == "expertise") s.swapExpertiseOptions(name).arr() else null))
+            "expertise" to (if (p.action == "expertise") s.swapExpertiseOptions(name).arr() else null),
+            "use" to (if (p.action == "use") s.promptFeature(name)?.let { s.features.indexOf(it) } else null),
+            "options" to (if (p.action == "option") s.promptOptions(name)?.let { f ->
+                val key = f.optionOf ?: f.name
+                obj("key" to key, "now" to c.featureOptions[key], "roll" to f.optionRoll, "list" to f.options!!.arr { it.name })
+            } else null))
     }
     fun setExpertise(feat: String, skill: String): dynamic = c.setExpertise(feat, skill).js()
     fun newCantrips(): Array<String> = s.newCantrips.map { it.name }.arr()
@@ -172,6 +181,10 @@ class Sheet internal constructor(private val book: RuleBook, internal val s: She
     fun chargeRolls(rest: String): Array<Any?> = c.chargeRolls(rules, rest).arr { (i, dice) -> obj("id" to i.id, "name" to i.name, "dice" to dice) }
     fun restSaves(rest: String): Array<Any?> = s.restSaves(rest).arr { obj("name" to it.name, "text" to it.text, "save" to it.restSave!!.save) }
 
+    val preparePrompt: String? = s.preparePrompt
+    val prepareNote: String? = s.prepareNote
+    val prepareOne: Boolean = s.cls.prepareWhen == "one"
+    val recoveryName: String = s.recoveryName
     val recoveryBudget: Int = s.recoveryBudget
     val recoveryUsed: Boolean = s.arcaneRecoveryUsed
     val anySpent: Boolean = s.anySpent
@@ -185,7 +198,7 @@ class Sheet internal constructor(private val book: RuleBook, internal val s: She
     val hasSpellbook: Boolean = s.cls.spellbook
     val saveDc: Int = s.saveDc
     val spellAttack: Int = s.spellAttack
-    val attackMod: dynamic = s.d20("attack").copy(flat = 0).web()
+    val attackMod: dynamic = s.d20("spellAttack").copy(flat = 0).web()
     val slots: Array<Any?> = s.slots.withIndex().toList().arr { (j, n) -> obj("level" to j + 1, "max" to n, "left" to s.left(j), "spent" to s.spent[j]) }
     fun adjustSlot(level: Int, delta: Int): dynamic = c.adjustSlot(s, level - 1, delta).js()
     private fun spellRow(sp: Spell): dynamic = obj("spell" to book.spell(sp), "range" to s.rangeText(sp), "free" to s.freeCasts[sp.name]?.label)
@@ -284,7 +297,7 @@ class Sheet internal constructor(private val book: RuleBook, internal val s: She
             else -> start.cast(s, sp, level, ritual, o.recall as? Int)
         }
         val after = done.afterCast(rules, sp, o.self == true, level, concentrate = !alone)
-        return (economy(o.economy as? String)?.use(after) ?: after).js()
+        return (economy(o.economy as? String)?.let { after.use(it) } ?: after).js()
     }
 
     // ---- Battle ----
@@ -293,7 +306,7 @@ class Sheet internal constructor(private val book: RuleBook, internal val s: She
     val incapacitatedBy: String = s.effects.filter { (it.incapacitated || "incapacitated" in it.implies) && it.id != "incapacitated" }.joinToString { it.name }
     val turn: dynamic = more(c.turn.js(), "max" to s.movementMax, "left" to s.movementLeft, "dashSpeed" to s.dashSpeed, "actionsMax" to s.actionsMax,
         "canAction" to s.canAction, "canBonus" to s.canBonus, "canReaction" to s.canReaction, "noReactions" to s.noReactions,
-        "extraAction" to s.effects.any { it.extraAction }, "actionOrBonus" to s.effects.any { it.actionOrBonus },
+        "actionLabels" to s.actionLabels.arr(), "extraAction" to s.effects.any { it.extraAction }, "actionOrBonus" to s.effects.any { it.actionOrBonus },
         "stoppedBy" to s.effects.filter { it.speedZero }.joinToString { it.name })
     fun move(feet: Int): dynamic = c.move(feet, s.movementMax).js()
     fun dash(): dynamic = c.dash().js()
@@ -305,23 +318,27 @@ class Sheet internal constructor(private val book: RuleBook, internal val s: She
     /** What can be done with "ACTION", "BONUS" or "REACTION". */
     fun battleOptions(economy: String): Array<Any?> = s.battleOptions(economy(economy)!!).withIndex().toList().arr { (i, o) ->
         obj(
-            "i" to i, "name" to o.name, "book" to (o.spell?.bookTag ?: o.weapon?.bookTag ?: o.feature?.book), "detail" to o.detail, "spell" to o.spell?.name, "effect" to o.effect, "special" to o.special,
+            "i" to i, "anytime" to o.anytime, "name" to o.name, "book" to (o.spell?.bookTag ?: o.weapon?.bookTag ?: o.feature?.book), "detail" to o.detail, "spell" to o.spell?.name, "effect" to o.effect, "special" to o.special,
             "feature" to o.feature?.let { f -> s.features.indexOf(f).let { n -> if (n >= 0) features[n] else feature(n, f) } },
             "weapon" to o.weapon?.let { w ->
-                obj("name" to w.name, "attack" to s.weaponAttack(w), "mod" to s.d20("attack").web(),
-                    "damage" to w.damageOptions().arr { (label, d) -> obj("label" to label, "dice" to d.plus(s.weaponDamageMod(w)).web()) })
+                obj("name" to w.name, "attack" to s.weaponAttack(w), "mod" to s.d20("weaponAttack").web(),
+                    "mastery" to s.masteryOf(w)?.let { obj("name" to it.name, "text" to it.text) },
+                    "damage" to s.weaponDice(w).arr { (label, _) -> obj("label" to label) })
             },
         )
     }
 
     /** Uses the option: its part of the turn, its effect and its limited use. */
-    fun useOption(economy: String, i: Int): dynamic {
-        val e = economy(economy)!!
-        val o = s.battleOptions(e)[i]
-        val f = o.feature
-        val n = e.use(if (f != null && (f.limit != null || f.pool != null)) c.spendUse(f) else c)
-        return (o.effect?.let(rules::effect)?.let { n.addEffect(it) } ?: n).js()
+    fun useOption(economy: String, i: Int): dynamic = c.useOption(s, s.battleOptions(economy(economy)!!)[i]).js()
+
+    /** Extra damage that can be added to a weapon hit. [on]: counted unless the player switches it off. */
+    val hitRolls: Array<Any?> = s.hitRolls.arr { (_, r) ->
+        obj("label" to r.label, "dice" to s.rollExpr(r).toString(), "type" to r.type, "on" to (r.always || r.effect != null))
     }
+
+    /** Damage of a hit with [weapon]: one of its damage options with the [hitRolls] that count. */
+    fun hitDamage(weapon: String, option: Int, extra: Array<Int>): dynamic =
+        s.hitDamage(s.weapons.first { it.name == weapon }, option, extra.map { s.hitRolls[it].second }).web()
 
     /** Durable: a Hit Die as a Bonus Action, without CON. */
     fun speedyRecovery(roll: Int): dynamic = s.spendHitDie(roll, addCon = false).useBonus().js()
@@ -337,10 +354,7 @@ class Sheet internal constructor(private val book: RuleBook, internal val s: She
     val concentration: dynamic = obj("bonus" to s.saveBonus("con"), "mod" to s.concentrationMod.web())
 
     /** Effects that aren't conditions or spells: Dodge, and the drawbacks this character has. */
-    fun otherEffects(): Array<Any?> {
-        val mine = s.drawbacks.mapNotNull { it.drawback?.effect } + c.conditions.keys
-        return rules.effects.filter { it.kind != "spell" && it.kind != "condition" && (it.kind != DRAWBACK || it.id in mine) }.arr { more(it.js(), "bookTag" to it.bookTag) }
-    }
+    fun otherEffects(): Array<Any?> = s.otherEffects.arr { more(it.js(), "bookTag" to it.bookTag) }
     fun setEffect(id: String, on: Boolean): dynamic = (if (on) rules.effect(id)?.let { c.addEffect(it) } ?: c else c.endEffect(rules, id)).js()
     fun setEffectLevel(id: String, n: Int): dynamic = c.setEffectLevel(rules.effect(id)!!, n).js()
     fun endSpellEffects(): dynamic = c.endSpellEffects(rules).js()
@@ -389,8 +403,9 @@ class Sheet internal constructor(private val book: RuleBook, internal val s: She
             "worth" to rules.worth(i), "isFocus" to rules.isFocus(i))
     }
     val attunedCount: Int = s.attunedCount
+    val maxAttuned: Int = s.maxAttuned
     fun equip(id: String, on: Boolean): dynamic = c.equip(s, id, on).js()
-    fun attune(id: String, on: Boolean): dynamic = c.attune(id, on)?.js()
+    fun attune(id: String, on: Boolean): dynamic = c.attune(id, on, s.maxAttuned)?.js()
     fun setQuantity(id: String, n: Int): dynamic = c.patchItem(id) { it.copy(qty = maxOf(1, n)) }.js()
     fun removeItem(id: String): dynamic = c.removeItem(id).js()
 

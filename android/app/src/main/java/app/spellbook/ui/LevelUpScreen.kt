@@ -27,9 +27,6 @@ import androidx.compose.ui.unit.dp
 import app.spellbook.core.ABILITIES
 import app.spellbook.core.ABILITY_NAME
 import app.spellbook.core.Character
-import app.spellbook.core.DARK_GIFT
-import app.spellbook.core.Feat
-import app.spellbook.core.fullText
 import app.spellbook.core.LevelUpDraft
 import app.spellbook.core.LevelUpInfo
 import app.spellbook.core.Rules
@@ -102,7 +99,7 @@ fun LevelUpScreen(rules: Rules, char: Character, onDone: (Character) -> Unit) {
                     }
                     if (info.featSkillsNeeded > 0) {
                         val need = info.featSkillsNeeded
-                        Text("${info.featSkillFeats.joinToString { it.name }}: choose $need skills: ${d.featSkills.size}/$need")
+                        Text("${info.skillSources.joinToString { it.first }}: choose $need skills: ${d.featSkills.size}/$need")
                         for (n in info.featSkillOptions) ChoiceButton(n in d.featSkills, n, { d = d.copy(featSkills = toggle(d.featSkills, n, need)) })
                     }
                 }
@@ -112,7 +109,7 @@ fun LevelUpScreen(rules: Rules, char: Character, onDone: (Character) -> Unit) {
                         SelectField("${f.name}: Expertise in", d.featExpertise, info.featExpertiseOptions, { it }, { d = d.copy(featExpertise = it) }, Modifier.fillMaxWidth())
                         MutedText("You can change this skill after every long rest.")
                     }
-                    val count = info.choice?.count ?: 0
+                    val count = info.expertiseNeeded
                     if (count > 0) Text("${info.choiceFeature!!.name}: choose $count skill(s) for Expertise (double proficiency): ${d.expertise.size}/$count")
                     if (count > 0 && info.expertiseOptions.isEmpty()) MutedText("You are not proficient in any of the listed skills.")
                     if (count > 0) for (n in info.expertiseOptions) ChoiceButton(n in d.expertise, n, { d = d.copy(expertise = toggle(d.expertise, n, count)) })
@@ -144,7 +141,7 @@ fun LevelUpScreen(rules: Rules, char: Character, onDone: (Character) -> Unit) {
                     for ((id, sc) in info.subclassOptions) ChoiceWithText(d.subclass == id, sc.name,
                         listOfNotNull(sc.note, sc.features[lvl]?.joinToString(", ") { it.name },
                             sc.spells[lvl]?.let { "Always prepared: " + it.joinToString(", ") }).joinToString("\n"), sc.bookTag) {
-                        d = d.copy(subclass = id, grant = emptyList(), options = emptyMap())
+                        d = d.copy(subclass = id, grant = emptyList(), options = emptyMap(), picks = emptyMap())
                     }
                 }
 
@@ -153,6 +150,17 @@ fun LevelUpScreen(rules: Rules, char: Character, onDone: (Character) -> Unit) {
                     f.text?.let { MutedText(it) }
                     for (o in f.options!!) ChoiceWithText(d.options[f.name] == o.name, o.name, o.text ?: "") {
                         d = d.copy(options = d.options + (f.name to o.name), cantrips = emptyList())
+                    }
+                }
+
+                Step.PICKS -> for (g in info.pickGroups) {
+                    val had = char.picks[g.type] ?: emptyList()
+                    val picked = d.picks[g.type] ?: emptyList()
+                    val need = g.count - had.size
+                    Text("${g.label}: choose $need (${picked.size}/$need)", fontWeight = FontWeight.Bold)
+                    if (had.isNotEmpty()) MutedText("You have: ${had.joinToString()}. You can change those later on the Abilities tab.")
+                    for (o in g.options) if (o.name !in had) ChoiceWithText(o.name in picked, o.name, o.text, o.book) {
+                        d = d.copy(picks = d.picks + (g.type to toggle(picked, o.name, need)), featureSpells = emptyMap())
                     }
                 }
 

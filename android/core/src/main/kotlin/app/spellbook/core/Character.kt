@@ -88,6 +88,8 @@ data class Character(
     val portrait: String? = null,
     /** Option picked for a feature with `options`, by feature name (Divine Order: Protector). */
     val featureOptions: Map<String, String> = emptyMap(),
+    /** Picks from a list by type: invocations, metamagic, maneuvers, fighting styles, and weapons for Weapon Mastery ([Picks]). */
+    val picks: Map<String, List<String>> = emptyMap(),
     /** Damage defences set by hand: damage type -> "resist", "immune" or "vulnerable". */
     val defences: Map<String, String> = emptyMap(),
     /** Death saving throws at 0 HP. Cleared when you regain HP. */

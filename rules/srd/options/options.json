@@ -1,0 +1,445 @@
+[
+ {
+  "name": "Archery",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
+  "type": "fightingStyle",
+  "text": "+2 on attack rolls with Ranged weapons (included).",
+  "bonuses": {
+   "rangedAttack": 2
+  }
+ },
+ {
+  "name": "Defense",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
+  "type": "fightingStyle",
+  "text": "+1 AC while wearing Light, Medium or Heavy armor (included).",
+  "bonuses": {
+   "armouredAc": 1
+  }
+ },
+ {
+  "name": "Great Weapon Fighting",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
+  "type": "fightingStyle",
+  "text": "Damage dice of 1 or 2 count as 3 for a Melee weapon you hold with two hands (Two-Handed or Versatile)."
+ },
+ {
+  "name": "Two-Weapon Fighting",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
+  "type": "fightingStyle",
+  "text": "The extra attack of the Light property adds your ability modifier to its damage."
+ },
+ {
+  "name": "Blessed Warrior",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
+  "type": "fightingStyle",
+  "minLevel": 2,
+  "classes": [
+   "paladin"
+  ],
+  "text": "Two Cleric cantrips of your choice. They count as Paladin spells for you.",
+  "spellChoice": {
+   "key": "blessedWarrior",
+   "list": "Cleric",
+   "picks": [
+    {
+     "level": 0,
+     "count": 2
+    }
+   ]
+  }
+ },
+ {
+  "name": "Careful Spell",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
+  "type": "metamagic",
+  "text": "Creatures of your choice, as many as your Charisma modifier, succeed on their save against your spell and take no damage if a success would mean half.",
+  "pool": "Font of Magic"
+ },
+ {
+  "name": "Distant Spell",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
+  "type": "metamagic",
+  "text": "Double the range of a spell with a range of 5 ft or more, or make a range of Touch 30 ft.",
+  "pool": "Font of Magic"
+ },
+ {
+  "name": "Empowered Spell",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
+  "type": "metamagic",
+  "text": "Reroll as many of a spell's damage dice as your Charisma modifier and use the new rolls. You can use this with another Metamagic option.",
+  "pool": "Font of Magic"
+ },
+ {
+  "name": "Extended Spell",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
+  "type": "metamagic",
+  "text": "Double the duration of a spell that lasts 1 minute or longer, up to 24 hours. You have Advantage on saves to keep Concentration on it.",
+  "pool": "Font of Magic"
+ },
+ {
+  "name": "Heightened Spell",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
+  "type": "metamagic",
+  "text": "One target has Disadvantage on saves against the spell.",
+  "pool": "Font of Magic",
+  "cost": 2
+ },
+ {
+  "name": "Quickened Spell",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
+  "type": "metamagic",
+  "text": "Cast a spell with a casting time of an action as a Bonus Action. Not on a turn where you cast another spell of level 1 or higher.",
+  "pool": "Font of Magic",
+  "cost": 2
+ },
+ {
+  "name": "Subtle Spell",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
+  "type": "metamagic",
+  "text": "Cast without Verbal, Somatic or Material components, except materials that have a cost or are consumed.",
+  "pool": "Font of Magic"
+ },
+ {
+  "name": "Twinned Spell",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
+  "type": "metamagic",
+  "text": "Raise the spell's effective level by 1, for a spell that can target one more creature with a higher level slot.",
+  "pool": "Font of Magic"
+ },
+ {
+  "name": "Agonizing Blast",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
+  "type": "invocation",
+  "minLevel": 2,
+  "text": "Add your Charisma modifier to the damage rolls of one of your damaging Warlock cantrips (included).",
+  "pickCantrip": true,
+  "spellDamageMod": [
+   "picked"
+  ]
+ },
+ {
+  "name": "Armor of Shadows",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
+  "type": "invocation",
+  "text": "Cast Mage Armor on yourself without a slot.",
+  "spells": [
+   "Mage Armor"
+  ],
+  "spellsFree": "atWill"
+ },
+ {
+  "name": "Ascendant Step",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
+  "type": "invocation",
+  "minLevel": 5,
+  "text": "Cast Levitate on yourself without a slot.",
+  "spells": [
+   "Levitate"
+  ],
+  "spellsFree": "atWill"
+ },
+ {
+  "name": "Devil's Sight",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
+  "type": "invocation",
+  "minLevel": 2,
+  "text": "You see normally in Dim Light and Darkness, also magical Darkness, within 120 ft."
+ },
+ {
+  "name": "Eldritch Spear",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
+  "type": "invocation",
+  "minLevel": 2,
+  "text": "One of your damaging Warlock cantrips with a range of 10 ft or more reaches further: 30 ft times your Warlock level.",
+  "pickCantrip": true
+ },
+ {
+  "name": "Fiendish Vigor",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
+  "type": "invocation",
+  "minLevel": 2,
+  "text": "Cast False Life on yourself without a slot. The die always counts as its maximum.",
+  "spells": [
+   "False Life"
+  ],
+  "spellsFree": "atWill"
+ },
+ {
+  "name": "Gaze of Two Minds",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
+  "type": "invocation",
+  "minLevel": 5,
+  "text": "Bonus Action: touch a willing creature and perceive through its senses until the end of your next turn. Extend it with a Bonus Action each turn. Within 60 ft of each other you can cast spells as if you were in its space."
+ },
+ {
+  "name": "Lifedrinker",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
+  "type": "invocation",
+  "minLevel": 9,
+  "requires": "Pact of the Blade",
+  "text": "Once per turn when you hit with your pact weapon: extra damage, and you can spend a Hit Die to regain its roll plus your Constitution modifier.",
+  "rolls": [
+   {
+    "label": "Lifedrinker (pact weapon)",
+    "type": "Necrotic, Psychic or Radiant",
+    "onHit": true,
+    "dice": {
+     "9": "1d6"
+    }
+   }
+  ]
+ },
+ {
+  "name": "Mask of Many Faces",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
+  "type": "invocation",
+  "minLevel": 2,
+  "text": "Cast Disguise Self without a slot.",
+  "spells": [
+   "Disguise Self"
+  ],
+  "spellsFree": "atWill"
+ },
+ {
+  "name": "Master of Myriad Forms",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
+  "type": "invocation",
+  "minLevel": 5,
+  "text": "Cast Alter Self without a slot.",
+  "spells": [
+   "Alter Self"
+  ],
+  "spellsFree": "atWill"
+ },
+ {
+  "name": "Misty Visions",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
+  "type": "invocation",
+  "minLevel": 2,
+  "text": "Cast Silent Image without a slot.",
+  "spells": [
+   "Silent Image"
+  ],
+  "spellsFree": "atWill"
+ },
+ {
+  "name": "One with Shadows",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
+  "type": "invocation",
+  "minLevel": 5,
+  "text": "In Dim Light or Darkness, cast Invisibility on yourself without a slot.",
+  "spells": [
+   "Invisibility"
+  ],
+  "spellsFree": "atWill"
+ },
+ {
+  "name": "Otherworldly Leap",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
+  "type": "invocation",
+  "minLevel": 2,
+  "text": "Cast Jump on yourself without a slot.",
+  "spells": [
+   "Jump"
+  ],
+  "spellsFree": "atWill"
+ },
+ {
+  "name": "Pact of the Blade",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
+  "type": "invocation",
+  "text": "Bonus Action: conjure a Simple or Martial Melee weapon, or bond with a magic weapon you touch. You are proficient with it and can use it as a focus. It can use Charisma for attack and damage rolls (included when that is higher) and deal Necrotic, Psychic or Radiant damage. The bond ends when you bond with another weapon, when it is more than 5 ft away for 1 minute, or when you die.",
+  "attackAbility": "cha",
+  "proficiencies": {
+   "weapons": [
+    "martialMelee"
+   ]
+  }
+ },
+ {
+  "name": "Pact of the Chain",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
+  "type": "invocation",
+  "text": "Cast Find Familiar as a Magic action without a slot. It can also be an Imp, Pseudodragon, Quasit, Skeleton, Slaad Tadpole, Sphinx of Wonder, Sprite or Venomous Snake. With the Attack action you can give up one attack to let the familiar attack with its Reaction.",
+  "spells": [
+   "Find Familiar"
+  ],
+  "spellsFree": "atWill"
+ },
+ {
+  "name": "Pact of the Tome",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
+  "type": "invocation",
+  "text": "After a rest you can conjure a Book of Shadows. It is a focus, and while you carry it three cantrips and two level 1 rituals of your choice, from any class, are prepared.",
+  "spellChoice": {
+   "key": "pactOfTheTome",
+   "list": "any",
+   "picks": [
+    {
+     "level": 0,
+     "count": 3
+    },
+    {
+     "level": 1,
+     "count": 2,
+     "ritual": true
+    }
+   ]
+  },
+  "restPrompt": [
+   {
+    "rest": "any",
+    "text": "You can conjure your Book of Shadows."
+   }
+  ]
+ },
+ {
+  "name": "Repelling Blast",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
+  "type": "invocation",
+  "minLevel": 2,
+  "text": "When one of your Warlock cantrips with an attack roll hits a Large or smaller creature, you can push it up to 10 ft straight away.",
+  "pickCantrip": true
+ },
+ {
+  "name": "Thirsting Blade",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
+  "type": "invocation",
+  "minLevel": 5,
+  "requires": "Pact of the Blade",
+  "text": "You can attack twice with your pact weapon when you take the Attack action.",
+  "attacks": 2
+ },
+ {
+  "name": "Visions of Distant Realms",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
+  "type": "invocation",
+  "minLevel": 9,
+  "text": "Cast Arcane Eye without a slot.",
+  "spells": [
+   "Arcane Eye"
+  ],
+  "spellsFree": "atWill"
+ },
+ {
+  "name": "Whispers of the Grave",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
+  "type": "invocation",
+  "minLevel": 7,
+  "text": "Cast Speak with Dead without a slot.",
+  "spells": [
+   "Speak with Dead"
+  ],
+  "spellsFree": "atWill"
+ },
+ {
+  "name": "Witch Sight",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
+  "type": "invocation",
+  "minLevel": 15,
+  "text": "Truesight with a range of 30 ft."
+ }
+]

@@ -1,0 +1,69 @@
+{
+ "name": "Champion",
+ "source": [
+  "SRD5.5",
+  "PHB5.5"
+ ],
+ "class": "fighter",
+ "id": "champion",
+ "features": {
+  "3": [
+   {
+    "name": "Improved Critical",
+    "text": "Attacks with weapons and Unarmed Strikes are a Critical Hit on a 19 or 20."
+   },
+   {
+    "name": "Remarkable Athlete",
+    "text": "Advantage on Initiative rolls and Strength (Athletics) checks. After a Critical Hit you can move up to half your Speed without Opportunity Attacks.",
+    "bonuses": {
+     "adv": [
+      "initiative"
+     ]
+    }
+   }
+  ],
+  "7": [
+   {
+    "name": "Additional Fighting Style",
+    "text": "You gain another Fighting Style feat of your choice.",
+    "picks": [
+     {
+      "type": "fightingStyle",
+      "count": {
+       "7": 1
+      }
+     }
+    ]
+   }
+  ],
+  "10": [
+   {
+    "name": "Heroic Warrior",
+    "text": "In combat, when you start your turn without Heroic Inspiration, you can give it to yourself."
+   }
+  ],
+  "15": [
+   {
+    "name": "Superior Critical",
+    "text": "Attacks with weapons and Unarmed Strikes are a Critical Hit on an 18, 19 or 20."
+   }
+  ],
+  "18": [
+   {
+    "name": "Survivor",
+    "text": "Advantage on Death Saves, and an 18 or 19 counts as a 20 on them. At the start of each of your turns while Bloodied (and not at 0) you regain 5 + your Constitution modifier Hit Points.",
+    "deathSaveAdv": true,
+    "rolls": [
+     {
+      "label": "Heroic Rally",
+      "heal": true,
+      "add": "con",
+      "dice": {
+       "18": "5"
+      }
+     }
+    ]
+   }
+  ]
+ }
+}

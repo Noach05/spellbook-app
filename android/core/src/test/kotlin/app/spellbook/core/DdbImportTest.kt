@@ -137,6 +137,23 @@ class DdbImportTest {
         assertEquals(1, c.featureCounts["Channel Divinity"])
     }
 
+    @Test fun `warlock with invocations and pact slots`() {
+        val json = wizard(classes = """[{"level":5,"definition":{"name":"Warlock"},"subclassDefinition":{"name":"Fiend Patron"}}]""")
+            .replace("\"options\":{\"race\":[],\"class\":null", """"options":{"race":[],"class":[{"definition":{"name":"Pact of the Blade"}},{"definition":{"name":"Thirsting Blade"}},{"definition":{"name":"Devil\u2019s Sight"}}]""")
+            .replace("\"spellSlots\":[", "\"pactMagic\":[{\"level\":3,\"used\":1}],\"spellSlots\":[")
+        val i = read(json)
+        assertEquals(setOf("Pact of the Blade", "Thirsting Blade", "Devil's Sight"), i.character.picks["invocation"]?.toSet())
+        assertEquals(listOf(0, 0, 1), i.character.slotsUsed)
+        assertTrue(i.notes.any { "Eldritch Invocations" in it }, i.notes.toString())
+    }
+
+    @Test fun `a fighting style is a feat on their side`() {
+        val json = wizard(classes = """[{"level":1,"definition":{"name":"Fighter"}}]""").replace("Homebrew Feat", "Defense")
+        val i = read(json)
+        assertEquals(listOf("Defense"), i.character.picks["fightingStyle"])
+        assertTrue(i.notes.none { "Defense" in it }, i.notes.toString())
+    }
+
     @Test fun `missing picks are asked for on the sheet`() {
         val json = wizard().replace("\"componentId\":70", "\"componentId\":5").replace("Drow Lineage", "Something else")
         val i = read(json)
@@ -156,7 +173,7 @@ class DdbImportTest {
 
     @Test fun `what can't be imported says why`() {
         fun fails(json: String) = assertFailsWith<DdbException> { read(json) }.message!!
-        assertTrue("Fighter" in fails(wizard(classes = """[{"level":1,"definition":{"name":"Fighter"}}]""")))
+        assertTrue("Ranger" in fails(wizard(classes = """[{"level":1,"definition":{"name":"Ranger"}}]""")))
         assertTrue("multiclass" in fails(wizard(classes = """[{"level":1,"definition":{"name":"Wizard"}},{"level":1,"definition":{"name":"Cleric"}}]""")))
         assertTrue("no class" in fails(wizard(classes = "[]")))
         fails("<html>")

@@ -47,10 +47,8 @@ import app.spellbook.core.MAX_QR
 import app.spellbook.core.Resolve
 import app.spellbook.core.Rules
 import app.spellbook.core.ShareException
-import app.spellbook.core.allFeatures
 import app.spellbook.core.belongingTo
 import app.spellbook.core.compareIncoming
-import app.spellbook.core.itemType
 import app.spellbook.core.readShareCode
 import app.spellbook.core.shareCode
 import app.spellbook.core.usedBy

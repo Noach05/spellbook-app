@@ -36,6 +36,7 @@ function levelUp(book, c) {
     if (step === 'FEAT') { d.feat = 'Ability Score Improvement'; d.asi = at().asi.options.slice(-2).map(a => a.key) }
     if (step === 'SUBCLASS') d.subclass = u.subclasses()[0].id
     if (step === 'OPTIONS') d.options = Object.fromEntries(u.options().map(f => [f.name, f.options[0].name]))
+    if (step === 'PICKS') for (const g of u.picks()) d.picks = { ...d.picks, [g.type]: g.options.slice(0, g.count).map(o => o.name) }
     if (step === 'GRANT') d.grant = u.grant().spells.slice(0, u.grant().count).map(s => s.name)
     if (step === 'SPELLS') { const s = u.newSpells(); d.cantrips = s.cantrips.slice(0, s.needCantrips).map(x => x.name); d.spells = s.spells.slice(0, s.needSpells).map(x => x.name) }
     if (step === 'SPELL_CHOICE') d.featureSpells = Object.fromEntries(u.spellChoices().map(f => [f.key, f.picks.flatMap(p => p.spells.slice(0, p.count).map(s => s.name))]))
@@ -46,13 +47,13 @@ function levelUp(book, c) {
 }
 
 test('a character from the creator to level 20', () => {
-  for (const cls of ['wizard', 'cleric']) {
+  for (const { id: cls } of open().classes) {
     const book = open()
     const c = wizard(book, 20, cls)
     const s = book.sheet(c)
     assert.equal(c.level, 20)
     assert.equal(s.canLevelUp, false)
-    assert.equal(s.slots.length, 9)
+    assert.equal(s.slots.length, { barbarian: 0, fighter: 0, monk: 0, rogue: 0, paladin: 5, warlock: 5 }[cls] ?? 9, cls)
     assert.equal(s.abilities.length, 6)
     assert.ok(s.hp.current > 40)
     assert.ok(s.features.length > 5)
@@ -61,6 +62,63 @@ test('a character from the creator to level 20', () => {
   }
 })
 
+test('what the other classes bring', () => {
+  const book = open()
+  const sheet = (cls, level) => book.sheet(wizard(book, level, cls))
+  const find = (s, name) => s.features.find(f => f.baseName === name)
+
+  // Rage: its effect goes on, adds damage to a hit and can be ended
+  let s = sheet('barbarian', 3)
+  const greataxe = () => s.hitDamage('Greataxe', 0, s.hitRolls.flatMap((r, i) => (r.on ? [i] : []))).flat
+  const before = greataxe()
+  s = book.sheet(s.use(find(s, 'Rage').i))
+  assert.ok(find(s, 'Rage').effect.on)
+  assert.equal(find(s, 'Rage').left, 2)
+  assert.equal(greataxe(), before + 2)
+  assert.ok(s.battleOptions('ACTION').find(o => o.name === 'Greataxe').weapon.mastery === null || s.picks[0].picked.includes('Greataxe'))
+
+  // Weapon Mastery can be changed
+  const group = s.picks.find(g => g.type === 'weapon')
+  s = book.sheet(s.setPicks('weapon', ['Greataxe', 'Club']))
+  assert.equal(group.count, 2)
+  assert.equal(s.battleOptions('ACTION').find(o => o.name === 'Greataxe').weapon.mastery.name, 'Cleave')
+
+  // Action Surge gives an action and takes none
+  s = sheet('fighter', 2)
+  const surge = s.battleOptions('ACTION').find(o => o.name === 'Action Surge')
+  assert.ok(surge.anytime)
+  s = book.sheet(s.useOption('ACTION', surge.i))
+  assert.deepEqual([...s.turn.actionLabels], ['Action', 'Extra action'])
+  assert.equal(s.turn.actions, 0)
+
+  // Lay on Hands spends points
+  s = sheet('paladin', 4)
+  const hands = find(s, 'Lay on Hands')
+  assert.equal(find(book.sheet(s.use(hands.i, 7)), 'Lay on Hands').left, 13)
+  assert.equal(s.prepareOne, true)
+
+  // Font of Magic both ways
+  s = sheet('sorcerer', 5)
+  const font = find(s, 'Font of Magic').i
+  s = book.sheet(s.pointsToSlot(font, 2))
+  assert.equal(s.features[font].left, 2)
+  assert.equal(s.slots[1].left, 4)
+  s = book.sheet(s.slotToPoints(font, 1))
+  assert.equal(s.features[font].left, 3)
+  assert.equal(s.preparePrompt, 'You can prepare 9 more.')
+  s = book.sheet(s.setPrepared(s.preparable().slice(0, 9).map(x => x.name)))
+  assert.equal(s.preparePrompt, null) // a Sorcerer changes spells when it gains a level
+
+  // Focus Points: what an option costs
+  s = sheet('monk', 5)
+  assert.equal(find(s, 'Stunning Strike').cost, '1 Focus Point')
+  assert.equal(find(s, 'Stunning Strike').unit, 'Focus Points')
+
+  // The land of a Land druid is asked for after a long rest
+  s = sheet('druid', 3)
+  const land = s.restPrompts('long').find(p => p.options)
+  assert.equal(book.sheet(s.setOption(land.options.key, land.options.list[2])).restPrompts('long').find(p => p.options).options.now, land.options.list[2])
+})
 test('everything says which book it is from', () => {
   const book = open()
   assert.equal(book.classes[0].book, 'SRD5.5')

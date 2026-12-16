@@ -42,7 +42,6 @@
   "higher": "",
   "classes": [
    "Artificer",
-   "Bard",
    "Sorcerer",
    "Wizard"
   ]
@@ -87,7 +86,6 @@
   "higher": "",
   "classes": [
    "Artificer",
-   "Bard",
    "Wizard"
   ]
  },
@@ -108,7 +106,6 @@
   "text": "You receive an omen from an otherworldly entity about the results of a course of action that you plan to take within the next 30 minutes. The DM chooses the omen from the Omens table.\n\n**Omens**\n\nOmen: For Results That Will Be...\nWeal: Good\nWoe: Bad\nWeal and woe: Good and bad\nIndifference: Neither good nor bad\n\nThe spell doesn't account for circumstances, such as other spells, that might change the results.\n\nIf you cast the spell more than once before finishing a Long Rest, there is a cumulative  chance for each casting after the first that you get no answer.",
   "higher": "",
   "classes": [
-   "Bard",
    "Cleric",
    "Druid",
    "Wizard"
@@ -131,7 +128,6 @@
   "text": "You touch a willing creature. Until the spell ends, the target's skin assumes a bark-like appearance, and the target has an Armor Class of 17 if its AC is lower than that.",
   "higher": "",
   "classes": [
-   "Bard",
    "Druid",
    "Ranger"
   ]
@@ -177,7 +173,6 @@
   "higher": "",
   "classes": [
    "Artificer",
-   "Bard",
    "Sorcerer",
    "Wizard"
   ]
@@ -221,7 +216,6 @@
   "higher": "",
   "classes": [
    "Artificer",
-   "Bard",
    "Cleric",
    "Druid",
    "Wizard"
@@ -244,7 +238,6 @@
   "text": "For the duration, magical Darkness spreads from a point within range and fills a 15-foot-radius Sphere. Darkvision can't see through it, and nonmagical light can't illuminate it.\n\nAlternatively, you cast the spell on an object that isn't being worn or carried, causing the Darkness to fill a 15-foot Emanation originating from that object. Covering that object with something opaque, such as a bowl or helm, blocks the Darkness.\n\nIf any of this spell's area overlaps with an area of Bright Light or Dim Light created by a spell of level 2 or lower, that other spell is dispelled.",
   "higher": "",
   "classes": [
-   "Bard",
    "Sorcerer",
    "Warlock",
    "Wizard"
@@ -268,7 +261,6 @@
   "higher": "",
   "classes": [
    "Artificer",
-   "Bard",
    "Druid",
    "Ranger",
    "Sorcerer",
@@ -314,7 +306,6 @@
   "text": "You touch one willing creature, and choose Acid, Cold, Fire, Lightning, or Poison. Until the spell ends, the target can take a Magic action to exhale a 15-foot Cone. Each creature in that area makes a Dexterity saving throw, taking 3d6 damage of the chosen type on a failed save or half as much damage on a successful one.",
   "higher": "The damage increases by 1d6 for each spell slot level above 2.",
   "classes": [
-   "Bard",
    "Sorcerer",
    "Wizard"
   ]
@@ -427,7 +418,6 @@
   "text": "You sense any trap within range that is within line of sight. A trap, for the purpose of this spell, includes any object or mechanism that was created to cause damage or other danger. Thus, the spell would sense the Alarm or Glyph of Warding spell or a mechanical pit trap, but it wouldn't reveal a natural weakness in the floor, an unstable ceiling, or a hidden sinkhole.\n\nThis spell reveals that a trap is present but not its location. You do learn the general nature of the danger posed by a trap you sense.",
   "higher": "",
   "classes": [
-   "Bard",
    "Cleric",
    "Druid",
    "Ranger"
@@ -450,7 +440,6 @@
   "text": "You evoke a fiery blade in your free hand. The blade is similar in size and shape to a scimitar, and it lasts for the duration. If you let go of the blade, it disappears, but you can evoke it again as a Bonus Action.\n\nAs a Magic action, you can make a melee spell attack with the fiery blade. On a hit, the target takes Fire damage equal to 3d6 plus your spellcasting ability modifier.\n\nThe flaming blade sheds Bright Light in a 10-foot radius and Dim Light for an additional 10 feet.",
   "higher": "The damage increases by 1d6 for each spell slot level above 2.",
   "classes": [
-   "Bard",
    "Druid",
    "Sorcerer"
   ]
@@ -472,7 +461,6 @@
   "text": "You create a 5-foot-diameter sphere of fire in an unoccupied space on the ground within range. It lasts for the duration. Any creature that ends its turn within 5 feet of the sphere makes a Dexterity saving throw, taking 2d6 Fire damage on a failed save or half as much damage on a successful one.\n\nAs a Bonus Action, you can move the sphere up to 30 feet, rolling it along the ground. If you move the sphere into a creature's space, that creature makes the save against the sphere, and the sphere stops moving for the turn.\n\nWhen you move the sphere, you can direct it over barriers up to 5 feet tall and jump it across pits up to 10 feet wide. Flammable objects that aren't being worn or carried start burning if touched by the sphere, and it sheds Bright Light in a 20-foot radius and Dim Light for an additional 20 feet.",
   "higher": "The damage increases by 1d6 for each spell slot level above 2.",
   "classes": [
-   "Bard",
    "Druid",
    "Sorcerer",
    "Wizard"
@@ -495,7 +483,6 @@
   "text": "You touch a corpse or other remains. For the duration, the target is protected from decay and can't become Undead.\n\nThe spell also effectively extends the time limit on raising the target from the dead, since days spent under the influence of this spell don't count against the time limit of spells such as Raise Dead.",
   "higher": "",
   "classes": [
-   "Bard",
    "Cleric",
    "Paladin",
    "Wizard"
@@ -518,7 +505,6 @@
   "text": "A Line of strong wind 60 feet long and 10 feet wide blasts from you in a direction you choose for the duration. Each creature in the Line must succeed on a Strength saving throw or be pushed 15 feet away from you in a direction following the Line. A creature that ends its turn in the Line must make the same save.\n\nAny creature in the Line must spend 2 feet of movement for every 1 foot it moves when moving closer to you.\n\nThe gust disperses gas or vapor, and it extinguishes candles and similar unprotected flames in the area. It causes protected flames, such as those of lanterns, to dance wildly and has a  chance to extinguish them.\n\nAs a Bonus Action on your later turns, you can change the direction in which the Line blasts from you.",
   "higher": "",
   "classes": [
-   "Bard",
    "Druid",
    "Ranger",
    "Sorcerer",
@@ -661,7 +647,6 @@
   "higher": "",
   "classes": [
    "Artificer",
-   "Bard",
    "Sorcerer",
    "Wizard"
   ]
@@ -753,7 +738,6 @@
   "higher": "The bonus increases to +2 with a level 3-5 spell slot. The bonus increases to +3 with a level 6+ spell slot.",
   "classes": [
    "Artificer",
-   "Bard",
    "Paladin",
    "Ranger",
    "Sorcerer",
@@ -777,7 +761,6 @@
   "text": "A shimmering green arrow streaks toward a target within range and bursts in a spray of acid. Make a ranged spell attack against the target. On a hit, the target takes 4d4 Acid damage and 2d4 Acid damage at the end of its next turn. On a miss, the arrow splashes the target with acid for half as much of the initial damage only.",
   "higher": "The damage (both initial and later) increases by 1d4 for each spell slot level above 2.",
   "classes": [
-   "Bard",
    "Wizard"
   ]
  },
@@ -798,7 +781,6 @@
   "text": "You drive a spike of psionic energy into the mind of one creature you can see within range. The target makes a Wisdom saving throw, taking 3d8 Psychic damage on a failed save or half as much damage on a successful one. On a failed save, you also always know the target's location until the spell ends, but only while the two of you are on the same plane of existence. While you have this knowledge, the target can't become hidden from you, and if it has the Invisible condition, it gains no benefit from that condition against you.",
   "higher": "The damage increases by 1d8 for each spell slot level above 2.",
   "classes": [
-   "Bard",
    "Sorcerer",
    "Warlock",
    "Wizard"
@@ -844,7 +826,6 @@
   "text": "Briefly surrounded by silvery mist, you teleport up to 30 feet to an unoccupied space you can see.",
   "higher": "",
   "classes": [
-   "Bard",
    "Sorcerer",
    "Warlock",
    "Wizard"
@@ -867,7 +848,6 @@
   "text": "A silvery beam of pale light shines down in a 5-foot-radius, 40-foot-high Cylinder centered on a point within range. Until the spell ends, Dim Light fills the Cylinder, and you can take a Magic action on later turns to move the Cylinder up to 60 feet.\n\nWhen the Cylinder appears, each creature in it makes a Constitution saving throw. On a failed save, a creature takes 2d10 Radiant damage, and if the creature is shape-shifted (as a result of the Polymorph spell, for example), it reverts to its true form and can't shape-shift until it leaves the Cylinder. On a successful save, a creature takes half as much damage only. A creature also makes this save when the spell's area moves into its space and when it enters the spell's area or ends its turn there. A creature makes this save only once per turn.",
   "higher": "The damage increases by 1d10 for each spell slot level above 2.",
   "classes": [
-   "Bard",
    "Druid"
   ]
  },
@@ -888,7 +868,6 @@
   "text": "With a touch, you place an illusion on a willing creature or an object that isn't being worn or carried. A creature gains the Mask effect below, and an object gains the False Aura effect below. The effect lasts for the duration. If you cast the spell on the same target every day for 30 days, the illusion lasts until dispelled.\n\n## Mask (Creature)\n\nChoose a creature type other than the target's actual type. Spells and other magical effects treat the target as if it were a creature of the chosen type.\n\n## False Aura (Object)\n\nYou change the way the target appears to spells and magical effects that detect magical auras, such as Detect Magic. You can make a nonmagical object appear magical, make a magic item appear nonmagical, or change the object's aura so that it appears to belong to a school of magic you choose.\n\n## Summary",
   "higher": "",
   "classes": [
-   "Bard",
    "Wizard"
   ]
  },
@@ -909,7 +888,6 @@
   "text": "You radiate a concealing aura in a 30-foot Emanation for the duration. While in the aura, you and each creature you choose have a +10 bonus to Dexterity (Stealth) checks and leave no tracks.",
   "higher": "",
   "classes": [
-   "Bard",
    "Druid",
    "Ranger"
   ]
@@ -953,7 +931,6 @@
   "text": "Up to five creatures of your choice who remain within range for the spell's entire casting gain the benefits of a Short Rest and also regain 2d8 Hit Points. A creature can't be affected by this spell again until that creature finishes a Long Rest.",
   "higher": "The healing increases by 1d8 for each spell slot level above 2.",
   "classes": [
-   "Bard",
    "Cleric",
    "Paladin"
   ]
@@ -976,7 +953,6 @@
   "higher": "",
   "classes": [
    "Artificer",
-   "Bard",
    "Cleric",
    "Druid",
    "Paladin",
@@ -1000,7 +976,6 @@
   "text": "A beam of enervating energy shoots from you toward a creature within range. The target must make a Constitution saving throw. On a successful save, the target has Disadvantage on the next attack roll it makes until the start of your next turn.\n\nOn a failed save, the target has Disadvantage on Strength-based D20 Tests for the duration. During that time, it also subtracts 1d8 from all its damage rolls. The target repeats the save at the end of each of its turns, ending the spell on a success.",
   "higher": "",
   "classes": [
-   "Bard",
    "Warlock",
    "Wizard"
   ]
@@ -1023,7 +998,6 @@
   "higher": "",
   "classes": [
    "Artificer",
-   "Bard",
    "Wizard"
   ]
  },
@@ -1044,7 +1018,6 @@
   "text": "You hurl three fiery rays. You can hurl them at one target within range or at several. Make a ranged spell attack for each ray. On a hit, the target takes 2d6 Fire damage.",
   "higher": "You create one additional ray for each spell slot level above 2.",
   "classes": [
-   "Bard",
    "Sorcerer",
    "Wizard"
   ]
@@ -1155,7 +1128,6 @@
   "higher": "You can target one additional creature for each spell slot level above 2.",
   "classes": [
    "Artificer",
-   "Bard",
    "Sorcerer",
    "Warlock",
    "Wizard"
@@ -1178,7 +1150,6 @@
   "text": "The ground in a 20-foot-radius Sphere centered on a point within range sprouts hard spikes and thorns. The area becomes Difficult Terrain for the duration. When a creature moves into or within the area, it takes 2d4 Piercing damage for every 5 feet it travels.\n\nThe transformation of the ground is camouflaged to look natural. Any creature that can't see the area when the spell is cast must take a Search action and succeed on a Wisdom (Perception or Survival) check against your spell save DC to recognize the terrain as hazardous before entering it.",
   "higher": "",
   "classes": [
-   "Bard",
    "Druid",
    "Ranger"
   ]
@@ -1200,7 +1171,6 @@
   "text": "You create a floating, spectral force that resembles a weapon of your choice and lasts for the duration. The force appears within range in a space of your choice, and you can immediately make one melee spell attack against one creature within 5 feet of the force. On a hit, the target takes Force damage equal to 1d8 plus your spellcasting ability modifier.\n\nAs a Bonus Action on your later turns, you can move the force up to 20 feet and repeat the attack against a creature within 5 feet of it.",
   "higher": "The damage increases by 1d8 for every slot level above 2.",
   "classes": [
-   "Bard",
    "Cleric"
   ]
  },
@@ -1244,7 +1214,6 @@
   "text": "You touch another creature that is willing and create a mystic connection between you and the target until the spell ends. While the target is within 60 feet of you, it gains a +1 bonus to AC and saving throws, and it has Resistance to all damage. Also, each time it takes damage, you take the same amount of damage.\n\nThe spell ends if you drop to 0 Hit Points or if you and the target become separated by more than 60 feet. It also ends if the spell is cast again on either of the connected creatures.",
   "higher": "",
   "classes": [
-   "Bard",
    "Cleric",
    "Paladin"
   ]
@@ -1267,7 +1236,6 @@
   "higher": "",
   "classes": [
    "Artificer",
-   "Bard",
    "Sorcerer",
    "Wizard"
   ]

@@ -21,7 +21,7 @@ data class TableRow(val max: Int, val text: String, val effect: String? = null)
  * `conditions` (id -> value) and every stat on the sheet takes them into account.
  *
  * Roll tokens in [adv], [dis] and [autoFail]: "attack", "check", "initiative", "save" (all saves), "save:dex" (one
- * ability), "attackedBy" (attack rolls against you).
+ * ability), "attackedBy" (attack rolls against you), "spellAttack", "weaponAttack".
  */
 @Serializable
 data class Effect(
@@ -54,6 +54,8 @@ data class Effect(
     val adv: List<String> = emptyList(),
     val dis: List<String> = emptyList(),
     val autoFail: List<String> = emptyList(),
+    /** A d20 lower than this counts as this on your D20 Tests (Trance of Order: 10). */
+    val d20Min: Int = 0,
     /** No actions, Bonus Actions or Reactions (Incapacitated). */
     val incapacitated: Boolean = false,
     val noReactions: Boolean = false,
@@ -77,6 +79,8 @@ data class Effect(
     /** Save again to end it, DC 13 + proficiency bonus: on "damage" (whenever you take some) or "turnEnd". */
     val repeatSave: RepeatSave? = null,
     val table: EffectTable? = null,
+    /** Other changes to the sheet while it is on (Innate Sorcery: spell save DC). */
+    val bonuses: Bonuses? = null,
     /** Books this is in (ids from `books`): shown when any of them is switched on. */
     override val source: List<String> = emptyList(),
     override val pack: String? = null,
@@ -90,10 +94,13 @@ data class D20Mod(
     val adv: Boolean = false,
     val dis: Boolean = false,
     val autoFail: Boolean = false,
+    /** A d20 lower than this counts as this (Reliable Talent: 10). */
+    val min: Int = 0,
 ) {
     /** "+1d4 (adv)" etc., empty when nothing applies beyond the flat number. */
     val extra: String get() = listOfNotNull(
         dice.joinToString(" ") { if (it.startsWith("-")) it else "+$it" }.ifEmpty { null },
+        if (min > 0) "min $min" else null,
         when { autoFail -> "auto-fail"; adv && !dis -> "adv"; dis && !adv -> "dis"; else -> null },
     ).joinToString(" ")
 }
@@ -109,6 +116,8 @@ data class TurnState(
     val reaction: Boolean = false,
     /** Dash taken this turn: each adds [SheetInfo.dashSpeed] to the movement. */
     val dashes: Int = 0,
+    /** Extra actions from Action Surge. */
+    val extra: Int = 0,
 )
 
 /** Active effect ids, with the ones they imply. */

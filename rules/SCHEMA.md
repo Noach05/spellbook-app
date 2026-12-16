@@ -13,6 +13,8 @@ rules/
     feats/             feats.json                    -> key "feats"
     backgrounds/       backgrounds.json              -> key "backgrounds"
     skills/            skills.json                   -> key "skills"
+    options/           options.json                  -> key "options" (invocations, metamagic...)
+    masteries/         masteries.json                -> key "masteries"
   expanded/            PRIVATE: content that is not in the SRD. Never distribute, git-ignored.
     (same folders, all optional)
 ```
@@ -172,3 +174,26 @@ Added in v0.12: `resist`/`immune`/`vulnerable`, `dropTo1` (Death Ward), `self: f
 - Features: `skills`, `expertise`, `saves` (fixed proficiencies).
 - Spells: write prices in `components` as "worth 300+ GP", and "which the spell consumes". `dice`, `materials` and `effect` are for homebrew.
 - Classes: `casting`, `spellList` and `extraSpells` are for homebrew.
+
+## Added in v0.19 (classes)
+The class, subclass and option files of the new classes are made by `tools/import_classes.mjs` from `tools/mechanics` and `expanded/mechanics`: change those, not the JSON.
+
+Amounts (`count`, `add`, `tempHp`, `refill.amount`) can be sums and products of numbers, `level`, `pb` and ability keys: `"5*level"`, `"level/2"`, `"pb+cha"`.
+
+**Classes:** `spellList`/`extraSpells`, `pact` (slots back on a short rest), `prepareWhen`: `longRest` (all, default), `one` (one per long rest), `level` (one with a level). Weapon groups can also be `martialFinesse`, `martialLight`, `martialMelee` or a weapon's name. Subclasses: `casting` gives slots and spells to a class without them.
+
+**FEATURE:**
+- `picks`: `[{"type": "invocation", "count": {"1": 1, "2": 3}, "only": []}]`; counts of the same type add up. Type `weapon`: Weapon Mastery.
+- `cost` (uses of `pool`), `spends` (`{"Monk's Focus": 5}`), `gainSlot`, `effect` (condition id, `kind: "feature"`), `tempHp`, `refill` (`{"pool", "amount", "upTo"}`), `restorePool`/`restoreCost` (get a use back for another feature's), `restoreFor`.
+- `optionOf`: follows the option picked for that feature. `pickCantrip`: asks for one of your damaging cantrips.
+- `spellsAt` (spells by level), `spellLists` (more lists to prepare from; `noCantrips`), `spellDamageMod`, `spellDamageTypes`.
+- `attacks`, `martialArts`, `martialUnarmed`, `unarmedDie`, `weapons`, `attackAbility`, `unarmored` (`{"ability": "con", "shield": true}`), `attunement`.
+- `jackOfAllTrades`, `reliable`, `abilityGain`, `speedByLevel`, `needs`: `noArmor`, `noHeavy` or `heavy`.
+- `rolls`: `temp` (temporary HP, with `heal`), `onHit` (extra damage on a weapon hit), `effect` (only while it is on), `always`.
+- `action`: `healPool`, `fontOfMagic`, `magicalCunning`, `actionSurge`, `originFeat`.
+- `restPrompt.action`: `option` (pick the feature's option again), `use` (use it now), `picks:weapon`.
+- `choice.expertise`: the chosen skills also get Expertise. `spellChoice`: `list` can be `"Cleric/Druid"`; a pick can have `upTo` and `ritual`.
+
+**`bonuses`:** `rangedAttack`, `armouredAc`, `fromAbility` (`{"saves": "cha"}`; for `saves`, `weaponAttack`, `initiative`, `ac`, `speed`). **Conditions:** `bonuses`, `d20Min`; tokens `spellAttack` and `weaponAttack`. **Items:** `mastery`, `ability`.
+
+**`options/options.json`:** FEATUREs with `type`, `minLevel`, `requires` (another option) and `classes`. **`masteries/masteries.json`:** `name` and `text`.

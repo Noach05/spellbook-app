@@ -6,7 +6,7 @@ import kotlin.test.assertNull
 
 class BonusLinesTest {
     @Test fun `lines go back and forth`() {
-        val b = Bonuses(1, mapOf("str" to 1, "all" to 2), mapOf("Arcana" to 3), mapOf("int" to 2), mapOf("str" to 19), 1, 10, 1, 1, 2, 3, listOf("save:wis"), listOf("attack"))
+        val b = Bonuses(1, mapOf("str" to 1, "all" to 2), mapOf("Arcana" to 3), mapOf("int" to 2), mapOf("str" to 19), 1, 10, 1, 1, 2, 3, adv = listOf("save:wis"), dis = listOf("attack"))
         assertEquals(b, b.toLines().toBonuses())
         assertEquals(BonusType.entries.toSet(), b.toLines().map { it.type }.toSet())
         assertNull(emptyList<BonusLine>().toBonuses())

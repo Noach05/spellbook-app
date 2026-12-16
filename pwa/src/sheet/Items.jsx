@@ -32,8 +32,8 @@ export default function Items() {
           <Small kind="plain" aria-label={'One more ' + i.name} onClick={() => save(s.setQuantity(i.id, i.qty + 1))}>+</Small></div>
         <Charges item={i} />
         {!i.proficient && <span className="tiny bad">Not proficient</span>}
-        {i.attunement && <div className="row"><Small kind={i.attuned ? 'red' : 'plain'} disabled={!i.attuned && s.attunedCount >= constants.maxAttuned} onClick={() => save(s.attune(i.id, !i.attuned))}>
-          {i.attuned ? 'Attuned · end' : s.attunedCount >= constants.maxAttuned ? `Attune (${constants.maxAttuned} already)` : 'Attune'}</Small>{!i.attuned && i.gives.length > 0 && <span className="tiny muted">bonus only when attuned</span>}</div>}
+        {i.attunement && <div className="row"><Small kind={i.attuned ? 'red' : 'plain'} disabled={!i.attuned && s.attunedCount >= s.maxAttuned} onClick={() => save(s.attune(i.id, !i.attuned))}>
+          {i.attuned ? 'Attuned · end' : s.attunedCount >= s.maxAttuned ? `Attune (${s.maxAttuned} already)` : 'Attune'}</Small>{!i.attuned && i.gives.length > 0 && <span className="tiny muted">bonus only when attuned</span>}</div>}
       </div>
       <Small kind="danger" aria-label={'Remove ' + i.name} onClick={() => save(s.removeItem(i.id))}>×</Small>
     </div></Panel>)}</div>
@@ -64,8 +64,8 @@ export function Attuned() {
   const attuned = s.items.filter(i => i.attuned)
   const free = s.items.filter(i => !i.attuned).sort((a, b) => b.attunement - a.attunement)
   const item = attuned.find(i => i.id === open)
-  return <div className="stack"><Section title="Attuned items" right={`${attuned.length} / ${constants.maxAttuned}`} />
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>{Array.from({ length: constants.maxAttuned }, (_, j) => attuned[j]).map((i, j) =>
+  return <div className="stack"><Section title="Attuned items" right={`${attuned.length} / ${s.maxAttuned}`} />
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>{Array.from({ length: s.maxAttuned }, (_, j) => attuned[j]).map((i, j) =>
       <Panel key={j} strong={!!i} className="center" onClick={() => (i ? setOpen(i.id) : setPicking(true))}><Gem full={!!i} /><div className={'small' + (i ? '' : ' muted')} style={{ overflowWrap: 'anywhere' }}>{i?.name ?? 'Empty'}</div>
         {i && <div className={'tiny ' + (i.equipped ? 'muted' : 'warn')}>{i.equipped ? i.rarity : 'not equipped'}</div>}</Panel>)}</div>
     {item && <Dlg title={item.name} onClose={() => setOpen(null)} actions={<><Btn kind="danger" onClick={() => { save(s.attune(item.id, false)); setOpen(null) }}>End attunement</Btn><Btn kind="filled" onClick={() => setOpen(null)}>Close</Btn></>}>

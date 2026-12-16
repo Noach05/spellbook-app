@@ -4,6 +4,8 @@ package app.spellbook.core
 
 /** Effect `kind` of a drawback: only listed for characters who have it. */
 const val DRAWBACK = "drawback"
+/** Effects that a class feature puts on you (Rage): only offered to characters with that feature. */
+const val FEATURE_EFFECT = "feature"
 
 /** Label of an Initiative roll; a reroll gets another one, so it isn't offered twice. */
 const val INITIATIVE = "Initiative"

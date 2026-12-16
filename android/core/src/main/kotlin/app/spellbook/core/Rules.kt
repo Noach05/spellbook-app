@@ -29,7 +29,10 @@ val Sourced.bookTag: String get() = when {
 
 /** A pick of `count` items. `from` is "any" (all skills) or a list of names. Used by `choice`, `skillChoices`, `skillGrant`. */
 @Serializable
-data class Choice(val type: String = "", val count: Int = 0, val from: JsonElement? = null) {
+data class Choice(val type: String = "", val count: Int = 0, val from: JsonElement? = null,
+    /** With type "skills": also Expertise in them (Blessings of Knowledge). */
+    val expertise: Boolean = false,
+) {
     fun options(all: List<String>): List<String> = when (val f = from) {
         is JsonArray -> f.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
         is JsonPrimitive -> if (f.contentOrNull == "any") all else emptyList()
@@ -44,12 +47,21 @@ data class Grant(val type: String = "", val school: String = "", val initial: In
 data class FeatGrant(val origin: Boolean = false, val count: Int = 1)
 
 @Serializable
-data class SpellPick(val level: Int, val count: Int)
+data class SpellPick(
+    val level: Int,
+    val count: Int,
+    /** Also lower levels and cantrips (Magical Discoveries). */
+    val upTo: Boolean = false,
+    /** Only rituals (Pact of the Tome). */
+    val ritual: Boolean = false,
+) {
+    fun fits(s: Spell): Boolean = (if (upTo) s.level <= level else s.level == level) && (!ritual || s.ritual)
+}
 
 /**
  * Choose spells that become always prepared, stored on the character under `featureSpells[key]`.
  * By default they come from your own spellbook (Spell Mastery, Signature Spells); with [list] they come from that
- * class's spell list instead (Magic Initiate). [free]: "atWill" (cast at lowest level without a slot), "shortRest" or
+ * class's spell list instead (Magic Initiate), "any" or several ("Cleric/Druid"). [free]: "atWill" (cast at lowest level without a slot), "shortRest" or
  * "longRest" (once without a slot per rest), "" (no free cast). Cantrips are never "free" casts. [actionOnly]: only
  * spells with a casting time of an Action.
  */
@@ -62,15 +74,27 @@ data class SpellChoice(
     val list: String? = null,
     /** Only spells of these schools (Fey-Touched: Divination or Enchantment). With `list: "any"` any class list counts. */
     val schools: List<String> = emptyList(),
-)
+) {
+    /** [s] is on [list] and of the right school and casting time; its level is up to the [picks]. */
+    fun allows(s: Spell): Boolean = (list == null || list == "any" || list.split("/").any { it in s.classes }) &&
+        (!actionOnly || s.isAction) && (schools.isEmpty() || s.school in schools)
+}
 
 /** Extra spell range: +[feet] for spells with a range of 10+ feet, only spell attacks ([attackRoll]) or one [school]. */
 @Serializable
 data class RangeBonus(val feet: Int = 0, val attackRoll: Boolean = false, val school: String? = null)
 
-/** Weapon groups ("simple", "martial") and armour types ("light", "medium", "heavy", "shield") you are trained with. */
+/**
+ * Weapon groups ("simple", "martial", "martialFinesse", "martialLight", "martialMelee") or single weapons ("Scimitar"), and
+ * armour types ("light", "medium", "heavy", "shield") you are trained with.
+ */
 @Serializable
 data class Proficiencies(val weapons: List<String> = emptyList(), val armor: List<String> = emptyList())
+
+/** Weapon training in [groups] covers this weapon. Things that are no weapon need none. */
+fun Equipment.trainedBy(groups: Collection<String>): Boolean = weaponType == null || weaponType in groups ||
+    weaponType == "martial" && ("martialFinesse" in groups && isFinesse || "martialLight" in groups && isLight || "martialMelee" in groups && !isRanged) ||
+    groups.any { name.contains(it, ignoreCase = true) }
 
 /** Raise one ability by [amount] up to [max]. [from] is "any" or a list of ability keys ("int", "wis"...). */
 @Serializable
@@ -79,22 +103,18 @@ data class AbilityIncrease(val amount: Int = 1, val from: JsonElement? = null, v
 }
 
 /**
- * Number of uses for a `limit` feature: "pb" (proficiency bonus), an ability key ("wis": its modifier, at least 1) or
- * a number; 1 when absent.
+ * Number of uses for a `limit` feature, at least 1: "pb" (proficiency bonus), an ability key ("wis": its modifier), a
+ * number or an [amountOf] like "5*level"; 1 when absent.
  */
-fun useCount(count: JsonPrimitive?, pb: Int, abilityMod: (String) -> Int = { 1 }): Int = when (val c = count?.contentOrNull) {
-    null -> 1
-    "pb" -> pb
-    in ABILITIES -> maxOf(1, abilityMod(c))
-    else -> c.toIntOrNull() ?: 1
-}
+fun useCount(count: JsonPrimitive?, pb: Int, level: Int = 1, abilityMod: (String) -> Int = { 1 }): Int =
+    count?.contentOrNull?.let { maxOf(1, amountOf(it, pb, level, abilityMod)) } ?: 1
 
 /** The value for [level] in a table that only lists the levels where it changes. */
 fun <T> Map<Int, T>.atLevel(level: Int): T? = entries.filter { it.key <= level }.maxByOrNull { it.key }?.value
 
 /**
  * Dice a feature rolls (Divine Spark, Sear Undead). [dice] by class level, listing only the levels where it changes.
- * [timesAbility]: that many of the dice (WIS modifier d8s). [add]: "level", "pb" or an ability key to add to the total,
+ * [timesAbility]: that many of the dice (WIS modifier d8s). [add]: an [amountOf] to add to the total ("level", "pb+cha"),
  * [addTimes] times. Without [dice] it is a flat number (Path to the Grave: your level).
  */
 @Serializable
@@ -106,10 +126,33 @@ data class FeatureRoll(
     val addTimes: Int = 1,
     val type: String = "",
     val heal: Boolean = false,
+    /** With [heal]: temporary Hit Points. */
+    val temp: Boolean = false,
     /** Ability key of the target's saving throw against your spell save DC. */
     val save: String? = null,
     /** Roll your class's Hit Die instead of [dice]. */
     val hitDie: Boolean = false,
+    /** Extra damage on a weapon hit (Sneak Attack): offered next to the damage of every weapon. */
+    val onHit: Boolean = false,
+    /** Only while this effect is on (Rage damage); it is then added by itself. */
+    val effect: String? = null,
+    /** With [onHit]: switched on from the start (Radiant Strikes). */
+    val always: Boolean = false,
+)
+
+/** Armour Class without armour: 10 + DEX + [ability]; [shield]: you can still use a shield (Barbarian). */
+@Serializable
+data class Unarmored(val ability: String, val shield: Boolean = true)
+
+/** Spells from a subclass of a class that has none (Eldritch Knight). */
+@Serializable
+data class SubclassCasting(
+    val spellAbility: String,
+    val spellList: List<String>,
+    val cantrips: Map<Int, Int> = emptyMap(),
+    val prepared: Map<Int, Int> = emptyMap(),
+    val slots: Map<Int, List<Int>> = emptyMap(),
+    val prepareWhen: String = "level",
 )
 
 /** Extra healing on spells cast with a slot (Disciple of Life): [flat] + [perSlotLevel] x slot level. */
@@ -120,7 +163,10 @@ data class HealBonus(val flat: Int = 0, val perSlotLevel: Int = 0)
 @Serializable
 data class SkillBonus(val skills: List<String> = emptyList(), val ability: String, val min: Int = 0)
 
-/** A saving throw others make against a feature: [ability] to save with, DC 8 + your proficiency bonus + your [dc] modifier. */
+/**
+ * A saving throw others make against a feature: [ability] to save with, DC 8 + your proficiency bonus + your [dc]
+ * modifier ("str/dex": the better one).
+ */
 @Serializable
 data class FeatureSave(val ability: String, val dc: String)
 
@@ -167,6 +213,8 @@ data class Feature(
     val lineage: List<Lineage>? = null,
     /** Spells you always have prepared from this feature (Spell Breaker). */
     val spells: List<String> = emptyList(),
+    /** The same, from these levels on (the lands of a Land druid). */
+    val spellsAt: Map<Int, List<String>> = emptyMap(),
     /** "longRest"/"shortRest": [spells] can each be cast once per that rest without a slot (Phantasmal Creatures). */
     val spellsFree: String? = null,
     val rangeBonus: RangeBonus? = null,
@@ -177,6 +225,8 @@ data class Feature(
     override val vulnerable: List<String> = emptyList(),
     /** Pick one of these when the feature is gained (Divine Order). Stored in `Character.featureOptions` by feature name. */
     val options: List<Feature>? = null,
+    /** The pick follows the one made for the feature with this name (Nature's Ward: the land you chose). */
+    val optionOf: String? = null,
     /** Uses per rest by class level, instead of [count] (Channel Divinity). */
     val countByLevel: Map<Int, Int> = emptyMap(),
     /** With `limit: "short"`: a short rest gives back only this many uses (Channel Divinity: 1). 0 = all. */
@@ -216,7 +266,63 @@ data class Feature(
     val skills: List<String> = emptyList(),
     val expertise: List<String> = emptyList(),
     val saves: List<String> = emptyList(),
-) : Defensive
+    /** Uses of [pool] it costs (Focus Points, Sorcery Points). */
+    val cost: Int = 1,
+    /** Options to know from a list: see [Picks]. */
+    val picks: List<Picks> = emptyList(),
+    /** Using it puts this effect on you (Rage), temporary HP ([amount]) and gives uses back ([refill]). */
+    val effect: String? = null,
+    val tempHp: String? = null,
+    val refill: Refill? = null,
+    /** Using it also costs uses of these features (Hand of Ultimate Mercy: 5 Focus Points), and gives back a spell slot of level [gainSlot]. */
+    val spends: Map<String, Int> = emptyMap(),
+    val gainSlot: Int = 0,
+    /** A use comes back for a use of the feature with this name (Intimidating Presence: "Rage"). */
+    val restorePool: String? = null,
+    val restoreCost: Int = 1,
+    /** With [restoreSlot]: the feature whose uses come back for a slot, when it isn't this one (Font of Inspiration). */
+    val restoreFor: String? = null,
+    val unarmored: Unarmored? = null,
+    /** Attacks with the Attack action (Extra Attack: 2). */
+    val attacks: Int = 0,
+    /** Die for Unarmed Strikes and monk weapons by level, with DEX or STR, while not wearing armour or a shield. */
+    val martialArts: Map<Int, String> = emptyMap(),
+    /** [martialArts] is only for Unarmed Strikes (Dazzling Footwork). */
+    val martialUnarmed: Boolean = false,
+    /** Magic items you can attune to, when it is more than 3. */
+    val attunement: Int = 0,
+    /** Die for Unarmed Strikes only (Unarmed Fighting). */
+    val unarmedDie: String? = null,
+    /** Weapons this feature gives (Psychic Blades). */
+    val weapons: List<Equipment> = emptyList(),
+    /** This ability can be used for attacks with your weapons (Pact of the Blade: "cha"). */
+    val attackAbility: String? = null,
+    /** Half the proficiency bonus on checks with skills you lack. */
+    val jackOfAllTrades: Boolean = false,
+    /** A d20 of 9 or lower counts as 10 on checks with these skills, or "proficient" for all you are proficient in. */
+    val reliable: List<String> = emptyList(),
+    /** Raises ability scores when gained, to 25 at most (Primal Champion). */
+    val abilityGain: Map<String, Int> = emptyMap(),
+    /** More class lists to choose spells from (Magical Secrets). */
+    val spellLists: List<String> = emptyList(),
+    /** [spellLists] without their cantrips. */
+    val noCantrips: Boolean = false,
+    /** Adds the spellcasting modifier to the damage of these spells; "picked" is the cantrip of [pickCantrip]. */
+    val spellDamageMod: List<String> = emptyList(),
+    /** Adds it to the damage of spells that deal one of these types (Elemental Affinity). */
+    val spellDamageTypes: List<String> = emptyList(),
+    /** It works on one of your damaging cantrips, picked on the sheet (Agonizing Blast). */
+    val pickCantrip: Boolean = false,
+    /** Extra Speed by level (Unarmored Movement). */
+    val speedByLevel: Map<Int, Int> = emptyMap(),
+    /** Its Speed and [bonuses] only count with "noArmor" (no armour or shield), "noHeavy" (no heavy armour) or "heavy". */
+    val needs: String? = null,
+) : Defensive {
+    /** Spells it gives a character of [level]. */
+    fun spellsFor(level: Int): List<String> = spells + spellsAt.filterKeys { it <= level }.values.flatten()
+    /** You pick one of its [options] yourself. */
+    val asksOption: Boolean get() = !options.isNullOrEmpty() && optionOf == null
+}
 
 /** [spells]: always prepared from these class levels (Domain Spells). They need not be on the class list. */
 @Serializable
@@ -226,6 +332,7 @@ data class Subclass(
     val spells: Map<Int, List<String>> = emptyMap(),
     /** Shown when choosing it (playtest content, for example). */
     val note: String? = null,
+    val casting: SubclassCasting? = null,
     /** Books this is in (ids from `books`): shown when any of them is switched on. */
     override val source: List<String> = emptyList(),
     override val pack: String? = null,
@@ -268,6 +375,12 @@ data class ClassDef(
     /** Other classes whose spell lists this one uses, and single spells on top. */
     val spellList: List<String> = emptyList(),
     val extraSpells: List<String> = emptyList(),
+    /** Other classes whose spells of level 1 and higher it can prepare (Magical Secrets). */
+    val levelledLists: List<String> = emptyList(),
+    /** Pact Magic: all slots are of one level and come back on a short rest. */
+    val pact: Boolean = false,
+    /** When prepared spells can change: "longRest" (all of them), "one" (one per long rest) or "level" (one when you gain a level). */
+    val prepareWhen: String = "longRest",
     /** Books this is in (ids from `books`): shown when any of them is switched on. */
     override val source: List<String> = emptyList(),
     override val pack: String? = null,
@@ -426,6 +539,13 @@ data class Equipment(
     val text: String = "",
     /** "simple" or "martial" for weapons. */
     val weaponType: String? = null,
+    /** Mastery property (Vex, Topple...). */
+    val mastery: String? = null,
+    /** Ability for attacks with it, when it isn't STR or DEX. */
+    val ability: String? = null,
+    /** Weapons from features: uses the Martial Arts die (Radiant Sun Bolt), and its mastery works without picking it. */
+    val martial: Boolean = false,
+    val ownMastery: Boolean = false,
     /** "light", "medium", "heavy" or "shield" for armour. */
     val armorType: String? = null,
     /** Magic items: rarity and whether they need attunement. */
@@ -497,7 +617,14 @@ class Rules(
     val books: List<Book> = emptyList(),
     /** Ids of the books that are switched on ([onlyBooks]); null for the full rules. */
     val booksOn: Set<String>? = null,
+    /** Invocations, metamagic, maneuvers and such (`options/options.json`). */
+    val options: List<ClassOption> = emptyList(),
+    val masteries: List<Mastery> = emptyList(),
 ) {
+    private val optionsByName: Map<String, ClassOption> by lazy { options.associateBy { it.name } }
+    fun option(name: String): ClassOption? = optionsByName[name]
+    fun mastery(name: String?): Mastery? = masteries.find { it.name == name }
+
     /** Also finds "+1 Amulet" for "Amulet, +1" (D&D Beyond's way of writing it). */
     fun item(name: String): Equipment? = byName[name.lowercase()] ?: PLUS.find(name)?.destructured?.let { (n, p) -> byName["$p $n".lowercase()] }
     private val byName: Map<String, Equipment> by lazy { items.associateBy { it.name.lowercase() } }
@@ -525,21 +652,23 @@ class Rules(
             skills = skills,
             packs = packs,
             items = items.filter { ok(it.source, it.pack) },
-            effects = effects.filter { (it.spell == null && it.kind != DRAWBACK) || ok(it.source, it.pack) },
+            effects = effects.filter { (it.spell == null && it.kind != DRAWBACK && it.kind != FEATURE_EFFECT) || ok(it.source, it.pack) },
             books = books,
             booksOn = on,
+            options = options.filter { ok(it.source, it.pack) },
+            masteries = masteries,
         )
     }
 
     /** These rules with some lists replaced. */
     fun copyWith(classes: Map<String, ClassDef> = this.classes, spells: List<Spell> = this.spells, races: List<Race> = this.races, feats: List<Feat> = this.feats,
         backgrounds: List<Background> = this.backgrounds, items: List<Equipment> = this.items, books: List<Book> = this.books): Rules =
-        Rules(classes, spells, races, feats, backgrounds, skills, packs, items, effects, books, booksOn)
+        Rules(classes, spells, races, feats, backgrounds, skills, packs, items, effects, books, booksOn, options, masteries)
 
     /** Book id -> number of things from it in these rules. */
     val bookCounts: Map<String, Int> by lazy {
         (classes.values.flatMap { c -> listOf(c.source) + c.subclasses.values.map { it.source } } + spells.map { it.source } + races.map { it.source } +
-            feats.map { it.source } + backgrounds.map { it.source } + items.map { it.source }).flatten().groupingBy { it }.eachCount()
+            feats.map { it.source } + backgrounds.map { it.source } + items.map { it.source } + options.map { it.source }).flatten().groupingBy { it }.eachCount()
     }
 
     /**
@@ -554,12 +683,23 @@ class Rules(
             race(c.race)?.let { it.name to it.source }, background(c.background)?.let { it.name to it.source }) +
             c.feats.distinct().mapNotNull(::feat).map { it.name to it.source } +
             spells.filter { it.name in spellNames || it.name in sub?.spells.orEmpty().filterKeys { l -> l <= c.level }.values.flatten() }.map { it.name to it.source } +
+            c.picks.values.flatten().mapNotNull(::option).map { it.name to it.source } +
             c.inventory.mapNotNull { item(it.name) }.map { it.name to it.source }
         return used.filter { (_, s) -> s.isNotEmpty() && s.none { it in on } }.toMap()
     }
 
-    fun classOf(c: Character): ClassDef? = classes[c.cls]
-    fun spellsFor(cls: ClassDef): List<Spell> = spells.filter { s -> cls.name in s.classes || s.name in cls.extraSpells || cls.spellList.any { it in s.classes } }
+    /** The class as it is for [c] now: with the spells of its subclass (Eldritch Knight) and the spell lists its features add. */
+    fun classOf(c: Character): ClassDef? {
+        val cls = classes[c.cls] ?: return null
+        val sub = c.subclass?.let { cls.subclasses[it] }
+        val cast = sub?.casting?.takeIf { cls.slots.isEmpty() }
+        val own = if (cast == null) cls else cls.copy(spellAbility = cast.spellAbility, spellList = cast.spellList, cantrips = cast.cantrips, prepared = cast.prepared,
+            slots = cast.slots, prepareWhen = cast.prepareWhen)
+        val lists = (cls.features.entries.toList() + (sub?.features?.entries ?: emptySet())).filter { it.key <= c.level }.flatMap { it.value }.filter { it.spellLists.isNotEmpty() }
+        return if (lists.isEmpty()) own else own.copy(spellList = (own.spellList + lists.filter { !it.noCantrips }.flatMap { it.spellLists }).distinct(),
+            levelledLists = lists.filter { it.noCantrips }.flatMap { it.spellLists }.distinct())
+    }
+    fun spellsFor(cls: ClassDef): List<Spell> = spells.filter { s -> cls.name in s.classes || s.name in cls.extraSpells || cls.spellList.any { it in s.classes } || s.level > 0 && cls.levelledLists.any { it in s.classes } }
     fun race(name: String?): Race? = races.find { it.name == name }
     /**
      * The species per book, to pick the book first: books in their own order, then homebrew. A species that is in two
@@ -608,6 +748,8 @@ class Rules(
                 items = list("items") { json.decodeFromJsonElement<Equipment>(it) },
                 effects = list("conditions") { json.decodeFromJsonElement<Effect>(it) },
                 books = list("books") { json.decodeFromJsonElement<Book>(it) },
+                options = list("options") { ClassOption.from(it.jsonObject) },
+                masteries = list("masteries") { json.decodeFromJsonElement<Mastery>(it) },
             )
         }
     }

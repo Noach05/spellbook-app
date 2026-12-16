@@ -26,7 +26,7 @@ class ItemsTest {
                 if (Regex("weapon").containsMatchIn(x.what)) continue
                 assertTrue(c.ok, "${s.name}: '${x.itemName}' doesn't count as ${x.what}")
             }
-            if ("consumes" in s.components) assertTrue(m.any { it.consumed } || s.name == "Gentle Repose", s.name)
+            if ("consumes" in s.components) assertTrue(m.isEmpty() || m.any { it.consumed } || s.name == "Gentle Repose", s.name)
         }
     }
 

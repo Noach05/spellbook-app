@@ -71,9 +71,9 @@ object Dice {
 
     /**
      * A D20 Test: d20 + [bonus] + extra dice (Bless). With advantage or disadvantage two d20s are rolled and one is
-     * dropped; both cancel out.
+     * dropped; both cancel out. A d20 under [min] counts as [min].
      */
-    fun d20(label: String, bonus: Int, extra: List<String> = emptyList(), adv: Boolean = false, dis: Boolean = false,
+    fun d20(label: String, bonus: Int, extra: List<String> = emptyList(), adv: Boolean = false, dis: Boolean = false, min: Int = 0,
             rng: Random = Random.Default): RollResult {
         val a = rng.nextInt(1, 21)
         val twice = adv != dis
@@ -82,12 +82,14 @@ object Dice {
             val keepFirst = if (adv) a >= b else a <= b
             listOf(Die(20, a, dropped = !keepFirst), Die(20, b, dropped = keepFirst))
         }
+        val low = maxOf(0, min - d20s.first { !it.dropped }.value) // Reliable Talent: 9 or lower counts as 10
         val more = extra.map(::parse).fold(DiceExpr()) { x, y -> x + y }
         val r = roll(label, more, rng)
         val expr = "d20" + (if (twice) (if (adv) " (adv)" else " (dis)") else "") +
             (if (bonus != 0) " ${signed(bonus).replace("+", "+ ").replace("-", "- ")}" else "") +
-            (if (!more.isEmpty) " + $more".replace("+ -", "- ") else "")
-        return RollResult(label, d20s + r.dice, bonus + more.flat, expr)
+            (if (!more.isEmpty) " + $more".replace("+ -", "- ") else "") +
+            (if (low > 0) " (counts as $min)" else "")
+        return RollResult(label, d20s + r.dice, bonus + more.flat + low, expr)
     }
 }
 

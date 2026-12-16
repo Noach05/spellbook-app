@@ -94,7 +94,7 @@ private fun Spell.cleaned() = Spell(
 
 private fun Equipment.cleaned() = Equipment(
     name.cut(), category.cut(), costGp, cost.cut(), weight, damage?.cut(), properties?.cut(), ac?.cut(), armorBase, dexMax, shieldBonus, strength, stealthDisadvantage, text.cut(MAX_TEXT + 1),
-    weaponType?.takeIf { it in WEAPON_GROUPS }, armorType?.takeIf { it in ARMOUR_GROUPS }, rarity?.cut(), attunement,
+    weaponType?.takeIf { it in WEAPON_GROUPS }, mastery?.cut(), armorType = armorType?.takeIf { it in ARMOUR_GROUPS }, rarity = rarity?.cut(), attunement = attunement,
     weaponBonus = weaponBonus, bonuses = bonuses?.cleaned(), charges = charges, focus = focus, resist = resist.types(), immune = immune.types(), vulnerable = vulnerable.types(),
 )
 

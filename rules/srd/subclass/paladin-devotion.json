@@ -1,0 +1,68 @@
+{
+ "name": "Oath of Devotion",
+ "source": [
+  "SRD5.5",
+  "PHB5.5"
+ ],
+ "class": "paladin",
+ "id": "devotion",
+ "spells": {
+  "3": [
+   "Protection from Evil and Good",
+   "Shield of Faith"
+  ],
+  "5": [
+   "Aid",
+   "Zone of Truth"
+  ],
+  "9": [
+   "Beacon of Hope",
+   "Dispel Magic"
+  ],
+  "13": [
+   "Freedom of Movement",
+   "Guardian of Faith"
+  ],
+  "17": [
+   "Commune",
+   "Flame Strike"
+  ]
+ },
+ "features": {
+  "3": [
+   {
+    "name": "Sacred Weapon",
+    "text": "When you take the Attack action, imbue a Melee weapon you hold for 10 minutes: add your Charisma modifier (minimum +1) to attack rolls with it, it can deal Radiant damage, and it sheds Bright Light 20 ft and Dim Light 20 ft further.",
+    "pool": "Channel Divinity",
+    "effect": "sacred-weapon"
+   }
+  ],
+  "7": [
+   {
+    "name": "Aura of Devotion",
+    "text": "You and your allies in your Aura of Protection are immune to the Charmed condition."
+   }
+  ],
+  "15": [
+   {
+    "name": "Smite of Protection",
+    "text": "When you cast Divine Smite, you and your allies in your Aura of Protection have Half Cover until the start of your next turn."
+   }
+  ],
+  "20": [
+   {
+    "name": "Holy Nimbus",
+    "text": "Bonus Action, 10 minutes: Advantage on saves forced by Fiends and Undead, enemies that start their turn in your Aura of Protection take Radiant damage, and the aura is filled with sunlight.",
+    "limit": "long",
+    "restoreSlot": 5,
+    "rolls": [
+     {
+      "label": "Aura damage",
+      "type": "Radiant",
+      "add": "cha+pb"
+     }
+    ]
+   }
+  ]
+ }
+}

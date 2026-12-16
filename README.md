@@ -1,7 +1,7 @@
 # Spellbook
 
 A D&D (2024 rules) character manager that aims to be simpler than D&D Beyond's: character creation, level-up, spells,
-battle, resting and inventory. Classes so far: wizard and cleric, levels 1 to 20.
+battle, resting and inventory. Classes: barbarian, bard, cleric, druid, fighter, monk, paladin, rogue, sorcerer, warlock and wizard, levels 1 to 20.
 
 | Folder | What |
 | --- | --- |

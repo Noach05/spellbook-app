@@ -23,6 +23,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import app.spellbook.core.useFeature
+import app.spellbook.core.setOption
+import app.spellbook.core.promptOptions
+import app.spellbook.core.promptFeature
 import app.spellbook.core.Character
 import app.spellbook.core.DeathSaveOutcome
 import app.spellbook.core.Dice
@@ -105,6 +109,7 @@ fun RestPrompts(s: SheetInfo, rest: String, onSave: (Character) -> Unit, onRecov
     val roller = LocalRoller.current
     var used by remember { mutableStateOf(setOf<String>()) }
     var cantrip by remember { mutableStateOf(false) }
+    var picks by remember { mutableStateOf<String?>(null) }
     for ((name, p) in s.restPrompts(rest)) Panel {
         Text(name, fontWeight = FontWeight.SemiBold)
         MutedText(p.text)
@@ -113,9 +118,22 @@ fun RestPrompts(s: SheetInfo, rest: String, onSave: (Character) -> Unit, onRecov
             "arcaneRecovery" -> SmallButton("Recover spell slots", onRecover)
             "prepareOne" -> SmallButton("Swap a prepared spell", onPrepareOne)
             "cantrip" -> SmallButton("Swap a cantrip", { cantrip = true })
+            "option" -> s.promptOptions(name)?.let { f ->
+                val key = f.optionOf ?: f.name
+                SelectField("Now", s.char.featureOptions[key], f.options!!.map { it.name }, { it }, { onSave(s.char.setOption(key, it)) }, Modifier.fillMaxWidth())
+                if (f.optionRoll) SmallButton("Roll 1d${f.options!!.size}", {
+                    val r = Dice.roll(name, Dice.parse("1d${f.options!!.size}"))
+                    roller.show(r)
+                    onSave(s.char.setOption(key, f.options!![r.total - 1].name))
+                })
+            }
+            "use" -> s.promptFeature(name)?.let { f ->
+                SmallButton(if (name in used) "Used" else "Use it", { onSave(s.char.useFeature(s, f)); used = used + name }, enabled = name !in used && s.canUse(f))
+            }
             "expertise" -> SelectField("Expertise in", s.char.featureOptions[name], s.swapExpertiseOptions(name), { it },
                 { onSave(s.char.setExpertise(name, it)) }, Modifier.fillMaxWidth())
         }
+        p.action?.takeIf { it.startsWith("picks:") }?.let { a -> SmallButton("Change", { picks = a.removePrefix("picks:") }) }
         p.heal?.let { dice ->
             SmallButton("I ate it: $dice HP", {
                 val r = Dice.roll(name, Dice.parse(dice))
@@ -129,11 +147,12 @@ fun RestPrompts(s: SheetInfo, rest: String, onSave: (Character) -> Unit, onRecov
             SmallButton("Give me $n temporary HP", { onSave(s.char.gainTempHp(n)); used = used + name }, enabled = name !in used)
         }
     }
+    picks?.let { t -> PicksDialog(s, t, { picks = null }) { onSave(it); picks = null } }
     if (cantrip) CantripDialog(s, { cantrip = false }) { onSave(it); cantrip = false }
 }
 
 @Composable
-private fun CantripDialog(s: SheetInfo, onDismiss: () -> Unit, onSave: (Character) -> Unit) {
+fun CantripDialog(s: SheetInfo, onDismiss: () -> Unit, note: String? = null, onSave: (Character) -> Unit) {
     var old by remember { mutableStateOf<String?>(null) }
     var new by remember { mutableStateOf<String?>(null) }
     AlertDialog(
@@ -141,6 +160,7 @@ private fun CantripDialog(s: SheetInfo, onDismiss: () -> Unit, onSave: (Characte
         title = { Text("Swap a cantrip") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                note?.let { MutedText(it) }
                 SelectField("Forget", old, s.char.cantrips, { it }, { old = it }, Modifier.fillMaxWidth())
                 SelectField("Learn", new, s.newCantrips.map { it.name }, { it }, { new = it }, Modifier.fillMaxWidth())
             }

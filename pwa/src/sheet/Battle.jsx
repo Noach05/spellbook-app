@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { signedText } from '../core.js'
-import { Bar, Btn, Gems, Muted, Panel, Rules, Segments, Small, Title } from '../ui.jsx'
+import { Bar, Btn, Chips, Count, Muted, Panel, Rules, Segments, Small, Title } from '../ui.jsx'
 import { EffectTable } from './Effects.jsx'
-import { FeatureControls, PoolDialog } from './Features.jsx'
+import { FeatureControls, PoolDialog, opensPool } from './Features.jsx'
 import { HpPanel } from './Hp.jsx'
 import { TurnEnd } from './Saves.jsx'
 import { useSheet } from './Sheet.jsx'
@@ -13,10 +13,12 @@ export default function Battle({ showHp }) {
   const [list, setList] = useState('ACTION')
   const [ending, setEnding] = useState(false)
   const [pool, setPool] = useState(null)
+  const [extra, setExtra] = useState({}) // extra damage the player switched on or off this turn
   const t = s.turn
-  const next = () => { setEnding(false); save(s.nextTurn()); if (s.dying) askDeathSave() }
+  const hits = s.hitRolls.map((r, i) => i).filter(i => extra[i] ?? s.hitRolls[i].on)
+  const next = () => { setEnding(false); setExtra({}); save(s.nextTurn()); if (s.dying) askDeathSave() }
   const free = { ACTION: t.canAction, BONUS: t.canBonus, REACTION: t.canReaction }[list]
-  const pools = s.features.filter(f => f.options.length > 0)
+  const pools = s.features.filter(opensPool)
   return <div className="stack">
     {s.incapacitated && <Panel strong><b className="bad">Incapacitated{s.incapacitatedBy && ` (${s.incapacitatedBy})`}</b><Muted>You can't take actions, Bonus Actions or Reactions. You can still make saving throws.</Muted></Panel>}
     {showHp && <HpPanel />}
@@ -25,9 +27,9 @@ export default function Battle({ showHp }) {
       <Panel strong><div className="stack">
         <h3>This turn</h3>
         <div className="row">
-          {Array.from({ length: Math.max(1, t.actionsMax) }, (_, i) => {
+          {t.actionLabels.map((label, i) => {
             const used = t.actions > i
-            return <Chip key={i} label={i > 0 ? 'Haste action' : 'Action'} used={used} enabled={used || (t.canAction && t.actions === i)} onClick={() => save(s.setAction(!used))} />
+            return <Chip key={i} label={label} used={used} enabled={used || (t.canAction && t.actions === i)} onClick={() => save(s.setAction(!used))} />
           })}
           <Chip label="Bonus Action" used={t.bonus} enabled={t.bonus || t.canBonus} onClick={() => save(s.setBonus(!t.bonus))} />
           <Chip label="Reaction" used={t.reaction} enabled={t.reaction || t.canReaction} onClick={() => save(s.setReaction(!t.reaction))} />
@@ -47,14 +49,17 @@ export default function Battle({ showHp }) {
         <h3>Saving throws</h3>
         <div className="row" style={{ gap: 6 }}>{s.saves.map(x => <Small key={x.key} onClick={() => dice.d20(x.name + ' save', x.bonus, x.mod)}>{x.key.toUpperCase()} {x.mod.autoFail ? 'fails' : `${signedText(x.bonus)} ${x.mod.extra}`}</Small>)}</div>
       </div></Panel>
-      {pools.map(f => <Panel key={f.i} onClick={() => setPool(f.i)}><div className="row nowrap"><h3 className="grow">{f.name}</h3><Gems left={f.left} max={f.max} /></div>
-        <Muted>Use it for: {f.options.map(i => s.features[i].name).join(', ')}.</Muted></Panel>)}
+      {pools.map(f => <Panel key={f.i} onClick={() => setPool(f.i)}><div className="row nowrap"><h3 className="grow">{f.name}</h3><Count left={f.left} max={f.max} /></div>
+        <Muted>Use it for: {[f.action === 'fontOfMagic' && 'spell slots', ...f.options.map(i => s.features[i].name)].filter(Boolean).join(', ')}.</Muted></Panel>)}
     </div>
 
     <Segments options={[['ACTION', 'Actions'], ['BONUS', 'Bonus actions'], ['REACTION', 'Reactions']]} value={list} onChange={setList} />
     {!free && <Muted>{s.incapacitated ? 'Incapacitated: nothing to do but saving throws.' : 'Already used this turn (or not allowed).'}</Muted>}
     {list !== 'REACTION' && s.casts && <Muted>You can expend only one spell slot per turn to cast a spell (cantrips and free casts are fine).</Muted>}
-    <div className="cards">{s.battleOptions(list).map(o => <Option key={list + o.i} {...{ o, list, free }} />)}</div>
+    {list === 'ACTION' && s.hitRolls.length > 0 && <Panel><div className="stack tight"><h3>Extra damage on a hit</h3>
+      <Muted>What is on is added to the damage buttons of your weapons. Uses are counted at the feature itself. Next turn resets this.</Muted>
+      <Chips options={s.hitRolls.map((r, i) => [i, `${r.label} ${r.dice}${r.type && ' ' + r.type.toLowerCase()}`])} selected={hits} onToggle={i => setExtra({ ...extra, [i]: !hits.includes(i) })} /></div></Panel>}
+    <div className="cards">{s.battleOptions(list).map(o => <Option key={list + o.i} {...{ o, list, hits }} onPool={setPool} free={free || o.anytime} />)}</div>
     {ending && <TurnEnd onClose={() => setEnding(false)} onNext={next} />}
     {pool != null && <PoolDialog i={pool} inBattle onClose={() => setPool(null)} />}
   </div>
@@ -63,16 +68,17 @@ export default function Battle({ showHp }) {
 const Chip = ({ label, used, enabled, onClick }) =>
   <Btn kind={!used && enabled ? 'filled' : 'plain'} disabled={!enabled} aria-pressed={used} onClick={onClick}><span style={used ? { textDecoration: 'line-through' } : undefined}>{used && '✓ '}{label}</span></Btn>
 
-function Option({ o, list, free }) {
+function Option({ o, list, free, hits, onPool }) {
   const { s, char, save, dice, cast, intervene } = useSheet()
   const f = o.feature, w = o.weapon
   const use = () => save(s.useOption(list, o.i))
   let buttons
-  if (f?.hasControls) buttons = <FeatureControls f={f} available={free} onUse={f.action === 'divineIntervention' ? () => intervene(list) : use} />
-  else if (w) buttons = <div className="row" style={{ gap: 6 }}>
+  const damage = (i, crit) => dice.dice(`${w.name}: ${w.damage[i].label}`, s.hitDamage(w.name, i, hits), crit)
+  if (f?.hasControls) buttons = <FeatureControls f={f} available={free} onUse={f.action === 'divineIntervention' ? () => intervene(list) : opensPool(f) ? () => onPool(f.i) : use} />
+  else if (w) buttons = <>{w.mastery && <Muted><b>{w.mastery.name}:</b> {w.mastery.text}</Muted>}<div className="row" style={{ gap: 6 }}>
     <Small disabled={!free && !(s.turn.actions > 0 && !s.incapacitated)} onClick={() => { dice.d20(w.name + ' attack', w.attack, w.mod); if (s.turn.actions === 0 && s.turn.canAction) save(s.setAction(true)) }}>Attack {signedText(w.attack)}</Small>
-    {w.damage.map(d => <span key={d.label} className="row" style={{ gap: 6 }}><Small kind="plain" onClick={() => dice.dice(`${w.name}: ${d.label}`, d.dice)}>Damage {d.dice.text}</Small>
-      <Small kind="plain" onClick={() => dice.dice(`${w.name}: ${d.label}`, d.dice, true)}>Crit</Small></span>)}</div>
+    {w.damage.map((d, i) => <span key={d.label} className="row" style={{ gap: 6 }}><Small kind="plain" onClick={() => damage(i)}>Damage {s.hitDamage(w.name, i, hits).text}</Small>
+      <Small kind="plain" onClick={() => damage(i, true)}>Crit</Small></span>)}</div></>
   else if (o.spell) buttons = <Small disabled={!free} onClick={() => cast(o.spell, list)}>Cast</Small>
   else if (o.special === 'dash') buttons = <Small disabled={!free} onClick={() => save(s.dash())}>Dash</Small>
   else if (f?.action === 'speedyRecovery') buttons = <Small disabled={!free || s.hitDiceLeft === 0 || char.hp.current === 0 || char.hp.current >= s.hp.total}

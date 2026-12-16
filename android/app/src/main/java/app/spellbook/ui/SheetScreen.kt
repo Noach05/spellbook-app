@@ -1,5 +1,10 @@
 package app.spellbook.ui
 
+import app.spellbook.core.recoveryName
+import app.spellbook.core.preparePrompt
+import app.spellbook.core.prepareNote
+import app.spellbook.core.hasControls
+import app.spellbook.core.gainableFeats
 import app.spellbook.core.bookTag
 import app.spellbook.core.killOutright
 import app.spellbook.core.hitDiceLeft
@@ -196,7 +201,7 @@ fun SheetScreen(rules: Rules, char: Character, onSave: (Character) -> Unit, onLe
     if (deathSave) DeathSaveDialog(s, onSave) { deathSave = false }
     if (shortRest) ShortRestDialog(s, onSave, onRecover = { recovery = s.slots.map { 0 } }, onPrepareOne = { prepOne = true; prep = char.prepared }) { shortRest = false }
     recovery?.let { a -> ArcaneRecoveryDialog(s, a, { recovery = it }, { recovery = null }) { onSave(char.recover(s, a)); recovery = null } }
-    if (restDone) LongRestDialog(s, onSave, onPrepare = { prep = char.prepared }) { restDone = false }
+    if (restDone) LongRestDialog(s, onSave, onPrepare = { prepOne = s.cls.prepareWhen == "one"; prep = char.prepared }) { restDone = false }
     prep?.let { draft -> PrepareDialog(s, draft, prepOne, { prep = it }, { prep = null; prepOne = false }) { onSave(char.copy(prepared = draft)); prep = null; prepOne = false } }
 }
 
@@ -252,7 +257,7 @@ private fun StatsTab(rules: Rules, s: SheetInfo, onSave: (Character) -> Unit, on
             horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             for (e in s.effects) Tag(if (e.id == "exhaustion") "${e.name} ${s.exhaustion}" else e.name, if (e.kind == "condition") Danger else Red, outlined = true)
         }
-        if (s.openChoices.isNotEmpty() || s.openSpellPicks.isNotEmpty()) Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { OpenChoices(s, onSave) }
+        if (s.openChoices.isNotEmpty() || s.openSpellPicks.isNotEmpty() || s.pickGroups.any { it.open > 0 }) Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { OpenChoices(s, onSave) }
         Box(Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp)) { HpPanel(s, onSave, onHp) }
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onShortRest, Modifier.weight(1f), enabled = c.canRest) { Text("Short rest") }
@@ -289,7 +294,7 @@ private fun StatsTab(rules: Rules, s: SheetInfo, onSave: (Character) -> Unit, on
             MutedText("Filled diamond: proficient. With a ring: expertise.")
             FramedBox(Modifier.fillMaxWidth(), strong = true) {
                 for (sk in rules.skills) {
-                    val m = s.d20("check", sk.ability)
+                    val m = s.skillCheck(sk)
                     StatRow(s.skillRank(sk.name), sk.name, sk.ability.uppercase(), signed(s.skillBonus(sk)), m.extra) { roller.d20(sk.name, s.skillBonus(sk), m) }
                 }
             }
@@ -327,7 +332,8 @@ private fun AbilitiesTab(s: SheetInfo, onSave: (Character) -> Unit, onIntervene:
                 }
             }
         }
-        for (a in s.features) Panel(onClick = if (s.poolOptions(a).isEmpty()) null else { { pool = a } }) {
+        PickPanels(s, onSave)
+        for (a in s.features) Panel(onClick = if (!s.opensPool(a)) null else { { pool = a } }) {
             TitleRow(a.name, a.book)
             Text("${a.src}${a.uses?.let { " · $it" } ?: ""}", style = MaterialTheme.typography.labelSmall, color = Muted)
             a.text?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Muted) }
@@ -342,11 +348,11 @@ private fun AbilitiesTab(s: SheetInfo, onSave: (Character) -> Unit, onIntervene:
             if (a.action == "arcaneWard") WardControls(s, onSave)
             val options = s.poolOptions(a)
             if (options.isNotEmpty()) MutedText("Tap to use it for: ${options.joinToString { it.name }}.")
-            if (a.hasControls) FeatureControls(s, a, onSave, onUse = if (a.action == "divineIntervention") onIntervene else if (options.isNotEmpty()) ({ pool = a }) else null)
+            if (a.hasControls) FeatureControls(s, a, onSave, onUse = if (a.action == "divineIntervention") onIntervene else if (s.opensPool(a)) ({ pool = a }) else null)
             if (a.action == "portent") PortentControls(s, onSave) { portentOpen = true }
         }
-        if (s.rules.feats.any { it.category == DARK_GIFT && it.name !in s.char.feats })
-            OutlinedButton({ gift = true }, Modifier.fillMaxWidth()) { Text("My DM gives me a Dark Gift") }
+        val gain = s.gainableFeats
+        if (gain.isNotEmpty()) OutlinedButton({ gift = true }, Modifier.fillMaxWidth()) { Text(if (gain.any { it.category != DARK_GIFT }) "Add a feat" else "My DM gives me a Dark Gift") }
     }
     if (portentOpen) PortentDialog(s.portentDice, { portentOpen = false }) { onSave(s.char.setPortent(it)); portentOpen = false }
     pool?.let { PoolDialog(s, it, false, onSave) { pool = null } }
@@ -401,11 +407,11 @@ private fun ArcaneRecoveryDialog(s: SheetInfo, arc: List<Int>, onChange: (List<I
     val total = recoveryTotal(arc)
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Arcane Recovery") },
+        title = { Text(s.recoveryName) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 MutedText("Recover spent slots with combined level up to ${s.recoveryBudget} (none above 5th). Chosen: $total/${s.recoveryBudget}.")
-                for (j in s.slots.indices) Row(verticalAlignment = Alignment.CenterVertically) {
+                for (j in s.slots.indices) if (s.slots[j] > 0) Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("Level ${j + 1}", Modifier.weight(1f))
                     Text("(${s.spent[j]} spent)  ", style = MaterialTheme.typography.labelSmall, color = Muted)
                     SmallButton("−", { onChange(arc.mapIndexed { x, n -> if (x == j) n - 1 else n }) }, enabled = arc[j] > 0)
@@ -424,6 +430,7 @@ private fun ArcaneRecoveryDialog(s: SheetInfo, arc: List<Int>, onChange: (List<I
 @Composable
 private fun LongRestDialog(s: SheetInfo, onSave: (Character) -> Unit, onPrepare: () -> Unit, onDismiss: () -> Unit) {
     var portentOpen by remember { mutableStateOf(false) }
+    val preparePrompt = remember { s.preparePrompt } // stays after preparing the last one
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Long rest finished") },
@@ -442,9 +449,9 @@ private fun LongRestDialog(s: SheetInfo, onSave: (Character) -> Unit, onPrepare:
                         }
                     } else Text("Foretold: ${s.char.portent.joinToString(", ")}")
                 }
-                if (s.preparedLimit > 0) Panel {
+                if (preparePrompt != null) Panel {
                     Text("Prepared spells (${s.char.prepared.size}/${s.preparedLimit})", fontWeight = FontWeight.SemiBold)
-                    MutedText("You can change your prepared spells now.")
+                    MutedText(preparePrompt)
                     SmallButton("Change prepared spells", onPrepare)
                 }
                 ChargeRolls(s, "long", onSave)
@@ -460,6 +467,7 @@ private fun LongRestDialog(s: SheetInfo, onSave: (Character) -> Unit, onPrepare:
 private fun SpellsTab(s: SheetInfo, onSave: (Character) -> Unit, onCast: (Spell) -> Unit, onPrepare: () -> Unit) {
     val c = s.char
     var learnOpen by remember { mutableStateOf(false) }
+    var swapOpen by remember { mutableStateOf(false) }
     val scroll = rememberScrollState()
     val scope = rememberCoroutineScope()
     val headings = remember { mutableMapOf<Int, Int>() } // where each spell level starts on the page
@@ -468,7 +476,7 @@ private fun SpellsTab(s: SheetInfo, onSave: (Character) -> Unit, onCast: (Spell)
         if (s.casts) Panel {
             Text("SPELL SLOTS", style = MaterialTheme.typography.titleSmall)
             Gap(4)
-            for ((j, n) in s.slots.withIndex()) Row(Modifier.padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+            for ((j, n) in s.slots.withIndex()) if (n > 0 || s.left(j) > 0) Row(Modifier.padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
                 // The level and its dots together are the button to its spells
                 val here = j + 1 in levels
                 Row(
@@ -476,7 +484,7 @@ private fun SpellsTab(s: SheetInfo, onSave: (Character) -> Unit, onCast: (Spell)
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text("Level ${j + 1}", Modifier.width(58.dp), style = MaterialTheme.typography.bodyMedium, color = if (here) Red else Ink, fontWeight = if (here) FontWeight.SemiBold else null)
-                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { repeat(n) { x -> Dot(x < s.left(j)) } }
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { repeat(maxOf(n, s.left(j))) { x -> Dot(x < s.left(j)) } }
                 }
                 Text("${s.left(j)} / $n  ", style = MaterialTheme.typography.bodyMedium)
                 SmallButton("Use", { onSave(c.adjustSlot(s, j, 1)) }, enabled = s.left(j) > 0)
@@ -500,10 +508,11 @@ private fun SpellsTab(s: SheetInfo, onSave: (Character) -> Unit, onCast: (Spell)
         val prepLabel = "Prepared spells ${c.prepared.size}/${s.preparedLimit}"
         if (!s.casts) {} else if (full) OutlinedButton(onPrepare, Modifier.fillMaxWidth()) { Text(prepLabel) }
         else Button(onPrepare, Modifier.fillMaxWidth()) { Text(prepLabel) }
+        if (s.casts && !s.cls.spellbook && c.cantrips.isNotEmpty()) OutlinedButton({ swapOpen = true }, Modifier.fillMaxWidth()) { Text("Swap a cantrip") }
         if (s.cls.spellbook) OutlinedButton({ learnOpen = true }, Modifier.fillMaxWidth()) { Text("Learn spell from scroll or book") }
         for (l in levels) {
             Box(Modifier.onGloballyPositioned { headings[l] = it.positionInParent().y.roundToInt() }) {
-                Section(levelName(l), if (l > 0 && l <= s.slots.size) "${s.left(l - 1)} / ${s.slots[l - 1]} slots" else null)
+                Section(levelName(l), if (l > 0 && l <= s.slots.size && (s.slots[l - 1] > 0 || s.left(l - 1) > 0)) "${s.left(l - 1)} / ${s.slots[l - 1]} slots" else null)
             }
             for (sp in s.known.filter { it.level == l }) SpellRow(sp, s.rangeText(sp), s.freeCasts[sp.name]?.label) { onCast(sp) }
         }
@@ -513,6 +522,7 @@ private fun SpellsTab(s: SheetInfo, onSave: (Character) -> Unit, onCast: (Spell)
             for (sp in s.ritualOnly.sortedWith(app.spellbook.core.BY_LEVEL_NAME)) SpellRow(sp, s.rangeText(sp), null) { onCast(sp) }
         }
     }
+    if (swapOpen) CantripDialog(s, { swapOpen = false }, "When you gain a level you can change one cantrip.") { onSave(it); swapOpen = false }
     if (learnOpen) LearnDialog(s, { learnOpen = false }) { name, payGp ->
         onSave(if (payGp != null) c.learnAndPay(name, payGp) ?: c.learn(name) else c.learn(name))
         learnOpen = false
@@ -583,7 +593,7 @@ private fun CastDialog(s: SheetInfo, sp: Spell, ritualOnly: Boolean, interventio
                 }
                 if (roll != null) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     val at = if (sp.level == 0) 0 else lvl
-                    if (roll.attack) SmallButton("Attack ${signed(s.spellAttack)}", { roller.d20("${sp.name}: spell attack", s.spellAttack, s.d20("attack").copy(flat = 0)) })
+                    if (roll.attack) SmallButton("Attack ${signed(s.spellAttack)}", { roller.d20("${sp.name}: spell attack", s.spellAttack, s.d20("spellAttack").copy(flat = 0)) })
                     s.spellDamage(sp, at, targetAtZero = atZero, free = intervention)?.let { d ->
                         val word = if (roll.healing) "Heal" else "Damage"
                         SmallButton("$word $d", { roller.damage("${sp.name}: ${word.lowercase()}${if (roll.damageType.isNotEmpty()) " (${roll.damageType})" else ""}", d) })
@@ -649,7 +659,7 @@ private fun PrepareDialog(s: SheetInfo, draft: List<String>, onlyOne: Boolean, o
         title = { Text("Prepare spells (${draft.size}/${s.preparedLimit})") },
         text = {
             Column(Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState())) {
-                if (onlyOne) MutedText("Memorize Spell: take one spell out and put one other in.")
+                if (onlyOne) MutedText("Take at most one spell out and put another one in.") else s.prepareNote?.let { MutedText(it) }
                 if (s.alwaysPrepared.isNotEmpty()) MutedText("Always prepared, not counted: ${s.alwaysPrepared.joinToString()}")
                 FilteredSpellPicker(s.preparable, draft, { n ->
                     onChange(if (n in draft) draft - n else if (draft.size < s.preparedLimit) draft + n else draft)
@@ -657,7 +667,7 @@ private fun PrepareDialog(s: SheetInfo, draft: List<String>, onlyOne: Boolean, o
             }
         },
         dismissButton = { TextButton(onDismiss) { Text("Cancel") } },
-        confirmButton = { Button(onSave, enabled = !onlyOne || (draft - s.char.prepared.toSet()).size <= 1 && (s.char.prepared - draft.toSet()).size <= 1) { Text("Save") } },
+        confirmButton = { Button(onSave, enabled = !onlyOne || (s.char.prepared - draft.toSet()).size <= 1) { Text("Save") } },
     )
 }
 

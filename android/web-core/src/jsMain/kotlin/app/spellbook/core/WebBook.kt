@@ -230,6 +230,8 @@ class Shared internal constructor(private val found: List<IncomingItem>, private
         resolveIncoming(found, read<Map<String, String>>(choices).mapValues { (_, v) -> Resolve.entries.first { it.name == v } }, official, mine, newId).js()
 }
 
+internal fun pickJs(o: PickOption): dynamic = obj("name" to o.name, "text" to o.text, "book" to o.book)
+
 /** One level up: the steps and what can be picked with the choices so far. */
 @JsExport
 class LevelUp internal constructor(private val book: RuleBook, private val i: LevelUpInfo) {
@@ -258,10 +260,10 @@ class LevelUp internal constructor(private val book: RuleBook, private val i: Le
     fun skills(): Array<Any?> = listOf(
         listOf("classSkills", "Class skills", i.classSkillsNeeded, i.classSkillOptions),
         listOf("raceSkills", i.raceSkillTrait?.name, i.raceSkillsNeeded, i.raceSkillOptions),
-        listOf("featSkills", i.featSkillFeats.joinToString { it.name }, i.featSkillsNeeded, i.featSkillOptions),
+        listOf("featSkills", i.skillSources.joinToString { it.first }, i.featSkillsNeeded, i.featSkillOptions),
     ).filter { (it[2] as Int) > 0 }.arr { (k, title, n, options) -> obj("key" to k, "title" to title, "count" to n, "options" to (options as List<*>).toTypedArray()) }
 
-    fun expertise(): dynamic = obj("name" to i.choiceFeature?.name, "count" to (i.choice?.count ?: 0), "options" to i.expertiseOptions.arr(),
+    fun expertise(): dynamic = obj("name" to i.choiceFeature?.name, "count" to i.expertiseNeeded, "options" to i.expertiseOptions.arr(),
         "feat" to i.expertiseFeat?.name, "featOptions" to i.featExpertiseOptions.arr())
 
     fun feats(): Array<Any?> = i.featOptions.arr { feat(it) }
@@ -276,6 +278,12 @@ class LevelUp internal constructor(private val book: RuleBook, private val i: Le
             sc.spells[i.lvl]?.let { "Always prepared: " + it.joinToString(", ") }).joinToString("\n"))
     }
     fun options(): Array<Any?> = i.optionFeatures.arr { f -> obj("name" to f.name, "text" to f.text, "options" to f.options!!.arr { obj("name" to it.name, "text" to (it.text ?: "")) }) }
+
+    /** New picks from a list (invocations, Weapon Mastery): how many, what is picked now and what there is. */
+    fun picks(): Array<Any?> = i.pickGroups.arr { g ->
+        val had = c.picks[g.type] ?: emptyList()
+        obj("type" to g.type, "label" to g.label, "count" to g.count - had.size, "had" to had.arr(), "picked" to (i.d.picks[g.type] ?: emptyList()).arr(), "options" to g.options.filter { it.name !in had }.arr { pickJs(it) })
+    }
 
     val maxSlotLevel: Int = i.maxSlotLevel
     fun grant(): dynamic = obj("name" to i.grantFeature?.name, "school" to i.grant?.school, "count" to i.grantCount, "spells" to spells(i.grantOptions))

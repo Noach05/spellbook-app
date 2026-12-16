@@ -681,7 +681,7 @@
    "SRD5.5",
    "PHB5.5"
   ],
-  "kind": "action",
+  "kind": "feature",
   "resist": [
    "Bludgeoning",
    "Piercing",
@@ -691,6 +691,111 @@
    "check:str",
    "save:str"
   ],
-  "text": "Resistance to Bludgeoning, Piercing and Slashing damage; Advantage on STR checks and saves. You cannot cast spells or keep Concentration."
+  "text": "Resistance to Bludgeoning, Piercing and Slashing damage; Advantage on STR checks and saves; extra damage on STR attacks. You cannot cast spells or keep Concentration."
+ },
+ {
+  "id": "reckless-attack",
+  "name": "Reckless Attack",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
+  "kind": "feature",
+  "adv": [
+   "weaponAttack",
+   "attackedBy"
+  ],
+  "turns": 0,
+  "text": "Advantage on your Strength attacks; attacks against you have Advantage. Until the start of your next turn."
+ },
+ {
+  "id": "wild-shape",
+  "name": "Wild Shape",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
+  "kind": "feature",
+  "text": "You are in a Beast form: use its stat block for AC, Speed, attacks, STR, DEX and CON. You cannot cast spells, but you keep Concentration."
+ },
+ {
+  "id": "superior-defense",
+  "name": "Superior Defense",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
+  "kind": "feature",
+  "resist": [
+   "Acid",
+   "Bludgeoning",
+   "Cold",
+   "Fire",
+   "Lightning",
+   "Necrotic",
+   "Piercing",
+   "Poison",
+   "Psychic",
+   "Radiant",
+   "Slashing",
+   "Thunder"
+  ],
+  "text": "Resistance to all damage except Force, for 1 minute or until you are Incapacitated."
+ },
+ {
+  "id": "sacred-weapon",
+  "name": "Sacred Weapon",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
+  "kind": "feature",
+  "bonuses": {
+   "fromAbility": {
+    "weaponAttack": "cha"
+   }
+  },
+  "text": "Your Charisma modifier is added to attacks with the weapon, which can deal Radiant damage and sheds light. 10 minutes."
+ },
+ {
+  "id": "steady-aim",
+  "name": "Steady Aim",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
+  "kind": "feature",
+  "adv": [
+   "attack"
+  ],
+  "speedZero": true,
+  "turns": 0,
+  "text": "Advantage on your next attack this turn; your Speed is 0 until the end of the turn."
+ },
+ {
+  "id": "innate-sorcery",
+  "name": "Innate Sorcery",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
+  "kind": "feature",
+  "bonuses": {
+   "spellDc": 1
+  },
+  "adv": [
+   "spellAttack"
+  ],
+  "text": "Spell save DC +1 and Advantage on spell attacks. 1 minute."
+ },
+ {
+  "id": "dragon-wings",
+  "name": "Dragon Wings",
+  "source": [
+   "SRD5.5",
+   "PHB5.5"
+  ],
+  "kind": "feature",
+  "text": "Fly Speed of 60 ft for 1 hour."
  }
 ]

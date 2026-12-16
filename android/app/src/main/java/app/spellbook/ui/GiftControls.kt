@@ -1,5 +1,6 @@
 package app.spellbook.ui
 
+import app.spellbook.core.gainableFeats
 import app.spellbook.core.bookTag
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -136,6 +137,7 @@ fun TurnEndDialog(s: SheetInfo, onSave: (Character) -> Unit, onDismiss: () -> Un
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun OpenChoices(s: SheetInfo, onSave: (Character) -> Unit) {
+    PickPanels(s, onSave, openOnly = true)
     for (f in s.openChoices) Panel {
         Text("Choose: ${f.name}", fontWeight = FontWeight.SemiBold)
         f.text?.let { MutedText(it) }
@@ -177,7 +179,8 @@ fun EffectTablePanel(s: SheetInfo, e: Effect, onSave: (Character) -> Unit) {
 /** A Dark Gift the DM bestows during the adventure, with the choices it asks for. */
 @Composable
 fun GiftDialog(s: SheetInfo, onDismiss: () -> Unit, onSave: (Character) -> Unit) {
-    val gifts = s.rules.feats.filter { it.category == DARK_GIFT && it.name !in s.char.feats }
+    val gifts = s.gainableFeats
+    val feats = gifts.any { it.category != DARK_GIFT }
     var gift by remember { mutableStateOf<Feat?>(null) }
     var skills by remember { mutableStateOf(listOf<String>()) }
     var expertise by remember { mutableStateOf<String?>(null) }
@@ -188,10 +191,10 @@ fun GiftDialog(s: SheetInfo, onDismiss: () -> Unit, onSave: (Character) -> Unit)
     val expertiseOptions = s.rules.skillNames.filter { (it in s.char.skills || it in skills) && s.skillRank(it) < 2 }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Gain a Dark Gift") },
+        title = { Text(if (feats) "Add a feat" else "Gain a Dark Gift") },
         text = {
             Column(Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                MutedText("For a gift your DM gives you during the adventure.")
+                MutedText((if (feats) "The Origin feat of Lessons of the First Ones, or a" else "For a") + " gift your DM gives you during the adventure.")
                 for (f in gifts) ChoiceWithText(g?.name == f.name, f.name, f.fullText, f.bookTag) { gift = f; skills = emptyList(); expertise = null }
                 if (need > 0) {
                     Text("Choose $need skills: ${skills.size}/$need", fontWeight = FontWeight.SemiBold)
