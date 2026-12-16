@@ -114,7 +114,7 @@ class DdbImportTest {
         val i = read(json)
         val c = i.character
         assertTrue(c.inventory.none { it.name == "Torch" }) // used up
-        assertTrue(i.notes.any { "Testing Amulet has limited uses" in it })
+        assertEquals(ItemCharges(1, RESET_LONG), Fixtures.srd.chargesOf(c.inventory[0])) // its uses come along
         val on = SheetInfo(Fixtures.srd, c)
         val off = SheetInfo(Fixtures.srd, c.attune(c.inventory[0].id, false)!!)
         assertEquals(listOf(1, 2), listOf(on.spellAttack - off.spellAttack, on.saveDc - off.saveDc))

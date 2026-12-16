@@ -38,6 +38,13 @@ data class Item(
     val attuned: Boolean = false,
     /** What the item does, for an imported one the rules don't have (Amulet of the Devout). */
     val bonus: ItemBonus? = null,
+    /** What one is worth in gp, when it isn't the price in the rules (a 300 gp diamond). */
+    val value: Double? = null,
+    /** Can be used as a spellcasting focus, set by the player. */
+    val focus: Boolean = false,
+    /** Charges set by the player instead of the ones in the rules; `max` 0: none. */
+    val charges: ItemCharges? = null,
+    val chargesUsed: Int = 0,
 )
 
 /** Flat bonuses while the item is equipped, and attuned if [attunement]. */

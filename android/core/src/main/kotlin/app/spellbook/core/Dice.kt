@@ -1,5 +1,6 @@
 package app.spellbook.core
 
+import kotlinx.serialization.Serializable
 import kotlin.random.Random
 
 /** A group of dice: [count] d[sides], negative [count] subtracts (Bane: -1d4). */
@@ -100,8 +101,20 @@ private val SAVE = Regex("""(Strength|Dexterity|Constitution|Intelligence|Wisdom
 private val UPCAST = Regex("""(?:damage|healing) increases by (\d+(?:d\d+)?) for (?:each|every) (?:spell )?slot level above (\d)""", RegexOption.IGNORE_CASE)
 private val CANTRIP = Regex("""increases by (?:\d+d\d+|one die) when you reach level""", RegexOption.IGNORE_CASE)
 
-/** Parses the spell text for the first damage (or healing) roll. Returns null if the spell rolls nothing. */
+/**
+ * What a spell rolls, written out (homebrew): [attack] roll or [save] (ability key), [damage] dice and [type], or healing.
+ * [perLevel]: extra dice per slot level above the spell's own. Cantrips with [grows] gain dice at levels 5, 11 and 17.
+ */
+@Serializable
+data class SpellDice(val attack: Boolean = false, val save: String? = null, val damage: String = "", val type: String = "", val heal: Boolean = false,
+    val addMod: Boolean = false, val perLevel: String = "", val grows: Boolean = true)
+
+/** The spell's own [Spell.dice], or the first damage (or healing) roll in its text. Returns null if the spell rolls nothing. */
 fun Spell.roll(): SpellRoll? {
+    dice?.let { d ->
+        val e = Dice.parse(d.damage).takeIf { !it.isEmpty }
+        return if (e == null && !d.attack && d.save == null) null else SpellRoll(d.attack, d.save, e, if (d.heal) "healing" else d.type, d.heal, d.addMod)
+    }
     val attack = Regex("spell attack", RegexOption.IGNORE_CASE).containsMatchIn(text)
     val save = SAVE.find(text)?.groupValues?.get(1)?.let { n -> ABILITY_NAME.entries.first { it.value == n }.key }
     val heal = HEAL.find(text)
@@ -124,7 +137,10 @@ fun Spell.roll(): SpellRoll? {
 fun Spell.damageAt(slotLevel: Int, charLevel: Int, mod: Int = 0): DiceExpr? {
     val r = roll() ?: return null
     var d = r.damage ?: return null
-    if (level == 0 && CANTRIP.containsMatchIn(higher)) {
+    if (dice != null) {
+        if (level > 0) d = d + Dice.parse(dice.perLevel).times(maxOf(0, slotLevel - level))
+        else if (dice.grows) d = d.times(1 + listOf(5, 11, 17).count { charLevel >= it })
+    } else if (level == 0 && CANTRIP.containsMatchIn(higher)) {
         val steps = 1 + listOf(5, 11, 17).count { charLevel >= it }
         d = d.times(steps)
     } else UPCAST.find(higher)?.let { m ->

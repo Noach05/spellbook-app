@@ -289,10 +289,17 @@ private class DdbReader(text: String, val rules: Rules, val newId: () -> String)
         if (qty <= 0 && d["bundleSize"].int != 0) return@mapNotNull null // used up
         val bonus = if (rules.item(known) == null) bonus(d) else null
         if (i["equipped"].yes && rules.item(known) == null && d["armorClass"].int != null) notes += "$name isn't in the app, so its Armor Class isn't counted."
-        if (i["equipped"].yes && (i["limitedUse"]["maxUses"].int ?: 0) > 0) notes += "$name has limited uses. The app doesn't count them."
+        val uses = i["limitedUse"]
+        val charges = uses["maxUses"].int?.takeIf { it in 1..100 }?.let { max ->
+            // 1: short rest, 2: long rest; dawn and anything else count as a long rest
+            ItemCharges(max, if (uses["resetType"].text in setOf("1", "Short Rest")) RESET_SHORT else RESET_LONG)
+        }
+        val ownCharges = rules.item(known)?.chargesInfo()
+        val focus = Regex("focus|holy symbol", RegexOption.IGNORE_CASE).containsMatchIn(listOfNotNull(d["type"].text, d["subType"].text, d["filterType"].text).joinToString())
         // A bundle (20 arrows) has the weight of all of it
         Item(newId(), if (custom != null && rules.item(known) == null) custom else known, maxOf(1, qty),
-            (d["weight"].num ?: 0.0) / maxOf(1, d["bundleSize"].int ?: 1), equipped = i["equipped"].yes, attuned = i["isAttuned"].yes, bonus = bonus)
+            (d["weight"].num ?: 0.0) / maxOf(1, d["bundleSize"].int ?: 1), equipped = i["equipped"].yes, attuned = i["isAttuned"].yes, bonus = bonus, focus = focus,
+            charges = charges.takeIf { ownCharges == null }, chargesUsed = (uses["numberUsed"].int ?: 0).coerceIn(0, (ownCharges ?: charges)?.max ?: 0))
     } + data["customItems"].list.mapNotNull { i ->
         Item(newId(), i["name"].text ?: return@mapNotNull null, maxOf(1, i["quantity"].int ?: 1), i["weight"].num ?: 0.0)
     }

@@ -55,6 +55,10 @@ data class Settings(
     val theme: ThemeMode = ThemeMode.DARK,
     val books: Set<String> = setOf("SRD5.5"),
     val ownershipTold: Boolean = false,
+    /** Check and use up Material components when casting. */
+    val components: Boolean = true,
+    /** The player has been told about that setting (at the first spell). */
+    val componentsTold: Boolean = false,
 )
 
 /** App state: the same pieces as the PWA's top-level App component (rules, characters, current character, view, level goal). */
@@ -69,6 +73,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             theme = runCatching { ThemeMode.valueOf(prefs.getString("theme", null) ?: "DARK") }.getOrDefault(ThemeMode.DARK),
             books = prefs.getStringSet("books", null)?.toSet() ?: setOf("SRD5.5"),
             ownershipTold = prefs.getBoolean("ownershipTold", false),
+            components = prefs.getBoolean("components", true),
+            componentsTold = prefs.getBoolean("componentsTold", false),
         ),
     )
         private set
@@ -126,7 +132,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun updateSettings(s: Settings) {
         prefs.edit().putString("mode", s.mode.name).putString("serverUrl", s.serverUrl)
-            .putString("theme", s.theme.name).putStringSet("books", s.books).putBoolean("ownershipTold", s.ownershipTold).apply()
+            .putString("theme", s.theme.name).putStringSet("books", s.books).putBoolean("ownershipTold", s.ownershipTold)
+            .putBoolean("components", s.components).putBoolean("componentsTold", s.componentsTold).apply()
         val old = settings
         settings = s
         if (old.mode == s.mode && old.serverUrl == s.serverUrl) { // nothing to reload

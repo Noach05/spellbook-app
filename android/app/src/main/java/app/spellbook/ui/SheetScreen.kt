@@ -85,6 +85,10 @@ import app.spellbook.core.usePortent
 import app.spellbook.core.useReaction
 import app.spellbook.core.wardCharge
 import app.spellbook.core.wardSpendSlot
+import app.spellbook.core.ComponentCheck
+import app.spellbook.core.checkComponents
+import app.spellbook.core.needsMaterial
+import app.spellbook.core.useMaterials
 
 /**
  * A spell being cast. From the Battle tab, [economy] is marked as used when it is cast. [intervention]: cast through
@@ -93,7 +97,7 @@ import app.spellbook.core.wardSpendSlot
 data class CastRequest(val spell: Spell, val economy: Economy? = null, val intervention: Boolean = false)
 
 @Composable
-fun SheetScreen(rules: Rules, char: Character, onSave: (Character) -> Unit, onLevelUp: () -> Unit) = WithDice({ r -> AfterRoll(SheetInfo(rules, char), r, onSave) }) {
+fun SheetScreen(rules: Rules, char: Character, onSave: (Character) -> Unit, onLevelUp: () -> Unit, components: Boolean, componentsTold: Boolean, onComponentsTold: () -> Unit) = WithDice({ r -> AfterRoll(SheetInfo(rules, char), r, onSave) }) {
     var tab by rememberSaveable { mutableStateOf(0) }
     var casting by remember { mutableStateOf<CastRequest?>(null) }
     var restDone by remember { mutableStateOf(false) }
@@ -108,6 +112,7 @@ fun SheetScreen(rules: Rules, char: Character, onSave: (Character) -> Unit, onLe
     var interveneEconomy by remember { mutableStateOf<Economy?>(null) }
     var hpMode by remember { mutableStateOf<HpMode?>(null) }
     var aftermath by remember { mutableStateOf<DamageResult?>(null) }
+    var tellComponents by remember { mutableStateOf(false) }
     val roller = LocalRoller.current
     val fx = LocalFx.current
     val s = SheetInfo(rules, char)
@@ -134,8 +139,9 @@ fun SheetScreen(rules: Rules, char: Character, onSave: (Character) -> Unit, onLe
     }
     casting?.let { req ->
         val sp = req.spell
-        CastDialog(s, sp, ritualOnly = !req.intervention && sp in s.ritualOnly, intervention = req.intervention, onDismiss = { casting = null }) { lvl, ritual, free, self ->
-            var c = char
+        CastDialog(s, sp, ritualOnly = !req.intervention && sp in s.ritualOnly, intervention = req.intervention, components = components, onSave = onSave, onDismiss = { casting = null }) { lvl, ritual, free, self, check ->
+            var c = if (check != null) char.useMaterials(check) else char
+            if (!componentsTold) tellComponents = true
             var recall: Int? = null
             if (!free && !ritual && sp.level > 0 && s.spellRecall && lvl in 1..4) {
                 val r = Dice.roll("Boon of Spell Recall: a $lvl keeps the slot", Dice.parse("1d4"))
@@ -156,6 +162,16 @@ fun SheetScreen(rules: Rules, char: Character, onSave: (Character) -> Unit, onLe
             casting = null
         }
     }
+    if (tellComponents) AlertDialog(
+        onDismissRequest = {},
+        title = { Text("Material components are ${if (components) "on" else "off"}") },
+        text = {
+            Text((if (components) "The app checks that you have what a spell needs: a Component Pouch or focus, and materials with a price in your inventory. A material the spell consumes is taken out when you cast."
+                else "The app doesn't check whether you have the materials a spell needs, and doesn't use them up.") +
+                " Not every DM plays with this rule: you can change it in Settings, on the character list.")
+        },
+        confirmButton = { Button({ tellComponents = false; onComponentsTold() }) { Text("Got it") } },
+    )
     if (intervene) InterventionDialog(s, { intervene = false }) { sp ->
         casting = CastRequest(sp, interveneEconomy, intervention = true)
         intervene = false
@@ -234,8 +250,8 @@ private fun StatsTab(rules: Rules, s: SheetInfo, onSave: (Character) -> Unit, on
         }
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             for (row in ABILITIES.chunked(3)) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                for (k in row) AbilityTile(ABILITY_NAME.getValue(k), signed(mod(c.ability(k))), c.ability(k), Modifier.weight(1f)) {
-                    roller.d20("${ABILITY_NAME[k]} check", mod(c.ability(k)) + s.d20("check", k).flat, s.d20("check", k))
+                for (k in row) AbilityTile(ABILITY_NAME.getValue(k), signed(mod(s.ability(k))), s.ability(k), Modifier.weight(1f)) {
+                    roller.d20("${ABILITY_NAME[k]} check", mod(s.ability(k)) + s.d20("check", k).flat, s.d20("check", k))
                 }
             }
         }
@@ -415,6 +431,7 @@ private fun LongRestDialog(s: SheetInfo, onSave: (Character) -> Unit, onPrepare:
                     MutedText("You can change your prepared spells now.")
                     SmallButton("Change prepared spells", onPrepare)
                 }
+                ChargeRolls(s, "long", onSave)
                 RestPrompts(s, "long", onSave)
             }
         },
@@ -487,10 +504,17 @@ fun SpellRow(sp: Spell, range: String, free: String?, onClick: () -> Unit) = Pan
 
 /**
  * Cast a spell: slot level, ritual or free cast, rolls (attack, damage, healing) and whether its effect goes on you.
- * [onCast] gets (slot level, ritual, free, apply effect to me).
+ * [onCast] gets (slot level, ritual, free, apply effect to me, components used). [components]: the player uses that rule.
  */
 @Composable
-private fun CastDialog(s: SheetInfo, sp: Spell, ritualOnly: Boolean, intervention: Boolean, onDismiss: () -> Unit, onCast: (Int, Boolean, Boolean, Boolean) -> Unit) {
+private fun CastDialog(s: SheetInfo, sp: Spell, ritualOnly: Boolean, intervention: Boolean, components: Boolean, onSave: (Character) -> Unit, onDismiss: () -> Unit,
+    onCast: (Int, Boolean, Boolean, Boolean, ComponentCheck?) -> Unit) {
+    var targets by remember(sp) { mutableStateOf(1) }
+    var picked by remember(sp) { mutableStateOf(mapOf<Int, String>()) }
+    // Divine Intervention needs no Material components; nor does a feat's free casting like Second Skin
+    val check = if (components && !intervention && sp.needsMaterial) s.checkComponents(sp, targets, picked) else null
+    val have = check?.ok != false
+    val freeNeedsNone = s.freeWithoutConcentration(sp)
     val levels = s.castLevels(sp)
     val roller = LocalRoller.current
     var lvl by remember(sp) { mutableStateOf(if (intervention) sp.level else s.defaultCastLevel(sp)) }
@@ -511,6 +535,7 @@ private fun CastDialog(s: SheetInfo, sp: Spell, ritualOnly: Boolean, interventio
         text = {
             Column(Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 MutedText(listOf(sp.time, s.rangeText(sp), sp.duration).joinToString(" · ") + (if (sp.components.isNotBlank()) " · ${sp.components}" else ""))
+                if (check != null) ComponentsPanel(s, check, targets, { targets = it }, picked, { j, id -> picked = if (id == null) picked - j else picked + (j to id) }, onSave)
                 if (s.untrainedArmour.isNotEmpty()) Text("You can't cast spells while wearing armour you aren't trained with (${s.untrainedArmour.joinToString { it.name }}).",
                     color = Danger, style = MaterialTheme.typography.bodySmall)
                 Text(plainText(sp.text), style = MaterialTheme.typography.bodyMedium)
@@ -547,16 +572,16 @@ private fun CastDialog(s: SheetInfo, sp: Spell, ritualOnly: Boolean, interventio
         dismissButton = {
             Row {
                 TextButton(onDismiss) { Text("Cancel") }
-                if (sp.ritual && !ritualOnly && !intervention) TextButton({ onCast(lvl, true, false, self) }) { Text("Ritual") }
+                if (sp.ritual && !ritualOnly && !intervention) TextButton({ onCast(lvl, true, false, self, check) }, enabled = have) { Text("Ritual") }
                 if (!ritualOnly && !intervention) s.freeCasts[sp.name]?.let { fc ->
-                    TextButton({ onCast(sp.level, false, true, self) }, enabled = s.canCastFree(sp)) { Text(if (s.canCastFree(sp)) "Free (${fc.label})" else "Free used") }
+                    TextButton({ onCast(sp.level, false, true, self, check.takeIf { !freeNeedsNone }) }, enabled = s.canCastFree(sp) && (have || freeNeedsNone)) { Text(if (s.canCastFree(sp)) "Free (${fc.label})" else "Free used") }
                 }
             }
         },
         confirmButton = {
-            if (intervention) Button({ onCast(sp.level, false, true, self) }) { Text("Cast") }
-            else if (ritualOnly) Button({ onCast(sp.level, true, false, self) }) { Text("Cast as ritual") }
-            else Button({ onCast(lvl, false, false, self) }, enabled = sp.level == 0 || lvl in levels) { Text("Cast") }
+            if (intervention) Button({ onCast(sp.level, false, true, self, null) }) { Text("Cast") }
+            else if (ritualOnly) Button({ onCast(sp.level, true, false, self, check) }, enabled = have) { Text("Cast as ritual") }
+            else Button({ onCast(lvl, false, false, self, check) }, enabled = (sp.level == 0 || lvl in levels) && have) { Text("Cast") }
         },
     )
 }

@@ -55,6 +55,7 @@ import app.spellbook.core.totalCp
 import app.spellbook.core.totalWeightLb
 import java.util.Locale
 import java.util.UUID
+import androidx.compose.foundation.clickable
 
 private enum class CoinDialog(val title: String) { GAIN("Gain coins"), PAY("Pay"), CONVERT("Convert coins") }
 
@@ -68,7 +69,9 @@ fun InventoryTab(s: SheetInfo, onSave: (Character) -> Unit) {
     val items = char.inventory
     var dlg by remember { mutableStateOf<CoinDialog?>(null) }
     var addOpen by remember { mutableStateOf(false) }
-    val cap = carryCapacityLb(char.ability("str"))
+    var open by remember { mutableStateOf<String?>(null) }
+    items.find { it.id == open }?.let { ItemDialog(s, it, onSave) { open = null } }
+    val cap = carryCapacityLb(s.ability("str"))
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Section("Currency", fmtGp(totalCp(wallet)))
@@ -93,7 +96,7 @@ fun InventoryTab(s: SheetInfo, onSave: (Character) -> Unit) {
         AttunedItems(s, onSave)
 
         Section("Inventory", "${String.format(Locale.US, "%.1f", char.totalWeightLb())} / $cap lb")
-        if (items.isEmpty()) MutedText("Nothing carried yet.")
+        MutedText(if (items.isEmpty()) "Nothing carried yet." else "Tap an item for its details and charges.")
         for (i in items) Panel {
             val ref = s.rules.item(i)
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -102,18 +105,19 @@ fun InventoryTab(s: SheetInfo, onSave: (Character) -> Unit) {
                     if (on && ref != null && !s.proficientWith(ref)) warnEquip = i to ref
                     else onSave(char.equip(s, i.id, on))
                 })
-                Column(Modifier.weight(1f)) {
+                Column(Modifier.weight(1f).clickable { open = i.id }) {
                     Text(i.name, fontFamily = Heading, fontWeight = FontWeight.Bold)
                     val info = listOfNotNull(ref?.category, ref?.damage, ref?.ac?.let { "AC $it" }, ref?.properties?.takeIf { it.isNotBlank() },
-                        if (i.weight > 0) "${fmtNum(i.weight)} lb each" else null)
+                        if (i.weight > 0) "${fmtNum(i.weight)} lb each" else null, i.value?.let { "worth ${fmtNum(it)} gp" })
                     if (info.isNotEmpty()) Text(info.joinToString(" · "), style = MaterialTheme.typography.labelSmall, color = Muted)
+                    ChargeRow(s, i, onSave)
                     if (ref != null && !s.proficientWith(ref)) Text("Not proficient", style = MaterialTheme.typography.labelSmall, color = Danger)
                     if (ref?.attunement == true) Row(verticalAlignment = Alignment.CenterVertically) {
                         val full = s.attunedCount >= MAX_ATTUNED && !i.attuned
                         SmallButton(if (i.attuned) "Attuned · end" else if (full) "Attune (3 already)" else "Attune", {
                             char.attune(i.id, !i.attuned)?.let(onSave)
                         }, enabled = !full, color = if (i.attuned) Red else Ink)
-                        if (!i.attuned && (ref.acBonus != 0 || ref.saveBonus != 0)) Text("  bonus only when attuned", style = MaterialTheme.typography.labelSmall, color = Muted)
+                        if (!i.attuned && ref.effectLines().isNotEmpty()) Text("  bonus only when attuned", style = MaterialTheme.typography.labelSmall, color = Muted)
                     }
                 }
                 SmallButton("−", { onSave(char.patchItem(i.id) { it.copy(qty = maxOf(1, it.qty - 1)) }) })

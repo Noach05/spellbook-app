@@ -67,7 +67,8 @@ fun Character.withStartingEquipment(rules: Rules, options: List<StartOption>, pi
     val trained = rules.classes[cls]?.armor.orEmpty()
     val items = got.map { (name, n) ->
         val ref = rules.item(name)
-        Item(newId(), name, n, ref?.weight ?: 0.0, equipped = ref?.armorType != null && ref.armorType in trained)
+        Item(newId(), name, n, ref?.weight ?: 0.0, equipped = ref?.armorType != null && ref.armorType in trained,
+            focus = options.any { o -> o.items.any { it.name == name && it.note == "arcane focus" } })
     }
     return copy(inventory = inventory + items, currency = currency.add(Coin.GP, options.sumOf { it.gp }))
 }

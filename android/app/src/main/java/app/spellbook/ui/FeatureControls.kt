@@ -184,13 +184,7 @@ fun AttunedItems(s: SheetInfo, onSave: (Character) -> Unit) {
     }
     open?.let { i ->
         val ref = s.rules.item(i)
-        val gives = if (ref == null) emptyList() else listOfNotNull(
-            if (ref.acBonus != 0) "+${ref.acBonus} AC" else null,
-            if (ref.saveBonus != 0) "+${ref.saveBonus} saves" else null,
-            if (ref.resist.isNotEmpty()) "resist ${ref.resist.joinToString()}" else null,
-            if (ref.immune.isNotEmpty()) "immune ${ref.immune.joinToString()}" else null,
-            if (ref.vulnerable.isNotEmpty()) "vulnerable ${ref.vulnerable.joinToString()}" else null,
-        )
+        val gives = ref?.effectLines() ?: emptyList()
         AlertDialog(
             onDismissRequest = { open = null },
             title = { Text(i.name) },
@@ -198,6 +192,7 @@ fun AttunedItems(s: SheetInfo, onSave: (Character) -> Unit) {
                 Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     if (!i.equipped) Text("Not equipped: its bonuses don't count now.", color = Warn, style = MaterialTheme.typography.bodySmall)
                     if (gives.isNotEmpty()) Text("Counted by the app: ${gives.joinToString(" · ")}", fontWeight = FontWeight.SemiBold)
+                    c.inventory.find { it.id == i.id }?.let { ChargeRow(s, it, onSave) }
                     MutedText(ref?.text?.replace("**", "")?.ifBlank { null } ?: "No description in the rules data.")
                 }
             },

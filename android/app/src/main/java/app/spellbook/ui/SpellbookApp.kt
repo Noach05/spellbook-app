@@ -70,7 +70,9 @@ fun SpellbookApp(vm: AppViewModel) = WithMagic {
                 vm.screen == Screen.LIST || cur == null && vm.screen != Screen.CREATE -> ListScreen(vm, rules)
                 vm.screen == Screen.CREATE -> CreateScreen(rules) { c, lvl -> vm.startCreated(c, lvl) }
                 vm.screen == Screen.LEVEL_UP -> key(cur!!.id, cur.level) { LevelUpScreen(rules, cur) { fx.levelUp(it.level); vm.finishLevel(it) } }
-                else -> SheetScreen(rules, cur!!, onSave = vm::save, onLevelUp = vm::levelUp)
+                else -> SheetScreen(rules, cur!!, onSave = vm::save, onLevelUp = vm::levelUp, components = vm.settings.components, componentsTold = vm.settings.componentsTold) {
+                    vm.updateSettings(vm.settings.copy(componentsTold = true))
+                }
             }
         }
     }
@@ -151,6 +153,7 @@ private fun SettingsDialog(s: Settings, rules: Rules?, onDismiss: () -> Unit, on
     var theme by remember { mutableStateOf(s.theme) }
     var books by remember { mutableStateOf(s.books) }
     var told by remember { mutableStateOf(s.ownershipTold) }
+    var components by remember { mutableStateOf(s.components) }
     var ask by remember { mutableStateOf<Book?>(null) } // first book being switched on: ask about owning it
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -159,6 +162,15 @@ private fun SettingsDialog(s: Settings, rules: Rules?, onDismiss: () -> Unit, on
             Column(Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Section("Appearance")
                 Segmented(listOf(ThemeMode.DARK to "Dark", ThemeMode.LIGHT to "Parchment", ThemeMode.SYSTEM to "Like phone"), theme) { theme = it }
+
+                Section("Table rules")
+                Row(Modifier.fillMaxWidth().clickable { components = !components }, verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Material components", fontWeight = FontWeight.SemiBold)
+                        Text("Casting needs a Component Pouch or focus, and materials with a price in your inventory. Consumed ones are used up.", style = MaterialTheme.typography.bodySmall, color = Muted)
+                    }
+                    Switch(components, { components = it })
+                }
 
                 Section("Source books")
                 MutedText("Choose which books the app uses. Something that is in two books shows when either is on.")
@@ -188,7 +200,7 @@ private fun SettingsDialog(s: Settings, rules: Rules?, onDismiss: () -> Unit, on
         },
         dismissButton = { TextButton(onDismiss) { Text("Cancel") } },
         confirmButton = {
-            Button({ onSave(Settings(mode, url, theme, books, told)) }, enabled = mode == StorageMode.LOCAL || url.startsWith("http")) { Text("Save") }
+            Button({ onSave(s.copy(mode = mode, serverUrl = url, theme = theme, books = books, ownershipTold = told, components = components)) }, enabled = mode == StorageMode.LOCAL || url.startsWith("http")) { Text("Save") }
         },
     )
     ask?.let { b ->

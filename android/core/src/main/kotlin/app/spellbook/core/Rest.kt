@@ -75,7 +75,7 @@ val SheetInfo.hitDiceLeft: Int get() = (char.level - char.hitDiceUsed).coerceIn(
 
 /** HP from a Hit Die that shows [roll]: plus CON on a short rest ([addCon]), at least 1; doubled by the Periapt of Wound Closure. */
 fun SheetInfo.hitDieHealing(roll: Int, addCon: Boolean = true): Int =
-    maxOf(1, roll + if (addCon) mod(char.ability("con")) else 0) * (activeItems.maxOfOrNull { it.hitDieTimes } ?: 1)
+    maxOf(1, roll + if (addCon) mod(ability("con")) else 0) * (activeItems.maxOfOrNull { it.hitDieTimes } ?: 1)
 
 /** Spend one Hit Die that shows [roll]. Nothing changes when there are none left or you are at 0 HP on a rest. */
 fun SheetInfo.spendHitDie(roll: Int, addCon: Boolean = true): Character =
@@ -116,7 +116,7 @@ fun SheetInfo.restPrompts(rest: String): List<Pair<String, RestPrompt>> =
         .flatMap { (n, l) -> l.filter { it.rest == rest || it.rest == "any" }.map { n to it } }
         .filter { (_, p) -> p.action != "arcaneRecovery" || (!arcaneRecoveryUsed && anySpent) }
 
-fun SheetInfo.restTempHp(p: RestPrompt): Int = char.level + p.tempHp.maxOf { mod(char.ability(it)) }
+fun SheetInfo.restTempHp(p: RestPrompt): Int = char.level + p.tempHp.maxOf { mod(ability(it)) }
 
 /** Skills that can have the changeable Expertise of [feat]: proficient, and no Expertise from anything else. */
 fun SheetInfo.swapExpertiseOptions(feat: String): List<String> =

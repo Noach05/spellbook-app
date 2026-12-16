@@ -64,7 +64,14 @@ class SheetInfo(val rules: Rules, val char: Character) {
     val feats: List<Feat> = char.feats.mapNotNull(rules::feat)
 
     val pb = proficiency(char.level)
-    val spellMod = mod(char.ability(cls.spellAbility))
+    val spellMod: Int by lazy { mod(ability(cls.spellAbility)) }
+    /** Every [Bonuses] that counts now: active items, features, traits and feats. */
+    val bonuses: List<Bonuses> by lazy { activeItems.mapNotNull { it.bonuses } + allFeatures.mapNotNull { it.bonuses } }
+    /** The ability score with items and features. [Character.ability] is the one without. */
+    fun ability(k: String): Int = maxOf(char.ability(k) + bonuses.sumOf { it.abilities[k] ?: 0 }, bonuses.maxOfOrNull { it.abilityMin[k] ?: 0 } ?: 0)
+    /** Features that always give these proficiencies. */
+    private val givenSkills: Set<String> by lazy { allFeatures.flatMap { it.skills + it.expertise }.toSet() }
+    private val givenExpertise: Set<String> by lazy { allFeatures.flatMap { it.expertise }.toSet() }
 
     private fun <T> upTo(src: Map<Int, List<T>>): List<T> = src.entries.sortedBy { it.key }.filter { it.key <= char.level }.flatMap { it.value }
 
@@ -136,16 +143,17 @@ class SheetInfo(val rules: Rules, val char: Character) {
      * magic item and effect bonuses (Shield, Haste, Slow), with Barkskin's minimum.
      */
     val armourClass: Int = run {
-        val dex = mod(char.ability("dex"))
+        val dex = mod(ability("dex"))
         val body = bodyArmour
         val unarmoured = (effects.mapNotNull { it.acBase } + 10).maxOf { it } + dex
         val base = if (body == null) unarmoured else body.armorBase!! + when (val m = body.dexMax ?: 99) { 0 -> 0; else -> minOf(dex, m) }
-        val total = base + (wornArmour.mapNotNull { it.shieldBonus }.maxOrNull() ?: 0) + activeItems.sumOf { it.acBonus } + effects.sumOf { it.ac }
+        val total = base + (wornArmour.mapNotNull { it.shieldBonus }.maxOrNull() ?: 0) + activeItems.sumOf { it.acBonus } + bonuses.sumOf { it.ac } + effects.sumOf { it.ac }
         maxOf(total, effects.mapNotNull { it.acMin }.maxOrNull() ?: 0)
     }
     /** Where the AC comes from, for the Stats tab. */
     val armourSource: String = (wornArmour.map { it.name } +
-        activeItems.filter { it.acBonus != 0 && it !in wornArmour }.map { it.name } +
+        activeItems.filter { (it.acBonus != 0 || (it.bonuses?.ac ?: 0) != 0) && it !in wornArmour }.map { it.name } +
+        allFeatures.filter { (it.bonuses?.ac ?: 0) != 0 }.map { it.name } +
         effects.filter { it.ac != 0 || it.acMin != null || (it.acBase != null && bodyArmour == null) }.map { it.name })
         .joinToString(" + ").ifEmpty { "No armour" }
 
@@ -156,8 +164,8 @@ class SheetInfo(val rules: Rules, val char: Character) {
         return D20Mod(
             flat = -2 * exhaustion + (if (kind == "save" && ability != null) effects.sumOf { it.saveFlat[ability] ?: 0 } else 0),
             dice = effects.mapNotNull { if (kind == "attack") it.attackDice else if (kind == "save") it.saveDice else null },
-            adv = effects.any { e -> e.adv.any { it in tokens } },
-            dis = armourDis || effects.any { e -> e.dis.any { it in tokens } },
+            adv = effects.any { e -> e.adv.any { it in tokens } } || bonuses.any { b -> b.adv.any { it in tokens } },
+            dis = armourDis || effects.any { e -> e.dis.any { it in tokens } } || bonuses.any { b -> b.dis.any { it in tokens } },
             autoFail = effects.any { e -> e.autoFail.any { it in tokens } },
         )
     }
@@ -166,30 +174,35 @@ class SheetInfo(val rules: Rules, val char: Character) {
     val attackedWithDis: Boolean = effects.any { "attackedBy" in it.dis }
 
     /** DEX modifier, plus the proficiency bonus with Alert, minus Exhaustion. */
-    val initiative = mod(char.ability("dex")) + (if (feats.any { it.initiativeBonus == "pb" }) pb else 0) + d20("initiative").flat
-    val saveDc = 8 + pb + spellMod + activeItems.sumOf { it.spellDcBonus }
-    val spellAttack = pb + spellMod + activeItems.sumOf { it.spellAttackBonus } + d20("attack").flat
+    val initiative = mod(ability("dex")) + (if (feats.any { it.initiativeBonus == "pb" }) pb else 0) + bonuses.sumOf { it.initiative } + d20("initiative").flat
+    val saveDc = 8 + pb + spellMod + activeItems.sumOf { it.spellDcBonus } + bonuses.sumOf { it.spellDc }
+    val spellAttack = pb + spellMod + activeItems.sumOf { it.spellAttackBonus } + bonuses.sumOf { it.spellAttack } + d20("attack").flat
     val canLevelUp = char.level < cls.maxLevel
 
-    fun saveProficient(k: String) = k in cls.saveProficiencies || k in char.saveProficiencies
-    fun saveBonus(k: String) = mod(char.ability(k)) + (if (saveProficient(k)) pb else 0) + itemSaveBonus + d20("save", k).flat
+    fun saveProficient(k: String) = k in cls.saveProficiencies || k in char.saveProficiencies || allFeatures.any { k in it.saves }
+    fun saveBonus(k: String) = mod(ability(k)) + (if (saveProficient(k)) pb else 0) + itemSaveBonus +
+        bonuses.sumOf { (it.saves[k] ?: 0) + (it.saves["all"] ?: 0) } + d20("save", k).flat
 
     /** Expertise, with the changeable one of a feat (Echoing Soul). */
     private val expertise: Set<String> = (char.expertise + feats.filter { it.swapExpertise }.mapNotNull { char.featureOptions[it.name] }).toSet()
     /** 0 none, 1 proficient, 2 expertise. */
-    fun skillRank(name: String) = when (name) { in expertise -> 2; in char.skills -> 1; else -> 0 }
-    fun skillBonus(s: Skill) = mod(char.ability(s.ability)) + pb * skillRank(s.name) + d20("check", s.ability).flat +
-        ownFeatures.mapNotNull { it.skillBonus }.filter { s.name in it.skills }.sumOf { maxOf(it.min, mod(char.ability(it.ability))) }
+    fun skillRank(name: String) = when (name) { in expertise, in givenExpertise -> 2; in char.skills, in givenSkills -> 1; else -> 0 }
+    fun skillBonus(s: Skill) = mod(ability(s.ability)) + pb * skillRank(s.name) + d20("check", s.ability).flat +
+        bonuses.sumOf { (it.skills[s.name] ?: 0) + (it.skills["all"] ?: 0) } +
+        ownFeatures.mapNotNull { it.skillBonus }.filter { s.name in it.skills }.sumOf { maxOf(it.min, mod(ability(it.ability))) }
 
     /** CON save to keep concentration, with Advantage from War Caster. */
-    val concentrationMod: D20Mod = d20("save", "con").let { m -> if (feats.any { it.concentrationAdv }) m.copy(adv = true) else m }
+    val concentrationMod: D20Mod = d20("save", "con").let { m -> m.copy(
+        adv = m.adv || feats.any { it.concentrationAdv } || bonuses.any { "concentration" in it.adv },
+        dis = m.dis || bonuses.any { "concentration" in it.dis },
+    ) }
 
     // ---- Speed and the turn ----
 
     /** Walking speed before effects: race or lineage, plus feats (Speedy). */
-    val baseSpeed: Int = (lineage?.speed ?: race?.speed ?: 30) + feats.sumOf { it.speedBonus } + ownFeatures.sumOf { it.speedBonus }
+    val baseSpeed: Int = (lineage?.speed ?: race?.speed ?: 30) + feats.sumOf { it.speedBonus } + ownFeatures.sumOf { it.speedBonus } + bonuses.sumOf { it.speed }
     /** Wearing heavy armour without the Strength for it costs 10 feet. */
-    val armourSlows: Boolean = bodyArmour?.strength?.let { char.ability("str") < it } == true
+    val armourSlows: Boolean = bodyArmour?.strength?.let { ability("str") < it } == true
     private val speedZero: Boolean = effects.any { it.speedZero }
     /** Base movement: [baseSpeed] with everything that adds or takes away feet (Longstrider, Exhaustion, heavy armour). */
     val baseMovement: Int = maxOf(0, baseSpeed + effects.sumOf { it.speed } - 5 * exhaustion - (if (armourSlows) 10 else 0))
@@ -209,7 +222,7 @@ class SheetInfo(val rules: Rules, val char: Character) {
     val movementMax: Int = speed + dashSpeed * char.turn.dashes
     val movementLeft: Int = maxOf(0, movementMax - char.turn.moved)
 
-    private fun Feature.maxUses(): Int = if (limit == null) 0 else countByLevel.atLevel(char.level) ?: useCount(count, pb) { mod(char.ability(it)) }
+    private fun Feature.maxUses(): Int = if (limit == null) 0 else countByLevel.atLevel(char.level) ?: useCount(count, pb) { mod(ability(it)) }
     private fun Feature.sheet(src: String) = SheetFeature(
         name, text, uses, action, src, if (ownFeatures.any { it.shortRestFor == name }) "short" else limit,
         max = pool?.let { p -> ownFeatures.find { it.name == p }?.maxUses() } ?: maxUses(),
@@ -224,10 +237,10 @@ class SheetInfo(val rules: Rules, val char: Character) {
     fun rollReady(r: FeatureRoll): Boolean = r.dice.isEmpty() || r.dice.atLevel(char.level) != null
     /** The dice of a feature roll at this level: "2d8 + 3". */
     fun rollExpr(r: FeatureRoll): DiceExpr {
-        val dice = Dice.parse(if (r.hitDie) "1d${cls.hitDie}" else r.dice.atLevel(char.level) ?: "0").let { d -> r.timesAbility?.let { d.times(maxOf(1, mod(char.ability(it)))) } ?: d }
-        return dice.plus(r.addTimes * when (r.add) { null -> 0; "level" -> char.level; "pb" -> pb; else -> mod(char.ability(r.add)) })
+        val dice = Dice.parse(if (r.hitDie) "1d${cls.hitDie}" else r.dice.atLevel(char.level) ?: "0").let { d -> r.timesAbility?.let { d.times(maxOf(1, mod(ability(it)))) } ?: d }
+        return dice.plus(r.addTimes * when (r.add) { null -> 0; "level" -> char.level; "pb" -> pb; else -> mod(ability(r.add)) })
     }
-    fun featureDc(s: FeatureSave): Int = 8 + pb + mod(char.ability(s.dc))
+    fun featureDc(s: FeatureSave): Int = 8 + pb + mod(ability(s.dc))
 
     val features: List<SheetFeature> =
         (race?.traits ?: emptyList()).map { t ->
@@ -246,7 +259,7 @@ class SheetInfo(val rules: Rules, val char: Character) {
                 val times = char.feats.count { it == n }
                 val uses = if (f?.swapExpertise == true) char.featureOptions[n]?.let { "Expertise: $it" } ?: "no Expertise chosen" else f?.uses
                 listOf(SheetFeature(if (times > 1) "$n ×$times" else n, f?.text, uses, f?.action, "Feat", f?.limit,
-                    if (f?.limit != null) useCount(f.count, pb) { k -> mod(char.ability(k)) } else 0, dropTo1 = f?.dropTo1)) +
+                    if (f?.limit != null) useCount(f.count, pb) { k -> mod(ability(k)) } else 0, dropTo1 = f?.dropTo1)) +
                     (f?.benefits?.map { it.sheetChosen(n) } ?: emptyList())
             }
 
@@ -322,9 +335,9 @@ class SheetInfo(val rules: Rules, val char: Character) {
     fun usedCount(f: SheetFeature): Int = (char.featureCounts[f.useKey] ?: 0).coerceAtMost(f.max)
     fun usesLeft(f: SheetFeature): Int = f.max - usedCount(f)
     fun used(f: SheetFeature): Boolean = usesLeft(f) <= 0
-    /** A use is left, and a Hit Die if it costs one. */
     /** Everything this character can spend a use of [f] on (Channel Divinity: Divine Spark, Turn Undead, the subclass's). */
     fun poolOptions(f: SheetFeature): List<SheetFeature> = features.filter { it.pool == f.baseName }
+    /** A use is left, and a Hit Die if it costs one. */
     fun canUse(f: SheetFeature): Boolean = !used(f) && (!f.hitDie || hitDiceLeft > 0)
 
     val spellbookSpells: List<Spell> = char.spellbook.mapNotNull { n -> all.find { it.name == n } }
@@ -396,12 +409,12 @@ class SheetInfo(val rules: Rules, val char: Character) {
     /** Ability for a weapon attack: DEX for ranged, the better of STR and DEX for Finesse, else STR. */
     fun weaponAbility(w: Equipment): String = when {
         w.isRanged -> "dex"
-        w.isFinesse -> if (char.ability("dex") > char.ability("str")) "dex" else "str"
+        w.isFinesse -> if (ability("dex") > ability("str")) "dex" else "str"
         else -> "str"
     }
     /** Attack bonus: ability modifier, plus proficiency if trained, plus Exhaustion. */
-    fun weaponAttack(w: Equipment): Int = mod(char.ability(weaponAbility(w))) + (if (proficientWith(w)) pb else 0) + d20("attack").flat
-    fun weaponDamageMod(w: Equipment): Int = mod(char.ability(weaponAbility(w)))
+    fun weaponAttack(w: Equipment): Int = mod(ability(weaponAbility(w))) + (if (proficientWith(w)) pb else 0) + w.weaponBonus + bonuses.sumOf { it.weaponAttack } + d20("attack").flat
+    fun weaponDamageMod(w: Equipment): Int = mod(ability(weaponAbility(w))) + w.weaponBonus + bonuses.sumOf { it.weaponDamage }
     /** Weapons in the inventory (premade items with damage). */
     val weapons: List<Equipment> = char.inventory.mapNotNull { rules.item(it.name) }.filter { it.isWeapon && it.damage != null }.distinctBy { it.name }
 }
@@ -442,7 +455,7 @@ fun Character.longRest(info: SheetInfo? = null): Character {
         hp = hp.copy(current = hp.max, temp = 0, bonus = 0), hitDiceUsed = 0, deathSaves = DeathSaves(), slotsUsed = emptyList(), featureUses = emptyMap(), featureCounts = emptyMap(),
         portent = emptyList(), heroicInspiration = heroicInspiration || info?.inspirationOnLongRest == true,
         conditions = keep, concentration = null, turn = TurnState(),
-    )
+    ).let { c -> if (rules != null) c.rechargeItems(rules, RESET_LONG) else c }
 }
 
 /**
@@ -457,7 +470,7 @@ fun Character.shortRest(info: SheetInfo): Character {
             val f = short[k]
             when { f == null -> n; f.shortRestRegain > 0 -> n - f.shortRestRegain; else -> 0 }
         }.filter { (k, n) -> k !in short || n > 0 },
-    )
+    ).rechargeItems(info.rules, RESET_SHORT)
 }
 
 /** Spend ([delta] = 1) or give back ([delta] = -1) one use of a limited feature, with its Hit Die if it costs one. */

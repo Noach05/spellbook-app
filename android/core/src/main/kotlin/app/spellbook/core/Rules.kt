@@ -195,6 +195,12 @@ data class Feature(
     val bonusActionSpells: List<String> = emptyList(),
     /** When you roll Initiative you may reroll a d20 that shows this or lower (Hypervigilance: 9). 0 = no. */
     val initiativeReroll: Int = 0,
+    /** Changes to the numbers on the sheet. */
+    val bonuses: Bonuses? = null,
+    /** Proficiencies this always gives. */
+    val skills: List<String> = emptyList(),
+    val expertise: List<String> = emptyList(),
+    val saves: List<String> = emptyList(),
 ) : Defensive
 
 /** [spells]: always prepared from these class levels (Domain Spells). They need not be on the class list. */
@@ -261,6 +267,10 @@ data class Spell(
     val text: String = "",
     val higher: String = "",
     val classes: List<String> = emptyList(),
+    /** What it rolls, when it shouldn't be read from [text] (homebrew). */
+    val dice: SpellDice? = null,
+    /** Components with a price, when they shouldn't be read from [components]: see [pricedMaterials]. */
+    val materials: List<Material> = emptyList(),
     /** Books this is in (ids from `books`): shown when any of them is switched on. */
     val source: List<String> = emptyList(),
     val pack: String? = null,
@@ -407,6 +417,14 @@ data class Equipment(
     /** Periapt of Wound Closure: a death save d20 counts as at least this; HP from Hit Dice are multiplied. */
     val deathSaveMin: Int = 0,
     val hitDieTimes: Int = 1,
+    /** Added to attack and damage rolls with this weapon. */
+    val weaponBonus: Int = 0,
+    /** Other changes while equipped (and attuned if needed). */
+    val bonuses: Bonuses? = null,
+    /** Read from [text] when absent: [chargesInfo]. */
+    val charges: ItemCharges? = null,
+    /** Can be used as a spellcasting focus. */
+    val focus: Boolean = false,
     override val resist: List<String> = emptyList(),
     override val immune: List<String> = emptyList(),
     override val vulnerable: List<String> = emptyList(),
@@ -450,7 +468,9 @@ class Rules(
     /** Source books (`books/books.json`), each with a switch in Settings. */
     val books: List<Book> = emptyList(),
 ) {
-    fun item(name: String): Equipment? = items.find { it.name.equals(name, ignoreCase = true) }
+    /** Also finds "+1 Amulet" for "Amulet, +1" (D&D Beyond's way of writing it). */
+    fun item(name: String): Equipment? = byName[name.lowercase()] ?: PLUS.find(name)?.destructured?.let { (n, p) -> byName["$p $n".lowercase()] }
+    private val byName: Map<String, Equipment> by lazy { items.associateBy { it.name.lowercase() } }
     /** The record of a carried item, or one made from its own [Item.bonus] when the rules don't have it. */
     fun item(i: Item): Equipment? = item(i.name) ?: i.bonus?.let {
         Equipment(i.name, weight = i.weight, attunement = it.attunement, acBonus = it.ac, saveBonus = it.save, spellAttackBonus = it.spellAttack, spellDcBonus = it.spellDc)
@@ -479,6 +499,11 @@ class Rules(
             books = books,
         )
     }
+
+    /** These rules with some lists replaced. */
+    fun copyWith(classes: Map<String, ClassDef> = this.classes, spells: List<Spell> = this.spells, races: List<Race> = this.races, feats: List<Feat> = this.feats,
+        backgrounds: List<Background> = this.backgrounds, items: List<Equipment> = this.items, books: List<Book> = this.books): Rules =
+        Rules(classes, spells, races, feats, backgrounds, skills, packs, items, effects, books)
 
     /** Book id -> number of things from it in these rules. */
     val bookCounts: Map<String, Int> by lazy {
@@ -513,6 +538,7 @@ class Rules(
     val skillNames: List<String> get() = skills.map { it.name }
 
     companion object {
+        private val PLUS = Regex("^(.*), (\\+\\d)$")
         val json = Json { ignoreUnknownKeys = true; coerceInputValues = true; isLenient = true }
 
         fun parse(text: String): Rules = from(json.parseToJsonElement(text).jsonObject)

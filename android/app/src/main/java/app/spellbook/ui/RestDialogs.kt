@@ -59,6 +59,7 @@ fun ShortRestDialog(s: SheetInfo, onSave: (Character) -> Unit, onRecover: () -> 
             Column(Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 MutedText("Features that recharge on a short rest are back.")
                 HitDicePanel(s, onSave)
+                ChargeRolls(s, "short", onSave)
                 RestPrompts(s, "short", onSave, onRecover = onRecover, onPrepareOne = onPrepareOne)
             }
         },
@@ -70,7 +71,7 @@ private fun HitDicePanel(s: SheetInfo, onSave: (Character) -> Unit) = Panel {
     val c = s.char
     val roller = LocalRoller.current
     val sides = s.cls.hitDie
-    val con = mod(c.ability("con"))
+    val con = mod(s.ability("con"))
     var own by remember { mutableStateOf("") }
     val typed = own.toIntOrNull()?.takeIf { it in 1..sides }
     val full = c.hp.current >= c.hp.total
