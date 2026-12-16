@@ -15,5 +15,6 @@ const packedRules = {
 export default defineConfig(({ mode }) => ({
   base: './', // relative, because Pages serves the app from a folder
   plugins: mode === 'pages' ? [react(), packedRules] : [react()],
+  build: { chunkSizeWarningLimit: 1500 }, // the rules logic is one file
   server: { proxy: { '/api': 'http://localhost:8080' } },
 }))

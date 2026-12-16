@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { backendApi, browserApi } from './api.js'
+import { DEFAULT_SETTINGS, backendApi, browserApi, localStore, newId } from './api.js'
 import { mergeRules } from '../rules.mjs'
 
 const memory = () => { const m = new Map(); return { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) } }
@@ -39,4 +39,23 @@ test('the packed rules are complete and only the SRD', () => {
   assert.equal(R['classes/wizard'].subclasses.evocation.pack, 'srd')
   assert.ok(R['spells/level-3'].some(s => s.name === 'Fireball'))
   for (const key of ['races', 'feats', 'backgrounds', 'skills']) assert.ok(R[key].length > 0, key)
+})
+
+test('settings, homebrew and portraits are kept in the browser', () => {
+  const storage = memory()
+  const local = localStore(storage)
+  assert.deepEqual(local.settings(), DEFAULT_SETTINGS)
+  local.saveSettings({ ...DEFAULT_SETTINGS, theme: 'LIGHT' })
+  local.saveHomebrew([{ id: 'h' }])
+  local.savePortrait('a', 'data:1')
+  local.savePortrait('b', 'data:2')
+  local.savePortrait('a', null)
+  const again = localStore(storage)
+  assert.equal(again.settings().theme, 'LIGHT')
+  assert.deepEqual(again.homebrew(), [{ id: 'h' }])
+  assert.deepEqual(again.portraits(), { b: 'data:2' })
+  // Damaged text doesn't stop the app
+  storage.setItem('spellbook.settings', '{')
+  assert.deepEqual(again.settings(), DEFAULT_SETTINGS)
+  assert.notEqual(newId(), newId())
 })

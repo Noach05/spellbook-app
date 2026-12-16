@@ -1,10 +1,20 @@
 # The web version: the PWA and the Spring Boot backend in one image, with only the SRD rules.
 # Build and run: docker compose up --build, then open http://localhost:8080
+# The rules logic of the Android app as JavaScript. Needs Java and Node.
+FROM node:24 AS core
+COPY --from=eclipse-temurin:21-jdk /opt/java/openjdk /opt/java/openjdk
+ENV JAVA_HOME=/opt/java/openjdk
+WORKDIR /src
+COPY android/ ./android/
+COPY pwa/build-core.mjs ./pwa/
+RUN node pwa/build-core.mjs
+
 FROM node:24-alpine AS web
 WORKDIR /pwa
 COPY pwa/package.json pwa/package-lock.json ./
 RUN npm ci
 COPY pwa/ ./
+COPY --from=core /src/pwa/core ./core
 RUN npm run build
 
 FROM maven:3.9-eclipse-temurin-21 AS server

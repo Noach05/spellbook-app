@@ -1,4 +1,4 @@
-# Handover: D&D Wizard Companion (prototype v0.17)
+# Handover: D&D Wizard Companion (prototype v0.18)
 
 > The project was moved into this repository after v0.13: `backend/rules/` became `rules/`, `frontend/` became `pwa/`, and this file moved to `docs/`.
 > Notes for v0.13 and older use the old paths.
@@ -171,3 +171,14 @@ Built and covered by core tests; the screens have not been seen running yet.
 - **CI/CD:** GitHub Actions, SonarQube Cloud and a Docker image of the web version, see `docs/CICD.md`. The backend got its first tests and a `data.dir` setting.
 - **Website:** the PWA also runs without the backend (`pwa/src/api.js`, `pwa/rules.mjs`) and is put on GitHub Pages by the pipeline. `rules.mjs` merges packs like `RulesLoader.java`: change both together.
 - Gaps: no pact magic or multiclass, no lineages in homebrew species; homebrew stays on the device, also with the backend.
+
+## v0.18 changes: the web version rebuilt
+The old web screens are gone. The web version now has every feature of the Android app, except the import from D&D Beyond (left out on purpose).
+- **One set of rules:** `android/web-core` compiles the files of `android/core` to JavaScript. `npm run core` puts the result in `pwa/core` (git-ignored). Java-only parts moved to `Platform.kt`, `HomebrewStore.kt` and the stores; `PlatformJs.kt` is the browser's version. `pwa/src/logic.js` is gone.
+- **Facade:** `WebBook.kt` (rules, creator, level-up, homebrew, sharing), `WebSheet.kt` (the sheet and everything you can do on it) and `WebTools.kt` (dice, coins, lists of names). Everything goes in and out as plain JSON; a function that changes a character returns the changed one. `pwa/src/core.js` is the way in, `core.test.js` tests it.
+- **Layout:** from 1320 px three columns (abilities, saves and skills; the tabs; hit points and rests), from 900 px two, below that tabs like the app. Lists are cards that fill the width. The homebrew builder shows its pages on the left and what you have so far on the right. Dice roll in the corner, so the sheet stays in view.
+- **Address bar:** every screen has an address after `#`, so Back, refresh and bookmarks work.
+- **Storage:** characters in the browser or the backend, as before. Homebrew, portraits and settings are always in the browser (`spellbook.*` in localStorage). Characters from the old web version still open.
+- **Sharing** uses the same codes, files and QR codes as Android; a QR code can be scanned with the camera or read from a picture.
+- Texts that both versions show moved from the Android screens to `core/Texts.kt`.
+- Gaps: characters can't be moved between the website and the app yet; the camera needs https (or localhost).

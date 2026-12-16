@@ -1,10 +1,21 @@
 # Only what the image needs. Everything else stays out, above all the private rules (rules/expanded) and saved characters.
 *
 !pwa
+!android
+android/*
+!android/core
+!android/web-core
+!android/gradle
+!android/kotlin-js-store
+!android/gradlew
+!android/*.kts
+!android/gradle.properties
+android/**/build
 !backend
 !rules
 pwa/node_modules
 pwa/dist
+pwa/core
 backend/data
 backend/target
 rules/*

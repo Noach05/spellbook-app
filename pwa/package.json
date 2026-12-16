@@ -1,21 +1,25 @@
 {
- "name": "dnd-frontend",
+ "name": "spellbook-web",
  "private": true,
- "version": "0.1.0",
+ "version": "0.18.0",
  "type": "module",
  "scripts": {
   "dev": "vite",
   "build": "vite build",
   "build:pages": "vite build --mode pages",
   "test": "node --test",
-  "test:coverage": "node --test --experimental-test-coverage --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage.lcov"
+  "test:coverage": "node --test --experimental-test-coverage --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage.lcov",
+  "core": "node build-core.mjs"
  },
  "dependencies": {
-  "react": "^18.3.1",
-  "react-dom": "^18.3.1",
-  "@mui/material": "^6.1.0",
   "@emotion/react": "^11.13.0",
-  "@emotion/styled": "^11.13.0"
+  "@emotion/styled": "^11.13.0",
+  "@mui/material": "^6.1.0",
+  "fflate": "0.8.2",
+  "jsqr": "1.4.0",
+  "qrcode-generator": "1.4.4",
+  "react": "^18.3.1",
+  "react-dom": "^18.3.1"
  },
  "devDependencies": {
   "@vitejs/plugin-react": "^4.3.1",

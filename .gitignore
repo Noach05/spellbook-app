@@ -44,3 +44,6 @@ rules/expanded/
 # School documents. Only kept on this computer.
 school-docs/
 *.docx
+
+# The rules logic built for the web version (npm run core)
+pwa/core/

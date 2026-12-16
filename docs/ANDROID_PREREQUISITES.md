@@ -1,5 +1,7 @@
 # Checklist before starting the Android app
 
+> Old: this was the checklist before the Android app existed. Since v0.18 the rules logic lives in `android/core` and the web version uses that.
+
 **Principle:** anything that defines *data or rules* should be settled in the PWA first, because it is cheap to change there and the Android app will re-implement it in Kotlin. Anything that is *only UI* should wait for Compose, because it will be rebuilt anyway.
 
 ## A. Done

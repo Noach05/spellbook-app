@@ -4,9 +4,9 @@ The pipeline is `.github/workflows/pipeline.yml` and runs on GitHub Actions.
 
 | Step | What it does | When |
 | --- | --- | --- |
-| Android app | Stops if private rules are in the repository. Tests `core`, measures coverage, builds the app with only the SRD | Every push to main and every pull request |
+| Android app | Stops if private rules are in the repository. Tests `core` (also as JavaScript), measures coverage, builds the app with only the SRD | Every push to main and every pull request |
 | Backend | JUnit tests and coverage, builds the jar | Same |
-| Web app | Logic tests and coverage, builds the PWA | Same |
+| Web app | Builds the rules logic as JavaScript (`npm run core`), tests and coverage, builds the web version | Same |
 | Put online | Puts the web version on GitHub Pages | Every push to main, once the web app step passes |
 | SonarQube | Scans all code and waits for the quality gate. A failed gate stops the pipeline | Same, once `SONAR_TOKEN` is set |
 | Docker image | Builds the web version, starts it, checks the page, the API and that only the SRD is inside, then publishes it | Pull requests build and check only. Main publishes `edge` |
@@ -19,7 +19,7 @@ built to prove that it compiles, but the APK is not published, because the impor
 Address: https://noach05.github.io/spellbook-app/
 
 GitHub Pages can only serve files, so this version runs without the backend. `npm run build:pages` packs the SRD rules into
-`rules.json`, and characters are saved in the visitor's own browser (`pwa/src/api.js`). So there is no login to build, but
+`rules.json`, the rules logic of the Android app runs in the browser as JavaScript, and characters and homebrew are saved in the visitor's own browser (`pwa/src/api.js`). So there is no login to build, but
 characters don't move between devices and are gone when the browser data is cleared. The site is public, also when the
 repository is private: the build only ever uses `rules/srd`, and the pipeline checks that.
 
@@ -62,4 +62,4 @@ Checked on 2026-12-16 on the providers' own pages.
 - **GitHub Pages** for the website, because it is free, needs no server and no login. The site goes online automatically (continuous deployment). The Docker image is only delivered: nothing installs it on a server.
 - The website only waits for the web app step, not for SonarQube. To make it wait, change `needs: pwa` to `needs: quality` in the `pages` job.
 - 27 of the 189 `core` tests need the private rules and are skipped on GitHub. Run `gradlew :core:test` on your own computer before a release.
-- The screens (`android/app`, `App.jsx`) and the scripts in `tools/` have no automated tests. They are scanned, but left out of the coverage number.
+- The screens (`android/app`, the `.jsx` files) and the scripts in `tools/` have no automated tests. They are scanned, but left out of the coverage number.

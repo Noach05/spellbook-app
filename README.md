@@ -6,8 +6,9 @@ battle, resting and inventory. Classes so far: wizard and cleric, levels 1 to 20
 | Folder | What |
 | --- | --- |
 | `android/` | Native app (Kotlin, Jetpack Compose). The main version. Works offline; only the import from D&D Beyond needs internet. See [android/README.md](android/README.md) |
-| `pwa/` | The original web app (React, Vite, Material UI). Behind on features |
-| `backend/` | Spring Boot REST API that serves the rules and stores characters, for the PWA |
+| `pwa/` | Web version (React, Vite, Material UI) with the same rules logic and features, laid out for a computer screen and for phones. No import from D&D Beyond |
+| `backend/` | Spring Boot REST API that serves the rules and stores characters, for the web version |
+| `android/core`, `android/web-core` | The rules logic in Kotlin, and the same logic as JavaScript for `pwa/` |
 | `rules/` | The rules as JSON, used by the app and the backend. See [rules/SCHEMA.md](rules/SCHEMA.md) |
 | `tools/` | Importers and the source book tagger |
 | `docs/` | API, character schema and version-by-version notes ([docs/HANDOVER.md](docs/HANDOVER.md)) |
@@ -15,7 +16,7 @@ battle, resting and inventory. Classes so far: wizard and cleric, levels 1 to 20
 ## Run it
 - **Android:** `cd android`, then `.\gradlew :core:test` for the tests (JDK 17+) and `.\gradlew :app:assembleDebug` for the APK (Android SDK).
 - **Backend:** `cd backend`, then `mvn spring-boot:run` (JDK 21, port 8080). Start it from this folder: paths are relative.
-- **PWA:** `cd pwa`, then `npm install` and `npm run dev`. Needs the backend. `npm test` runs the logic tests. `npm run build:pages` makes the version without a backend, which the pipeline puts on GitHub Pages.
+- **Web version:** `cd pwa`, `npm install`, then `npm run core` (builds the rules logic; JDK 17+, again after a change in `android/core`) and `npm run dev` (needs the backend). `npm test` runs the tests. `npm run build:pages` makes the version without a backend, which the pipeline puts on GitHub Pages.
 - **Web version in Docker:** `docker compose up --build`, then http://localhost:8080.
 
 Every push is tested, scanned and packaged by the pipeline: see [docs/CICD.md](docs/CICD.md).
