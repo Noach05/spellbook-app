@@ -35,7 +35,7 @@ backend/data/
 *.iml
 
 # Private, non-SRD rules content. Never commit or distribute.
-backend/rules/expanded/
+rules/expanded/
 
 # The Gradle wrapper is needed to build
 !gradle-wrapper.jar

@@ -8,7 +8,7 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import java.io.File
 
-/** Read-only view of a rules folder: the backend's `rules/` on disk, or the app's bundled assets. */
+/** Read-only view of a rules folder: the `rules/` folder on disk, or the app's bundled assets. */
 interface RuleSource {
     /** Names of the entries in a folder ("" is the root), or empty if it does not exist. */
     fun list(path: String): List<String>

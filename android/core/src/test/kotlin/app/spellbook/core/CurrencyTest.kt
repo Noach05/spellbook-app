@@ -4,7 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
-/** One-to-one port of frontend/src/logic.test.js (v0.8). Keep the two in step. */
+/** One-to-one port of pwa/src/logic.test.js (v0.8). Keep the two in step. */
 class CurrencyTest {
     @Test fun `pay exact amount`() = assertEquals(Wallet(gp = 2), pay(Wallet(gp = 5), 300))
 

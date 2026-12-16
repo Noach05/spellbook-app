@@ -3,11 +3,11 @@
 **Principle:** anything that defines *data or rules* should be settled in the PWA first, because it is cheap to change there and the Android app will re-implement it in Kotlin. Anything that is *only UI* should wait for Compose, because it will be rebuilt anyway.
 
 ## A. Done
-- [x] Rules split into SRD / expanded packs with a documented schema (`backend/rules/SCHEMA.md`)
+- [x] Rules split into SRD / expanded packs with a documented schema (`rules/SCHEMA.md`)
 - [x] Spell import script (`tools/import_spells.py`), tested against your 17 spell files; `tools/import.mjs` (Node) imports spells, feats, backgrounds, species and items
 - [x] **Inventory** (items, quantity, weight, equipped, carrying capacity) and **currency** (pp/gp/ep/sp/cp: gain, pay with automatic change, convert, tidy)
 - [x] **Race and origin feats work**: Skillful, Keen Senses, Versatile (choose an origin feat), Dwarven Toughness (+1 HP per level), Skilled (choose 3 skills)
-- [x] Pure game logic in `frontend/src/logic.js` with unit tests (`npm test`). These tests are the spec for the Kotlin port.
+- [x] Pure game logic in `pwa/src/logic.js` with unit tests (`npm test`). These tests are the spec for the Kotlin port.
 - [x] Character data schema v2 with `normalizeChar` migration, documented in `docs/CHARACTER_SCHEMA.md`
 - [x] REST API written down in `docs/API.md`
 
@@ -16,7 +16,7 @@
 - [ ] **Verify the SRD split** (and the attribution wording) against the official SRD 5.2. Move anything that is not in the SRD to `expanded/`.
 - [ ] **Send sample markdown files** for classes, races, feats, backgrounds and equipment so the import script can cover them. Spells are done; the other types are blocked on samples. (This is the "content to JSON" card.)
 - [ ] **Save 2 or 3 golden characters** (for example a level 1 creation, a level 3 Evoker, a level 4 with a feat) by copying files from `backend/data/characters/` into `docs/golden/`. The Kotlin version must load them and show the same numbers.
-- [ ] **Put the project in git** and commit this state (`backend/rules/expanded/` is already git-ignored).
+- [x] **Put the project in git** (`rules/expanded/` is git-ignored).
 - [ ] **Android setup** (project exists in `android/`; SDK via `android/tools/install-sdk.ps1` or Android Studio): install Android Studio, create an emulator, enable USB debugging on your phone, and get a Compose hello world running on it.
 - [ ] **Distribution decision**: sideload for yourself, or Play Store (12 testers for 14 days on a new personal account). Check whether the free limited-distribution account is live.
 

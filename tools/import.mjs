@@ -21,7 +21,7 @@ const source = opt('--source', 'xphb')
 const only = (opt('--only', 'spells,feats,backgrounds,races,items')).split(',')
 const onlyClass = opt('--class', null), onlyNew = args.includes('--new')
 const dry = args.includes('--dry-run')
-const RULES = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'backend', 'rules')
+const RULES = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'rules')
 const PACKS = ['srd', 'expanded']
 
 // ---------- markdown helpers ----------

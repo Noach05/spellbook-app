@@ -22,7 +22,7 @@ dependencies {
 }
 
 tasks.test {
-    // Tests read the real rule packs from backend/rules (see RulesLoaderTest).
-    systemProperty("rulesDir", rootProject.file("../backend/rules").absolutePath)
+    // Tests read the real rule packs from rules/ (see RulesLoaderTest).
+    systemProperty("rulesDir", rootProject.file("../rules").absolutePath)
     testLogging { events("failed"); exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
 }

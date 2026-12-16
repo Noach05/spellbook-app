@@ -13,7 +13,7 @@ and Items (currency and inventory).
 | `app/` | Compose UI, one Activity, `AppViewModel` holds the state (like the PWA's `App` component). | Android SDK |
 
 Game logic lives only in `core` and has tests (`core/src/test`). `CurrencyTest` is a one-to-one port of
-`frontend/src/logic.test.js`; keep the two in step. `SheetTest` checks a golden character saved by the PWA
+`pwa/src/logic.test.js`; keep the two in step. `SheetTest` checks a golden character saved by the PWA
 (`core/src/test/resources/golden/`) and expects the same numbers the PWA shows.
 
 ## Build and run
@@ -26,7 +26,7 @@ Game logic lives only in `core` and has tests (`core/src/test`). `CurrencyTest` 
 
 ## Storage (the "Storage" button on the character list)
 - **On this phone** (default): characters are JSON files in the app's private storage (same format as
-  `backend/data/characters`). Rules are bundled into the APK at build time from `backend/rules`. Works offline.
+  `backend/data/characters`). Rules are bundled into the APK at build time from `rules/`. Works offline.
 - **Backend server**: rules and characters come from the Spring Boot backend, like the PWA. Emulator:
   `http://10.0.2.2:8080`. Phone: `http://<PC Wi-Fi IP>:8080`, on the same network (allow Java through the Windows firewall).
   Characters are not copied between the two modes.

@@ -6,9 +6,9 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
-/** Shared fixtures: the real rule packs in backend/rules and golden characters in test resources. */
+/** Shared fixtures: the real rule packs in rules/ and golden characters in test resources. */
 object Fixtures {
-    val rulesDir = File(System.getProperty("rulesDir") ?: "../../backend/rules")
+    val rulesDir = File(System.getProperty("rulesDir") ?: "../../rules")
     val hasExpanded get() = File(rulesDir, "expanded").isDirectory
     val srd: Rules by lazy { RulesLoader(FileRuleSource(rulesDir), listOf("srd")).load() }
     val all: Rules by lazy { RulesLoader(FileRuleSource(rulesDir), listOf("srd", "expanded")).load() }

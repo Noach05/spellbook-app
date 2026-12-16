@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url'
 
 const vault = process.argv[2]
 if (!vault || !fs.existsSync(vault)) { console.error('Usage: node tools/tag_sources.mjs <CLI folder>'); process.exit(1) }
-const RULES = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'backend', 'rules')
+const RULES = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'rules')
 /** Vault source code -> book id. Earlier groups win: a 2024 printing beats the older one with the same name. */
 const GROUPS = [{ xphb: 'PHB5.5', xdmg: 'DMG5.5', xmm: 'MM5.5', rhw: 'R:HW', frhof: 'FR:HoF' }, { mpmm: 'MP:MotM14', xge: 'XGE14', tce: 'TCE14' }]
 const books = JSON.parse(fs.readFileSync(path.join(RULES, 'srd/books/books.json'), 'utf8')).map(b => b.name)

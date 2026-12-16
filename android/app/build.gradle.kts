@@ -41,7 +41,7 @@ android {
 }
 
 val copyRules by tasks.registering(Sync::class) {
-    from(rootProject.file("../backend/rules")) {
+    from(rootProject.file("../rules")) {
         rulesPacks.forEach { include("$it/**") }
         exclude("**/_*", "**/*.md")
     }

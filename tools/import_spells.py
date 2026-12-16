@@ -5,7 +5,7 @@ Only spells tagged for the given class are imported. Existing records with the s
 import argparse, glob, json, os, re
 ap = argparse.ArgumentParser(); ap.add_argument('folder'); ap.add_argument('--pack', default='expanded'); ap.add_argument('--class', dest='cls', default='wizard')
 a = ap.parse_args()
-OUT = os.path.join(os.path.dirname(__file__), '..', 'backend', 'rules', a.pack, 'spells')
+OUT = os.path.join(os.path.dirname(__file__), '..', 'rules', a.pack, 'spells')
 def clean(t): return re.sub(r"`", "", re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", t))
 new = {}
 for f in glob.glob(os.path.join(a.folder, '*.md')):

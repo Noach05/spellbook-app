@@ -10,7 +10,7 @@ import java.nio.file.*;
 import java.util.*;
 import java.util.stream.*;
 
-/** REST API. Run from /backend (paths are relative). Dev server: :8080, frontend proxies /api. */
+/** REST API. Run from /backend (paths are relative). Dev server: :8080, the PWA (pwa/) proxies /api. */
 @SpringBootApplication
 @RestController
 @RequestMapping("/api")
@@ -23,9 +23,10 @@ public class App {
   private final RulesLoader loader;
   public App(@org.springframework.beans.factory.annotation.Value("${store:file}") String mode,
              @org.springframework.beans.factory.annotation.Value("${rules.packs:srd,expanded}") String packs,
+             @org.springframework.beans.factory.annotation.Value("${rules.dir:../rules}") String rulesDir,
              org.springframework.jdbc.core.JdbcTemplate jdbc) {
     store = mode.equals("db") ? new JdbcCharacterStore(jdbc, om) : new FileCharacterStore(Path.of("data/characters"), om);
-    loader = new RulesLoader(Path.of("rules"), om, Arrays.asList(packs.split("\s*,\s*")));
+    loader = new RulesLoader(Path.of(rulesDir), om, Arrays.asList(packs.split("\s*,\s*")));
   }
 
   /** Merged rules from all configured packs (see rules/SCHEMA.md). */

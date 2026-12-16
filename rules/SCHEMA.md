@@ -1,6 +1,6 @@
 # Rules data schema
 
-Rules live in **packs**. Each pack is a folder under `backend/rules/` and the backend merges the packs listed in `rules.packs` (`application.properties`, default `srd,expanded`).
+Rules live in **packs**. Each pack is a folder under `rules/` and the backend merges the packs listed in `rules.packs` (`application.properties`, default `srd,expanded`).
 
 ```
 rules/

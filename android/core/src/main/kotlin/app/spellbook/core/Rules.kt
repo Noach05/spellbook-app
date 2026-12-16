@@ -10,7 +10,7 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.jsonObject
 
-// Typed view of the merged rules (the JSON from GET /api/rules, or RulesLoader). Schema: backend/rules/SCHEMA.md.
+// Typed view of the merged rules (the JSON from GET /api/rules, or RulesLoader). Schema: rules/SCHEMA.md.
 
 /** A pick of `count` items. `from` is "any" (all skills) or a list of names. Used by `choice`, `skillChoices`, `skillGrant`. */
 @Serializable
