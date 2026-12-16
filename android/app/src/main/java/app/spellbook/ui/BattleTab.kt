@@ -20,7 +20,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -39,6 +41,7 @@ import app.spellbook.core.damageOptions
 import app.spellbook.core.dash
 import app.spellbook.core.move
 import app.spellbook.core.nextTurn
+import app.spellbook.core.repeatSaves
 import app.spellbook.core.signed
 import app.spellbook.core.spendUse
 import app.spellbook.core.undoAction
@@ -57,6 +60,7 @@ fun BattleTab(s: SheetInfo, onSave: (Character) -> Unit, onHp: (HpMode) -> Unit,
     val c = s.char
     val t = c.turn
     var list by rememberSaveable { mutableStateOf(Economy.ACTION) }
+    var turnEnd by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (s.incapacitated) Panel {
             val why = s.effects.filter { it.incapacitated || "incapacitated" in it.implies }.filter { it.id != "incapacitated" }.joinToString { it.name }
@@ -65,6 +69,7 @@ fun BattleTab(s: SheetInfo, onSave: (Character) -> Unit, onHp: (HpMode) -> Unit,
         }
 
         HpPanel(s, onSave, onHp)
+        for (e in s.effects) if (e.table != null) key(e.id) { EffectTablePanel(s, e, onSave) }
 
         Panel {
             Text("Saving throws", fontWeight = FontWeight.SemiBold)
@@ -112,7 +117,9 @@ fun BattleTab(s: SheetInfo, onSave: (Character) -> Unit, onHp: (HpMode) -> Unit,
             if (s.effects.any { it.actionOrBonus }) MutedText("Slowed: an action or a Bonus Action this turn, not both; no Reactions; only one attack.")
             else if (s.noReactions && !s.incapacitated) MutedText("You can't take Reactions.")
             Gap(4)
-            Button({ onSave(c.nextTurn(s.rules)); if (c.dying) onDeathSave() }, Modifier.fillMaxWidth()) { Text("Next turn (reset)") }
+            fun next() { onSave(c.nextTurn(s.rules)); if (c.dying) onDeathSave() }
+            if (turnEnd) TurnEndDialog(s, onSave, { turnEnd = false }) { turnEnd = false; next() }
+            Button({ if (s.repeatSaves("turnEnd").isNotEmpty()) turnEnd = true else next() }, Modifier.fillMaxWidth()) { Text("Next turn (reset)") }
             MutedText("Next turn resets movement and actions, and counts down effects like Shield, Dodge and Haste's lethargy.")
         }
 

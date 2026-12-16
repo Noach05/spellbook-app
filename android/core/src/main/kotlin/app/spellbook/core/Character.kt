@@ -93,6 +93,8 @@ data class Character(
     val deathSaves: DeathSaves = DeathSaves(),
     /** Spent Hit Dice; you have one per level. */
     val hitDiceUsed: Int = 0,
+    /** Number of the D&D Beyond character this was imported from, to recognise it when importing again. */
+    val ddbId: String? = null,
 ) {
     fun ability(k: String): Int = abilities[k] ?: 10
 }

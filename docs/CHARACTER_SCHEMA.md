@@ -40,3 +40,6 @@ Added in v0.12 (older characters get the defaults):
 Added in v0.13 (older characters get the defaults):
 - `deathSaves`: `{"successes": 0, "failures": 0, "stable": false}`. Three failures = dead. Cleared when HP are regained.
 - `hitDiceUsed`: spent Hit Dice (you have one per level). 0 after a long rest.
+
+Added in v0.15:
+- `ddbId`: number of the D&D Beyond character it was imported from, or null. Only used to recognise it when importing again.

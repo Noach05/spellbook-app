@@ -95,6 +95,7 @@ private fun EffectRow(s: SheetInfo, e: Effect, onSave: (Character) -> Unit) {
             )
         }
         if (on || implied || e.levels > 0) Text(e.text, style = MaterialTheme.typography.bodySmall, color = Muted)
+        if (on && e.table != null) EffectTablePanel(s, e, onSave)
         e.endsInto?.let { into -> if (on) MutedText("Ending it applies ${s.rules.effect(into)?.name ?: into}.") }
         if (on && e.turns != null) MutedText("Ends by itself: press Next turn on the Battle tab.")
     }

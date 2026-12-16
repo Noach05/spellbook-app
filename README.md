@@ -5,7 +5,7 @@ battle, resting and inventory. Classes so far: wizard and cleric, levels 1 to 20
 
 | Folder | What |
 | --- | --- |
-| `android/` | Native app (Kotlin, Jetpack Compose). The main version. Works offline. See [android/README.md](android/README.md) |
+| `android/` | Native app (Kotlin, Jetpack Compose). The main version. Works offline; only the import from D&D Beyond needs internet. See [android/README.md](android/README.md) |
 | `pwa/` | The original web app (React, Vite, Material UI). Behind on features |
 | `backend/` | Spring Boot REST API that serves the rules and stores characters, for the PWA |
 | `rules/` | The rules as JSON, used by the app and the backend. See [rules/SCHEMA.md](rules/SCHEMA.md) |

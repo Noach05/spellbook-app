@@ -26,7 +26,10 @@ val Character.dying: Boolean get() = hp.current == 0 && hp.total > 0 && !dead &&
 
 /** Modifiers to death saves: those on every save (Bless, Exhaustion), Beacon of Hope, and Advantage from a feat or trait. */
 val SheetInfo.deathSaveMod: D20Mod
-    get() = d20("save", "death").let { m -> if (feats.any { it.deathSaveAdv } || allFeatures.any { it.deathSaveAdv }) m.copy(adv = true) else m }
+    get() = d20("save", "death").let { m -> m.copy(
+        adv = m.adv || feats.any { it.deathSaveAdv } || allFeatures.any { it.deathSaveAdv },
+        dis = m.dis || allFeatures.any { it.deathSaveDis },
+    ) }
 
 /** A d20 lower than this counts as this (Periapt of Wound Closure: 10); 0 when nothing does that. */
 val SheetInfo.deathSaveMin: Int get() = activeItems.maxOfOrNull { it.deathSaveMin } ?: 0
@@ -84,6 +87,9 @@ fun Character.undoHitDie(): Character = copy(hitDiceUsed = maxOf(0, hitDiceUsed 
 
 /** A rest only starts with at least 1 HP. */
 val Character.canRest: Boolean get() = hp.current > 0
+
+/** Saves to make before a [rest] counts (Poisoned Roots). */
+fun SheetInfo.restSaves(rest: String): List<Feature> = allFeatures.filter { it.restSave?.rest == rest }
 
 // ---- Rest prompts ----
 

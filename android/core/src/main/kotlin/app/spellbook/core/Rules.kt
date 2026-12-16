@@ -93,6 +93,8 @@ data class FeatureRoll(
     val heal: Boolean = false,
     /** Ability key of the target's saving throw against your spell save DC. */
     val save: String? = null,
+    /** Roll your class's Hit Die instead of [dice]. */
+    val hitDie: Boolean = false,
 )
 
 /** Extra healing on spells cast with a slot (Disciple of Life): [flat] + [perSlotLevel] x slot level. */
@@ -107,9 +109,18 @@ data class SkillBonus(val skills: List<String> = emptyList(), val ability: Strin
 @Serializable
 data class FeatureSave(val ability: String, val dc: String)
 
-/** Dark Gift drawback: after a natural 1 on a D20 Test, save with [save] (DC 13 + proficiency bonus) or get [effect]. */
+/**
+ * Dark Gift drawback: after a natural 1 on a D20 Test, save with [save] (DC 13 + proficiency bonus) or get [effect].
+ * [trigger]: it isn't a natural 1 but this ("My catalyst happened"), only known to the player. [castFree]: failing
+ * casts this spell with its free cast, and [effect] only comes when that is used up. [duration]: dice and unit
+ * ("1d12 hours"), rolled when you fail.
+ */
 @Serializable
-data class Drawback(val save: String, val effect: String)
+data class Drawback(val save: String, val effect: String, val trigger: String? = null, val castFree: String? = null, val duration: String? = null)
+
+/** Save (DC 13 + proficiency bonus) at the end of a [rest] ("short"), or it gives no benefits (Poisoned Roots). */
+@Serializable
+data class RestSave(val rest: String, val save: String)
 
 @Serializable
 data class Feature(
@@ -168,8 +179,14 @@ data class Feature(
     /** Healing dice always count as their maximum: "always" (Supreme Healing) or "atZero" (target at 0 HP). */
     val maxHealing: String? = null,
     val skillBonus: SkillBonus? = null,
-    /** Advantage on death saves (Escaped Death). */
+    /** Advantage on death saves (Escaped Death), or Disadvantage (Pull of the Grave). */
     val deathSaveAdv: Boolean = false,
+    val deathSaveDis: Boolean = false,
+    val restSave: RestSave? = null,
+    /** Each use also costs a Hit Die (Sustained Symbiosis). */
+    val hitDie: Boolean = false,
+    /** The pick from [options] can be rolled (Change Catalyst). */
+    val optionRoll: Boolean = false,
     val save: FeatureSave? = null,
     val drawback: Drawback? = null,
     /** A spell slot of at least this level gives back a use (Keeper of Souls: 6). 0 = no. */
@@ -301,6 +318,8 @@ data class Feat(
     /** Always-prepared spells (Fey-Touched: Misty Step), cast once per [spellsFree] rest without a slot. */
     val spells: List<String> = emptyList(),
     val spellsFree: String? = null,
+    /** Casting [spells] without a slot needs no concentration (Alternate Form). */
+    val freeNoConcentration: Boolean = false,
     /** Special handling: "spellRecall" (Boon of Spell Recall: d4 after casting with a level 1-4 slot). */
     val action: String? = null,
     val rangeBonus: RangeBonus? = null,

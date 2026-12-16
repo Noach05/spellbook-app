@@ -34,6 +34,7 @@ import app.spellbook.core.SheetInfo
 import app.spellbook.core.Spell
 import app.spellbook.core.attune
 import app.spellbook.core.baseName
+import app.spellbook.core.hitDiceLeft
 import app.spellbook.core.restoreUse
 import app.spellbook.core.spendUse
 
@@ -61,8 +62,8 @@ fun FeatureControls(s: SheetInfo, f: SheetFeature, onSave: (Character) -> Unit, 
     }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         if (limited) {
-            val label = if (left <= 0) "Used up" else if (f.action == "divineIntervention") "Choose a spell" else "Use"
-            SmallButton(label, onUse ?: { onSave(s.char.spendUse(f)) }, enabled = left > 0 && available)
+            val label = if (left <= 0) "Used up" else if (f.hitDie) "Use a Hit Die (${s.hitDiceLeft} left)" else if (f.action == "divineIntervention") "Choose a spell" else "Use"
+            SmallButton(label, onUse ?: { onSave(s.char.spendUse(f)) }, enabled = s.canUse(f) && available)
             SmallButton("Undo", { onSave(s.char.spendUse(f, -1)) }, enabled = left < f.max, color = Ink)
             // Keeper of Souls: a high slot brings a use back
             if (f.restoreSlot > 0 && left < f.max) for (l in f.restoreSlot..s.slots.size) if (s.left(l - 1) > 0)
@@ -80,10 +81,10 @@ fun FeatureControls(s: SheetInfo, f: SheetFeature, onSave: (Character) -> Unit, 
         }
     }
     if (f.drawback != null) {
-        SmallButton("I rolled a natural 1", { rolledOne = true }, color = Ink)
+        SmallButton(f.drawback!!.trigger ?: "I rolled a natural 1", { rolledOne = true }, color = Ink)
         if (rolledOne) AlertDialog(
             onDismissRequest = { rolledOne = false },
-            title = { Text("Natural 1") },
+            title = { Text(if (f.drawback!!.trigger == null) "Natural 1" else f.name) },
             text = { DrawbackSave(s, f, onSave) },
             confirmButton = { Button({ rolledOne = false }) { Text("Close") } },
         )

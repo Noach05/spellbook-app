@@ -1,4 +1,4 @@
-# Handover: D&D Wizard Companion (prototype v0.14)
+# Handover: D&D Wizard Companion (prototype v0.15)
 
 > The project was moved into this repository after v0.13: `backend/rules/` became `rules/`, `frontend/` became `pwa/`, and this file moved to `docs/`.
 > Notes for v0.13 and older use the old paths.
@@ -139,3 +139,15 @@ Entered by hand from Noah's own copy, in the private pack, tagged `R:HW`. Only t
 - New data fields: see "Added in v0.14" in `rules/SCHEMA.md`.
 - Known gaps: the spellcasting ability chosen for a species or feat isn't stored (the class's is used); size, languages and tools are text only; Mist Wanderer recommends Mist Walker, which isn't in the data yet (the creator asks for another Dark Gift). The PWA shows the new content but not the new mechanics.
 - Still to come: the other Dark Gifts, and any other subclasses, spells and items in the book.
+
+## v0.15 changes: import from D&D Beyond, The Horrors Within part 2
+- **Import from D&D Beyond** (button on the character list): paste the link of a character whose privacy is Public. `core/DdbImport.kt` has `ddbId` (link to number), `fetchDdb` (download) and `importDdb` (pure: JSON to `Character` plus notes for the player). The dialog (`ui/ImportDialog.kt`) shows what came in and what to check before saving. `Character.ddbId` lets a second import replace the first.
+  - Source: `https://character-service.dndbeyond.com/character/v5/character/<number>`. D&D Beyond does not document it, so it can change or stop. Field names were learned from the open-source DDB Importer for Foundry; no code was copied.
+  - Comes over: scores, HP, species and lineage, background, subclass, feats, skills, Expertise, extra saves, spells, spent slots and uses, Hit Dice, conditions, death saves, coins, items. Names are matched to the app's records; what doesn't match is in the notes.
+  - Not possible: classes the app lacks, multiclass characters. Tool and language proficiencies, notes and the portrait are not taken over.
+  - Tested with made-up JSON and the live "not public" answer only, **not yet with a real public character**.
+- Picks an imported character lacks (Divine Order, Magic Initiate spells) are asked for at the top of the Stats tab (`openChoices`, `openSpellPicks`).
+- **Six more Dark Gifts** (private pack), with: a drawback that follows from a catalyst instead of a natural 1, saves repeated at the end of your turn or when you take damage, a 1d8 table that decides your turn, a Short Rest that may not count, uses that cost a Hit Die, Disadvantage on death saves.
+- **Six subclasses of classes the app doesn't have** (Artificer, Bard, Ranger, Rogue, Sorcerer, Warlock) are in the private pack as data. The loader skips them until a file `class/<class>.json` exists, so nothing shows them yet. Numbers that depend on those classes (Bardic Inspiration die, Sorcery Points) are only text.
+- A feat's skill `choice.from` list is now respected (it offered every skill).
+- New data fields: see "Added in v0.15" in `rules/SCHEMA.md`. The PWA has none of this.

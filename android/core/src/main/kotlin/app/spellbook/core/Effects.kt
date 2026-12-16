@@ -2,6 +2,20 @@ package app.spellbook.core
 
 import kotlinx.serialization.Serializable
 
+/** Save with [save] on "damage" or "turnEnd" to end an effect. */
+@Serializable
+data class RepeatSave(val save: String, val on: String)
+
+/** Something to roll for while an effect is on (Shadow's Will): the first row whose [TableRow.max] is at least the roll. */
+@Serializable
+data class EffectTable(val dice: String, val rows: List<TableRow>) {
+    fun row(roll: Int): TableRow? = rows.firstOrNull { roll <= it.max }
+}
+
+/** [effect]: id of an effect this result puts on you. */
+@Serializable
+data class TableRow(val max: Int, val text: String, val effect: String? = null)
+
 /**
  * A condition or spell effect (rules `conditions/conditions.json`). Active effects are stored on the character in
  * `conditions` (id -> value) and every stat on the sheet takes them into account.
@@ -60,6 +74,9 @@ data class Effect(
     val self: Boolean = true,
     /** Maximum HP per slot level above 1 when cast (Aid: 5). */
     val maxHpPerSlot: Int = 0,
+    /** Save again to end it, DC 13 + proficiency bonus: on "damage" (whenever you take some) or "turnEnd". */
+    val repeatSave: RepeatSave? = null,
+    val table: EffectTable? = null,
     /** Books this is in (ids from `books`): shown when any of them is switched on. */
     val source: List<String> = emptyList(),
     val pack: String? = null,
@@ -143,11 +160,11 @@ fun Character.endConcentration(rules: Rules): Character {
 
 /**
  * After casting [s]: a concentration spell replaces the one you were concentrating on, and with [applyToSelf] the
- * spell's effect (Mage Armor, Haste...) goes on you.
+ * spell's effect (Mage Armor, Haste...) goes on you. [concentrate] false: this casting needs no concentration.
  */
-fun Character.afterCast(rules: Rules, s: Spell, applyToSelf: Boolean, slotLevel: Int = s.level): Character {
+fun Character.afterCast(rules: Rules, s: Spell, applyToSelf: Boolean, slotLevel: Int = s.level, concentrate: Boolean = true): Character {
     var c = this
-    if (s.concentration) c = c.endConcentration(rules).copy(concentration = s.name)
+    if (s.concentration && concentrate) c = c.endConcentration(rules).copy(concentration = s.name)
     val e = rules.effectOfSpell(s.name)
     if (applyToSelf && e != null) {
         c = c.addEffect(e)
@@ -177,5 +194,7 @@ fun Character.dash(): Character = copy(turn = turn.copy(actions = turn.actions +
 fun Character.nextTurn(rules: Rules): Character {
     val timed = conditions.filterKeys { rules.effect(it)?.turns != null }
     val ticked = timed.mapValues { it.value - 1 }
-    return copy(turn = TurnState(), conditions = conditions - timed.keys + ticked.filterValues { it > 0 })
+    val next = copy(turn = TurnState(), conditions = conditions - timed.keys + ticked.filterValues { it > 0 })
+    // Ominous Will: what follows when it runs out
+    return ticked.filterValues { it <= 0 }.keys.mapNotNull { rules.effect(it)?.endsInto?.let(rules::effect) }.fold(next) { c, e -> c.addEffect(e) }
 }

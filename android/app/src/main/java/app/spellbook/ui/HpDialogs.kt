@@ -43,6 +43,7 @@ import app.spellbook.core.heal
 import app.spellbook.core.setDefence
 import app.spellbook.core.setHpBonus
 import app.spellbook.core.setTempHp
+import app.spellbook.core.repeatSaves
 import app.spellbook.core.signed
 import app.spellbook.core.takeDamage
 
@@ -148,7 +149,7 @@ fun HpDialog(s: SheetInfo, start: HpMode, onDismiss: () -> Unit, onDamage: (Dama
 }
 
 /** Something to tell or ask after this damage: a concentration save, 0 HP, Death Ward. */
-val DamageResult.needsAttention: Boolean get() = concentrationDc != null || dropped || deathSaveFailed || savedBy != null
+val DamageResult.needsAttention: Boolean get() = concentrationDc != null || dropped || deathSaveFailed || savedBy != null || repeatSaves.isNotEmpty()
 
 /**
  * After taking damage (already saved on [s]): the concentration save, rolled by the app or at the table, and what
@@ -171,7 +172,8 @@ fun AftermathDialog(s: SheetInfo, r: DamageResult, onSave: (Character) -> Unit, 
                 r.dead -> "You died"
                 r.dropped -> "Down at 0 HP"
                 r.savedBy != null -> "${r.savedBy} saves you"
-                else -> "Hit at 0 HP"
+                r.deathSaveFailed -> "Hit at 0 HP"
+                else -> "You took damage"
             })
         },
         text = {
@@ -186,6 +188,7 @@ fun AftermathDialog(s: SheetInfo, r: DamageResult, onSave: (Character) -> Unit, 
                 else if (r.dropped) Text("You are Unconscious (switched on in Effects). Next turn on the Battle tab asks for a death save; you can also roll it under Hit points." +
                     if (r.concentrationLost) " Your concentration has ended." else "")
                 if (r.deathSaveFailed && !r.dead) Text("Damage at 0 HP is a failed death save: you now have ${s.char.deathSaves.failures} of 3.", color = Danger)
+                for (e in remember(r) { r.repeatSaves }) RepeatSaveRow(s, e, onSave)
                 if (dc != null && spell != null) {
                     Text("Constitution save, DC $dc, to keep concentrating on $spell.")
                     if (total == null) {

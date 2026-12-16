@@ -24,6 +24,8 @@ data class SheetFeature(
     val drawback: Drawback? = null,
     /** A spell slot of at least this level gives back a use. */
     val restoreSlot: Int = 0,
+    /** Each use also costs a Hit Die. */
+    val hitDie: Boolean = false,
 )
 
 /** How a spell picked by a spellChoice can be cast without a slot. */
@@ -35,6 +37,9 @@ data class FreeCast(val featureName: String, val mode: String) {
 
 /** A spell choice and the feature or feat it comes from. */
 data class SpellChoiceSource(val name: String, val text: String?, val spellChoice: SpellChoice)
+
+/** Part of a spell choice that hasn't been made: [count] more spells of [level] for [source], out of [options]. */
+data class OpenSpellPick(val source: String, val key: String, val level: Int, val count: Int, val options: List<Spell>)
 
 data class CopyCost(val hours: Double, val gp: Double)
 
@@ -73,6 +78,9 @@ class SheetInfo(val rules: Rules, val char: Character) {
     val featBenefits: List<Pair<String, Feature>> = feats.distinct().flatMap { f -> f.benefits.map { f.name to it } }
     /** Everything written as a feature: race traits, class and subclass features, parts of feats. */
     val allFeatures: List<Feature> = (race?.traits ?: emptyList()) + ownFeatures + featBenefits.map { it.second }
+
+    /** Features with a pick that hasn't been made: a feat's, or on an imported character. */
+    val openChoices: List<Feature> = allFeatures.filter { it.options != null && chosenOption(it) == null }
 
     // ---- Conditions and spell effects ----
 
@@ -206,17 +214,17 @@ class SheetInfo(val rules: Rules, val char: Character) {
         name, text, uses, action, src, if (ownFeatures.any { it.shortRestFor == name }) "short" else limit,
         max = pool?.let { p -> ownFeatures.find { it.name == p }?.maxUses() } ?: maxUses(),
         pool = pool, shortRestRegain = shortRestRegain, rolls = rolls, dropTo1 = dropTo1,
-        save = save, drawback = drawback, restoreSlot = restoreSlot,
+        save = save, drawback = drawback, restoreSlot = restoreSlot, hitDie = hitDie,
     )
     /** A feature with a picked option shows as "Divine Order: Protector" with the option's text. */
     private fun Feature.sheetChosen(src: String): SheetFeature =
-        chosenOption(this)?.sheet(src)?.let { it.copy(name = "$name: ${it.name}") } ?: sheet(src)
+        chosenOption(this)?.sheet(src)?.let { it.copy(name = "$name: ${it.name}", text = it.text ?: text, drawback = it.drawback ?: drawback) } ?: sheet(src)
 
     /** The roll can be made at this level: it has dice by now, or it is a flat number. */
     fun rollReady(r: FeatureRoll): Boolean = r.dice.isEmpty() || r.dice.atLevel(char.level) != null
     /** The dice of a feature roll at this level: "2d8 + 3". */
     fun rollExpr(r: FeatureRoll): DiceExpr {
-        val dice = Dice.parse(r.dice.atLevel(char.level) ?: "0").let { d -> r.timesAbility?.let { d.times(maxOf(1, mod(char.ability(it)))) } ?: d }
+        val dice = Dice.parse(if (r.hitDie) "1d${cls.hitDie}" else r.dice.atLevel(char.level) ?: "0").let { d -> r.timesAbility?.let { d.times(maxOf(1, mod(char.ability(it)))) } ?: d }
         return dice.plus(r.addTimes * when (r.add) { null -> 0; "level" -> char.level; "pb" -> pb; else -> mod(char.ability(r.add)) })
     }
     fun featureDc(s: FeatureSave): Int = 8 + pb + mod(char.ability(s.dc))
@@ -239,7 +247,7 @@ class SheetInfo(val rules: Rules, val char: Character) {
                 val uses = if (f?.swapExpertise == true) char.featureOptions[n]?.let { "Expertise: $it" } ?: "no Expertise chosen" else f?.uses
                 listOf(SheetFeature(if (times > 1) "$n ×$times" else n, f?.text, uses, f?.action, "Feat", f?.limit,
                     if (f?.limit != null) useCount(f.count, pb) { k -> mod(char.ability(k)) } else 0, dropTo1 = f?.dropTo1)) +
-                    (f?.benefits?.map { it.sheet(n) } ?: emptyList())
+                    (f?.benefits?.map { it.sheetChosen(n) } ?: emptyList())
             }
 
     fun spell(name: String): Spell? = rules.spells.find { it.name == name }
@@ -248,6 +256,21 @@ class SheetInfo(val rules: Rules, val char: Character) {
     val spellChoices: List<SpellChoiceSource> =
         ownFeatures.mapNotNull { f -> f.spellChoice?.let { SpellChoiceSource(f.name, f.text, it) } } +
             feats.mapNotNull { f -> f.spellChoice?.let { SpellChoiceSource(f.name, f.text, it) } }
+
+    /** [s] is on the list, school and casting time that [sc] asks for (not counting its level). */
+    fun fits(sc: SpellChoice, s: Spell): Boolean =
+        (if (sc.list == null) s.name in char.spellbook else sc.list == "any" || sc.list in s.classes) &&
+            (!sc.actionOnly || s.isAction) && (sc.schools.isEmpty() || s.school in sc.schools)
+
+    /** Spell choices still to make: normally none, but an imported character can lack them. */
+    val openSpellPicks: List<OpenSpellPick> get() = spellChoices.flatMap { src ->
+        val have = char.featureSpells[src.spellChoice.key] ?: emptyList()
+        src.spellChoice.picks.mapNotNull { p ->
+            val options = rules.spells.filter { it.level == p.level && it.name !in alwaysPrepared && it.name !in char.cantrips && fits(src.spellChoice, it) }
+            val need = minOf(p.count - have.count { spell(it)?.level == p.level }, options.size)
+            if (need > 0) OpenSpellPick(src.name, src.spellChoice.key, p.level, need, options) else null
+        }
+    }
 
     /** Spells a feature or feat always gives (Spell Breaker, Fey-Touched's Misty Step), by source name, with its free-cast rest. */
     private val grantedSpells: List<Triple<String, String, String?>> =
@@ -271,6 +294,9 @@ class SheetInfo(val rules: Rules, val char: Character) {
 
     /** Free cast available now: at will, or not yet used since the matching rest. */
     fun canCastFree(s: Spell): Boolean = freeCasts[s.name]?.let { it.mode == "atWill" || char.featureUses[it.key(s.name)] != true } ?: false
+
+    /** This free cast needs no concentration (Second Skin's Alter Self). */
+    fun freeWithoutConcentration(s: Spell): Boolean = feats.any { it.freeNoConcentration && s.name in it.spells }
 
     /** Cantrips, prepared and always-prepared spells: the ones on the Spells tab. */
     val known: List<Spell> = (char.cantrips + char.prepared + alwaysPrepared).distinct().mapNotNull(::spell)
@@ -296,6 +322,8 @@ class SheetInfo(val rules: Rules, val char: Character) {
     fun usedCount(f: SheetFeature): Int = (char.featureCounts[f.useKey] ?: 0).coerceAtMost(f.max)
     fun usesLeft(f: SheetFeature): Int = f.max - usedCount(f)
     fun used(f: SheetFeature): Boolean = usesLeft(f) <= 0
+    /** A use is left, and a Hit Die if it costs one. */
+    fun canUse(f: SheetFeature): Boolean = !used(f) && (!f.hitDie || hitDiceLeft > 0)
 
     val spellbookSpells: List<Spell> = char.spellbook.mapNotNull { n -> all.find { it.name == n } }
     /** Spellbook sorted by level, then name (Prepare dialog). */
@@ -430,11 +458,20 @@ fun Character.shortRest(info: SheetInfo): Character {
     )
 }
 
-/** Spend ([delta] = 1) or give back ([delta] = -1) one use of a limited feature. */
+/** Spend ([delta] = 1) or give back ([delta] = -1) one use of a limited feature, with its Hit Die if it costs one. */
 fun Character.spendUse(f: SheetFeature, delta: Int = 1): Character {
     val n = ((featureCounts[f.useKey] ?: 0) + delta).coerceIn(0, f.max)
-    return copy(featureCounts = if (n == 0) featureCounts - f.useKey else featureCounts + (f.useKey to n))
+    val changed = n - (featureCounts[f.useKey] ?: 0)
+    return copy(featureCounts = if (n == 0) featureCounts - f.useKey else featureCounts + (f.useKey to n),
+        hitDiceUsed = if (f.hitDie) (hitDiceUsed + changed).coerceIn(0, level) else hitDiceUsed)
 }
+
+/** Pick [option] for a feature with `options`. */
+fun Character.setOption(feature: String, option: String): Character = copy(featureOptions = featureOptions + (feature to option))
+
+/** Make part of a spell choice (Magic Initiate). The spell is then always prepared. */
+fun Character.pickSpell(p: OpenSpellPick, spell: String): Character =
+    copy(featureSpells = featureSpells + (p.key to (featureSpells[p.key] ?: emptyList()) + spell), prepared = prepared - spell)
 
 fun Character.setInspiration(on: Boolean): Character = copy(heroicInspiration = on)
 

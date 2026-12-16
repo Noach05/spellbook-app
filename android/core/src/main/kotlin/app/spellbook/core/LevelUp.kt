@@ -143,7 +143,7 @@ class LevelUpInfo(val rules: Rules, val char: Character, val d: LevelUpDraft) {
         .filter { it !in char.skills && it !in fixedSkills && it !in d.raceSkills && it !in d.featSkills }
     val raceSkillOptions: List<String> get() = (raceSkillTrait?.skillGrant?.options(allSkills) ?: emptyList())
         .filter { it !in char.skills && it !in fixedSkills && it !in d.classSkills && it !in d.featSkills }
-    val featSkillOptions: List<String> get() = allSkills
+    val featSkillOptions: List<String> get() = allSkills.filter { n -> featSkillFeats.any { n in it.choice!!.options(allSkills) } }
         .filter { it !in char.skills && it !in fixedSkills && it !in d.classSkills && it !in d.raceSkills }
     val expertiseOptions: List<String> get() = (choice?.options(allSkills) ?: emptyList())
         .filter { it in ownedSkills && it !in char.expertise && it !in fixedExpertise && it != d.featExpertise }
@@ -159,6 +159,11 @@ class LevelUpInfo(val rules: Rules, val char: Character, val d: LevelUpDraft) {
     val classSkillsNeeded: Int get() = if (lvl == 1) classSkillCount else 0
     val raceSkillsNeeded: Int get() = if (lvl == 1) raceSkillCount else 0
     val featSkillsNeeded: Int get() = minOf(featSkillCount, featSkillOptions.size)
+    /** Enough of the picks are from the list of a feat that has one (Symbiotic Being). */
+    private val featSkillsFit: Boolean get() = featSkillFeats.all { f ->
+        val from = f.choice!!.options(allSkills)
+        d.featSkills.count { it in from } >= minOf(f.choice.count, featSkillOptions.count { it in from })
+    }
     val subclassOptions: Map<String, Subclass> get() = cls.subclasses
     /** Cantrips a feature already gives (Improved Illusions: Minor Illusion). */
     private val featureCantrips: List<String> = (cls.features.filterKeys { it <= lvl }.values.flatten() +
@@ -195,7 +200,7 @@ class LevelUpInfo(val rules: Rules, val char: Character, val d: LevelUpDraft) {
         Step.HP -> lvl == 1 || d.roll != null
         Step.LINEAGE -> lineage != null
         Step.RACE_FEAT -> d.raceFeats.size == raceFeatCount
-        Step.SKILLS -> d.classSkills.size == classSkillsNeeded && d.raceSkills.size == raceSkillsNeeded && d.featSkills.size == featSkillsNeeded
+        Step.SKILLS -> d.classSkills.size == classSkillsNeeded && d.raceSkills.size == raceSkillsNeeded && d.featSkills.size == featSkillsNeeded && featSkillsFit
         Step.EXPERTISE -> d.expertise.size == (choice?.count ?: 0) && (expertiseFeat == null || d.featExpertise in featExpertiseOptions)
         Step.FEAT -> d.feat != null &&
             (feat?.asi != true || (d.asi.size == 2 && asiAllowed(d.asi))) &&

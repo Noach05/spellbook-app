@@ -51,6 +51,7 @@ import app.spellbook.core.DamageResult
 import app.spellbook.core.DARK_GIFT
 import app.spellbook.core.INITIATIVE
 import app.spellbook.core.SheetInfo
+import app.spellbook.core.restSaves
 import app.spellbook.core.Spell
 import app.spellbook.core.adjustSlot
 import app.spellbook.core.afterCast
@@ -109,6 +110,9 @@ fun SheetScreen(rules: Rules, char: Character, onSave: (Character) -> Unit, onLe
     val roller = LocalRoller.current
     val fx = LocalFx.current
     val s = SheetInfo(rules, char)
+    var restSave by remember { mutableStateOf(false) } // Poisoned Roots: a save before the rest counts
+    fun startShortRest() { onSave(char.shortRest(s)); shortRest = true }
+    if (restSave) s.restSaves("short").firstOrNull()?.let { f -> RestSaveDialog(s, f, { restSave = false }) { restSave = false; startShortRest() } }
     Column(Modifier.fillMaxSize()) {
         ScrollableTabRow(selectedTabIndex = tab, containerColor = Bg, contentColor = Red, edgePadding = 0.dp) {
             listOf("Stats", "Battle", "Effects", "Abilities", "Spells", "Items").forEachIndexed { j, t ->
@@ -118,7 +122,7 @@ fun SheetScreen(rules: Rules, char: Character, onSave: (Character) -> Unit, onLe
         }
         Box(Modifier.weight(1f)) {
             when (tab) {
-                0 -> StatsTab(rules, s, onSave, onLevelUp, onShortRest = { onSave(char.shortRest(s)); shortRest = true }, onLongRest = { onSave(char.longRest(s)); restDone = true }, onEffects = { tab = 2 }, onHp = { hpMode = it })
+                0 -> StatsTab(rules, s, onSave, onLevelUp, onShortRest = { if (s.restSaves("short").isEmpty()) startShortRest() else restSave = true }, onLongRest = { onSave(char.longRest(s)); restDone = true }, onEffects = { tab = 2 }, onHp = { hpMode = it })
                 1 -> BattleTab(s, onSave, onHp = { hpMode = it }, onDeathSave = { deathSave = true }, onIntervene = { interveneEconomy = it; intervene = true }) { casting = it }
                 2 -> EffectsTab(s, onSave)
                 3 -> AbilitiesTab(s, onSave) { interveneEconomy = null; intervene = true }
@@ -139,7 +143,7 @@ fun SheetScreen(rules: Rules, char: Character, onSave: (Character) -> Unit, onLe
             }
             val source = if (req.intervention) s.features.find { it.action == "divineIntervention" } else null
             c = if (source != null) c.spendUse(source) else if (free) c.castFree(s, sp) else c.cast(s, sp, lvl, ritual, recall)
-            c = c.afterCast(rules, sp, self, lvl)
+            c = c.afterCast(rules, sp, self, lvl, concentrate = !(free && source == null && s.freeWithoutConcentration(sp)))
             fx.cast(sp.name, sp.school)
             c = when (req.economy) {
                 Economy.ACTION -> c.useAction()
@@ -213,6 +217,7 @@ private fun StatsTab(rules: Rules, s: SheetInfo, onSave: (Character) -> Unit, on
             horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             for (e in s.effects) Tag(if (e.id == "exhaustion") "${e.name} ${s.exhaustion}" else e.name, if (e.kind == "condition") Danger else Red, outlined = true)
         }
+        if (s.openChoices.isNotEmpty() || s.openSpellPicks.isNotEmpty()) Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { OpenChoices(s, onSave) }
         Box(Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp)) { HpPanel(s, onSave, onHp) }
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onShortRest, Modifier.weight(1f), enabled = c.canRest) { Text("Short rest") }
@@ -279,7 +284,7 @@ private fun AbilitiesTab(s: SheetInfo, onSave: (Character) -> Unit, onIntervene:
         if (s.needsLineage) s.race?.lineageTrait?.let { t ->
             Panel {
                 Text("Choose your ${t.name}", fontWeight = FontWeight.SemiBold)
-                MutedText("This character was made before lineages existed. Pick one to get its spells and traits.")
+                MutedText("Not chosen yet. Pick one to get its spells and traits.")
                 Gap(4)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     for (l in t.lineage!!) SmallButton(l.name, { onSave(s.char.setLineage(l.id)) })

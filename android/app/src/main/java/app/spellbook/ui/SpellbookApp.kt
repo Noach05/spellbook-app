@@ -101,6 +101,7 @@ private fun Header(vm: AppViewModel, rules: Rules?, cur: Character?) {
 fun ListScreen(vm: AppViewModel, rules: Rules?) {
     var del by remember { mutableStateOf<Character?>(null) }
     var settingsOpen by remember { mutableStateOf(false) }
+    var importOpen by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (rules != null) {
             if (vm.chars.isEmpty()) Text("No characters yet. Create your first one.")
@@ -116,6 +117,10 @@ fun ListScreen(vm: AppViewModel, rules: Rules?) {
             if (vm.chars.any { rules.classOf(it) == null }) MutedText("A greyed-out character has a class from a book that is off. Turn it on in Settings.")
             if (rules.classes.isEmpty() || rules.races.isEmpty() || rules.backgrounds.isEmpty()) MutedText("Turn on the SRD or the Player's Handbook in Settings to make a character.")
             Button(onClick = vm::newCharacter, modifier = Modifier.fillMaxWidth(), enabled = rules.classes.isNotEmpty() && rules.races.isNotEmpty() && rules.backgrounds.isNotEmpty()) { Text("New character") }
+            OutlinedButton(
+                onClick = { vm.importError = null; importOpen = true }, modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = Ink),
+            ) { Text("Import from D&D Beyond") }
         }
         OutlinedButton(
             onClick = { settingsOpen = true }, modifier = Modifier.fillMaxWidth(),
@@ -135,6 +140,7 @@ fun ListScreen(vm: AppViewModel, rules: Rules?) {
             },
         )
     }
+    if (importOpen) ImportDialog(vm) { vm.imported = null; importOpen = false }
     if (settingsOpen) SettingsDialog(vm.settings, vm.allRules, onDismiss = { settingsOpen = false }) { vm.updateSettings(it); settingsOpen = false }
 }
 

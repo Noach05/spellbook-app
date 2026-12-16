@@ -99,6 +99,14 @@ Added in v0.14 (Android only, all optional):
 - Backgrounds: `featFrom`: a feat category to choose from instead of `feat` (then the book's own pick or advice).
 - Conditions: `kind: "drawback"`, only listed for characters who have it. Set `turns`.
 
+Added in v0.15 (Android only, all optional):
+- `drawback`: `trigger` (button text, when it isn't a natural 1), `castFree` (spell cast with its free cast on a failed save; `effect` only when that is used up), `duration` ("1d12 hours", rolled on a failed save).
+- FEATURE: `deathSaveDis`; `restSave`: `{"rest": "short", "save": "con"}` (save before the rest, or it gives nothing); `hitDie` (each use costs a Hit Die); `optionRoll` (the pick from `options` can be rolled). `options` also work in a feat's `benefits`; the sheet asks for them.
+- `rolls`: `hitDie: true` rolls the class's Hit Die instead of `dice`.
+- Feats: `freeNoConcentration` (the free cast of `spells` needs no concentration).
+- Conditions: `repeatSave`: `{"save": "wis", "on": "turnEnd" | "damage"}` (save again to end it); `table`: `{"dice": "1d8", "rows": [{"max": 6, "text": "...", "effect": "prone"}]}`. `endsInto` also follows when `turns` run out.
+- A subclass file for a class that isn't in any pack is skipped without an error.
+
 **Spellcasting class.** Two kinds share all code: `spellbook: true` with `spellbookGain` (learns into a book and prepares from it), or `spellbook: false` with only `prepared` (prepares from the class list). `abilityPriority` sets how the creator assigns the standard array.
 
 ## subclass/<class>-<id>.json

@@ -10,15 +10,21 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import app.spellbook.core.Character
 import app.spellbook.core.CharacterStore
+import app.spellbook.core.DdbException
+import app.spellbook.core.DdbImport
 import app.spellbook.core.FileCharacterStore
 import app.spellbook.core.RemoteBackend
 import app.spellbook.core.RuleSource
 import app.spellbook.core.Rules
 import app.spellbook.core.RulesLoader
+import app.spellbook.core.ddbId
+import app.spellbook.core.fetchDdb
+import app.spellbook.core.importDdb
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.util.UUID
 
 /** Rule packs bundled by the build (app/build.gradle.kts, copyRules) under assets/rules/<pack>/. */
 class AssetRuleSource(private val assets: AssetManager, private val root: String = "rules") : RuleSource {
@@ -154,6 +160,46 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     /** What [c] uses from books that are off: name -> books. */
     fun missing(c: Character): Map<String, List<String>> = allRules?.missing(c, settings.books) ?: emptyMap()
+
+    // ---- Import from D&D Beyond ----
+
+    /** True while a character is being downloaded. */
+    var importing by mutableStateOf(false)
+        private set
+    /** What went wrong with the last import, for the import dialog. */
+    var importError by mutableStateOf<String?>(null)
+    /** A downloaded character waiting for the player's OK. */
+    var imported by mutableStateOf<DdbImport?>(null)
+
+    fun importDdb(link: String) {
+        val all = allRules ?: return
+        val id = ddbId(link)
+        if (id == null) { importError = "That isn't a D&D Beyond character link. It looks like dndbeyond.com/characters/12345678."; return }
+        importing = true
+        importError = null
+        viewModelScope.launch {
+            try {
+                imported = withContext(Dispatchers.IO) { importDdb(fetchDdb(id), all) { UUID.randomUUID().toString() } }
+            } catch (e: DdbException) {
+                importError = e.message
+            } catch (e: Exception) {
+                importError = "This character could not be read (${e.message ?: e.javaClass.simpleName})."
+            } finally {
+                importing = false
+            }
+        }
+    }
+
+    /** A character imported from the same D&D Beyond character before. */
+    fun importedBefore(c: Character): Character? = c.ddbId?.let { id -> chars.find { it.ddbId == id } }
+
+    /** Saves the imported character and opens it; with [replace] it takes that one's place and keeps its portrait. */
+    fun keepImported(c: Character, replace: Character? = null) {
+        val done = if (replace == null) c else c.copy(id = replace.id, portrait = replace.portrait)
+        imported = null
+        save(done)
+        open(done)
+    }
 
     fun open(c: Character) { cur = c; screen = Screen.SHEET }
     fun goList() { screen = Screen.LIST }

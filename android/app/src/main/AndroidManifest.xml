@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Only needed for the optional "Backend server" storage mode. -->
+    <!-- For the import from D&D Beyond and the optional "Backend server" storage mode. Nothing else goes online. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
     <!-- usesCleartextTraffic: the dev backend runs on plain http (http://<pc-ip>:8080). Remove once sync uses https. -->

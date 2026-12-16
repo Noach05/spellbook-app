@@ -154,4 +154,91 @@ class DarkGiftTest {
         assertTrue(i.rollReady(k.rolls[0]))
         assertFalse(i.rollReady(FeatureRoll("later", mapOf(20 to "1d8"), add = "level")))
     }
+
+    // ---- The second half of the Dark Gifts ----
+
+    @Test fun `a gift's skill comes from its own list`() {
+        assumeTrue(Fixtures.hasExpanded)
+        val c = Character("x", race = "Dhampir", cls = "wizard", level = 0, abilities = scores, feats = listOf("Symbiotic Being"))
+        val i = LevelUpInfo(r, c, LevelUpDraft())
+        assertEquals(1, i.featSkillsNeeded)
+        assertTrue("Insight" in i.featSkillOptions && "Stealth" !in i.featSkillOptions)
+    }
+
+    @Test fun `sustained symbiosis costs a hit die`() {
+        assumeTrue(Fixtures.hasExpanded)
+        val c = char(feats = listOf("Symbiotic Being"))
+        val i = info(c)
+        val f = i.f("Sustained Symbiosis")
+        assertEquals("1d6", i.rollExpr(f.rolls[0]).toString())
+        val used = c.spendUse(f)
+        assertEquals(1, used.hitDiceUsed)
+        assertEquals(2, info(used).usesLeft(f))
+        assertEquals(c.hitDiceUsed, used.spendUse(f, -1).hitDiceUsed)
+        assertFalse(info(c.copy(hitDiceUsed = 5)).canUse(f))
+    }
+
+    @Test fun `symbiotic agenda can be shaken off when you take damage`() {
+        assumeTrue(Fixtures.hasExpanded)
+        val i = info(char(feats = listOf("Symbiotic Being")))
+        val charmed = i.failDrawback(i.f("Symbiotic Agenda"))
+        assertTrue("charmed" in info(charmed).effects.map { it.id })
+        assertEquals(listOf("symbiotic-agenda"), info(charmed).takeDamage(listOf(DamagePart(4, "Fire"))).repeatSaves.map { it.id })
+        assertTrue(i.takeDamage(listOf(DamagePart(4, "Fire"))).repeatSaves.isEmpty())
+        assertTrue(info(charmed).repeatSaves("turnEnd").isEmpty())
+    }
+
+    @Test fun `ominous will hands the next turn to the shadow`() {
+        assumeTrue(Fixtures.hasExpanded)
+        val i = info(char(feats = listOf("Living Shadow")))
+        val c = i.failDrawback(i.f("Ominous Will"))
+        assertTrue(info(c).incapacitated)
+        val turn = c.nextTurn(r)
+        assertFalse(info(turn).incapacitated)
+        val t = info(turn).effects.single { it.table != null }.table!!
+        assertEquals(listOf(1, 6, 6, 8, 8), listOf(1, 2, 6, 7, 8).map { t.row(it)!!.max })
+        assertEquals("prone", t.row(7)!!.effect)
+        assertTrue(turn.nextTurn(r).conditions.isEmpty())
+    }
+
+    @Test fun `second skin casts alter self for you, or stuns`() {
+        assumeTrue(Fixtures.hasExpanded)
+        val c = char(feats = listOf("Second Skin")).copy(concentration = "Haste")
+        val i = info(c)
+        val f = i.f("Involuntary Change")
+        assertTrue(i.drawbacksAfter(d20(1)).isEmpty()) // its own trigger, not a natural 1
+        assertEquals(listOf("Change Catalyst"), i.openChoices.map { it.name })
+        assertTrue(info(c.setOption("Change Catalyst", i.openChoices[0].options!![2].name)).openChoices.isEmpty())
+        val cast = i.failDrawback(f)
+        assertEquals("Haste", cast.concentration)
+        assertFalse(info(cast).canCastFree(i.spell("Alter Self")!!))
+        assertFalse(info(cast).incapacitated)
+        assertTrue(info(info(cast).failDrawback(f)).incapacitated)
+    }
+
+    @Test fun `watchers, touch of death and mist walker`() {
+        assumeTrue(Fixtures.hasExpanded)
+        val w = info(char(feats = listOf("Watchers")))
+        assertEquals(setOf("Beast Sense", "Speak with Animals"), w.freeCasts.keys)
+        val seen = info(w.failDrawback(w.f("Incessant Watchers")))
+        assertTrue(seen.d20("attack").dis && seen.d20("save", "wis").dis)
+        assertEquals(1, seen.repeatSaves("turnEnd").size)
+        assertTrue(info(char(feats = listOf("Touch of Death"))).deathSaveMod.dis)
+        val m = info(char(feats = listOf("Mist Walker")))
+        assertEquals(listOf("Poisoned Roots"), m.restSaves("short").map { it.name })
+        assertTrue(m.restSaves("long").isEmpty())
+    }
+
+    @Test fun `subclass files are complete, also for classes that aren't in the app`() {
+        assumeTrue(Fixtures.hasExpanded)
+        val spells = r.spells.map { it.name }.toSet()
+        val levels = mapOf("artificer" to 3, "bard" to 3, "ranger" to 3, "rogue" to 3, "sorcerer" to 3, "warlock" to 3)
+        for (f in Fixtures.rulesDir.resolve("expanded/subclass").listFiles()!!) {
+            val s = Rules.json.decodeFromString(Subclass.serializer(), f.readText())
+            assertTrue(s.source.isNotEmpty(), f.name)
+            for (n in s.spells.values.flatten() + s.features.values.flatten().flatMap { it.spells }) assertTrue(n in spells, "${f.name}: $n")
+            levels[f.name.substringBefore('-')]?.let { assertTrue(it in s.features, f.name) }
+        }
+        assertTrue("rogue" !in r.classes)
+    }
 }

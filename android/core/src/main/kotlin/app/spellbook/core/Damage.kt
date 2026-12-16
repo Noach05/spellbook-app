@@ -107,6 +107,10 @@ fun SheetInfo.takeDamage(parts: List<DamagePart>, halved: Boolean = false, crit:
     )
 }
 
+/** Effects you may save against again because you took damage (Symbiotic Agenda). */
+val DamageResult.repeatSaves: List<Effect>
+    get() = if (total == 0 || dead) emptyList() else SheetInfo(before.rules, character).repeatSaves("damage")
+
 /** Features that can keep you up after this hit dropped you: Relentless Endurance (not when killed outright), Last Stand. */
 val DamageResult.savers: List<SheetFeature>
     get() = if (!dropped) emptyList() else before.features.filter { it.dropTo1 != null && before.usesLeft(it) > 0 && (!dead || it.dropTo1 == "half") }
