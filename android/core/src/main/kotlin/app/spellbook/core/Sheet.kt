@@ -58,6 +58,8 @@ class SheetInfo(val rules: Rules, val char: Character) {
     /** Spent slots per slot level, same length as [slots]. */
     val spent: List<Int> = slots.indices.map { char.slotsUsed.getOrElse(it) { 0 } }
     fun left(j: Int): Int = slots[j] - spent[j]
+    /** The class has spell slots. Without them the sheet leaves out slots and preparing. */
+    val casts: Boolean = cls.slots.isNotEmpty()
     val preparedLimit: Int = cls.prepared?.get(char.level) ?: 0
 
     /** Feats the character has, as rules records (unknown names are skipped). */
@@ -101,7 +103,7 @@ class SheetInfo(val rules: Rules, val char: Character) {
 
     // ---- Proficiencies ----
 
-    private val profSources: List<Proficiencies> = ownFeatures.mapNotNull { it.proficiencies } + feats.mapNotNull { it.proficiencies }
+    private val profSources: List<Proficiencies> = allFeatures.mapNotNull { it.proficiencies } + feats.mapNotNull { it.proficiencies }
     val weaponProficiencies: Set<String> = (cls.weapons + profSources.flatMap { it.weapons }).toSet()
     val armourProficiencies: Set<String> = (cls.armor + profSources.flatMap { it.armor }).toSet()
     /** Trained with this weapon or armour. Items without a weapon or armour type need no training. */

@@ -102,10 +102,10 @@ class LevelUpInfo(val rules: Rules, val char: Character, val d: LevelUpDraft) {
     private val lineageCantrips: List<String> = lineage?.spellsAt(lvl) ?: emptyList()
     val raceFeatCount: Int = raceFeatTrait?.featGrant?.count ?: 0
     /** Extra HP per level from race traits (Dwarven Toughness). */
-    val hpBonus: Int = traits.sumOf { it.hpPerLevel } +
-        (char.feats + listOfNotNull(d.feat) + d.raceFeats).mapNotNull(rules::feat).sumOf { it.hpPerLevel }
+    val hpBonus: Int = traits.sumOf { it.hpPerLevel } + (char.feats + listOfNotNull(d.feat) + d.raceFeats).mapNotNull(rules::feat).sumOf { it.hpAll } +
+        (cls.features.entries.toList() + (subclass?.features?.entries ?: emptySet())).filter { it.key <= lvl }.sumOf { e -> e.value.sumOf { it.hpPerLevel } }
     /** A feat like Tough taken now also counts for the earlier levels. */
-    val featHpRetro: Int = (listOfNotNull(d.feat) + d.raceFeats).mapNotNull(rules::feat).sumOf { it.hpPerLevel } * (lvl - 1)
+    val featHpRetro: Int = ((listOfNotNull(d.feat) + d.raceFeats).mapNotNull(rules::feat).sumOf { it.hpAll } + autoFeatures.sumOf { it.hpPerLevel }) * (lvl - 1)
     /** Skill picks granted by new feats like Skilled. */
     val featSkillFeats: List<Feat> = newFeats.filter { it.choice?.type == "skills" }
     val featSkillCount: Int = featSkillFeats.sumOf { it.choice!!.count }
@@ -125,7 +125,8 @@ class LevelUpInfo(val rules: Rules, val char: Character, val d: LevelUpDraft) {
         if (lvl in cls.asiLevels) add(Step.FEAT)
         if ((lvl == 1 && cls.skillChoices != null) || featSkillCount > 0) add(Step.SKILLS)
         if (choice != null || expertiseFeat != null) add(Step.EXPERTISE)
-        if (lvl == cls.subclassLevel) add(Step.SUBCLASS)
+        // A homebrew class can have no subclasses yet: the choice then comes at the next level once there is one
+        if (cls.subclasses.isNotEmpty() && (lvl == cls.subclassLevel || (cls.pack == HOMEBREW && char.subclass == null && lvl > (cls.subclassLevel ?: 99)))) add(Step.SUBCLASS)
         if (optionFeatures.isNotEmpty()) add(Step.OPTIONS)
         if (grantCount > 0) add(Step.GRANT)
         if (gainCantrips > 0 || gainSpells > 0) add(Step.SPELLS)

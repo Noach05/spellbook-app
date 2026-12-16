@@ -248,6 +248,11 @@ data class ClassDef(
     val armor: List<String> = emptyList(),
     /** Starting equipment, read by [startOptions]: "Choose A or B: (A) Mace, 2 Daggers, 7 GP; or (B) 110 GP". */
     val equipment: String? = null,
+    /** Homebrew classes: the spell slot, prepared and cantrip tables come from this ([withTables]). */
+    val casting: Casting? = null,
+    /** Other classes whose spell lists this one uses, and single spells on top. */
+    val spellList: List<String> = emptyList(),
+    val extraSpells: List<String> = emptyList(),
     /** Books this is in (ids from `books`): shown when any of them is switched on. */
     val source: List<String> = emptyList(),
     val pack: String? = null,
@@ -271,13 +276,15 @@ data class Spell(
     val dice: SpellDice? = null,
     /** Components with a price, when they shouldn't be read from [components]: see [pricedMaterials]. */
     val materials: List<Material> = emptyList(),
+    /** What it does to its target while it lasts (homebrew). Spells from the rules have theirs in `conditions.json`. */
+    val effect: Effect? = null,
     /** Books this is in (ids from `books`): shown when any of them is switched on. */
     val source: List<String> = emptyList(),
     val pack: String? = null,
 ) {
     val expanded: Boolean get() = pack != null && pack != "srd"
     /** Books to name next to the spell: none for SRD spells. */
-    val bookTag: String? get() = if ("SRD5.5" in source) null else source.joinToString(" / ").ifEmpty { if (expanded) "Expanded" else null }
+    val bookTag: String? get() = if (pack == HOMEBREW) "Homebrew" else if ("SRD5.5" in source) null else source.joinToString(" / ").ifEmpty { if (expanded) "Expanded" else null }
 
     /** Casting time of an Action ("1 Action", "1A"), not a bonus action or reaction. */
     val isAction: Boolean get() = Regex("^1 ?(A|Action)(\\b|$)", RegexOption.IGNORE_CASE).containsMatchIn(time)
@@ -361,6 +368,9 @@ data class Feat(
 ) : Defensive
 
 const val DARK_GIFT = "Dark Gift"
+
+/** HP per level from the feat and its parts. */
+val Feat.hpAll: Int get() = hpPerLevel + benefits.sumOf { it.hpPerLevel }
 
 /** Everything the feat does, to read before choosing it. */
 val Feat.fullText: String get() = (listOf(text) + benefits.map { "${it.name}: ${it.text ?: ""}" }).filter { it.isNotBlank() }.joinToString("\n")
@@ -528,7 +538,7 @@ class Rules(
     }
 
     fun classOf(c: Character): ClassDef? = classes[c.cls]
-    fun spellsFor(cls: ClassDef): List<Spell> = spells.filter { cls.name in it.classes }
+    fun spellsFor(cls: ClassDef): List<Spell> = spells.filter { s -> cls.name in s.classes || s.name in cls.extraSpells || cls.spellList.any { it in s.classes } }
     fun race(name: String?): Race? = races.find { it.name == name }
     fun feat(name: String?): Feat? = feats.find { it.name == name }
     /** Feats to choose from with a background: one, unless it has `featFrom`. Empty when its only feat isn't in the rules. */

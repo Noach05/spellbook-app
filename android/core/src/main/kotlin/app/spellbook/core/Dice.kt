@@ -48,10 +48,11 @@ object Dice {
         for (m in TERM.findAll(text)) {
             val g = m.groupValues
             if (g[3].isNotEmpty()) {
-                val n = g[2].ifEmpty { "1" }.toInt()
-                terms += DiceTerm(if (g[1] == "-") -n else n, g[3].toInt())
+                // Limits: typed or shared text can hold any number
+                val n = (g[2].ifEmpty { "1" }.toIntOrNull() ?: 200).coerceAtMost(200)
+                terms += DiceTerm(if (g[1] == "-") -n else n, (g[3].toIntOrNull() ?: 1000).coerceIn(1, 1000))
             } else if (g[5].isNotEmpty()) {
-                val n = g[5].toInt()
+                val n = g[5].toIntOrNull() ?: 0
                 flat += if (g[4] == "-") -n else n
             }
         }

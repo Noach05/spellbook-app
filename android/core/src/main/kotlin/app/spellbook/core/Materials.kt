@@ -35,6 +35,8 @@ val Spell.needsMaterial: Boolean get() = materialText != null || materials.isNot
 /** "a diamond", "the powder of a crushed black pearl" without the words that say nothing. */
 private fun String.bare(): String = trim().trim(',', ';').replace(Regex("""^(?:and|or|a|an|the|one|some|for each of the spell's targets|which the spell consumes|burning|rare|specially marked|a pinch of|a flask of|pinch of|flask of)\b[\s,]*""", RegexOption.IGNORE_CASE), "")
 
+internal fun isAmount(what: String): Boolean = AMOUNT.containsMatchIn(what)
+
 private fun String.bareAll(): String { var s = this; while (true) { val n = s.bare(); if (n == s) return s; s = n } }
 
 /**
