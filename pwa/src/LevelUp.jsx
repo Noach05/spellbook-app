@@ -33,7 +33,7 @@ export default function LevelUp({ char, onDone }) {
 }
 
 const FeatCards = ({ feats, picked, onPick, label = f => f.label }) =>
-  <div className="cards">{feats.map(f => <Choice key={f.name} selected={picked(f.name)} title={label(f)} caption={f.text} onClick={() => onPick(f.name)} />)}</div>
+  <div className="cards">{feats.map(f => <Choice key={f.name} selected={picked(f.name)} title={label(f)} book={f.book} caption={f.text} onClick={() => onPick(f.name)} />)}</div>
 const NameGrid = ({ options, picked, onToggle }) =>
   <div className="cards small" style={{ gap: 6 }}>{options.map(n => <Choice key={n} selected={picked.includes(n)} title={n} onClick={() => onToggle(n)} />)}</div>
 
@@ -75,7 +75,7 @@ function Step({ step, u, d, set, own, setOwn }) {
 
     case 'FEAT': return <FeatStep {...{ u, d, set }} />
 
-    case 'SUBCLASS': return <div className="cards">{u.subclasses().map(s => <Choice key={s.id} selected={d.subclass === s.id} title={s.name} caption={s.text || ' '} onClick={() => set({ subclass: s.id, grant: [], options: {} })} />)}</div>
+    case 'SUBCLASS': return <div className="cards">{u.subclasses().map(s => <Choice key={s.id} selected={d.subclass === s.id} title={s.name} book={s.book} caption={s.text || ' '} onClick={() => set({ subclass: s.id, grant: [], options: {} })} />)}</div>
 
     case 'OPTIONS': return u.options().map(f => <div key={f.name} className="stack"><p className="strong">{f.name}</p><Rules className="rules muted" text={f.text} />
       <div className="cards">{f.options.map(o => <Choice key={o.name} selected={d.options?.[f.name] === o.name} title={o.name} caption={o.text || ' '} onClick={() => set({ options: { ...d.options, [f.name]: o.name }, cantrips: [] })} />)}</div></div>)

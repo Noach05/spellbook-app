@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Switch } from '@mui/material'
 import { signedText } from '../core.js'
-import { Btn, Choice, Muted, Panel, Rules, Section, Small } from '../ui.jsx'
+import { Btn, Choice, Muted, Panel, Rules, Section, Small, Title } from '../ui.jsx'
 import { useSheet } from './Sheet.jsx'
 
 /** Every condition and spell effect, to switch on or off. The whole sheet takes the active ones into account. */
@@ -40,7 +40,7 @@ function Row({ e }) {
   const on = e.id in char.conditions
   const from = s.implied[e.id]
   return <Panel strong={on}><div className="stack tight">
-    <div className="row nowrap"><div className="grow"><h3 className={on || from ? 'red' : ''}>{e.name}</h3>
+    <div className="row nowrap"><div className="grow"><Title book={e.bookTag} className={on || from ? 'red' : ''}>{e.name}</Title>
       {from && <Muted>Comes with {from}</Muted>}{e.spell && char.concentration === e.spell && <Muted>Your concentration</Muted>}</div>
       {e.levels > 0 ? <><Small disabled={level === 0} aria-label={`Lower ${e.name}`} onClick={() => save(s.setEffectLevel(e.id, level - 1))}>−</Small><b>{level}</b>
         <Small disabled={level >= e.levels} aria-label={`Raise ${e.name}`} onClick={() => save(s.setEffectLevel(e.id, level + 1))}>+</Small></>

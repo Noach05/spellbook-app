@@ -12,6 +12,21 @@ import kotlinx.serialization.json.jsonObject
 
 // Typed view of the merged rules (the JSON from GET /api/rules, or RulesLoader). Schema: rules/SCHEMA.md.
 
+/** Something from a book, or homebrew. */
+interface Sourced {
+    /** Books this is in (ids from `books`). */
+    val source: List<String>
+    val pack: String?
+}
+
+/** Short name of the book(s) it is from, for next to its name: "SRD5.5", "XGE14", "Homebrew". Things that are also in the SRD only say so. */
+val Sourced.bookTag: String get() = when {
+    pack == HOMEBREW -> "Homebrew"
+    "SRD5.5" in source || source.isEmpty() && (pack == null || pack == "srd") -> "SRD5.5"
+    source.isEmpty() -> "Other"
+    else -> source.joinToString(" / ")
+}
+
 /** A pick of `count` items. `from` is "any" (all skills) or a list of names. Used by `choice`, `skillChoices`, `skillGrant`. */
 @Serializable
 data class Choice(val type: String = "", val count: Int = 0, val from: JsonElement? = null) {
@@ -212,9 +227,9 @@ data class Subclass(
     /** Shown when choosing it (playtest content, for example). */
     val note: String? = null,
     /** Books this is in (ids from `books`): shown when any of them is switched on. */
-    val source: List<String> = emptyList(),
-    val pack: String? = null,
-)
+    override val source: List<String> = emptyList(),
+    override val pack: String? = null,
+) : Sourced
 
 /**
  * Classes cast in one of two ways, both from this data: with [spellbook] they learn spells into a book ([spellbookGain])
@@ -254,9 +269,9 @@ data class ClassDef(
     val spellList: List<String> = emptyList(),
     val extraSpells: List<String> = emptyList(),
     /** Books this is in (ids from `books`): shown when any of them is switched on. */
-    val source: List<String> = emptyList(),
-    val pack: String? = null,
-)
+    override val source: List<String> = emptyList(),
+    override val pack: String? = null,
+) : Sourced
 
 @Serializable
 data class Spell(
@@ -279,12 +294,10 @@ data class Spell(
     /** What it does to its target while it lasts (homebrew). Spells from the rules have theirs in `conditions.json`. */
     val effect: Effect? = null,
     /** Books this is in (ids from `books`): shown when any of them is switched on. */
-    val source: List<String> = emptyList(),
-    val pack: String? = null,
-) {
+    override val source: List<String> = emptyList(),
+    override val pack: String? = null,
+) : Sourced {
     val expanded: Boolean get() = pack != null && pack != "srd"
-    /** Books to name next to the spell: none for SRD spells. */
-    val bookTag: String? get() = if (pack == HOMEBREW) "Homebrew" else if ("SRD5.5" in source) null else source.joinToString(" / ").ifEmpty { if (expanded) "Expanded" else null }
 
     /** Casting time of an Action ("1 Action", "1A"), not a bonus action or reaction. */
     val isAction: Boolean get() = Regex("^1 ?(A|Action)(\\b|$)", RegexOption.IGNORE_CASE).containsMatchIn(time)
@@ -305,7 +318,7 @@ data class Lineage(val id: String, val name: String, val text: String = "", val 
 
 @Serializable
 data class Race(val name: String, val size: String = "", val speed: Int = 30, val traits: List<Feature> = emptyList(),
-    val source: List<String> = emptyList(), val pack: String? = null)
+    override val source: List<String> = emptyList(), override val pack: String? = null) : Sourced
 
 @Serializable
 data class Feat(
@@ -363,9 +376,9 @@ data class Feat(
     /** Expertise in one skill you are proficient in, changeable after a long rest. Stored in `Character.featureOptions`. */
     val swapExpertise: Boolean = false,
     /** Books this is in (ids from `books`): shown when any of them is switched on. */
-    val source: List<String> = emptyList(),
-    val pack: String? = null,
-) : Defensive
+    override val source: List<String> = emptyList(),
+    override val pack: String? = null,
+) : Defensive, Sourced
 
 const val DARK_GIFT = "Dark Gift"
 
@@ -387,9 +400,9 @@ data class Background(
     /** Starting equipment, read by [startOptions]. */
     val equipment: String? = null,
     /** Books this is in (ids from `books`): shown when any of them is switched on. */
-    val source: List<String> = emptyList(),
-    val pack: String? = null,
-)
+    override val source: List<String> = emptyList(),
+    override val pack: String? = null,
+) : Sourced
 
 /**
  * A premade item (rules `items/items.json`): mundane PHB equipment. Armour has [armorBase] and [dexMax]
@@ -439,9 +452,9 @@ data class Equipment(
     override val immune: List<String> = emptyList(),
     override val vulnerable: List<String> = emptyList(),
     /** Books this is in (ids from `books`): shown when any of them is switched on. */
-    val source: List<String> = emptyList(),
-    val pack: String? = null,
-) : Defensive {
+    override val source: List<String> = emptyList(),
+    override val pack: String? = null,
+) : Defensive, Sourced {
     val isWeapon: Boolean get() = weaponType != null || (damage != null && category.contains("weapon", ignoreCase = true))
     val isBodyArmour: Boolean get() = armorBase != null
 }
@@ -449,6 +462,11 @@ data class Equipment(
 /** A source book. [name] is the id in every record's `source` ("PHB5.5"); [free] ones need no purchase. */
 @Serializable
 data class Book(val name: String, val title: String, val free: Boolean = false)
+
+/** The species of one book, or your homebrew. */
+data class SpeciesBook(val name: String, val title: String, val species: List<Race>) {
+    val label: String get() = "$title ($name)"
+}
 
 @Serializable
 data class Skill(val name: String, val ability: String)
@@ -477,6 +495,8 @@ class Rules(
     val effects: List<Effect> = emptyList(),
     /** Source books (`books/books.json`), each with a switch in Settings. */
     val books: List<Book> = emptyList(),
+    /** Ids of the books that are switched on ([onlyBooks]); null for the full rules. */
+    val booksOn: Set<String>? = null,
 ) {
     /** Also finds "+1 Amulet" for "Amulet, +1" (D&D Beyond's way of writing it). */
     fun item(name: String): Equipment? = byName[name.lowercase()] ?: PLUS.find(name)?.destructured?.let { (n, p) -> byName["$p $n".lowercase()] }
@@ -507,13 +527,14 @@ class Rules(
             items = items.filter { ok(it.source, it.pack) },
             effects = effects.filter { (it.spell == null && it.kind != DRAWBACK) || ok(it.source, it.pack) },
             books = books,
+            booksOn = on,
         )
     }
 
     /** These rules with some lists replaced. */
     fun copyWith(classes: Map<String, ClassDef> = this.classes, spells: List<Spell> = this.spells, races: List<Race> = this.races, feats: List<Feat> = this.feats,
         backgrounds: List<Background> = this.backgrounds, items: List<Equipment> = this.items, books: List<Book> = this.books): Rules =
-        Rules(classes, spells, races, feats, backgrounds, skills, packs, items, effects, books)
+        Rules(classes, spells, races, feats, backgrounds, skills, packs, items, effects, books, booksOn)
 
     /** Book id -> number of things from it in these rules. */
     val bookCounts: Map<String, Int> by lazy {
@@ -540,6 +561,15 @@ class Rules(
     fun classOf(c: Character): ClassDef? = classes[c.cls]
     fun spellsFor(cls: ClassDef): List<Spell> = spells.filter { s -> cls.name in s.classes || s.name in cls.extraSpells || cls.spellList.any { it in s.classes } }
     fun race(name: String?): Race? = races.find { it.name == name }
+    /**
+     * The species per book, to pick the book first: books in their own order, then homebrew. A species that is in two
+     * books is under both. Books that are off aren't listed.
+     */
+    val speciesBooks: List<SpeciesBook> by lazy {
+        val known = books.filter { booksOn == null || it.name in booksOn }.map { b -> SpeciesBook(b.name, b.title, races.filter { r -> b.name in r.source || r.source.isEmpty() && r.bookTag == b.name }) }
+        val rest = races.filter { r -> known.none { r in it.species } }.groupBy { it.bookTag }.map { (n, l) -> SpeciesBook(n, if (n == "Homebrew") "Your own species" else "Other species", l) }
+        (known + rest).filter { it.species.isNotEmpty() }
+    }
     fun feat(name: String?): Feat? = feats.find { it.name == name }
     /** Feats to choose from with a background: one, unless it has `featFrom`. Empty when its only feat isn't in the rules. */
     fun backgroundFeats(bg: Background): List<Feat> =

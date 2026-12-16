@@ -1,5 +1,6 @@
 package app.spellbook.ui
 
+import app.spellbook.core.bookTag
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -81,7 +82,7 @@ private fun EffectRow(s: SheetInfo, e: Effect, onSave: (Character) -> Unit) {
     Panel {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(e.name, fontWeight = FontWeight.SemiBold, color = if (on || implied) Red else Ink)
+                TitleRow(e.name, e.bookTag, if (on || implied) Red else Ink)
                 if (implied) MutedText("Comes with " + s.effects.filter { e.id in it.implies }.joinToString { it.name })
                 if (e.spell != null && c.concentration == e.spell) MutedText("Your concentration")
             }

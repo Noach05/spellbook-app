@@ -61,6 +61,16 @@ test('a character from the creator to level 20', () => {
   }
 })
 
+test('everything says which book it is from', () => {
+  const book = open()
+  assert.equal(book.classes[0].book, 'SRD5.5')
+  assert.deepEqual([...book.speciesBooks.map(b => b.label)], ['System Reference Document 5.2 (SRD5.5)'])
+  assert.ok(book.speciesBooks[0].species.includes('Human'))
+  const s = book.sheet(wizard(book, 3))
+  assert.ok(s.features.every(f => f.book === 'SRD5.5'))
+  assert.ok(book.spells().every(x => x.bookTag === 'SRD5.5'))
+})
+
 test('casting uses a slot, concentration and the action', () => {
   const book = open()
   let c = wizard(book, 5)

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Ask, Btn, Choice, Dlg, Gems, Muted, Num, Panel, Rules, Select, Small, SpellPicker, toggle } from '../ui.jsx'
+import { Ask, Btn, Choice, Dlg, Gems, Muted, Num, Panel, Rules, Select, Small, SpellPicker, Title, toggle } from '../ui.jsx'
 import { DrawbackSave } from './Saves.jsx'
 import { useSheet } from './Sheet.jsx'
 
@@ -9,7 +9,7 @@ export default function Features() {
   const [open, setOpen] = useState(null) // "recovery", "gift" or the number of a feature with options
   return <div className="stack">
     <div className="cards">{s.features.map(f => <Panel key={f.i}><div className="stack tight">
-      <div><h3>{f.name}</h3><span className="muted tiny">{f.source}{f.uses && ' · ' + f.uses}</span></div>
+      <div><Title book={f.book}>{f.name}</Title><span className="muted tiny">{f.source}{f.uses && ' · ' + f.uses}</span></div>
       <Rules className="rules muted" text={f.text} />
       {f.action === 'arcaneRecovery' && <div><Small disabled={s.recoveryUsed || !s.anySpent} onClick={() => setOpen('recovery')}>{s.recoveryUsed ? 'Used (resets on long rest)' : 'Use (after a short rest)'}</Small></div>}
       {f.action === 'arcaneWard' && <Ward />}
@@ -56,7 +56,7 @@ export function PoolDialog({ i, inBattle, onClose }) {
       <Small kind="plain" disabled={pool.left >= pool.max} onClick={() => save(s.undoUse(i))}>Undo</Small></div>
     <div className="cards">{pool.options.map(n => s.features[n]).map(o => {
       const taken = inBattle && ((o.economy === 'ACTION' && !s.turn.canAction) || (o.economy === 'BONUS' && !s.turn.canBonus))
-      return <Panel key={o.i}><div className="stack tight"><h3>{o.name}</h3><span className="tiny muted">{o.source}</span><Rules className="rules muted" text={o.text} />
+      return <Panel key={o.i}><div className="stack tight"><Title book={o.book}>{o.name}</Title><span className="tiny muted">{o.source}</span><Rules className="rules muted" text={o.text} />
         {taken && <p className="small warn">Your {o.economy === 'ACTION' ? 'action' : 'Bonus Action'} is already used this turn.</p>}
         <FeatureControls f={o} hideUses onUse={() => save(inBattle ? s.useInBattle(o.i) : s.use(o.i))} /></div></Panel>
     })}</div>
@@ -117,7 +117,7 @@ function GiftDialog({ onClose }) {
   return <Ask title="Gain a Dark Gift" confirm="Take it" disabled={!gift || skills.length !== gift.skillCount || (gift.expertise && !expertise)} onClose={onClose}
     onConfirm={() => { save(s.gainGift(gift.name, skills, expertise)); onClose() }}>
     <Muted>For a gift your DM gives you during the adventure.</Muted>
-    {gifts.map(g => <Choice key={g.name} selected={gift?.name === g.name} title={g.name} caption={g.text} onClick={() => { setGift(g); setSkills([]); setExpertise(null) }} />)}
+    {gifts.map(g => <Choice key={g.name} selected={gift?.name === g.name} title={g.name} book={g.book} caption={g.text} onClick={() => { setGift(g); setSkills([]); setExpertise(null) }} />)}
     {gift?.skillCount > 0 && <><p className="strong">Choose {gift.skillCount} skills: {skills.length}/{gift.skillCount}</p>{gift.skillOptions.map(n => <Choice key={n} selected={skills.includes(n)} title={n} onClick={() => pickSkill(n)} />)}</>}
     {gift?.expertise && <Select label="Expertise in" value={expertise} options={[...s.giftExpertise(skills)]} onChange={setExpertise} />}
   </Ask>

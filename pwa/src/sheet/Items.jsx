@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Checkbox } from '@mui/material'
 import { constants, convertCoins, gainCoins, gpText, payCoins, payIn, tidyCoins, walletText, walletValue } from '../core.js'
 import { useApp } from '../App.jsx'
-import { Ask, Btn, Check, Choice, Dlg, Gem, Gems, Muted, Num, Panel, Problem, Rules, Section, Segments, Select, Small, SwitchRow, Text } from '../ui.jsx'
+import { Ask, Btn, Check, Choice, Dlg, Gem, Gems, Muted, Num, Panel, Problem, Rules, Section, Segments, Select, Small, SwitchRow, Text, Title } from '../ui.jsx'
 import { useSheet } from './Sheet.jsx'
 
 /** Coins, carried items with their weight, equipping, attuning and charges. */
@@ -27,7 +27,7 @@ export default function Items() {
     <div className="cards wide">{s.items.map(i => <Panel key={i.id}><div className="row nowrap" style={{ alignItems: 'flex-start' }}>
       <Checkbox size="small" checked={i.equipped} slotProps={{ input: { 'aria-label': 'Equip ' + i.name } }} onChange={e => (e.target.checked && !i.proficient ? setWarn(i) : save(s.equip(i.id, e.target.checked)))} />
       <div className="grow stack tight">
-        <button type="button" onClick={() => setOpen(i.id)} style={{ background: 'none', border: 0, padding: 0, color: 'inherit', textAlign: 'left', cursor: 'pointer' }}><h3>{i.name}</h3><span className="tiny muted">{i.info || 'Details'}</span></button>
+        <button type="button" onClick={() => setOpen(i.id)} style={{ background: 'none', border: 0, padding: 0, color: 'inherit', textAlign: 'left', cursor: 'pointer' }}><Title book={i.book}>{i.name}</Title><span className="tiny muted">{i.info || 'Details'}</span></button>
         <div className="row" style={{ gap: 6 }}><Small kind="plain" aria-label={'One less ' + i.name} disabled={i.qty <= 1} onClick={() => save(s.setQuantity(i.id, i.qty - 1))}>−</Small><b style={{ minWidth: 24, textAlign: 'center' }}>{i.qty}</b>
           <Small kind="plain" aria-label={'One more ' + i.name} onClick={() => save(s.setQuantity(i.id, i.qty + 1))}>+</Small></div>
         <Charges item={i} />
@@ -109,7 +109,7 @@ function AddItem({ onClose }) {
   const after = price > 0 ? payCoins(char.currency, price) : null
   return <Ask title="Add item" confirm="Add" disabled={!name.trim()} onClose={onClose} onConfirm={() => { save(s.addItem(newId(), name.trim(), n, Number(weight) || 0, buy ? after : null)); onClose() }}>
     <Text label="Name (type to search the item list)" autoFocus value={name} onChange={t => { setName(t); setBuy(false) }} />
-    {found.map(e => <Panel key={e.name} onClick={() => { setName(e.name); setWeight(String(e.weight)) }}><h3>{e.name}</h3><span className="tiny muted">{e.info}</span></Panel>)}
+    {found.map(e => <Panel key={e.name} onClick={() => { setName(e.name); setWeight(String(e.weight)) }}><Title book={e.book}>{e.name}</Title><span className="tiny muted">{e.info}</span></Panel>)}
     {name.trim() && !picked && found.length === 0 && <Muted>No premade item with that name: it will be added as a custom item.</Muted>}
     {picked && <><Muted>{picked.info}</Muted><Rules className="rules small clamp" text={picked.text} /></>}
     <div className="row nowrap"><Num label="Quantity" value={qty} onChange={setQty} /><Num decimal label="Weight each (lb)" value={weight} onChange={setWeight} /></div>

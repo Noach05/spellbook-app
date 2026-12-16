@@ -1,5 +1,13 @@
 package app.spellbook.ui
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.border
+import androidx.compose.foundation.Canvas
 import app.spellbook.core.Book
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.material3.Switch
@@ -85,9 +93,10 @@ fun SpellbookApp(vm: AppViewModel) = WithMagic {
 private fun Header(vm: AppViewModel, rules: Rules?, cur: Character?) {
     val making = vm.screen == Screen.HOMEBREW || vm.screen == Screen.HOMEBREW_EDIT
     val home = rules != null && cur != null && !making && vm.screen != Screen.LIST && vm.screen != Screen.CREATE
-    Column(
-        Modifier.fillMaxWidth().background(Bar).clickable(enabled = vm.screen != Screen.HOMEBREW_EDIT) { vm.goList() }.padding(horizontal = 16.dp, vertical = 10.dp),
-    ) {
+    // The homebrew builder has its own Cancel and Save
+    val canGoHome = rules != null && vm.screen != Screen.HOMEBREW_EDIT && (home || making || vm.screen == Screen.CREATE)
+    Row(Modifier.fillMaxWidth().background(Bar).padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
         Text(
             if (home) cur!!.name.ifBlank { "New character" } else if (vm.screen == Screen.CREATE) "New character" else if (making) "Homebrew" else "Spellbook",
             style = MaterialTheme.typography.titleLarge,
@@ -98,10 +107,32 @@ private fun Header(vm: AppViewModel, rules: Rules?, cur: Character?) {
             val sub = cur.subclass?.let { cls?.subclasses?.get(it)?.name ?: it }
             "${cur.race} ${cls?.name ?: cur.cls} ${cur.level}" + (sub?.let { " ($it)" } ?: "") + (cur.background?.let { " · $it" } ?: "")
         } else vm.draft?.takeIf { vm.screen == Screen.HOMEBREW_EDIT }?.let { d -> "${if (vm.homebrew.any { it.id == d.id }) "Edit" else "New"} ${d.kind.label}" + if (d.name.isBlank()) "" else ": ${d.name}" }
-            ?: if (making) "Tap here to go back" else "Characters"
+            ?: if (making) "Your own content" else "Characters"
         Text(caption, style = MaterialTheme.typography.bodySmall, color = OnBar.copy(alpha = 0.75f))
+        }
+        if (canGoHome) HomeButton { vm.goList() }
     }
     Box(Modifier.fillMaxWidth().height(2.dp).background(Gold))
+}
+
+/** Back to all characters: a house with the word under it, at the right of the bar. */
+@Composable
+private fun HomeButton(onClick: () -> Unit) = Column(
+    Modifier.padding(start = 12.dp).clip(RoundedCornerShape(10.dp)).border(1.dp, Gold, RoundedCornerShape(10.dp))
+        .clickable(onClickLabel = "All characters", role = Role.Button, onClick = onClick).padding(horizontal = 12.dp, vertical = 5.dp),
+    horizontalAlignment = Alignment.CenterHorizontally,
+) {
+    Canvas(Modifier.size(22.dp)) {
+        val w = size.width
+        fun p(x: Float, y: Float) = Offset(x * w, y * w)
+        val house = Path().apply {
+            listOf(p(.5f, .08f), p(.98f, .52f), p(.84f, .52f), p(.84f, .94f), p(.6f, .94f), p(.6f, .64f), p(.4f, .64f), p(.4f, .94f), p(.16f, .94f), p(.16f, .52f), p(.02f, .52f))
+                .forEachIndexed { i, o -> if (i == 0) moveTo(o.x, o.y) else lineTo(o.x, o.y) }
+            close()
+        }
+        drawPath(house, Gold)
+    }
+    Text("Home", style = MaterialTheme.typography.labelSmall, color = OnBar)
 }
 
 @Composable

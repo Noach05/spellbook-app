@@ -244,7 +244,7 @@ function FeatStep({ h: { feat: f }, part }) {
 function FeatPick({ h: { background: b }, part }) {
   const { book } = useApp()
   return <><Muted>A background gives one origin feat. Your own origin feats are in this list too.</Muted>
-    <div className="cards">{book.originFeats().map(f => <Choice key={f.name} selected={b.feat === f.name} title={f.name} caption={f.text} onClick={() => part({ background: { ...b, feat: f.name } })} />)}</div></>
+    <div className="cards">{book.originFeats().map(f => <Choice key={f.name} selected={b.feat === f.name} title={f.name} book={f.book} caption={f.text} onClick={() => part({ background: { ...b, feat: f.name } })} />)}</div></>
 }
 
 function BackgroundSkills({ h: { background: b }, part }) {

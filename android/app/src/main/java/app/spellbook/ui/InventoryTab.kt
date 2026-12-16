@@ -1,5 +1,6 @@
 package app.spellbook.ui
 
+import app.spellbook.core.bookTag
 import app.spellbook.core.effectLines
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -107,7 +108,7 @@ fun InventoryTab(s: SheetInfo, onSave: (Character) -> Unit) {
                     else onSave(char.equip(s, i.id, on))
                 })
                 Column(Modifier.weight(1f).clickable { open = i.id }) {
-                    Text(i.name, fontFamily = Heading, fontWeight = FontWeight.Bold)
+                    TitleRow(i.name, ref?.bookTag)
                     val info = listOfNotNull(ref?.category, ref?.damage, ref?.ac?.let { "AC $it" }, ref?.properties?.takeIf { it.isNotBlank() },
                         if (i.weight > 0) "${fmtNum(i.weight)} lb each" else null, i.value?.let { "worth ${fmtNum(it)} gp" })
                     if (info.isNotEmpty()) Text(info.joinToString(" · "), style = MaterialTheme.typography.labelSmall, color = Muted)
@@ -209,7 +210,7 @@ private fun AddItemDialog(premade: List<Equipment>, wallet: Wallet, onDismiss: (
             Column(Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(name, { name = it; payIt = false }, label = { Text("Name (type to search the PHB list)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 for (e in matches) Panel(onClick = { name = e.name; wt = fmtNum(e.weight) }) {
-                    Text(e.name, fontWeight = FontWeight.SemiBold)
+                    TitleRow(e.name, e.bookTag)
                     Text(listOfNotNull(e.category, e.cost.ifBlank { null }, e.damage, e.ac?.let { "AC $it" }, "${fmtNum(e.weight)} lb", if (e.attunement) "attunement" else null).joinToString(" · "),
                         style = MaterialTheme.typography.labelSmall, color = Muted)
                 }

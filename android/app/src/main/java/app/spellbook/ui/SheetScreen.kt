@@ -1,5 +1,6 @@
 package app.spellbook.ui
 
+import app.spellbook.core.bookTag
 import app.spellbook.core.killOutright
 import app.spellbook.core.hitDiceLeft
 import app.spellbook.core.canRest
@@ -327,10 +328,8 @@ private fun AbilitiesTab(s: SheetInfo, onSave: (Character) -> Unit, onIntervene:
             }
         }
         for (a in s.features) Panel(onClick = if (s.poolOptions(a).isEmpty()) null else { { pool = a } }) {
-            Row(verticalAlignment = Alignment.Bottom) {
-                Text(a.name, fontWeight = FontWeight.SemiBold)
-                Text("  ${a.src}${a.uses?.let { " · $it" } ?: ""}", style = MaterialTheme.typography.labelSmall, color = Muted)
-            }
+            TitleRow(a.name, a.book)
+            Text("${a.src}${a.uses?.let { " · $it" } ?: ""}", style = MaterialTheme.typography.labelSmall, color = Muted)
             a.text?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Muted) }
             if (a.action == "arcaneRecovery") {
                 Gap(4)
@@ -523,7 +522,7 @@ private fun SpellsTab(s: SheetInfo, onSave: (Character) -> Unit, onCast: (Spell)
 /** Name on its own line, casting time and range under it (long casting times used to squeeze the name). */
 @Composable
 fun SpellRow(sp: Spell, range: String, free: String?, onClick: () -> Unit) = Panel(onClick = onClick) {
-    Text(sp.name, fontFamily = Heading, fontWeight = FontWeight.Bold)
+    TitleRow(sp.name, sp.bookTag)
     Text("${sp.time} · $range", style = MaterialTheme.typography.labelSmall, color = Muted, maxLines = 2)
     Gap(4)
     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -531,7 +530,6 @@ fun SpellRow(sp: Spell, range: String, free: String?, onClick: () -> Unit) = Pan
         if (sp.concentration) Tag("Conc.")
         if (sp.ritual) Tag("Ritual")
         if (free != null) Tag(free, Red, outlined = true)
-        sp.bookTag?.let { Tag(it, Warn, outlined = true) }
     }
 }
 

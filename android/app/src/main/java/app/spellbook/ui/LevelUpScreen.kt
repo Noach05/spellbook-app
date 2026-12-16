@@ -1,5 +1,6 @@
 package app.spellbook.ui
 
+import app.spellbook.core.bookTag
 import app.spellbook.core.summary
 import app.spellbook.core.pickText
 import app.spellbook.core.label
@@ -84,7 +85,7 @@ fun LevelUpScreen(rules: Rules, char: Character, onDone: (Character) -> Unit) {
 
                 Step.RACE_FEAT -> {
                     Text("${info.raceFeatTrait!!.name}: choose an origin feat (${d.raceFeats.size}/${info.raceFeatCount}).")
-                    for (f in info.raceFeatOptions) ChoiceWithText(f.name in d.raceFeats, f.label, f.pickText) {
+                    for (f in info.raceFeatOptions) ChoiceWithText(f.name in d.raceFeats, f.label, f.pickText, f.bookTag) {
                         d = d.copy(raceFeats = toggle(d.raceFeats, f.name, info.raceFeatCount), featSkills = emptyList(), featExpertise = null)
                     }
                 }
@@ -119,7 +120,7 @@ fun LevelUpScreen(rules: Rules, char: Character, onDone: (Character) -> Unit) {
 
                 Step.FEAT -> {
                     Text("Choose a feat.")
-                    for (f in info.featOptions) ChoiceWithText(d.feat == f.name, f.label + (if (f.origin) " (origin)" else ""), f.pickText) {
+                    for (f in info.featOptions) ChoiceWithText(d.feat == f.name, f.label + (if (f.origin) " (origin)" else ""), f.pickText, f.bookTag) {
                         d = d.copy(feat = f.name, asi = emptyList(), featAbility = null, featSkills = emptyList(), featExpertise = null, featureSpells = emptyMap())
                     }
                     if (info.feat?.asi == true) {
@@ -142,7 +143,7 @@ fun LevelUpScreen(rules: Rules, char: Character, onDone: (Character) -> Unit) {
                     Text("Choose your subclass.")
                     for ((id, sc) in info.subclassOptions) ChoiceWithText(d.subclass == id, sc.name,
                         listOfNotNull(sc.note, sc.features[lvl]?.joinToString(", ") { it.name },
-                            sc.spells[lvl]?.let { "Always prepared: " + it.joinToString(", ") }).joinToString("\n")) {
+                            sc.spells[lvl]?.let { "Always prepared: " + it.joinToString(", ") }).joinToString("\n"), sc.bookTag) {
                         d = d.copy(subclass = id, grant = emptyList(), options = emptyMap())
                     }
                 }

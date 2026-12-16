@@ -118,7 +118,8 @@ function Shell({ settings, setSettings }) {
     <header className="topbar">
       <button type="button" className="brand heading" onClick={() => go('/')}>Spellbook</button>
       <nav>
-        <button type="button" className={'home' + (!screen || screen === 'character' ? ' here' : '')} onClick={() => go('/')}>Characters</button>
+        <button type="button" className={'home' + (!screen || screen === 'character' ? ' here' : '')} onClick={() => go('/')}>
+          <svg viewBox="0 0 24 24" aria-hidden><path d="M12 2 23 12.5h-3.2V22h-5.6v-7H9.8v7H4.2v-9.5H1z" /></svg>Characters</button>
         <button type="button" className={screen === 'homebrew' ? 'here' : ''} onClick={() => go('/homebrew')}>Homebrew</button>
         <button type="button" onClick={() => setSettingsOpen(true)}>Settings</button>
       </nav>

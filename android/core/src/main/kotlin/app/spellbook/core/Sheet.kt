@@ -28,6 +28,8 @@ data class SheetFeature(
     val restoreSlot: Int = 0,
     /** Each use also costs a Hit Die. */
     val hitDie: Boolean = false,
+    /** Short name of the book it is from ([bookTag]). */
+    val book: String = "",
 )
 
 /** How a spell picked by a spellChoice can be cast without a slot. */
@@ -227,15 +229,15 @@ class SheetInfo(val rules: Rules, val char: Character) {
     val movementLeft: Int = maxOf(0, movementMax - char.turn.moved)
 
     private fun Feature.maxUses(): Int = if (limit == null) 0 else countByLevel.atLevel(char.level) ?: useCount(count, pb) { mod(ability(it)) }
-    private fun Feature.sheet(src: String) = SheetFeature(
+    private fun Feature.sheet(src: String, book: String) = SheetFeature(
         name, text, uses, action, src, if (ownFeatures.any { it.shortRestFor == name }) "short" else limit,
         max = pool?.let { p -> ownFeatures.find { it.name == p }?.maxUses() } ?: maxUses(),
         pool = pool, shortRestRegain = shortRestRegain, rolls = rolls, dropTo1 = dropTo1,
-        save = save, drawback = drawback, restoreSlot = restoreSlot, hitDie = hitDie,
+        save = save, drawback = drawback, restoreSlot = restoreSlot, hitDie = hitDie, book = book,
     )
     /** A feature with a picked option shows as "Divine Order: Protector" with the option's text. */
-    private fun Feature.sheetChosen(src: String): SheetFeature =
-        chosenOption(this)?.sheet(src)?.let { it.copy(name = "$name: ${it.name}", text = it.text ?: text, drawback = it.drawback ?: drawback) } ?: sheet(src)
+    private fun Feature.sheetChosen(src: String, book: String): SheetFeature =
+        chosenOption(this)?.sheet(src, book)?.let { it.copy(name = "$name: ${it.name}", text = it.text ?: text, drawback = it.drawback ?: drawback) } ?: sheet(src, book)
 
     /** The roll can be made at this level: it has dice by now, or it is a flat number. */
     fun rollReady(r: FeatureRoll): Boolean = r.dice.isEmpty() || r.dice.atLevel(char.level) != null
@@ -249,22 +251,23 @@ class SheetInfo(val rules: Rules, val char: Character) {
     val features: List<SheetFeature> =
         (race?.traits ?: emptyList()).map { t ->
             val l = if (t.lineage != null) lineage else null
-            if (l == null) t.sheet(char.race)
-            else t.sheet(char.race).copy(
+            val book = race?.bookTag ?: ""
+            if (l == null) t.sheet(char.race, book)
+            else t.sheet(char.race, book).copy(
                 name = "${t.name}: ${l.name}",
                 text = listOf(l.text, l.spells.joinToString(" · ") { "${it.spell} (level ${it.level})" }, t.text ?: "")
                     .filter { it.isNotBlank() }.joinToString("\n"),
             )
         } +
-            upTo(cls.features).map { it.sheetChosen(cls.name) } +
-            (subclass?.let { s -> upTo(s.features).map { it.sheetChosen(s.name) } } ?: emptyList()) +
+            upTo(cls.features).map { it.sheetChosen(cls.name, cls.bookTag) } +
+            (subclass?.let { s -> upTo(s.features).map { it.sheetChosen(s.name, s.bookTag) } } ?: emptyList()) +
             char.feats.distinct().flatMap { n ->
                 val f = rules.feat(n)
                 val times = char.feats.count { it == n }
                 val uses = if (f?.swapExpertise == true) char.featureOptions[n]?.let { "Expertise: $it" } ?: "no Expertise chosen" else f?.uses
                 listOf(SheetFeature(if (times > 1) "$n ×$times" else n, f?.text, uses, f?.action, "Feat", f?.limit,
-                    if (f?.limit != null) useCount(f.count, pb) { k -> mod(ability(k)) } else 0, dropTo1 = f?.dropTo1)) +
-                    (f?.benefits?.map { it.sheetChosen(n) } ?: emptyList())
+                    if (f?.limit != null) useCount(f.count, pb) { k -> mod(ability(k)) } else 0, dropTo1 = f?.dropTo1, book = f?.bookTag ?: "")) +
+                    (f?.benefits?.map { it.sheetChosen(n, f.bookTag) } ?: emptyList())
             }
 
     fun spell(name: String): Spell? = rules.spells.find { it.name == name }

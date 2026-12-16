@@ -124,7 +124,7 @@ fun PoolDialog(s: SheetInfo, pool: SheetFeature, inBattle: Boolean, onSave: (Cha
                 }
                 for (o in s.poolOptions(pool)) Panel {
                     val economy = featureEconomy(o.text)
-                    Text(o.name, fontFamily = Heading, fontWeight = FontWeight.Bold)
+                    TitleRow(o.name, o.book)
                     Text(o.src, style = MaterialTheme.typography.labelSmall, color = Muted)
                     o.text?.let { Text(it.replace("**", ""), style = MaterialTheme.typography.bodySmall, color = Muted) }
                     if (inBattle && (economy == Economy.ACTION && !s.canAction || economy == Economy.BONUS && !s.canBonus))

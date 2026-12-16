@@ -51,7 +51,7 @@ class Sheet internal constructor(private val book: RuleBook, internal val s: She
         val rolls = f.rolls.filter { s.rollReady(it) }
         val restore = if (f.restoreSlot > 0 && s.usesLeft(f) < f.max) (f.restoreSlot..s.slots.size).filter { s.left(it - 1) > 0 } else emptyList()
         return obj(
-            "i" to i, "name" to f.name, "baseName" to f.baseName, "source" to f.src, "uses" to f.uses, "text" to f.text, "action" to f.action,
+            "i" to i, "name" to f.name, "baseName" to f.baseName, "source" to f.src, "book" to f.book, "uses" to f.uses, "text" to f.text, "action" to f.action,
             "limited" to (f.limit != null || f.pool != null), "limit" to f.limit, "pool" to f.pool, "max" to f.max, "left" to s.usesLeft(f), "canUse" to s.canUse(f),
             "hitDie" to f.hitDie, "shortRestRegain" to f.shortRestRegain, "economy" to featureEconomy(f.text)?.name, "restoreSlots" to restore.toTypedArray(),
             "rolls" to rolls.arr { r ->
@@ -110,7 +110,7 @@ class Sheet internal constructor(private val book: RuleBook, internal val s: She
     fun gifts(): Array<Any?> = rules.feats.filter { it.category == DARK_GIFT && it.name !in c.feats }.arr { g ->
         val skills = g.choice?.takeIf { it.type == "skills" }
         val options = (skills?.options(rules.skillNames) ?: emptyList()).filter { it !in c.skills }
-        obj("name" to g.name, "text" to g.fullText, "skillOptions" to options.arr(), "skillCount" to minOf(skills?.count ?: 0, options.size), "expertise" to g.swapExpertise)
+        obj("name" to g.name, "book" to g.bookTag, "text" to g.fullText, "skillOptions" to options.arr(), "skillCount" to minOf(skills?.count ?: 0, options.size), "expertise" to g.swapExpertise)
     }
     fun giftExpertise(skills: Array<String>): Array<String> = rules.skillNames.filter { (it in c.skills || it in skills) && s.skillRank(it) < 2 }.arr()
     fun gainGift(name: String, skills: Array<String>, expertise: String?): dynamic = c.gainFeat(rules.feat(name)!!, skills.toList(), expertise).js()
@@ -305,7 +305,7 @@ class Sheet internal constructor(private val book: RuleBook, internal val s: She
     /** What can be done with "ACTION", "BONUS" or "REACTION". */
     fun battleOptions(economy: String): Array<Any?> = s.battleOptions(economy(economy)!!).withIndex().toList().arr { (i, o) ->
         obj(
-            "i" to i, "name" to o.name, "detail" to o.detail, "spell" to o.spell?.name, "effect" to o.effect, "special" to o.special,
+            "i" to i, "name" to o.name, "book" to (o.spell?.bookTag ?: o.weapon?.bookTag ?: o.feature?.book), "detail" to o.detail, "spell" to o.spell?.name, "effect" to o.effect, "special" to o.special,
             "feature" to o.feature?.let { f -> s.features.indexOf(f).let { n -> if (n >= 0) features[n] else feature(n, f) } },
             "weapon" to o.weapon?.let { w ->
                 obj("name" to w.name, "attack" to s.weaponAttack(w), "mod" to s.d20("attack").web(),
@@ -329,7 +329,7 @@ class Sheet internal constructor(private val book: RuleBook, internal val s: She
     // ---- Effects ----
 
     /** The ones that count now, also those that come with another. */
-    val effects: Array<Any?> = s.effects.arr { more(it.js(), "level" to (c.conditions[it.id] ?: 0)) }
+    val effects: Array<Any?> = s.effects.arr { more(it.js(), "level" to (c.conditions[it.id] ?: 0), "bookTag" to it.bookTag) }
 
     /** id of an effect that only comes with another, to the names of those. */
     val implied: dynamic = obj(*s.impliedOnly.map { id -> id to s.effects.filter { id in it.implies }.joinToString { it.name } }.toTypedArray())
@@ -339,7 +339,7 @@ class Sheet internal constructor(private val book: RuleBook, internal val s: She
     /** Effects that aren't conditions or spells: Dodge, and the drawbacks this character has. */
     fun otherEffects(): Array<Any?> {
         val mine = s.drawbacks.mapNotNull { it.drawback?.effect } + c.conditions.keys
-        return rules.effects.filter { it.kind != "spell" && it.kind != "condition" && (it.kind != DRAWBACK || it.id in mine) }.arr { it.js() }
+        return rules.effects.filter { it.kind != "spell" && it.kind != "condition" && (it.kind != DRAWBACK || it.id in mine) }.arr { more(it.js(), "bookTag" to it.bookTag) }
     }
     fun setEffect(id: String, on: Boolean): dynamic = (if (on) rules.effect(id)?.let { c.addEffect(it) } ?: c else c.endEffect(rules, id)).js()
     fun setEffectLevel(id: String, n: Int): dynamic = c.setEffectLevel(rules.effect(id)!!, n).js()
@@ -381,7 +381,7 @@ class Sheet internal constructor(private val book: RuleBook, internal val s: She
         val ref = rules.item(i)
         val ch = rules.chargesOf(i)
         more(i.js(),
-            "info" to listOfNotNull(ref?.category, ref?.damage, ref?.ac?.let { "AC $it" }, ref?.properties?.takeIf { it.isNotBlank() },
+            "book" to ref?.bookTag, "info" to listOfNotNull(ref?.category, ref?.damage, ref?.ac?.let { "AC $it" }, ref?.properties?.takeIf { it.isNotBlank() },
                 if (i.weight > 0) "${fmtNum(i.weight)} lb each" else null, i.value?.let { "worth ${fmtNum(it)} gp" }).joinToString(" · "),
             "text" to (ref?.text ?: ""), "rarity" to ref?.rarity, "attunement" to (ref?.attunement == true), "gives" to (ref?.effectLines() ?: emptyList()).arr(),
             "proficient" to (ref == null || s.proficientWith(ref)), "armorType" to ref?.armorType, "weaponType" to ref?.weaponType,

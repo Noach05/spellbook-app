@@ -6,12 +6,14 @@ import { Btn, Choice, Muted, Num, Panel, Problem, Rules, Section, Segments, Sele
 const NAME = Object.fromEntries(constants.abilities.map(a => [a.key, a.name]))
 const KEYS = constants.abilities.map(a => a.key)
 
-/** Name, class, race, ability scores, background and equipment. Makes a level 0 character; level-up runs next. */
+/** Name, class, species, ability scores, background and equipment. Makes a level 0 character; level-up runs next. */
 export default function Create() {
   const { book, startCreated, newId } = useApp()
   const [name, setName] = useState('')
   const [cls, setCls] = useState(book.classes[0].id)
-  const [race, setRace] = useState(book.races[0])
+  const [from, setFrom] = useState(book.speciesBooks[0].name) // the book first, so the list of species stays short
+  const { species } = book.speciesBooks.find(b => b.name === from)
+  const [race, setRace] = useState(species[0])
   const [goal, setGoal] = useState(1)
   const [method, setMethod] = useState('ARRAY')
   const [pool, setPool] = useState(() => book.pool('ARRAY'))
@@ -45,14 +47,16 @@ export default function Create() {
       <div className="stack">
         <Section title="Who you are" />
         <Text label="Character name" value={name} onChange={setName} autoFocus />
-        <Select label="Class" value={cls} options={book.classes.map(c => [c.id, c.name])} onChange={pickClass} />
-        <Select label="Race" value={race} options={book.races} onChange={setRace} />
+        <Select label="Class" value={cls} options={book.classes.map(c => [c.id, c.name, c.book])} onChange={pickClass} />
+        <Select label="Species from" value={from} options={book.speciesBooks.map(b => [b.name, b.label])}
+          onChange={n => { setFrom(n); const list = book.speciesBooks.find(b => b.name === n).species; if (!list.includes(race)) setRace(list[0]) }} />
+        <Select label="Species" value={race} options={species} onChange={setRace} />
         <Segments options={[[1, 'Level 1'], [3, 'Level 3']]} value={goal} onChange={setGoal} />
         <Section title="Background" />
-        <Select label="Background" value={bgName} options={book.backgrounds.map(b => b.name)} onChange={pickBg} />
+        <Select label="Background" value={bgName} options={book.backgrounds.map(b => [b.name, b.name, b.book])} onChange={pickBg} />
         <Muted>Skills: {bg.skills.join(', ')}{!bg.featFrom && ` · Feat: ${bg.feat}`}</Muted>
         {bg.featFrom && <>
-          <Select label="Feat" value={featInfo?.name} options={bg.feats.map(f => f.name)} onChange={setFeat} />
+          <Select label="Feat" value={featInfo?.name} options={bg.feats.map(f => [f.name, f.name, f.book])} onChange={setFeat} />
           {featInfo ? <>{featInfo.gift && <Muted>A {bg.featFrom} needs your DM's permission.</Muted>}<Rules className="rules muted" text={featInfo.text} /></> : <Muted>Choose a {bg.featFrom}.</Muted>}
         </>}
         <Segments options={[[false, '+2 / +1'], [true, '+1 / +1 / +1']]} value={threeWay} onChange={setThreeWay} />

@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { signedText, walletValue } from '../core.js'
 import { useApp } from '../App.jsx'
 import { useMagic } from '../Dice.jsx'
-import { Ask, Btn, Check, Dlg, Gems, Muted, Panel, Rules, Section, Select, Small, SpellPicker, Tag, bySpellLevel, levelName, spellKind } from '../ui.jsx'
+import { Ask, Btn, Check, Dlg, Gems, Muted, Panel, Rules, Section, Select, Small, SpellPicker, Tag, Title, bySpellLevel, levelName, spellKind } from '../ui.jsx'
 import { useSheet } from './Sheet.jsx'
 
 export default function Spells() {
@@ -39,8 +39,8 @@ export default function Spells() {
   </div>
 }
 
-const SpellCard = ({ row: { spell: x, range, free }, onClick }) => <Panel onClick={onClick}><h3>{x.name}</h3><div className="muted tiny">{x.time} · {range}</div>
-  <div className="row" style={{ gap: 4, marginTop: 6 }}><Tag>{x.school}</Tag>{x.concentration && <Tag>Conc.</Tag>}{x.ritual && <Tag>Ritual</Tag>}{free && <Tag outlined kind="red">{free}</Tag>}{x.bookTag && <Tag outlined kind="warn">{x.bookTag}</Tag>}</div></Panel>
+const SpellCard = ({ row: { spell: x, range, free }, onClick }) => <Panel onClick={onClick}><Title book={x.bookTag}>{x.name}</Title><div className="muted tiny">{x.time} · {range}</div>
+  <div className="row" style={{ gap: 4, marginTop: 6 }}><Tag>{x.school}</Tag>{x.concentration && <Tag>Conc.</Tag>}{x.ritual && <Tag>Ritual</Tag>}{free && <Tag outlined kind="red">{free}</Tag>}</div></Panel>
 
 /** Cast a spell: the slot, ritual or free cast, its rolls, its components and whether its effect goes on you. */
 export function CastDialog({ spell, economy, intervention, onClose }) {
@@ -70,7 +70,7 @@ export function CastDialog({ spell, economy, intervention, onClose }) {
     {settings.components ? 'The app checks that you have what a spell needs: a Component Pouch or focus, and materials with a price in your inventory. A material the spell consumes is taken out when you cast.'
       : "The app doesn't check whether you have the materials a spell needs, and doesn't use them up."} Not every DM plays with this rule: you can change it in Settings.</Dlg>
   const none = x.level > 0 && k.levels.length === 0
-  return <Dlg title={x.name} sub={spellKind(x)} onClose={onClose} actions={<>
+  return <Dlg title={x.name} sub={spellKind(x) + ' · ' + x.bookTag} onClose={onClose} actions={<>
     <Btn onClick={onClose}>Cancel</Btn>
     {x.ritual && !k.ritualOnly && !intervention && <Btn disabled={!have} onClick={() => cast({ ritual: true })}>Ritual</Btn>}
     {k.free && !k.ritualOnly && <Btn kind="red" disabled={!k.free.left || !(have || k.free.noComponents)} onClick={() => cast({ free: true })}>{k.free.left ? `Free (${k.free.label})` : 'Free used'}</Btn>}

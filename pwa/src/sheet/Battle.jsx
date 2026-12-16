@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { signedText } from '../core.js'
-import { Bar, Btn, Gems, Muted, Panel, Rules, Segments, Small } from '../ui.jsx'
+import { Bar, Btn, Gems, Muted, Panel, Rules, Segments, Small, Title } from '../ui.jsx'
 import { EffectTable } from './Effects.jsx'
 import { FeatureControls, PoolDialog } from './Features.jsx'
 import { HpPanel } from './Hp.jsx'
@@ -78,5 +78,5 @@ function Option({ o, list, free }) {
   else if (f?.action === 'speedyRecovery') buttons = <Small disabled={!free || s.hitDiceLeft === 0 || char.hp.current === 0 || char.hp.current >= s.hp.total}
     onClick={() => save(s.speedyRecovery(dice.text('Speedy Recovery', '1d' + s.hitDie).total))}>Spend a Hit Die ({s.hitDiceLeft} left)</Small>
   else buttons = <Small disabled={!free} onClick={use}>Use</Small>
-  return <Panel><div className="stack tight"><h3>{o.name}</h3><Rules className="rules muted" text={o.detail} />{buttons}</div></Panel>
+  return <Panel><div className="stack tight"><Title book={o.book}>{o.name}</Title><Rules className="rules muted" text={o.detail} />{buttons}</div></Panel>
 }

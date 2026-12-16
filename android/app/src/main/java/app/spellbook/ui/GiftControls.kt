@@ -1,5 +1,6 @@
 package app.spellbook.ui
 
+import app.spellbook.core.bookTag
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -191,7 +192,7 @@ fun GiftDialog(s: SheetInfo, onDismiss: () -> Unit, onSave: (Character) -> Unit)
         text = {
             Column(Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 MutedText("For a gift your DM gives you during the adventure.")
-                for (f in gifts) ChoiceWithText(g?.name == f.name, f.name, f.fullText) { gift = f; skills = emptyList(); expertise = null }
+                for (f in gifts) ChoiceWithText(g?.name == f.name, f.name, f.fullText, f.bookTag) { gift = f; skills = emptyList(); expertise = null }
                 if (need > 0) {
                     Text("Choose $need skills: ${skills.size}/$need", fontWeight = FontWeight.SemiBold)
                     for (n in skillOptions) ChoiceButton(n in skills, n, {

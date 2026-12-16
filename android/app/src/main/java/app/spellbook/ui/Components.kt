@@ -1,5 +1,7 @@
 package app.spellbook.ui
 
+import app.spellbook.core.bookTag
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -63,6 +65,19 @@ fun Panel(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, content:
     FramedBox(modifier.fillMaxWidth(), onClick = onClick, content = content)
 }
 
+/** Short name of the book something is from ("XGE14"), at the right of its box. */
+@Composable
+fun BookTag(text: String?) {
+    if (!text.isNullOrEmpty()) Text(text, Modifier.padding(start = 8.dp), style = MaterialTheme.typography.labelSmall, color = LocalContentColor.current.copy(alpha = 0.6f), maxLines = 1)
+}
+
+/** Name of a box, with its book on the right. */
+@Composable
+fun TitleRow(title: String, book: String?, color: Color = Color.Unspecified) = Row(Modifier.fillMaxWidth()) {
+    Text(title, Modifier.weight(1f).alignByBaseline(), fontFamily = Heading, fontWeight = FontWeight.Bold, color = color)
+    Box(Modifier.alignByBaseline()) { BookTag(book) }
+}
+
 /** Title + muted body, used for summary and feature cards. */
 @Composable
 fun InfoCard(title: String, body: String?, extra: String? = null) = Panel {
@@ -81,18 +96,18 @@ fun MutedText(text: String, modifier: Modifier = Modifier) =
 fun ChoiceButton(selected: Boolean, text: String, onClick: () -> Unit, modifier: Modifier = Modifier) =
     ChoiceButton(selected, onClick, modifier) { Text(text) }
 
-/** Button with a name and a caption underneath (feats). */
+/** Button with a name and a caption underneath (feats). [book]: where it is from. */
 @Composable
-fun ChoiceWithText(selected: Boolean, title: String, caption: String, onClick: () -> Unit) =
+fun ChoiceWithText(selected: Boolean, title: String, caption: String, book: String? = null, onClick: () -> Unit) =
     ChoiceButton(selected, onClick) {
         Column(Modifier.fillMaxWidth()) {
-            Text(title, fontFamily = Heading, fontWeight = FontWeight.Bold)
+            TitleRow(title, book)
             // Long feat texts (imported PHB feats) are clamped so the list stays scannable
             Text(caption.replace("**", ""), style = MaterialTheme.typography.bodySmall, maxLines = if (selected) 30 else 3, overflow = TextOverflow.Ellipsis)
         }
     }
 
-/** Spell pick list grouped by level, like the PWA's `pick`. [caption] is shown on the right. */
+/** Spell pick list grouped by level. [caption] is shown under the name, the book on the right. */
 @Composable
 fun SpellPicker(spells: List<Spell>, selected: List<String>, onToggle: (String) -> Unit, caption: (Spell) -> String = { "${it.school} · ${it.range}" }) {
     for (l in spells.map { it.level }.distinct().sorted()) {
@@ -100,9 +115,12 @@ fun SpellPicker(spells: List<Spell>, selected: List<String>, onToggle: (String) 
             Section(levelName(l))
             for (s in spells.filter { it.level == l }) {
                 ChoiceButton(s.name in selected, { onToggle(s.name) }) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text(s.name, Modifier.weight(1f))
-                        Text(caption(s), style = MaterialTheme.typography.labelSmall)
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(s.name)
+                            Text(caption(s), style = MaterialTheme.typography.labelSmall, color = LocalContentColor.current.copy(alpha = 0.75f))
+                        }
+                        BookTag(s.bookTag)
                     }
                 }
             }
@@ -119,7 +137,7 @@ fun Tag(text: String, color: Color = Ink, outlined: Boolean = false) {
     ) { Text(text, Modifier.padding(horizontal = 8.dp, vertical = 2.dp), style = MaterialTheme.typography.labelSmall, color = color) }
 }
 
-/** Dropdown field (a read-only text field that opens a menu). */
+/** Dropdown field (a read-only text field that opens a menu). [book]: where an option is from, shown on the right. */
 @Composable
 fun <T> SelectField(
     label: String,
@@ -129,6 +147,7 @@ fun <T> SelectField(
     onSelect: (T) -> Unit,
     modifier: Modifier = Modifier,
     isError: Boolean = false,
+    book: ((T) -> String?)? = null,
 ) {
     var open by remember { mutableStateOf(false) }
     Box(modifier) {
@@ -140,11 +159,12 @@ fun <T> SelectField(
             isError = isError,
             label = { Text(label) },
             trailingIcon = { Text("▾") },
+            suffix = value?.let { v -> book?.invoke(v) }?.let { b -> { BookTag(b) } },
             modifier = Modifier.fillMaxWidth(),
         )
         Box(Modifier.matchParentSize().clickable { open = true })
         DropdownMenu(open, { open = false }) {
-            for (o in options) DropdownMenuItem(text = { Text(text(o)) }, onClick = { onSelect(o); open = false })
+            for (o in options) DropdownMenuItem(text = { Text(text(o)) }, trailingIcon = book?.invoke(o)?.let { b -> { BookTag(b) } }, onClick = { onSelect(o); open = false })
         }
     }
 }

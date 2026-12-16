@@ -1,0 +1,59 @@
+<!-- The app icon: a spell tome with a red dragon on the cover. Made for this project. Render with tools/render_icon.mjs. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="75%"><stop offset="0" stop-color="#4a2c1c"/><stop offset=".6" stop-color="#26150e"/><stop offset="1" stop-color="#120a07"/></radialGradient>
+    <linearGradient id="cover" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b4a3f"/><stop offset=".5" stop-color="#22312b"/><stop offset="1" stop-color="#131d1a"/></linearGradient>
+    <linearGradient id="spine" x1="0" x2="1"><stop offset="0" stop-color="#0d1412"/><stop offset=".45" stop-color="#34453c"/><stop offset="1" stop-color="#101816"/></linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".45" stop-color="#d9a441"/><stop offset="1" stop-color="#8a5a17"/></linearGradient>
+    <linearGradient id="red" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#ff6a4d"/><stop offset=".45" stop-color="#d3241f"/><stop offset="1" stop-color="#7d0c12"/></linearGradient>
+    <linearGradient id="wing" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0392c"/><stop offset="1" stop-color="#6d0a10"/></linearGradient>
+    <radialGradient id="glow"><stop offset="0" stop-color="#ffb04a" stop-opacity=".75"/><stop offset="1" stop-color="#ffb04a" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect id="back" width="512" height="512" fill="url(#bg)"/>
+  <g id="art">
+    <!-- pages and back cover -->
+    <path d="M128 92 h272 q16 0 16 16 v318 q0 16-16 16 H128z" fill="#0c1311"/>
+    <path d="M126 388 h274 v38 H126 q-14-19 0-38z" fill="#efe0bd"/>
+    <path d="M124 397h274M122 406h276M123 415h275" stroke="#b79b68" stroke-width="3"/>
+    <path d="M398 104 h12 v320 h-12z" fill="#d8c594"/>
+    <!-- front cover -->
+    <path d="M122 72 h262 q18 0 18 18 v282 q0 18-18 18 H122 q-12 0-18 12 V90 q0-18 18-18z" fill="url(#cover)"/>
+    <path d="M104 90 q0-18 18-18 h22 v318 h-22 q-18 0-18 18z" fill="url(#spine)"/>
+    <path d="M104 118h40M104 344h40" stroke="url(#gold)" stroke-width="9"/>
+    <rect x="160" y="88" width="226" height="286" rx="10" fill="none" stroke="url(#gold)" stroke-width="6"/>
+    <rect x="170" y="98" width="206" height="266" rx="6" fill="none" stroke="#d9a441" stroke-width="2" opacity=".7"/>
+    <!-- corners -->
+    <g fill="url(#gold)"><path d="M346 72h38q18 0 18 18v38q-10-32-56-56z"/><path d="M346 390h38q18 0 18-18v-38q-10 32-56 56z"/><path d="M154 82h34q-26 8-34 34z"/><path d="M154 380h34q-26-8-34-34z"/></g>
+    <g fill="#7d4f14"><circle cx="386" cy="89" r="4.5"/><circle cx="386" cy="373" r="4.5"/></g>
+    <ellipse cx="274" cy="232" rx="118" ry="128" fill="url(#glow)" opacity=".55"/>
+    <!-- dragon -->
+    <g stroke="#2a0507" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+      <!-- far wing -->
+      <path d="M262 214 C236 168 214 138 182 122 C190 148 186 168 178 186 C192 186 200 194 203 208 C214 204 224 208 230 222 C240 218 250 220 260 232z" fill="url(#wing)"/>
+      <path d="M262 214 C236 176 214 150 186 128 M240 196 C226 188 206 184 182 186 M250 208 C236 202 220 204 205 208" fill="none" stroke-width="3" opacity=".75"/>
+      <!-- near wing -->
+      <path d="M290 220 C304 164 330 128 368 108 C362 138 368 160 378 180 C362 182 352 192 350 208 C338 204 328 210 324 226 C314 222 304 226 296 240z" fill="url(#wing)"/>
+      <path d="M290 220 C308 176 332 144 364 114 M306 194 C324 182 348 178 374 181 M298 210 C314 202 332 204 349 208" fill="none" stroke-width="3" opacity=".75"/>
+      <!-- tail -->
+      <path d="M300 292 C344 300 356 330 326 344 C298 356 246 350 214 334 C204 329 197 320 190 306 L176 322 L206 300 L212 312 C226 324 264 334 300 330 C322 328 320 314 290 312z" fill="url(#red)"/>
+      <!-- body and neck -->
+      <path d="M232 152 C262 146 284 164 284 190 C284 208 276 218 284 230 C306 244 322 268 312 296 C304 318 272 324 248 314 C222 304 214 280 226 258 C236 240 250 226 248 206 C247 194 238 190 226 192z" fill="url(#red)"/>
+      <!-- belly -->
+      <path d="M250 196 C262 212 246 232 238 250 C228 272 232 296 252 306 C244 282 250 264 262 244 C270 228 268 208 250 196z" fill="#f2b25c" stroke-width="3"/>
+      <path d="M252 222l12 4M244 240l14 6M238 260l14 5M236 280l14 2" fill="none" stroke-width="3" opacity=".6"/>
+      <!-- leg -->
+      <path d="M288 258 C312 262 318 288 298 304 C290 310 282 314 276 324 L258 326 L250 320 C262 312 272 302 270 290 C268 276 272 260 288 258z" fill="url(#red)"/>
+      <!-- spines -->
+      <path d="M284 176l16-6-12 20M288 198l14 2-16 14M294 232l16-2-8 16" fill="#f2b25c" stroke-width="3"/>
+      <!-- head -->
+      <path d="M262 142 C276 130 286 120 290 102 C300 124 296 146 280 160z" fill="#f4d9a0" stroke-width="4"/>
+      <path d="M244 138 C254 126 260 114 260 98 C270 116 268 136 258 150z" fill="#f4d9a0" stroke-width="4"/>
+      <path d="M282 168 C276 146 252 134 230 142 L206 158 C194 164 184 172 180 184 C186 190 196 190 206 188 L190 200 C204 208 226 204 240 196 C258 196 278 190 282 168z" fill="url(#red)"/>
+      <path d="M206 188 C216 186 226 184 236 186" fill="none" stroke-width="4"/>
+      <path d="M196 189l3 9 6-10M214 187l2 8 6-9" fill="#fff3d6" stroke-width="2"/>
+      <path d="M228 160 L248 156 C246 168 236 170 228 160z" fill="#ffe15a" stroke-width="3"/>
+      <path d="M238 158v8" stroke-width="4"/>
+      <circle cx="194" cy="176" r="3" fill="#2a0507" stroke="none"/>
+    </g>
+  </g>
+</svg>

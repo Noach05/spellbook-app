@@ -29,13 +29,19 @@ export const Gems = ({ left, max }) => <span className="gems" aria-hidden>{Array
 export const Tag = ({ kind, outlined, children }) => <span className={cx('tag', outlined && 'outlined', kind)}>{children}</span>
 export const Bar = ({ value, max, low }) => <div className={cx('bar', low && 'low')}><div style={{ width: (max > 0 ? Math.min(100, (100 * value) / max) : 100) + '%' }} /></div>
 
+/** Short name of the book something is from ("XGE14"), at the right of its box. */
+export const Book = ({ children }) => (children ? <span className="book">{children}</span> : null)
+/** Name of a box, with its book on the right. */
+export const Title = ({ children, book, className }) => <div className="title"><h3 className={className}>{children}</h3><Book>{book}</Book></div>
+
 /** Button that is filled when selected. With a caption the text is cut short until it is picked. */
-export const Choice = ({ selected, title, caption, right, onClick, disabled }) =>
+export const Choice = ({ selected, title, caption, right, book, onClick, disabled }) =>
   <button type="button" aria-pressed={!!selected} disabled={disabled} className={cx('plate', 'choice', selected && 'filled', caption && 'two')} onClick={onClick}>
-    {caption ? <><b className="heading">{title}</b><Rules className={cx('rules', 'small', !selected && 'clamp')} text={caption} /></>
-      : <><span className="grow">{title}</span>{right && <span className="tiny">{right}</span>}</>}
+    {caption ? <><span className="title"><b className="heading">{title}</b><Book>{book}</Book></span><Rules className={cx('rules', 'small', !selected && 'clamp')} text={caption} /></>
+      : <><span className="grow">{title}</span>{right && <span className="tiny">{right}</span>}<Book>{book}</Book></>}
   </button>
 
+/** Options are values, [value, label] pairs or [value, label, book]. */
 const pairs = options => options.map(o => (Array.isArray(o) ? o : [o, String(o)]))
 
 /** One of a few, next to each other. `options`: values, or [value, label] pairs. */
@@ -53,7 +59,7 @@ export const Select = ({ label, value, options, onChange, error, disabled }) => 
   const list = pairs(options)
   const at = list.findIndex(([v]) => v === value)
   return <TextField select label={label} value={at < 0 ? '' : at} onChange={e => onChange(list[e.target.value][0])} error={error} disabled={disabled}>
-    {list.map(([, text], i) => <MenuItem key={i} value={i} style={{ whiteSpace: 'normal' }}>{text}</MenuItem>)}
+    {list.map(([, text, book], i) => <MenuItem key={i} value={i} style={{ whiteSpace: 'normal' }}>{book ? <span className="title" style={{ width: '100%' }}><span>{text}</span><Book>{book}</Book></span> : text}</MenuItem>)}
   </TextField>
 }
 
@@ -123,7 +129,7 @@ export function SpellPicker({ spells, selected, onToggle, caption = s => `${s.sc
     {shown.length === 0 && <Muted>No spells match.</Muted>}
     {bySpellLevel(shown).map(l => <div key={l} className="stack tight"><Section title={levelName(l)} />
       <div className="cards" style={{ gap: 6, '--min': '300px' }}>{shown.filter(s => s.level === l).map(s => <div className="row nowrap" style={{ gap: 4 }} key={s.name}>
-        <Choice selected={selected.includes(s.name)} title={s.name} right={caption(s)} onClick={() => onToggle(s.name)} />
+        <Choice selected={selected.includes(s.name)} title={s.name} right={caption(s)} book={s.bookTag} onClick={() => onToggle(s.name)} />
         <Small kind="plain" aria-label={'Read ' + s.name} onClick={() => setLook(s)}>?</Small></div>)}</div></div>)}
     {look && <SpellText spell={look} onClose={() => setLook(null)} />}
   </div>
@@ -131,7 +137,7 @@ export function SpellPicker({ spells, selected, onToggle, caption = s => `${s.sc
 
 export const spellKind = s => `${s.level > 0 ? 'Level ' + s.level : 'Cantrip'} ${s.school}${s.ritual ? ' (ritual)' : ''}`
 export const SpellText = ({ spell: s, onClose }) =>
-  <Dlg title={s.name} sub={spellKind(s)} onClose={onClose} actions={<Btn kind="filled" onClick={onClose}>Close</Btn>}>
+  <Dlg title={s.name} sub={spellKind(s) + ' · ' + s.bookTag} onClose={onClose} actions={<Btn kind="filled" onClick={onClose}>Close</Btn>}>
     <Muted>{[s.time, s.range, s.duration, s.components].filter(Boolean).join(' · ')}</Muted>
     <Rules text={s.text} />{s.higher && <Rules text={'Higher levels: ' + s.higher} />}
   </Dlg>

@@ -78,9 +78,9 @@ data class Effect(
     val repeatSave: RepeatSave? = null,
     val table: EffectTable? = null,
     /** Books this is in (ids from `books`): shown when any of them is switched on. */
-    val source: List<String> = emptyList(),
-    val pack: String? = null,
-) : Defensive
+    override val source: List<String> = emptyList(),
+    override val pack: String? = null,
+) : Defensive, Sourced
 
 /** Modifiers to one kind of D20 Test, from conditions, spell effects and items. */
 @Serializable

@@ -1,5 +1,6 @@
 package app.spellbook.ui
 
+import app.spellbook.core.bookTag
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -43,14 +44,15 @@ import app.spellbook.core.startPicksDone
 import app.spellbook.core.withStartingEquipment
 import java.util.UUID
 
-/** Name, class, race, start level, ability scores and background. Makes a level 0 character; level-up runs next. */
+/** Name, class, species, start level, ability scores and background. Makes a level 0 character; level-up runs next. */
 @Composable
 fun CreateScreen(rules: Rules, onStart: (Character, Int) -> Unit) {
     val classIds = rules.classes.keys.toList()
     val bgs = rules.backgrounds
     var name by remember { mutableStateOf("") }
     var cls by remember { mutableStateOf(classIds.first()) }
-    var race by remember { mutableStateOf(rules.races.firstOrNull()?.name ?: "") }
+    var speciesBook by remember { mutableStateOf(0) }
+    var race by remember { mutableStateOf(rules.speciesBooks.firstOrNull()?.species?.first()?.name ?: "") }
     var lvl by remember { mutableStateOf(1) }
     var method by remember { mutableStateOf(AbilityMethod.ARRAY) }
     var pool by remember { mutableStateOf(initialPool(AbilityMethod.ARRAY)) }
@@ -99,8 +101,14 @@ fun CreateScreen(rules: Rules, onStart: (Character, Int) -> Unit) {
             cls = it
             // The array follows the class: its main ability gets the 15
             if (method == AbilityMethod.ARRAY) assignment = arrayAssignment(rules.classes.getValue(it))
+        }, Modifier.fillMaxWidth(), book = { rules.classes.getValue(it).bookTag })
+        // The book first, so the list of species stays short
+        val from = rules.speciesBooks.getOrNull(speciesBook)
+        SelectField("Species from", from, rules.speciesBooks, { it.label }, { b ->
+            speciesBook = rules.speciesBooks.indexOf(b)
+            if (b.species.none { it.name == race }) race = b.species.first().name
         }, Modifier.fillMaxWidth())
-        SelectField("Race", race, rules.races.map { it.name }, { it }, { race = it }, Modifier.fillMaxWidth())
+        SelectField("Species", race, from?.species?.map { it.name } ?: emptyList(), { it }, { race = it }, Modifier.fillMaxWidth())
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             for (l in listOf(1, 3)) ChoiceButton(lvl == l, "Level $l", { lvl = l }, Modifier.weight(1f))
         }
@@ -129,10 +137,10 @@ fun CreateScreen(rules: Rules, onStart: (Character, Int) -> Unit) {
         }
 
         Section("Background")
-        SelectField("Background", bgIndex, bgs.indices.toList(), { bgs[it].name }, ::pickBg, Modifier.fillMaxWidth())
+        SelectField("Background", bgIndex, bgs.indices.toList(), { bgs[it].name }, ::pickBg, Modifier.fillMaxWidth(), book = { bgs[it].bookTag })
         MutedText("Skills: ${bg.skills.joinToString(", ")}" + (if (bg.featFrom == null) " · Feat: ${bg.feat}" else ""))
         if (bg.featFrom != null) {
-            SelectField("Feat", chosenFeat, feats.map { it.name }, { it }, { feat = it }, Modifier.fillMaxWidth())
+            SelectField("Feat", chosenFeat, feats.map { it.name }, { it }, { feat = it }, Modifier.fillMaxWidth(), book = { rules.feat(it)?.bookTag })
             val f = rules.feat(chosenFeat)
             if (f == null) MutedText("Choose a ${bg.featFrom}.")
             else {

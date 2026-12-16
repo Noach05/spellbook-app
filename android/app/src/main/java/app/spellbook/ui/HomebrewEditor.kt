@@ -1,5 +1,6 @@
 package app.spellbook.ui
 
+import app.spellbook.core.bookTag
 import app.spellbook.core.shortText
 import app.spellbook.core.summaryLines
 import androidx.activity.compose.BackHandler
@@ -379,7 +380,7 @@ private fun FeatStep(h: Homebrew, set: (Homebrew) -> Unit) {
 private fun FeatPick(h: Homebrew, rules: Rules, set: (Homebrew) -> Unit) {
     val b = h.background!!
     MutedText("A background gives one origin feat.")
-    for (f in rules.feats.filter { it.origin }.sortedBy { it.name }) ChoiceWithText(b.feat == f.name, f.name, f.text) { set(h.copy(background = b.copy(feat = f.name))) }
+    for (f in rules.feats.filter { it.origin }.sortedBy { it.name }) ChoiceWithText(b.feat == f.name, f.name, f.text, f.bookTag) { set(h.copy(background = b.copy(feat = f.name))) }
     MutedText("Your own origin feats are in this list too.")
 }
 

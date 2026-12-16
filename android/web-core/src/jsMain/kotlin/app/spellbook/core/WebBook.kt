@@ -21,7 +21,7 @@ class RuleBook internal constructor(private val official: Rules, private val on:
     val books: Array<Any?> = everything.books.arr { more(it.js(), "count" to (everything.bookCounts[it.name] ?: 0), "on" to (it.name in on)) }
     val attributions: Array<String> = official.packs.mapNotNull { it.attribution }.arr()
     val skillNames: Array<String> = rules.skillNames.arr()
-    val effects: Array<Any?> = rules.effects.arr { more(it.js(), "endsIntoName" to it.endsInto?.let { id -> rules.effect(id)?.name ?: id }) }
+    val effects: Array<Any?> = rules.effects.arr { more(it.js(), "bookTag" to it.bookTag, "endsIntoName" to it.endsInto?.let { id -> rules.effect(id)?.name ?: id }) }
     val canCreate: Boolean = rules.classes.isNotEmpty() && rules.races.isNotEmpty() && rules.backgrounds.isNotEmpty()
     fun spells(): Array<Any?> = rules.spells.arr { spell(it) }
 
@@ -51,11 +51,12 @@ class RuleBook internal constructor(private val official: Rules, private val on:
 
     // ---- Making a character ----
 
-    val classes: Array<Any?> = rules.classes.entries.arr { (id, c) -> obj("id" to id, "name" to c.name) }
-    val races: Array<String> = rules.races.map { it.name }.arr()
+    val classes: Array<Any?> = rules.classes.entries.arr { (id, c) -> obj("id" to id, "name" to c.name, "book" to c.bookTag) }
+    /** Books with species in them: name, label and the names of the species. */
+    val speciesBooks: Array<Any?> = rules.speciesBooks.arr { b -> obj("name" to b.name, "label" to b.label, "species" to b.species.map { it.name }.arr()) }
     val backgrounds: Array<Any?> = rules.backgrounds.arr { b ->
-        obj("name" to b.name, "abilities" to b.abilities.arr(), "skills" to b.skills.arr(), "feat" to b.feat, "featFrom" to b.featFrom,
-            "feats" to rules.backgroundFeats(b).arr { obj("name" to it.name, "text" to it.fullText, "gift" to (it.category == DARK_GIFT)) })
+        obj("name" to b.name, "book" to b.bookTag, "abilities" to b.abilities.arr(), "skills" to b.skills.arr(), "feat" to b.feat, "featFrom" to b.featFrom,
+            "feats" to rules.backgroundFeats(b).arr { obj("name" to it.name, "book" to it.bookTag, "text" to it.fullText, "gift" to (it.category == DARK_GIFT)) })
     }
     /** "ARRAY", "ROLL" or "MANUAL". */
     fun pool(method: String): Array<Int> = initialPool(AbilityMethod.entries.first { it.name == method }).toTypedArray()
@@ -99,7 +100,7 @@ class RuleBook internal constructor(private val official: Rules, private val on:
     /** Premade items with [text] in the name. */
     fun findItems(text: String): Array<Any?> = rules.items.filter { it.name.contains(text.trim(), ignoreCase = true) }.take(8).arr { shopItem(it) }
     fun itemCalled(name: String): dynamic = rules.items.find { it.name.equals(name.trim(), ignoreCase = true) }?.let { shopItem(it) }
-    private fun shopItem(e: Equipment): dynamic = obj("name" to e.name, "weight" to e.weight, "text" to e.text, "cp" to e.costGp?.let { kotlin.math.round(it * 100).toInt() },
+    private fun shopItem(e: Equipment): dynamic = obj("name" to e.name, "book" to e.bookTag, "weight" to e.weight, "text" to e.text, "cp" to e.costGp?.let { kotlin.math.round(it * 100).toInt() },
         "info" to listOfNotNull(e.category, e.cost.ifBlank { null }, e.damage, e.ac?.let { "AC $it" }, e.properties?.takeIf { it.isNotBlank() }, "${fmtNum(e.weight)} lb",
             if (e.attunement) "attunement" else null).joinToString(" · "))
 
@@ -190,7 +191,7 @@ class RuleBook internal constructor(private val official: Rules, private val on:
         hbJs(hb(h).withFeatures((list as Array<dynamic>).map { (it.level as Int) to read<Feature>(it.feature) }.sortedBy { it.first }))
 
     // Choices that can be "any" or a list
-    fun originFeats(): Array<Any?> = rules.feats.filter { it.origin }.sortedBy { it.name }.arr { obj("name" to it.name, "text" to it.text) }
+    fun originFeats(): Array<Any?> = rules.feats.filter { it.origin }.sortedBy { it.name }.arr { obj("name" to it.name, "book" to it.bookTag, "text" to it.text) }
 
     // Starting equipment
     fun equipmentOf(text: String?): dynamic {
@@ -234,7 +235,7 @@ class Shared internal constructor(private val found: List<IncomingItem>, private
 class LevelUp internal constructor(private val book: RuleBook, private val i: LevelUpInfo) {
     private val c = i.char
     private fun spells(l: List<Spell>) = l.arr { book.spell(it) }
-    private fun feat(f: Feat) = obj("name" to f.name, "label" to f.label, "origin" to f.origin, "text" to f.pickText)
+    private fun feat(f: Feat) = obj("name" to f.name, "book" to f.bookTag, "label" to f.label, "origin" to f.origin, "text" to f.pickText)
 
     val level: Int = i.lvl
     val steps: Array<String> = i.steps.map { it.name }.arr()
@@ -271,7 +272,7 @@ class LevelUp internal constructor(private val book: RuleBook, private val i: Le
     }
 
     fun subclasses(): Array<Any?> = i.subclassOptions.entries.arr { (id, sc) ->
-        obj("id" to id, "name" to sc.name, "text" to listOfNotNull(sc.note, sc.features[i.lvl]?.joinToString(", ") { it.name },
+        obj("id" to id, "name" to sc.name, "book" to sc.bookTag, "text" to listOfNotNull(sc.note, sc.features[i.lvl]?.joinToString(", ") { it.name },
             sc.spells[i.lvl]?.let { "Always prepared: " + it.joinToString(", ") }).joinToString("\n"))
     }
     fun options(): Array<Any?> = i.optionFeatures.arr { f -> obj("name" to f.name, "text" to f.text, "options" to f.options!!.arr { obj("name" to it.name, "text" to (it.text ?: "")) }) }

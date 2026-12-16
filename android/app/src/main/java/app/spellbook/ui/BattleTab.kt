@@ -1,5 +1,6 @@
 package app.spellbook.ui
 
+import app.spellbook.core.bookTag
 import app.spellbook.core.spendHitDie
 import app.spellbook.core.hitDiceLeft
 import app.spellbook.core.dying
@@ -180,7 +181,7 @@ private fun OptionRow(s: SheetInfo, o: BattleOption, available: Boolean, onSave:
         Economy.REACTION -> ch.useReaction()
     }
     Panel {
-        Text(o.name, fontFamily = Heading, fontWeight = FontWeight.Bold)
+        TitleRow(o.name, o.spell?.bookTag ?: o.weapon?.bookTag ?: o.feature?.book)
         if (o.detail.isNotEmpty()) Text(o.detail, style = MaterialTheme.typography.bodySmall, color = Muted)
         // Features with uses or dice (Channel Divinity...): using one also marks the action
         val f = o.feature
