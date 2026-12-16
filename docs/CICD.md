@@ -13,7 +13,7 @@ The pipeline is `.github/workflows/pipeline.yml` and runs on GitHub Actions.
 | Release | Publishes the image with its version number and makes a GitHub release with the changes | A tag like `v0.17.0` |
 
 The image holds the PWA and the backend, not the Android app: an Android app runs on a phone and can't be hosted. The app is
-built to prove that it compiles, but the APK is not published: see "Distribution" in the research document.
+built to prove that it compiles, but the APK is not published, because the import from D&D Beyond needs permission first.
 
 ## The website (GitHub Pages)
 Address: https://noach05.github.io/spellbook-app/

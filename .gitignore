@@ -40,3 +40,7 @@ rules/expanded/
 
 # The Gradle wrapper is needed to build
 !gradle-wrapper.jar
+
+# School documents. Only kept on this computer.
+school-docs/
+*.docx

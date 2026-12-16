@@ -1,6 +1,6 @@
 # Sharing homebrew: options and considerations
 
-Written before any sharing code exists, as input for a research document. Status: **decided and built in v0.17**: option B, sent as text, file and QR code. The written-out version is "Design Considerations Sharing Homebrew in the D&D Companion App.docx" in this folder.
+Written before any sharing code exists, as input for a research document. Status: **decided and built in v0.17**: option B, sent as text, file and QR code.
 
 How to read the claims: **MEASURED** = measured for this document with the app's own records (how: see section 8). **SOURCED** = from the pages in section 9. **JUDGEMENT** = the author's reasoning. **VERIFY** = from general knowledge, check before quoting.
 
