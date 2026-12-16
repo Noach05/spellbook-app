@@ -105,6 +105,7 @@ Added in v0.15 (Android only, all optional):
 - `rolls`: `hitDie: true` rolls the class's Hit Die instead of `dice`.
 - Feats: `freeNoConcentration` (the free cast of `spells` needs no concentration).
 - Conditions: `repeatSave`: `{"save": "wis", "on": "turnEnd" | "damage"}` (save again to end it); `table`: `{"dice": "1d8", "rows": [{"max": 6, "text": "...", "effect": "prone"}]}`. `endsInto` also follows when `turns` run out.
+- Items: `spellAttackBonus`, `spellDcBonus` (while equipped, and attuned if needed).
 - A subclass file for a class that isn't in any pack is skipped without an error.
 
 **Spellcasting class.** Two kinds share all code: `spellbook: true` with `spellbookGain` (learns into a book and prepares from it), or `spellbook: false` with only `prepared` (prepares from the class list). `abilityPriority` sets how the creator assigns the standard array.

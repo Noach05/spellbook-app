@@ -104,7 +104,7 @@ class SheetInfo(val rules: Rules, val char: Character) {
     // ---- Equipment ----
 
     /** Equipped items with their rules record (premade items matched by name). */
-    val equipped: List<Pair<Item, Equipment>> = char.inventory.filter { it.equipped }.mapNotNull { i -> rules.item(i.name)?.let { i to it } }
+    val equipped: List<Pair<Item, Equipment>> = char.inventory.filter { it.equipped }.mapNotNull { i -> rules.item(i)?.let { i to it } }
     /** Magic items whose bonuses count: equipped, and attuned if they need it. */
     val activeItems: List<Equipment> = equipped.filter { (i, e) -> !e.attunement || i.attuned }.map { it.second }
     val attunedCount: Int = char.inventory.count { it.attuned }
@@ -167,8 +167,8 @@ class SheetInfo(val rules: Rules, val char: Character) {
 
     /** DEX modifier, plus the proficiency bonus with Alert, minus Exhaustion. */
     val initiative = mod(char.ability("dex")) + (if (feats.any { it.initiativeBonus == "pb" }) pb else 0) + d20("initiative").flat
-    val saveDc = 8 + pb + spellMod
-    val spellAttack = pb + spellMod + d20("attack").flat
+    val saveDc = 8 + pb + spellMod + activeItems.sumOf { it.spellDcBonus }
+    val spellAttack = pb + spellMod + activeItems.sumOf { it.spellAttackBonus } + d20("attack").flat
     val canLevelUp = char.level < cls.maxLevel
 
     fun saveProficient(k: String) = k in cls.saveProficiencies || k in char.saveProficiencies

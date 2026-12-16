@@ -145,7 +145,8 @@ Entered by hand from Noah's own copy, in the private pack, tagged `R:HW`. Only t
   - Source: `https://character-service.dndbeyond.com/character/v5/character/<number>`. D&D Beyond does not document it, so it can change or stop. Field names were learned from the open-source DDB Importer for Foundry; no code was copied.
   - Comes over: scores, HP, species and lineage, background, subclass, feats, skills, Expertise, extra saves, spells, spent slots and uses, Hit Dice, conditions, death saves, coins, items. Names are matched to the app's records; what doesn't match is in the notes.
   - Not possible: classes the app lacks, multiclass characters. Tool and language proficiencies, notes and the portrait are not taken over.
-  - Tested with made-up JSON and the live "not public" answer only, **not yet with a real public character**.
+  - Magic items the app doesn't know keep their bonus to AC, saves, spell attacks and spell DC (`Item.bonus`). Their other effects and charges are not counted.
+  - Checked against one real character (level 4 Grave Domain cleric). Wizards, spent uses and conditions are only tested with made-up JSON.
 - Picks an imported character lacks (Divine Order, Magic Initiate spells) are asked for at the top of the Stats tab (`openChoices`, `openSpellPicks`).
 - **Six more Dark Gifts** (private pack), with: a drawback that follows from a catalyst instead of a natural 1, saves repeated at the end of your turn or when you take damage, a 1d8 table that decides your turn, a Short Rest that may not count, uses that cost a Hit Die, Disadvantage on death saves.
 - **Six subclasses of classes the app doesn't have** (Artificer, Bard, Ranger, Rogue, Sorcerer, Warlock) are in the private pack as data. The loader skips them until a file `class/<class>.json` exists, so nothing shows them yet. Numbers that depend on those classes (Bardic Inspiration die, Sorcery Points) are only text.

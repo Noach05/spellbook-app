@@ -398,6 +398,9 @@ data class Equipment(
     /** Flat bonuses while equipped (and attuned if needed): Ring of Protection, +1 Shield. */
     val acBonus: Int = 0,
     val saveBonus: Int = 0,
+    /** Bonus to your spell attacks (Wand of the War Mage) and spell save DC (Robe of the Archmagi). */
+    val spellAttackBonus: Int = 0,
+    val spellDcBonus: Int = 0,
     /** Periapt of Wound Closure: a death save d20 counts as at least this; HP from Hit Dice are multiplied. */
     val deathSaveMin: Int = 0,
     val hitDieTimes: Int = 1,
@@ -445,6 +448,10 @@ class Rules(
     val books: List<Book> = emptyList(),
 ) {
     fun item(name: String): Equipment? = items.find { it.name.equals(name, ignoreCase = true) }
+    /** The record of a carried item, or one made from its own [Item.bonus] when the rules don't have it. */
+    fun item(i: Item): Equipment? = item(i.name) ?: i.bonus?.let {
+        Equipment(i.name, weight = i.weight, attunement = it.attunement, acBonus = it.ac, saveBonus = it.save, spellAttackBonus = it.spellAttack, spellDcBonus = it.spellDc)
+    }
     fun effect(id: String): Effect? = effects.find { it.id == id }
     /** The effect a spell puts on its target (Mage Armor, Haste...), if any. */
     fun effectOfSpell(spell: String): Effect? = effects.find { it.spell == spell }

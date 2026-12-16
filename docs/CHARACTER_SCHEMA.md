@@ -43,3 +43,4 @@ Added in v0.13 (older characters get the defaults):
 
 Added in v0.15:
 - `ddbId`: number of the D&D Beyond character it was imported from, or null. Only used to recognise it when importing again.
+- `inventory[].bonus`: `{ac, save, spellAttack, spellDc, attunement}` or null: what an imported item does that the rules don't have.

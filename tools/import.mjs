@@ -191,7 +191,13 @@ if (only.includes('items')) for (const f of files('items')) {
     // Flat bonuses the sheet applies while the item is equipped (and attuned if needed)
     const ac = clean(b).match(/(?:gain|have) a \+(\d) bonus to (?:your )?Armor Class/i)
     if (ac && !/transfer/i.test(b)) rec.acBonus = +ac[1] // Defender-style "transfer the bonus" items are left out
-    if (/bonus to Armor Class and saving throws/i.test(clean(b))) rec.saveBonus = +ac[1]
+    if (/bonus to Armor Class(?:,| and) saving throws/i.test(clean(b))) rec.saveBonus = +ac[1]
+    if (!/Warlock spells/.test(b)) { // Rod of the Pact Keeper
+      const both = clean(b).match(/spell save DC and spell attack bonus each increase by (\d)/i)
+      const hit = both || clean(b).match(/(?:gain|have) a \+(\d) bonus to (?:[^.]* and )?spell attack rolls/i)
+      if (hit) rec.spellAttackBonus = +hit[1]
+      if (both) rec.spellDcBonus = +both[1]
+    }
   }
   if (damage) rec.damage = damage
   if (properties) rec.properties = properties

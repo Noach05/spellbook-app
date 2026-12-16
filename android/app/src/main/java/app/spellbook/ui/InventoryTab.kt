@@ -95,7 +95,7 @@ fun InventoryTab(s: SheetInfo, onSave: (Character) -> Unit) {
         Section("Inventory", "${String.format(Locale.US, "%.1f", char.totalWeightLb())} / $cap lb")
         if (items.isEmpty()) MutedText("Nothing carried yet.")
         for (i in items) Panel {
-            val ref = s.rules.item(i.name)
+            val ref = s.rules.item(i)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Checkbox(i.equipped, { on ->
                     // Warn before equipping a weapon or armour you aren't trained with

@@ -36,7 +36,13 @@ data class Item(
     val equipped: Boolean = false,
     /** Attuned to this magic item (at most 3). */
     val attuned: Boolean = false,
+    /** What the item does, for an imported one the rules don't have (Amulet of the Devout). */
+    val bonus: ItemBonus? = null,
 )
+
+/** Flat bonuses while the item is equipped, and attuned if [attunement]. */
+@Serializable
+data class ItemBonus(val ac: Int = 0, val save: Int = 0, val spellAttack: Int = 0, val spellDc: Int = 0, val attunement: Boolean = false)
 
 fun totalCp(w: Wallet): Int = Coin.entries.sumOf { w[it] * it.cp }
 

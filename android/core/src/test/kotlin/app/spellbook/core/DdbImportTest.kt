@@ -106,6 +106,23 @@ class DdbImportTest {
         assertEquals(8, c.abilities["str"]) // the belt isn't attuned
     }
 
+    @Test fun `an unknown item keeps its bonuses, while attuned`() {
+        val json = wizard().replace("\"customItems\":", """"x":0,"customItems":""").replace("\"inventory\":[", """"inventory":[
+            {"id":8,"quantity":0,"definition":{"name":"Torch","bundleSize":1}},
+            {"id":9,"quantity":1,"equipped":true,"isAttuned":true,"limitedUse":{"maxUses":1},"definition":{"name":"Testing Amulet","canAttune":true,
+                "grantedModifiers":[${mod("bonus", "spell-attacks", 1)},${mod("bonus", "spell-save-dc", 2)}]}},""")
+        val i = read(json)
+        val c = i.character
+        assertTrue(c.inventory.none { it.name == "Torch" }) // used up
+        assertTrue(i.notes.any { "Testing Amulet has limited uses" in it })
+        val on = SheetInfo(Fixtures.srd, c)
+        val off = SheetInfo(Fixtures.srd, c.attune(c.inventory[0].id, false)!!)
+        assertEquals(listOf(1, 2), listOf(on.spellAttack - off.spellAttack, on.saveDc - off.saveDc))
+        assertEquals(c, CharacterJson.decode(CharacterJson.encode(c)))
+        val robe = Character("x", level = 1, inventory = listOf(Item("1", "Robe of the Archmagi", equipped = true, attuned = true)))
+        assertEquals(SheetInfo(Fixtures.srd, robe.copy(inventory = emptyList())).saveDc + 2, SheetInfo(Fixtures.srd, robe).saveDc)
+    }
+
     @Test fun `cleric with a divine order`() {
         val json = wizard(classes = """[{"level":3,"definition":{"name":"Cleric"},"subclassDefinition":{"name":"Life Domain"}}]""")
             .replace("\"options\":{\"race\":[],\"class\":null", "\"options\":{\"race\":[],\"class\":[{\"definition\":{\"name\":\"Thaumaturge\"}}]")

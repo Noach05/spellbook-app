@@ -60,6 +60,7 @@
   "weight": 1,
   "rarity": "uncommon",
   "attunement": true,
+  "spellAttackBonus": 1,
   "text": "While holding this wand, you gain a +1 bonus to spell attack rolls. In addition, you ignore Half Cover when making a spell attack roll."
  },
  {
@@ -139,6 +140,7 @@
   "weight": 1,
   "rarity": "rare",
   "attunement": true,
+  "spellAttackBonus": 2,
   "text": "While holding this wand, you gain a +2 bonus to spell attack rolls. In addition, you ignore Half Cover when making a spell attack roll."
  },
  {
@@ -218,6 +220,7 @@
   "weight": 1,
   "rarity": "very rare",
   "attunement": true,
+  "spellAttackBonus": 3,
   "text": "While holding this wand, you gain a +3 bonus to spell attack rolls. In addition, you ignore Half Cover when making a spell attack roll."
  },
  {
@@ -6915,6 +6918,8 @@
   "weight": 0,
   "rarity": "legendary",
   "attunement": true,
+  "spellAttackBonus": 2,
+  "spellDcBonus": 2,
   "text": "This elegant garment is made from exquisite cloth and adorned with runes.\n\nYou gain these benefits while wearing the robe.\n\n## Armor\n\nIf you aren't wearing armor, your base Armor Class is 15 plus your Dexterity modifier.\n\n## Magic Resistance\n\nYou have Advantage on saving throws against spells and other magical effects.\n\n## War Mage\n\nYour spell save DC and spell attack bonus each increase by 2."
  },
  {
@@ -7836,6 +7841,8 @@
   "acBonus": 2,
   "damage": "One-handed: 1d6 bludgeoning; Two-handed: 1d8 bludgeoning",
   "properties": "Versatile",
+  "spellAttackBonus": 2,
+  "saveBonus": 2,
   "text": "This staff has 20 charges and can be wielded as a magic Quarterstaff that grants a +2 bonus to attack rolls and damage rolls made with it. While holding it, you gain a +2 bonus to Armor Class, saving throws, and spell attack rolls.\n\n## Spells\n\nWhile holding the staff , you can cast one of the spells on the following table from it, using your spell save DC. The table indicates how many charges you must expend to cast the spell.\n\nSpell: Charge Cost\nCone of Cold: 5\nFireball (level 5 version): 5\nGlobe of Invulnerability: 6\nHold Monster: 5\nLevitate: 2\nLightning Bolt (level 5 version): 5\nMagic Missile: 1\nRay of Enfeeblement: 1\nWall of Force: 5\n\n## Regaining Charges\n\nThe staff regains 2d8 + 4 expended charges daily at dawn. If you expend the last charge, roll 1d20. On a 1, the staff retains its +2 bonus to attack rolls and damage rolls but loses all other properties. On a 20, the staff regains 1d8 + 2 charges.\n\n## Retributive Strike\n\nYou can take a Magic action to break the staff over your knee or against a solid surface. The staff is destroyed and releases its magic in an explosion that fills a 30-foot Emanation originating from itself. You have a 50 percent chance to instantly travel to a random plane of existence, avoiding the explosion. If you fail to avoid the effect, you take Force damage equal to 16 times the number of charges in the staff. Each other creature in the area makes a DC 17 Dexterity saving throw. On a failed save, a creature takes Force damage equal to 4 times the number of charges in the staff. On a successful save, a creature takes half as much damage."
  },
  {
@@ -7887,6 +7894,7 @@
   "attunement": true,
   "damage": "One-handed: 1d6 bludgeoning; Two-handed: 1d8 bludgeoning",
   "properties": "Versatile",
+  "spellAttackBonus": 2,
   "text": "This staff has 50 charges and can be wielded as a magic Quarterstaff that grants a +2 bonus to attack rolls and damage rolls made with it. While you hold it, you gain a +2 bonus to spell attack rolls.\n\n## Spell Absorption\n\nWhile holding the staff , you have Advantage on saving throws against spells. In addition, you can take a Reaction when another creature casts a spell that targets only you. If you do, the staff absorbs the magic of the spell, canceling its effect and gaining a number of charges equal to the absorbed spell's level. However, if doing so brings the staff's total number of charges above 50, the staff explodes as if you activated its Retributive Strike (see below).\n\n## Spells\n\nWhile holding the staff, you can cast one of the spells on the following table from it, using your spell save DC. The table indicates how many charges you must expend to cast the spell.\n\nSpell: Charge Cost\nArcane Lock: 0\nConjure Elemental: 7\nDetect Magic: 0\nDispel Magic: 3\nEnlarge/Reduce: 0\nFireball (level 7 version): 7\nFlaming Sphere: 2\nIce Storm: 4\nInvisibility: 2\nKnock: 2\nLight: 0\nLightning Bolt (level 7 version): 7\nMage Hand: 0\nPasswall: 5\nPlane Shift: 7\nProtection from Evil and Good: 0\nTelekinesis: 5\nWall of Fire: 4\nWeb: 2\n\n## Regaining Charges\n\nThe staff regains 4d6 + 2 expended charges daily at dawn. If you expend the last charge, roll 1d20. On a 20, the staff regains 1d12 + 1 charges.\n\n## Retributive Strike\n\nYou can take a Magic action to break the staff over your knee or against a solid surface. The staff is destroyed and releases its magic in an explosion that fills a 30-foot Emanation originating from itself. You have a 50 percent chance to instantly travel to a random plane of existence, avoiding the explosion. If you fail to avoid the effect, you take Force damage equal to 16 times the number of charges in the staff. Each other creature in the area makes a DC 17 Dexterity saving throw. On a failed save, a creature takes Force damage equal to 6 times the number of charges in the staff. On a successful save, a creature takes half as much damage."
  },
  {
@@ -7921,6 +7929,7 @@
   "attunement": true,
   "damage": "One-handed: 1d6 bludgeoning; Two-handed: 1d8 bludgeoning",
   "properties": "Versatile",
+  "spellAttackBonus": 2,
   "text": "This staff has 6 charges and can be wielded as a magic Quarterstaff that grants a +2 bonus to attack rolls and damage rolls made with it. While holding it, you have a +2 bonus to spell attack rolls.\n\n## Spells\n\nWhile holding the staff, you can cast one of the spells on the following table from it, using your spell save DC. The table indicates how many charges you must expend to cast the spell.\n\nSpell: Charge Cost\nAnimal Friendship: 1\nAwaken: 5\nBarkskin: 2\nLocate Animals or Plants: 2\nPass without Trace: 2\nSpeak with Animals: 1\nSpeak with Plants: 3\nWall of Thorns: 6\n\n## Tree Form\n\nYou can take a Magic action to plant one end of the staff in earth in an unoccupied space and expend 1 charge to transform the staff into a healthy tree. The tree is 60 feet tall and has a 5-foot-diameter trunk, and its branches at the top spread out in a 20-foot radius. The tree appears ordinary but radiates a faint aura of Transmutation magic that can be discerned with the Detect Magic spell. While touching the tree and using a Magic action, you return the staff to its normal form. Any creature in the tree falls when the tree reverts to a staff.\n\n## Regaining Charges\n\nThe staff regains 1d6 expended charges daily at dawn. If you expend the last charge, roll 1d20. On a 1, the staff loses its properties and becomes a nonmagical Quarterstaff."
  },
  {
@@ -8079,6 +8088,7 @@
   "weight": 1,
   "rarity": "legendary",
   "attunement": true,
+  "spellAttackBonus": 2,
   "text": "This talisman is a mighty symbol of goodness. A Fiend or an Undead that touches the talisman takes 8d6 Radiant damage and takes the damage again each time it ends its turn holding or carrying the talisman.\n\n## Holy Symbol\n\nYou can use the talisman as a Holy Symbol. You gain a +2 bonus to spell attack rolls while you wear or hold it.\n\n## Pure Rebuke\n\nThe talisman has 7 charges. While wearing or holding the talisman, you can take a Magic action to expend 1 charge and target one creature you can see on the ground within 120 feet of yourself. A flaming fissure opens under the target, and the target makes a DC 20 Dexterity saving throw. If the target is a Fiend or an Undead, it has Disadvantage on the save. On a failed save, the target falls into the fissure and is destroyed, leaving no remains. On a successful save, the target isn't cast into the fissure but takes 4d6 Psychic damage from the ordeal. In either case, the fissure then closes, leaving no trace of its existence. When you expend the last charge, the talisman disperses into motes of golden light and is destroyed."
  },
  {
@@ -8107,6 +8117,7 @@
   "weight": 1,
   "rarity": "legendary",
   "attunement": true,
+  "spellAttackBonus": 2,
   "text": "This item symbolizes unrepentant evil. A creature that isn't a Fiend or an Undead that touches the talisman takes 8d6 Necrotic damage and takes the damage again each time it ends its turn holding or carrying the talisman.\n\n## Holy Symbol\n\nYou can use the talisman as a Holy Symbol. You gain a +2 bonus to spell attack rolls while you wear or hold it.\n\n## Ultimate End\n\nThe talisman has 6 charges. While wearing or holding the talisman, you can take a Magic action to expend 1 charge and target one creature you can see on the ground within 120 feet of yourself. A flaming fissure opens under the target, and the target makes a DC 20 Dexterity saving throw. If the target is a Celestial, it has Disadvantage on the save. On a failed save, the target falls into the fissure and is destroyed, leaving no remains. On a successful save, the target isn't cast into the fissure but takes 4d6 Psychic damage from the ordeal. In either case, the fissure then closes, leaving no trace of its existence. When you expend the last charge, the talisman dissolves into foul-smelling slime and is destroyed."
  },
  {

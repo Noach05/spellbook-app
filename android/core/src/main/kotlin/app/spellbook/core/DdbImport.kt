@@ -240,14 +240,27 @@ private class DdbReader(text: String, val rules: Rules, val newId: () -> String)
         return name
     }
 
+    /** The flat bonuses of an item the app doesn't have. */
+    private fun bonus(d: JsonElement?): ItemBonus? {
+        val m = d["grantedModifiers"].list.filter { it["restriction"].text == null }
+        fun sum(sub: String) = m.of("bonus", sub).sumOf(::value)
+        return ItemBonus(sum("armor-class"), sum("saving-throws"), sum("spell-attacks"), sum("spell-save-dc")).takeIf { it != ItemBonus() }
+            ?.copy(attunement = d["canAttune"].yes)
+    }
+
     private fun inventory(): List<Item> = data["inventory"].list.mapNotNull { i ->
         val d = i["definition"]
         val custom = data["characterValues"].list.find { v -> v["typeId"].int == CUSTOM_NAME && v["valueId"].text == i["id"].text }["value"].text
         val name = d["name"].text ?: return@mapNotNull null
         val known = itemName(name)
+        val qty = i["quantity"].int ?: 1
+        if (qty <= 0 && d["bundleSize"].int != 0) return@mapNotNull null // used up
+        val bonus = if (rules.item(known) == null) bonus(d) else null
+        if (i["equipped"].yes && rules.item(known) == null && d["armorClass"].int != null) notes += "$name isn't in the app, so its Armor Class isn't counted."
+        if (i["equipped"].yes && (i["limitedUse"]["maxUses"].int ?: 0) > 0) notes += "$name has limited uses. The app doesn't count them."
         // A bundle (20 arrows) has the weight of all of it
-        Item(newId(), if (custom != null && rules.item(known) == null) custom else known, maxOf(1, i["quantity"].int ?: 1),
-            (d["weight"].num ?: 0.0) / maxOf(1, d["bundleSize"].int ?: 1), equipped = i["equipped"].yes, attuned = i["isAttuned"].yes)
+        Item(newId(), if (custom != null && rules.item(known) == null) custom else known, maxOf(1, qty),
+            (d["weight"].num ?: 0.0) / maxOf(1, d["bundleSize"].int ?: 1), equipped = i["equipped"].yes, attuned = i["isAttuned"].yes, bonus = bonus)
     } + data["customItems"].list.mapNotNull { i ->
         Item(newId(), i["name"].text ?: return@mapNotNull null, maxOf(1, i["quantity"].int ?: 1), i["weight"].num ?: 0.0)
     }

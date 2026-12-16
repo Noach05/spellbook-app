@@ -124,7 +124,7 @@ fun AttunedItems(s: SheetInfo, onSave: (Character) -> Unit) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             for (j in 0 until MAX_ATTUNED) {
                 val i = attuned.getOrNull(j)
-                val ref = i?.let { s.rules.item(it.name) }
+                val ref = i?.let { s.rules.item(it) }
                 FramedBox(Modifier.weight(1f).height(116.dp), strong = i != null, onClick = { if (i == null) picking = true else open = i },
                     padding = 10.dp, horizontalAlignment = Alignment.CenterHorizontally) {
                     Dot(i != null)
@@ -137,7 +137,7 @@ fun AttunedItems(s: SheetInfo, onSave: (Character) -> Unit) {
         }
     }
     open?.let { i ->
-        val ref = s.rules.item(i.name)
+        val ref = s.rules.item(i)
         val gives = if (ref == null) emptyList() else listOfNotNull(
             if (ref.acBonus != 0) "+${ref.acBonus} AC" else null,
             if (ref.saveBonus != 0) "+${ref.saveBonus} saves" else null,
@@ -160,7 +160,7 @@ fun AttunedItems(s: SheetInfo, onSave: (Character) -> Unit) {
         )
     }
     if (picking) {
-        fun needs(i: Item) = s.rules.item(i.name)?.attunement == true
+        fun needs(i: Item) = s.rules.item(i)?.attunement == true
         val free = c.inventory.filter { !it.attuned }.sortedByDescending(::needs)
         AlertDialog(
             onDismissRequest = { picking = false },
