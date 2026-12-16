@@ -1,0 +1,12 @@
+# The web version on your own computer: docker compose up --build, then http://localhost:8080
+services:
+  spellbook:
+    build: .
+    image: spellbook
+    ports:
+      # Only reachable from this computer: there is no login
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - characters:/app/data
+volumes:
+  characters:

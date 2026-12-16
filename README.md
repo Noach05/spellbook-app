@@ -16,6 +16,9 @@ battle, resting and inventory. Classes so far: wizard and cleric, levels 1 to 20
 - **Android:** `cd android`, then `.\gradlew :core:test` for the tests (JDK 17+) and `.\gradlew :app:assembleDebug` for the APK (Android SDK).
 - **Backend:** `cd backend`, then `mvn spring-boot:run` (JDK 21, port 8080). Start it from this folder: paths are relative.
 - **PWA:** `cd pwa`, then `npm install` and `npm run dev`. Needs the backend. `npm test` runs the logic tests.
+- **Web version in Docker:** `docker compose up --build`, then http://localhost:8080.
+
+Every push is tested, scanned and packaged by the pipeline: see [docs/CICD.md](docs/CICD.md).
 
 ## Rules content
 Only SRD 5.2 content (`rules/srd/`) is in this repository. Content from books you own can go in `rules/expanded/`, which git

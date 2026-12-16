@@ -30,6 +30,7 @@ replay_pid*
 target/
 node_modules/
 dist/
+coverage.lcov
 backend/data/
 .idea/
 *.iml

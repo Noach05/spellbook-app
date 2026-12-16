@@ -24,8 +24,9 @@ public class App {
   public App(@org.springframework.beans.factory.annotation.Value("${store:file}") String mode,
              @org.springframework.beans.factory.annotation.Value("${rules.packs:srd,expanded}") String packs,
              @org.springframework.beans.factory.annotation.Value("${rules.dir:../rules}") String rulesDir,
+             @org.springframework.beans.factory.annotation.Value("${data.dir:data/characters}") String dataDir,
              org.springframework.jdbc.core.JdbcTemplate jdbc) {
-    store = mode.equals("db") ? new JdbcCharacterStore(jdbc, om) : new FileCharacterStore(Path.of("data/characters"), om);
+    store = mode.equals("db") ? new JdbcCharacterStore(jdbc, om) : new FileCharacterStore(Path.of(dataDir), om);
     loader = new RulesLoader(Path.of(rulesDir), om, Arrays.asList(packs.split("\s*,\s*")));
   }
 
