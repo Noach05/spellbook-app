@@ -1,5 +1,7 @@
 package app.spellbook.ui
 
+import app.spellbook.core.shortText
+import app.spellbook.core.summaryLines
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -559,50 +561,3 @@ fun HomebrewSummary(h: Homebrew, rules: Rules, warnings: List<String>) {
     }
 }
 
-private fun Homebrew.summaryLines(rules: Rules): List<Pair<String, String>> = buildList {
-    fun line(t: String, v: String?) { if (!v.isNullOrBlank()) add(t to v) }
-    fun names(l: List<String>) = l.joinToString { ABILITY_NAME[it] ?: it }
-    spell?.let { s ->
-        line(if (s.level == 0) "Cantrip" else "Level ${s.level} spell", listOfNotNull(s.school, s.time, s.range, s.duration, if (s.ritual) "Ritual" else null).joinToString(" · "))
-        line("Components", s.components)
-        line("Effect", s.text)
-        line("With a higher slot", s.higher)
-        s.dice?.let { d -> line("Dice", listOfNotNull(if (d.attack) "spell attack" else d.save?.let { "${ABILITY_NAME[it]} save" }, d.damage.ifBlank { null }?.let { "$it ${if (d.heal) "healing" else d.type}" },
-            if (d.addMod) "+ spellcasting modifier" else null, d.perLevel.ifBlank { null }?.let { "+$it per higher slot level" }).joinToString(" · ")) }
-        s.effect?.let { e -> line("While it lasts", (listOfNotNull(if (e.ac != 0) "AC ${if (e.ac > 0) "+" else ""}${e.ac}" else null, if (e.speed != 0) "Speed ${if (e.speed > 0) "+" else ""}${e.speed}" else null,
-            e.attackDice?.let { "$it on attacks" }, e.saveDice?.let { "$it on saves" }) + e.adv.map { "Advantage: ${testName(it)}" } + e.dis.map { "Disadvantage: ${testName(it)}" } + e.resist.map { "resist $it" }).joinToString(" · ")) }
-        line("Spell lists", s.classes.joinToString())
-    }
-    item?.let { i ->
-        line("Item", listOfNotNull(i.itemType, i.rarity, if (i.attunement) "needs attunement" else null, if (i.weight > 0) "${fmtNum(i.weight)} lb" else null, i.cost.ifBlank { null }, if (i.focus) "spellcasting focus" else null).joinToString(" · "))
-        line("Weapon", i.damage?.let { listOfNotNull(it, i.properties).joinToString(" · ") })
-        if (i.armorBase != null) line("Armour", "AC ${i.armorBase}" + when (i.dexMax) { 0 -> ""; 2 -> " + Dexterity (max 2)"; else -> " + Dexterity" })
-        if (i.shieldBonus != null) line("Shield", "+${i.shieldBonus} AC")
-        line("Counted by the app", i.effectLines().joinToString(" · "))
-        line("Charges", i.charges?.let { "${it.max}, ${it.resetText}" })
-        line("Text", i.text)
-    }
-    feat?.let { f ->
-        line("Feat", listOfNotNull(if (f.origin) "origin feat" else "from level ${f.minLevel}", f.prerequisite, if (f.repeatable) "repeatable" else null).joinToString(" · "))
-        line("Text", f.text)
-        line("Ability score", f.abilityIncrease?.let { "+${it.amount} to one of: ${names(it.options())}" })
-    }
-    background?.let { b ->
-        line("Abilities", names(b.abilities)); line("Skills", b.skills.joinToString()); line("Tool", b.tool); line("Feat", b.feat); line("Starting equipment", b.equipment)
-    }
-    species?.let { r -> line("Species", "${r.size} · Speed ${r.speed} feet") }
-    cls?.let { c ->
-        line("Class", "Hit Die d${c.hitDie} · saves: ${names(c.saveProficiencies)}")
-        line("Training", (c.weapons.map { "$it weapons" } + c.armor.map { if (it == "shield") "shields" else "$it armour" }).joinToString())
-        c.skillChoices?.let { line("Skills", "${it.count} from: ${it.options(rules.skillNames).let { o -> if (o.size == rules.skillNames.size) "any" else o.joinToString() }}") }
-        val k = c.casting ?: Casting()
-        line("Spellcasting", when (k.kind) { CAST_FULL -> "Full caster"; CAST_HALF -> "Half caster"; else -> "None" } +
-            if (k.kind == CAST_NONE) "" else " with ${ABILITY_NAME[c.spellAbility]} · ${k.cantrips} cantrips · " + (c.spellList.map { "$it list" } + c.extraSpells).joinToString())
-        line("Starting equipment", c.equipment)
-    }
-    subclass?.let { s ->
-        line("Subclass of", rules.classes[of]?.name ?: "a class that isn't in the app now")
-        line("In one line", s.note)
-        for ((l, n) in s.spells.toSortedMap()) if (n.isNotEmpty()) line("Spells from level $l", n.joinToString())
-    }
-}

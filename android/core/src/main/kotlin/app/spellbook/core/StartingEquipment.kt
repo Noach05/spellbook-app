@@ -1,12 +1,16 @@
 package app.spellbook.core
 
+import kotlinx.serialization.Serializable
+
 /**
  * One thing in a starting equipment option. With [choices] the player picks one of them instead of [name]
  * ("Gaming Set"). [note] is extra information from the rules ("arcane focus").
  */
+@Serializable
 data class StartItem(val name: String, val qty: Int = 1, val choices: List<String> = emptyList(), val note: String? = null)
 
 /** Option A or B of a class or background: items and gold. */
+@Serializable
 data class StartOption(val label: String, val items: List<StartItem>, val gp: Int) {
     /** "2 Dagger, Robe, 8 GP" */
     val summary: String get() = (items.map { i -> (if (i.qty > 1) "${i.qty} × " else "") + i.name + (i.note?.let { " ($it)" } ?: "") } +

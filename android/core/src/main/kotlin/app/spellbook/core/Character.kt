@@ -3,6 +3,7 @@ package app.spellbook.core
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlin.math.floor
 import kotlin.random.Random
 
 const val SCHEMA_VERSION = 2
@@ -14,8 +15,8 @@ val ABILITY_NAME = mapOf(
 )
 val STANDARD_ARRAY = listOf(15, 14, 13, 12, 10, 8)
 
-fun mod(score: Int): Int = Math.floorDiv(score - 10, 2)
-fun proficiency(level: Int): Int = 2 + Math.floorDiv(level - 1, 4)
+fun mod(score: Int): Int = (score - 10).floorDiv(2)
+fun proficiency(level: Int): Int = 2 + (level - 1).floorDiv(4)
 fun signed(n: Int): String = if (n >= 0) "+$n" else "$n"
 fun levelName(l: Int): String = if (l == 0) "Cantrips" else "Level $l"
 
@@ -23,7 +24,7 @@ fun levelName(l: Int): String = if (l == 0) "Cantrips" else "Level $l"
 fun roll4d6(rng: Random = Random.Default): Int = List(4) { rng.nextInt(1, 7) }.sorted().drop(1).sum()
 
 /** Formats 2.0 as "2" and 0.5 as "0.5". */
-fun fmtNum(d: Double): String = if (d == Math.floor(d)) d.toLong().toString() else d.toString()
+fun fmtNum(d: Double): String = if (d == floor(d)) d.toLong().toString() else d.toString()
 
 @Serializable
 data class Hp(
@@ -40,7 +41,7 @@ data class Hp(
 
 /**
  * Character data, schema version 2 (docs/CHARACTER_SCHEMA.md). The same JSON the backend stores.
- * Defaults fill fields that older characters lack (the Kotlin side of `normalizeChar`).
+ * Defaults fill fields that older characters lack.
  * Derived values (AC, bonuses, DC, slot totals) are never stored.
  */
 @Serializable

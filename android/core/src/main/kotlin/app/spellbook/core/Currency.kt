@@ -1,7 +1,6 @@
 package app.spellbook.core
 
 import kotlinx.serialization.Serializable
-import java.text.DecimalFormat
 
 /** Coins in display order, highest first. [cp] is the value in copper pieces. */
 enum class Coin(val key: String, val cp: Int, val label: String) {
@@ -54,7 +53,7 @@ data class ItemBonus(val ac: Int = 0, val save: Int = 0, val spellAttack: Int = 
 fun totalCp(w: Wallet): Int = Coin.entries.sumOf { w[it] * it.cp }
 
 /** "12.34 gp" (at most two decimals, grouping separators). */
-fun fmtGp(cp: Int): String = DecimalFormat("#,##0.##").format(cp / 100.0) + " gp"
+fun fmtGp(cp: Int): String = fmtDecimal(cp / 100.0) + " gp"
 
 /** 50 coins weigh 1 lb. */
 fun coinWeightLb(w: Wallet): Double = Coin.entries.sumOf { w[it] } / 50.0

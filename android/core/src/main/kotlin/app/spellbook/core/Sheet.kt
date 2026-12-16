@@ -1,5 +1,7 @@
 package app.spellbook.core
 
+import kotlin.math.roundToInt
+
 /**
  * A feature, trait or feat as shown on the Abilities tab. [src] is where it comes from (race, class, subclass, "Feat").
  * [limit] "short"/"long" with [max] uses: tracked in `featureCounts[name]`, reset by that rest.
@@ -564,7 +566,7 @@ fun Character.learn(spell: String): Character = copy(spellbook = spellbook + spe
 
 /** Copy a spell into the spellbook and pay its cost from the wallet (null if the coins don't cover it). */
 fun Character.learnAndPay(spell: String, gp: Double): Character? {
-    val w = pay(currency, Math.round(gp * 100).toInt()) ?: return null
+    val w = pay(currency, (gp * 100).roundToInt()) ?: return null
     return copy(spellbook = spellbook + spell, currency = w)
 }
 

@@ -3,8 +3,6 @@ package app.spellbook.core
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import java.io.File
-import java.io.IOException
 
 // Homebrew: things the player makes. They are the same records as in the rules files and are merged into the Rules, so
 // everything counts in the same way as the content of the books. Checks for the builder: HomebrewSteps.kt.
@@ -154,7 +152,7 @@ fun nameTaken(h: Homebrew, name: String, rules: Rules, mine: List<Homebrew>): Bo
 }
 
 fun Map<Int, List<Feature>>.byLevels(): List<Pair<Int, Feature>> = entries.sortedBy { it.key }.flatMap { (l, fs) -> fs.map { l to it } }
-fun List<Pair<Int, Feature>>.toLevels(): Map<Int, List<Feature>> = groupBy({ it.first }, { it.second }).toSortedMap()
+fun List<Pair<Int, Feature>>.toLevels(): Map<Int, List<Feature>> = groupBy({ it.first }, { it.second }).entries.sortedBy { it.key }.associate { it.key to it.value }
 
 /** The features of a homebrew thing, with the level they come at (1 for species and feats). */
 val Homebrew.allFeatures: List<Pair<Int, Feature>> get() =
@@ -229,28 +227,5 @@ fun Homebrew.usedBy(c: Character): Boolean = when (kind) {
     else -> c.renamedUse(kind, name, "$name ") != c
 }
 
-// ---- Storage ----
-
 /** Safe to use as a file name. */
 fun isSafeId(id: String): Boolean = Regex("[A-Za-z0-9-]{1,64}").matches(id)
-
-/** One JSON file per homebrew thing, on this device. */
-class HomebrewStore(private val dir: File) {
-    fun all(): List<Homebrew> = (dir.listFiles { f -> f.name.endsWith(".json") } ?: emptyArray())
-        .mapNotNull { f -> runCatching { HomebrewJson.decodeFromString(Homebrew.serializer(), f.readText()) }.getOrNull() }
-        .filter { !it.broken }.sortedBy { it.name.lowercase() }
-
-    fun save(h: Homebrew) {
-        require(isSafeId(h.id)) { "Bad homebrew id" }
-        dir.mkdirs()
-        val tmp = File(dir, h.id + ".json.tmp")
-        tmp.writeText(HomebrewJson.encodeToString(Homebrew.serializer(), h))
-        val target = File(dir, h.id + ".json")
-        if (!tmp.renameTo(target)) { target.delete(); if (!tmp.renameTo(target)) throw IOException("Could not save ${h.name}") }
-    }
-
-    fun delete(id: String) {
-        require(isSafeId(id)) { "Bad homebrew id" }
-        File(dir, "$id.json").delete()
-    }
-}

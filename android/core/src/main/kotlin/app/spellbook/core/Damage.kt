@@ -1,5 +1,7 @@
 package app.spellbook.core
 
+import kotlinx.serialization.Serializable
+
 // Taking damage and healing: resistances, Arcane Ward, temporary HP, concentration, dropping to 0 HP.
 
 val DAMAGE_TYPES = listOf(
@@ -32,6 +34,7 @@ data class Defence(val immune: List<String>, val resist: List<String>, val vulne
 }
 
 /** Part of one hit: "7 Slashing". An empty [type] is damage of an unknown type: nothing reduces it. */
+@Serializable
 data class DamagePart(val amount: Int, val type: String = "")
 
 /** What a hit did. [character] already has it applied, except for the concentration save in [concentrationDc]. */

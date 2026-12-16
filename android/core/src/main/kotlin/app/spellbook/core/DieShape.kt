@@ -1,5 +1,9 @@
 package app.spellbook.core
 
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
+
 /** A point in a 1 x 1 box, y downwards. */
 typealias DiePoint = Pair<Float, Float>
 
@@ -15,8 +19,8 @@ private fun p(x: Double, y: Double): DiePoint = x.toFloat() to y.toFloat()
 
 /** [n] points around the middle at radius [r], the first one straight up (or turned by [turn] degrees). */
 private fun ring(n: Int, r: Double, turn: Double = 0.0): List<DiePoint> = List(n) { i ->
-    val a = Math.toRadians(i * 360.0 / n + turn)
-    p(0.5 + r * Math.sin(a), 0.5 - r * Math.cos(a))
+    val a = (i * 360.0 / n + turn) * PI / 180
+    p(0.5 + r * sin(a), 0.5 - r * cos(a))
 }
 
 private val D4 = DieShape(listOf(p(0.5, 0.05), p(0.98, 0.88), p(0.02, 0.88)), textY = 0.62f)

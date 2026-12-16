@@ -1,6 +1,9 @@
 package app.spellbook.core
 
+import kotlinx.serialization.Serializable
+
 /** Choices made so far in the level-up stepper. */
+@Serializable
 data class LevelUpDraft(
     val roll: Int? = null,
     val feat: String? = null,

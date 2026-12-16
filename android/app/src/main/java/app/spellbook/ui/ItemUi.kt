@@ -1,5 +1,6 @@
 package app.spellbook.ui
 
+import app.spellbook.core.effectLines
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -50,17 +51,6 @@ import app.spellbook.core.totalGp
 import app.spellbook.core.worth
 import java.util.UUID
 
-/** What an item in the rules does to the sheet, in words. */
-fun Equipment.effectLines(): List<String> = listOfNotNull(
-    if (acBonus != 0) "+$acBonus AC" else null,
-    if (saveBonus != 0) "+$saveBonus saves" else null,
-    if (spellAttackBonus != 0) "+$spellAttackBonus spell attacks" else null,
-    if (spellDcBonus != 0) "+$spellDcBonus spell save DC" else null,
-    if (weaponBonus != 0) "+$weaponBonus attack and damage with it" else null,
-    if (resist.isNotEmpty()) "resist ${resist.joinToString()}" else null,
-    if (immune.isNotEmpty()) "immune ${immune.joinToString()}" else null,
-    if (vulnerable.isNotEmpty()) "vulnerable ${vulnerable.joinToString()}" else null,
-) + (bonuses?.lines() ?: emptyList())
 
 /** Charges of an item with Use and Undo. Nothing for an item without any. */
 @OptIn(ExperimentalLayoutApi::class)

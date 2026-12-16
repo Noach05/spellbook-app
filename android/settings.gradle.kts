@@ -17,6 +17,8 @@ rootProject.name = "spellbook"
 
 // Pure Kotlin game logic (no Android). Builds and tests with only a JDK.
 include(":core")
+// The same logic as JavaScript, for the web version. Only its own tasks need Node.
+include(":web-core")
 
 // The Android app needs the Android SDK. Android Studio writes its location to local.properties;
 // without an SDK the app module is skipped so `gradlew :core:test` still works.

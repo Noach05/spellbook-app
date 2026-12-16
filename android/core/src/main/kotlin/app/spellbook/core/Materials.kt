@@ -27,7 +27,7 @@ private val COUNT_WORDS = mapOf("one" to 1, "a pair of" to 2, "two" to 2, "three
 /** Things you have an amount of, not a piece. */
 private val AMOUNT = Regex("""\b(dust|powder|powdered|incense|inks?|oils?|salt|diamonds|gemstones|tokens)\b""", RegexOption.IGNORE_CASE)
 
-private val Spell.materialText: String? get() = Regex("""\bM\b\s*(?:\((.*)\))?\s*$""", RegexOption.DOT_MATCHES_ALL).find(components)?.let { it.groupValues[1].trim() }
+private val Spell.materialText: String? get() = Regex("""\bM\b\s*(?:\(([\s\S]*)\))?\s*$""").find(components)?.let { it.groupValues[1].trim() }
 
 /** The spell has a Material component. */
 val Spell.needsMaterial: Boolean get() = materialText != null || materials.isNotEmpty()
@@ -160,7 +160,7 @@ fun SheetInfo.checkComponents(s: Spell, targets: Int = 1, picked: Map<Int, Strin
             // The smallest portions first, so a big one isn't broken up needlessly
             for ((i, w) in fits.mapNotNull { i -> rules.worth(i)?.takeIf { it > 0 }?.let { i to it } }.sortedBy { it.second }) {
                 if (gp <= 0.0001) break
-                val n = minOf(left(i), Math.ceil(gp / w - 0.0001).toInt())
+                val n = minOf(left(i), kotlin.math.ceil(gp / w - 0.0001).toInt())
                 use[i.id] = n
                 gp -= n * w
             }

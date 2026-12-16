@@ -1,5 +1,6 @@
 package app.spellbook.ui
 
+import app.spellbook.core.caption
 import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
@@ -115,15 +116,6 @@ fun HomebrewScreen(vm: AppViewModel, rules: Rules) {
     }
 }
 
-private fun Homebrew.caption(rules: Rules): String = when (kind) {
-    HomebrewKind.SPELL -> spell!!.let { (if (it.level == 0) "Cantrip" else "Level ${it.level}") + " · ${it.school}" }
-    HomebrewKind.ITEM -> item!!.let { listOfNotNull(it.itemType, it.rarity, if (it.attunement) "attunement" else null).joinToString(" · ") }
-    HomebrewKind.FEAT -> if (feat!!.origin) "Origin feat" else "From level ${feat!!.minLevel}"
-    HomebrewKind.BACKGROUND -> background!!.let { "${it.skills.joinToString()} · ${it.feat}" }
-    HomebrewKind.SPECIES -> species!!.let { "${it.size} · Speed ${it.speed}" } + " · ${allFeatures.size} traits"
-    HomebrewKind.CLASS -> "d${cls!!.hitDie} · ${allFeatures.size} abilities · ${rules.classes[ruleId]?.subclasses?.size ?: 0} subclasses"
-    HomebrewKind.SUBCLASS -> (rules.classes[of]?.name ?: "Its class isn't in the app, or is in a book that is off") + " · ${allFeatures.size} abilities"
-}
 
 // ---- Sharing ----
 

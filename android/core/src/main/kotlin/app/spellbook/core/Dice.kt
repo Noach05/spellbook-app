@@ -4,9 +4,11 @@ import kotlinx.serialization.Serializable
 import kotlin.random.Random
 
 /** A group of dice: [count] d[sides], negative [count] subtracts (Bane: -1d4). */
+@Serializable
 data class DiceTerm(val count: Int, val sides: Int)
 
 /** A roll like "2d6 + 1d4 + 3". Parsed from text with [Dice.parse]. */
+@Serializable
 data class DiceExpr(val terms: List<DiceTerm> = emptyList(), val flat: Int = 0) {
     operator fun plus(o: DiceExpr) = DiceExpr(merge(terms + o.terms), flat + o.flat)
     fun plus(n: Int) = copy(flat = flat + n)
@@ -27,9 +29,11 @@ data class DiceExpr(val terms: List<DiceTerm> = emptyList(), val flat: Int = 0) 
 }
 
 /** One rolled die. */
+@Serializable
 data class Die(val sides: Int, val value: Int, val negative: Boolean = false, val dropped: Boolean = false)
 
 /** The outcome of a roll: every die (dropped ones for advantage), the flat bonus, and the total. */
+@Serializable
 data class RollResult(val label: String, val dice: List<Die>, val flat: Int, val expr: String) {
     val total: Int get() = dice.filter { !it.dropped }.sumOf { if (it.negative) -it.value else it.value } + flat
     /** The kept d20 of an attack roll, or null. */

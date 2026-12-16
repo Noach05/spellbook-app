@@ -83,6 +83,7 @@ data class Effect(
 ) : Defensive
 
 /** Modifiers to one kind of D20 Test, from conditions, spell effects and items. */
+@Serializable
 data class D20Mod(
     val flat: Int = 0,
     val dice: List<String> = emptyList(),

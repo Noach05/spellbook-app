@@ -63,14 +63,4 @@ class CharacterTest {
         assertTrue("\"schemaVersion\": 2" in text)
         assertEquals(c, CharacterJson.decode(text))
     }
-
-    @Test fun `file store saves lists and deletes`() {
-        val dir = kotlin.io.path.createTempDirectory("chars").toFile()
-        val store = FileCharacterStore(dir)
-        val c = Fixtures.golden("level4-evoker.json")
-        store.save(c)
-        assertEquals(listOf(c), store.all())
-        store.delete(c.id)
-        assertEquals(emptyList(), store.all())
-    }
 }

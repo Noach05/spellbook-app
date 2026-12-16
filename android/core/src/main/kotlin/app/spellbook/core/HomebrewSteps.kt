@@ -1,5 +1,7 @@
 package app.spellbook.core
 
+import kotlinx.serialization.Serializable
+
 // The steps of the homebrew builder and what has to be filled in on each. The screens only show these.
 
 enum class HbStep(val title: String) {
@@ -130,6 +132,7 @@ fun Homebrew.warnings(rules: Rules, mine: List<Homebrew>): List<String> = buildL
 // ---- Helpers for the builder ----
 
 /** The components of a spell apart: V, S, M with what it is, its price and whether it is used up. */
+@Serializable
 data class SpellParts(val v: Boolean, val s: Boolean, val m: Boolean, val material: String = "", val gp: Double = 0.0, val consumed: Boolean = false)
 
 val Spell.parts: SpellParts get() {

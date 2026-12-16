@@ -6,7 +6,6 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
-import java.io.File
 
 /** Read-only view of a rules folder: the `rules/` folder on disk, or the app's bundled assets. */
 interface RuleSource {
@@ -15,11 +14,6 @@ interface RuleSource {
 
     /** File contents, or null if missing. */
     fun read(path: String): String?
-}
-
-class FileRuleSource(private val root: File) : RuleSource {
-    override fun list(path: String): List<String> = File(root, path).list()?.toList() ?: emptyList()
-    override fun read(path: String): String? = File(root, path).takeIf { it.isFile }?.readText()
 }
 
 /**
@@ -32,7 +26,7 @@ class RulesLoader(private val src: RuleSource, private val packs: List<String>) 
     private val json = Rules.json
 
     fun loadJson(): JsonObject {
-        val out = sortedMapOf<String, JsonElement>()
+        val out = LinkedHashMap<String, JsonElement>()
         val dirs = packs.filter { src.list(it).isNotEmpty() }
         val info = dirs.map { p ->
             val m = src.read("$p/pack.json")?.let { json.parseToJsonElement(it).jsonObject } ?: JsonObject(emptyMap())
@@ -70,7 +64,7 @@ class RulesLoader(private val src: RuleSource, private val packs: List<String>) 
             }
         }
         out["_packs"] = JsonArray(info)
-        return JsonObject(out)
+        return JsonObject(out.entries.sortedBy { it.key }.associate { it.key to it.value })
     }
 
     fun load(): Rules = Rules.from(loadJson())

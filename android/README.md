@@ -1,20 +1,16 @@
 # Spellbook for Android (Kotlin + Jetpack Compose)
 
-The native app. It covers the same features as the PWA at v0.8: character list and delete, the creator (level 1 or 3,
-standard array, 4d6 rolls or your own rolls, background bonuses), the level-up stepper (HP, race feat, skills, feat,
-expertise, subclass, savant grant, spells), and the sheet. The sheet has four tabs: Stats (AC/HP/initiative, HP
-buttons, long rest, saves, skills), Abilities (with Arcane Recovery), Spells (slots, cast, prepare, copy from a scroll)
-and Items (currency and inventory).
+The native app: characters, the creator, level-up, the sheet (Stats, Battle, Effects, Abilities, Spells, Items), homebrew and
+the import from D&D Beyond. What was added when is in [docs/HANDOVER.md](../docs/HANDOVER.md).
 
 ## Modules
 | Folder | What | Needs |
 | --- | --- | --- |
 | `core/` | Plain Kotlin, no Android: rules model, `RulesLoader` (port of the Java one), character schema v2, all game logic, file and backend stores. | JDK 17+ |
-| `app/` | Compose UI, one Activity, `AppViewModel` holds the state (like the PWA's `App` component). | Android SDK |
+| `web-core/` | The same files as `core/` compiled to JavaScript for `pwa/`, with a facade that takes and gives plain JSON (`Web*.kt`). `PlatformJs.kt` replaces the parts that need Java. | JDK 17+, Node |
+| `app/` | Compose UI, one Activity, `AppViewModel` holds the state . | Android SDK |
 
-Game logic lives only in `core` and has tests (`core/src/test`). `CurrencyTest` is a one-to-one port of
-`pwa/src/logic.test.js`; keep the two in step. `SheetTest` checks a golden character saved by the PWA
-(`core/src/test/resources/golden/`) and expects the same numbers the PWA shows.
+Game logic lives only in `core` and has tests (`core/src/test`). `:web-core:jsNodeTest` runs those tests as JavaScript.
 
 ## Build and run
 - Tests (no SDK needed): `cd android` then `.\gradlew :core:test`
@@ -35,10 +31,6 @@ Game logic lives only in `core` and has tests (`core/src/test`). `CurrencyTest` 
 `rulesPacks` in `gradle.properties` picks the bundled packs (default `srd,expanded`, like the backend). An APK with
 `expanded` contains private content: keep it on your own phone. Set `rulesPacks=srd` for any APK you share.
 
-## Known differences from the PWA
-- Android has the 1-20 mechanics the PWA lacks: Spell Mastery / Signature Spells picks and free casts, Portent dice, Expert Divination slot refund, short-rest Use buttons, Short rest button.
-- Fonts: headings use the system condensed font (Roboto Condensed on most phones); Poppins is not bundled yet.
-- The header shows the subclass name (Evoker) instead of its id.
-- The level-up draft clears dependent picks when you change an earlier one (for example Skilled skills when you change
-  the race feat). The PWA keeps them.
-- Characters list is sorted by name.
+## Known differences from the web version
+- Only Android has the import from D&D Beyond and the storage choice.
+- The web version rolls dice in a corner of the screen and shows the numbers next to the tabs on a wide screen.

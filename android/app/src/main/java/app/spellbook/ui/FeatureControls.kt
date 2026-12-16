@@ -1,5 +1,6 @@
 package app.spellbook.ui
 
+import app.spellbook.core.effectLines
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi

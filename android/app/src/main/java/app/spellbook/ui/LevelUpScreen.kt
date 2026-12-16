@@ -1,5 +1,8 @@
 package app.spellbook.ui
 
+import app.spellbook.core.summary
+import app.spellbook.core.pickText
+import app.spellbook.core.label
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -199,44 +202,8 @@ fun LevelUpScreen(rules: Rules, char: Character, onDone: (Character) -> Unit) {
     }
 }
 
-private val Feat.label: String get() = if (category == DARK_GIFT) "$name ($DARK_GIFT)" else name
-/** What to read before picking a feat. */
-private val Feat.pickText: String
-    get() = (prerequisite?.let { "Prerequisite: $it\n" } ?: "") + (if (category == DARK_GIFT) "Only with your DM's permission.\n" else "") + fullText
 
 @Composable
-private fun Summary(info: LevelUpInfo) {
-    val d = info.d
-    val lvl = info.lvl
-    val conBonus = if ((info.feat?.asi == true && "con" in d.asi) || d.featAbility == "con") " plus retroactive CON bonus" else ""
-    val racial = if (info.hpBonus > 0) ", racial +${info.hpBonus}" else ""
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        InfoCard("Hit points", "+${info.hpGain} (${if (lvl == 1) "max die" else "roll ${d.roll}"}, CON ${signed(info.conMod)})$conBonus$racial")
-        for (f in info.autoFeatures) InfoCard("${f.name} (automatic)", f.text)
-        if (info.slots.isNotEmpty()) InfoCard("Spell slots", info.slots.mapIndexed { j, n -> "L${j + 1}: $n" }.joinToString("  "))
-        info.cls.prepared?.get(lvl)?.let { InfoCard("Prepared spells", "You can prepare $it. Do this on the Spells tab.") }
-        info.lineage?.let { l -> if (info.newLineageSpells.isNotEmpty()) InfoCard("${l.name} spells", info.newLineageSpells.joinToString(", ") + ". Always prepared; levelled ones free once per long rest.") }
-        if (d.raceFeats.isNotEmpty()) InfoCard("Origin feat", d.raceFeats.joinToString(", "))
-        val newSkills = d.classSkills + d.raceSkills + d.featSkills
-        if (newSkills.isNotEmpty()) InfoCard("New skill proficiencies", newSkills.joinToString(", "))
-        if (d.expertise.isNotEmpty()) InfoCard("Expertise", d.expertise.joinToString(", "))
-        info.expertiseFeat?.let { f -> d.featExpertise?.let { InfoCard("${f.name}: Expertise", it) } }
-        d.subclass?.let { InfoCard("Subclass", info.cls.subclasses[it]?.name ?: it) }
-        for ((k, v) in d.options) InfoCard(k, v)
-        if (info.newSubclassSpells.isNotEmpty()) InfoCard("${info.subclass?.name} spells", info.newSubclassSpells.joinToString(", ") + ". Always prepared, on top of your limit.")
-        d.feat?.let { f ->
-            val ups = d.asi.groupingBy { it }.eachCount().map { (k, n) -> "+$n ${ABILITY_NAME[k]}" } +
-                listOfNotNull(d.featAbility?.let { "+${info.feat?.abilityIncrease?.amount ?: 1} ${ABILITY_NAME[it]}" })
-            InfoCard("Feat", f + if (ups.isEmpty()) "" else " (${ups.joinToString(", ")})")
-        }
-        if (d.cantrips.isNotEmpty()) InfoCard("New cantrips", d.cantrips.joinToString(", "))
-        if (d.grant.isNotEmpty()) InfoCard("Free spellbook spells", d.grant.joinToString(", "))
-        if (d.spells.isNotEmpty()) InfoCard("New spellbook spells", d.spells.joinToString(", "))
-        for (f in info.spellChoiceFeatures) {
-            val sc = f.spellChoice
-            val picked = sc.picks.flatMap { info.spellChoicePicked(sc, it) }
-            if (picked.isNotEmpty()) InfoCard(f.name, picked.joinToString(", "))
-        }
-    }
+private fun Summary(info: LevelUpInfo) = Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    for ((title, text) in info.summary()) InfoCard(title, text)
 }
-

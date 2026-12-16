@@ -228,17 +228,4 @@ class DarkGiftTest {
         assertEquals(listOf("Poisoned Roots"), m.restSaves("short").map { it.name })
         assertTrue(m.restSaves("long").isEmpty())
     }
-
-    @Test fun `subclass files are complete, also for classes that aren't in the app`() {
-        assumeTrue(Fixtures.hasExpanded)
-        val spells = r.spells.map { it.name }.toSet()
-        val levels = mapOf("artificer" to 3, "bard" to 3, "ranger" to 3, "rogue" to 3, "sorcerer" to 3, "warlock" to 3)
-        for (f in Fixtures.rulesDir.resolve("expanded/subclass").listFiles()!!) {
-            val s = Rules.json.decodeFromString(Subclass.serializer(), f.readText())
-            assertTrue(s.source.isNotEmpty(), f.name)
-            for (n in s.spells.values.flatten() + s.features.values.flatten().flatMap { it.spells }) assertTrue(n in spells, "${f.name}: $n")
-            levels[f.name.substringBefore('-')]?.let { assertTrue(it in s.features, f.name) }
-        }
-        assertTrue("rogue" !in r.classes)
-    }
 }

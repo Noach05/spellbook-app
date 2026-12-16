@@ -1,12 +1,6 @@
 package app.spellbook.core
 
 import kotlinx.serialization.Serializable
-import java.io.ByteArrayOutputStream
-import java.util.Base64
-import java.util.zip.CRC32
-import java.util.zip.DataFormatException
-import java.util.zip.Deflater
-import java.util.zip.Inflater
 
 // Sharing homebrew as text: "SPELLBOOK1:" + base64url(checksum + deflated JSON) + ".". The same text goes in a file or
 // a QR code. Nothing in it says who made it. The reasons are in docs/HOMEBREW_SHARING.md.
@@ -24,22 +18,23 @@ private data class SharePack(val records: List<Homebrew> = emptyList())
 /** The message is meant for the player. */
 class ShareException(message: String) : Exception(message)
 
-private fun checksum(b: ByteArray, from: Int = 0): ByteArray {
-    val v = CRC32().apply { update(b, from, b.size - from) }.value
-    return ByteArray(4) { i -> (v shr (24 - 8 * i)).toByte() }
+/** What a code unpacks to is larger than allowed. */
+internal class TooLarge : Exception()
+
+/** CRC-32 of [b] from index [from], as four bytes. */
+internal fun checksum(b: ByteArray, from: Int = 0): ByteArray {
+    var v = -1
+    for (i in from until b.size) {
+        v = v xor (b[i].toInt() and 0xff)
+        repeat(8) { v = if (v and 1 != 0) (v ushr 1) xor 0xEDB88320.toInt() else v ushr 1 }
+    }
+    v = v.inv()
+    return ByteArray(4) { i -> (v ushr (24 - 8 * i)).toByte() }
 }
 
 fun shareCode(list: List<Homebrew>): String {
-    val json = HomebrewJson.encodeToString(SharePack.serializer(), SharePack(list)).toByteArray(Charsets.UTF_8)
-    val d = Deflater(9, true)
-    d.setInput(json)
-    d.finish()
-    val out = ByteArrayOutputStream()
-    val buf = ByteArray(8192)
-    while (!d.finished()) out.write(buf, 0, d.deflate(buf))
-    d.end()
-    val packed = out.toByteArray()
-    return "SPELLBOOK$SHARE_VERSION:" + Base64.getUrlEncoder().withoutPadding().encodeToString(checksum(packed) + packed) + "."
+    val packed = deflate(HomebrewJson.encodeToString(SharePack.serializer(), SharePack(list)).encodeToByteArray())
+    return "SPELLBOOK$SHARE_VERSION:" + toBase64Url(checksum(packed) + packed) + "."
 }
 
 /**
@@ -53,25 +48,10 @@ fun readShareCode(text: String): List<Homebrew> {
     fun incomplete() = ShareException("This code is incomplete or changed. Copy all of it, up to and including the dot at the end.")
     val end = text.indexOf('.', start.range.last).takeIf { it > 0 } ?: throw incomplete()
     val body = text.substring(start.range.last + 1, end).filterNot { it.isWhitespace() }
-    val bytes = runCatching { Base64.getUrlDecoder().decode(body) }.getOrNull() ?: throw incomplete()
+    val bytes = fromBase64Url(body) ?: throw incomplete()
     if (bytes.size < 5 || !bytes.copyOf(4).contentEquals(checksum(bytes, 4))) throw incomplete()
-    val out = ByteArrayOutputStream()
-    val inf = Inflater(true)
-    try {
-        inf.setInput(bytes, 4, bytes.size - 4)
-        val buf = ByteArray(8192)
-        while (!inf.finished()) {
-            val n = inf.inflate(buf)
-            if (n == 0 && (inf.needsInput() || inf.needsDictionary())) throw incomplete()
-            out.write(buf, 0, n)
-            if (out.size() > MAX_JSON) throw ShareException("This code holds too much.")
-        }
-    } catch (e: DataFormatException) {
-        throw incomplete()
-    } finally {
-        inf.end()
-    }
-    val pack = runCatching { HomebrewJson.decodeFromString(SharePack.serializer(), String(out.toByteArray(), Charsets.UTF_8)) }.getOrNull() ?: throw ShareException("The app can't read this code.")
+    val out = try { inflate(bytes.copyOfRange(4, bytes.size), MAX_JSON) ?: throw incomplete() } catch (e: TooLarge) { throw ShareException("This code holds too much.") }
+    val pack = runCatching { HomebrewJson.decodeFromString(SharePack.serializer(), out.decodeToString()) }.getOrNull() ?: throw ShareException("The app can't read this code.")
     if (pack.records.size > MAX_RECORDS) throw ShareException("This code holds too much.")
     return pack.records.filter { !it.broken && isSafeId(it.id) }.distinctBy { it.id }.map { it.cleaned() }.ifEmpty { throw ShareException("There is nothing in this code.") }
 }

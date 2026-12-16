@@ -1,5 +1,7 @@
 package app.spellbook.core
 
+import kotlinx.serialization.Serializable
+
 // Bonuses as a list of single lines, the way the homebrew builder edits them: "Saving throws, Strength, +1".
 
 /** What the second choice is for a [BonusType]. */
@@ -22,6 +24,7 @@ enum class BonusType(val label: String, val target: BonusTarget, val amount: Boo
 }
 
 /** [which]: ability key, skill name, "all" or a test ("save:wis"), depending on the type. */
+@Serializable
 data class BonusLine(val type: BonusType, val which: String = "", val amount: Int = 0) {
     val text: String get() = listOf(this).toBonuses()?.lines()?.firstOrNull() ?: type.label
 }
@@ -81,6 +84,7 @@ fun Equipment.withType(t: String): Equipment {
 }
 
 /** Damage of a weapon apart: [twoHanded] dice only for Versatile weapons. */
+@Serializable
 data class WeaponParts(val dice: String, val type: String, val twoHanded: String = "")
 
 val Equipment.weaponParts: WeaponParts get() {

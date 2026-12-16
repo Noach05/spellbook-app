@@ -2,8 +2,6 @@ package app.spellbook.core
 
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
-import java.io.File
-import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -184,18 +182,6 @@ class HomebrewTest {
         assertEquals("Ring", d.inventory[0].name)
         assertTrue(bolt.usedBy(c) && ring.usedBy(c) && !knight.usedBy(c) && !bolt.usedBy(d))
         assertTrue("2 Knife," in knight.renamedUse(HomebrewKind.ITEM, "Dagger", "Knife").cls!!.equipment!!)
-    }
-
-    @Test fun `saving and loading`() {
-        val dir: File = Files.createTempDirectory("hb").toFile()
-        val store = HomebrewStore(dir)
-        mine.forEach(store::save)
-        assertEquals(mine.toSet(), store.all().toSet())
-        store.delete("spell1")
-        File(dir, "broken.json").writeText("{")
-        assertEquals(4, store.all().size)
-        assertFailsWith<IllegalArgumentException> { store.delete("../x") }
-        dir.deleteRecursively()
     }
 
     // ---- Sharing ----

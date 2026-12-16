@@ -1,5 +1,6 @@
 package app.spellbook.ui
 
+import app.spellbook.core.shortText
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -216,25 +217,7 @@ fun FeatureList(list: List<Pair<Int, Feature>>, levels: Boolean, from: Int, rule
     }
 }
 
-/** What an ability does, in one line. */
-fun Feature.shortText(): String = (listOfNotNull(
-    limit?.let { "${countText()} per ${if (it == RESET_SHORT) "short or long" else "long"} rest" },
-    rolls.takeIf { it.isNotEmpty() }?.joinToString { r -> r.label + (r.dice.values.firstOrNull()?.let { ": $it" } ?: "") },
-    save?.let { "${ABILITY_NAME[it.ability]} save" },
-    spells.takeIf { it.isNotEmpty() }?.let { "Spells: ${it.joinToString()}" },
-    (resist.map { "resist $it" } + immune.map { "immune to $it" }).takeIf { it.isNotEmpty() }?.joinToString(),
-    if (hpPerLevel > 0) "+$hpPerLevel HP per level" else null,
-    (skills + expertise.map { "Expertise in $it" }).takeIf { it.isNotEmpty() }?.joinToString(),
-    saves.takeIf { it.isNotEmpty() }?.let { "Proficient in " + it.joinToString { a -> ABILITY_NAME.getValue(a) } + " saves" },
-    proficiencies?.let { p -> (p.weapons.map { "$it weapons" } + p.armor.map { if (it == "shield") "shields" else "$it armour" }).joinToString() }?.ifEmpty { null },
-) + (bonuses?.lines() ?: emptyList())).joinToString(" · ").ifEmpty { text ?: "" }
 
-private fun Feature.countText(): String = when (val c = count?.content) {
-    null -> "1 use"
-    "pb" -> "Proficiency Bonus uses"
-    in ABILITIES -> "${ABILITY_NAME[c]} modifier uses"
-    else -> "$c uses"
-}
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
