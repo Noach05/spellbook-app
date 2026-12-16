@@ -40,11 +40,13 @@ import app.spellbook.core.newCantrips
 import app.spellbook.core.resetDeathSaves
 import app.spellbook.core.restPrompts
 import app.spellbook.core.restTempHp
+import app.spellbook.core.setExpertise
 import app.spellbook.core.signed
 import app.spellbook.core.spendHitDie
 import app.spellbook.core.stabilise
 import app.spellbook.core.stable
 import app.spellbook.core.swapCantrip
+import app.spellbook.core.swapExpertiseOptions
 import app.spellbook.core.undoHitDie
 
 /** Short rest: spend Hit Dice, then everything that is used on or changed after a short rest. */
@@ -110,6 +112,8 @@ fun RestPrompts(s: SheetInfo, rest: String, onSave: (Character) -> Unit, onRecov
             "arcaneRecovery" -> SmallButton("Recover spell slots", onRecover)
             "prepareOne" -> SmallButton("Swap a prepared spell", onPrepareOne)
             "cantrip" -> SmallButton("Swap a cantrip", { cantrip = true })
+            "expertise" -> SelectField("Expertise in", s.char.featureOptions[name], s.swapExpertiseOptions(name), { it },
+                { onSave(s.char.setExpertise(name, it)) }, Modifier.fillMaxWidth())
         }
         p.heal?.let { dice ->
             SmallButton("I ate it: $dice HP", {

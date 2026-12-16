@@ -91,6 +91,14 @@ Added in v0.13 (features, feats; `restPrompt` also on lineages):
 - `dropTo1`: "one" or "half", with a `limit`: offered when you drop to 0 HP (Relentless Endurance, Last Stand).
 - `deathSaveAdv` (feats), `deathSaveMin` and `hitDieTimes` (items), and the roll token `save:death` in an effect's `adv`/`dis`.
 
+Added in v0.14 (Android only, all optional):
+- FEATURE: `deathSaveAdv`; `save`: `{"ability": "wis", "dc": "con"}` (others save, DC 8 + PB + that modifier); `restoreSlot`: 6 (a slot of that level or higher gives a use back); `bonusActionSpells`: `["Spare the Dying"]`; `initiativeReroll`: 9 (reroll a d20 of 9 or lower); `drawback`: `{"save": "con", "effect": "<condition id>"}` (after a natural 1, DC 13 + PB).
+- `rolls`: `dice` may be left out for a flat number, `add` may be "pb", `addTimes` multiplies `add`.
+- Race traits: `spells`/`spellsFree`, `rolls`, `limit` work like on class features. `lineage` is for any one-time choice (a Resistance type).
+- Feats: `category` ("Dark Gift"), `benefits` (list of FEATUREs, shown separately with their own uses), `skills` and `expertise` (fixed), `swapExpertise` (one Expertise, changeable after a long rest; give it a `restPrompt` with `action: "expertise"`).
+- Backgrounds: `featFrom`: a feat category to choose from instead of `feat` (then the book's own pick or advice).
+- Conditions: `kind: "drawback"`, only listed for characters who have it. Set `turns`.
+
 **Spellcasting class.** Two kinds share all code: `spellbook: true` with `spellbookGain` (learns into a book and prepares from it), or `spellbook: false` with only `prepared` (prepares from the class list). `abilityPriority` sets how the creator assigns the standard array.
 
 ## subclass/<class>-<id>.json

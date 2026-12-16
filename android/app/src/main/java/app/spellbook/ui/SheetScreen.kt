@@ -48,6 +48,8 @@ import app.spellbook.core.Dice
 import app.spellbook.core.Economy
 import app.spellbook.core.Rules
 import app.spellbook.core.DamageResult
+import app.spellbook.core.DARK_GIFT
+import app.spellbook.core.INITIATIVE
 import app.spellbook.core.SheetInfo
 import app.spellbook.core.Spell
 import app.spellbook.core.adjustSlot
@@ -89,7 +91,7 @@ import app.spellbook.core.wardSpendSlot
 data class CastRequest(val spell: Spell, val economy: Economy? = null, val intervention: Boolean = false)
 
 @Composable
-fun SheetScreen(rules: Rules, char: Character, onSave: (Character) -> Unit, onLevelUp: () -> Unit) = WithDice {
+fun SheetScreen(rules: Rules, char: Character, onSave: (Character) -> Unit, onLevelUp: () -> Unit) = WithDice({ r -> AfterRoll(SheetInfo(rules, char), r, onSave) }) {
     var tab by rememberSaveable { mutableStateOf(0) }
     var casting by remember { mutableStateOf<CastRequest?>(null) }
     var restDone by remember { mutableStateOf(false) }
@@ -194,7 +196,7 @@ private fun StatsTab(rules: Rules, s: SheetInfo, onSave: (Character) -> Unit, on
                     for ((label, value, onTap) in listOf(
                         Triple("Armour class", "${s.armourClass}", null),
                         Triple("Hit points", "${c.hp.current}/${c.hp.total}", null),
-                        Triple("Initiative", signed(s.initiative) + if (init.extra.isNotEmpty()) "*" else "", { roller.d20("Initiative", s.initiative, init.copy(flat = 0)) }),
+                        Triple("Initiative", signed(s.initiative) + if (init.extra.isNotEmpty()) "*" else "", { roller.d20(INITIATIVE, s.initiative, init.copy(flat = 0)) }),
                         Triple("Speed", "${s.speed} ft", null),
                     )) {
                         Column(Modifier.weight(1f).let { if (onTap != null) it.clickable { onTap() } else it }, horizontalAlignment = Alignment.CenterHorizontally) {
@@ -272,6 +274,7 @@ private fun StatRow(rank: Int, label: String, tag: String?, value: String, extra
 private fun AbilitiesTab(s: SheetInfo, onSave: (Character) -> Unit, onIntervene: () -> Unit) {
     var arc by remember { mutableStateOf<List<Int>?>(null) }
     var portentOpen by remember { mutableStateOf(false) }
+    var gift by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (s.needsLineage) s.race?.lineageTrait?.let { t ->
             Panel {
@@ -301,8 +304,11 @@ private fun AbilitiesTab(s: SheetInfo, onSave: (Character) -> Unit, onIntervene:
             if (a.hasControls) FeatureControls(s, a, onSave, onUse = if (a.action == "divineIntervention") onIntervene else null)
             if (a.action == "portent") PortentControls(s, onSave) { portentOpen = true }
         }
+        if (s.rules.feats.any { it.category == DARK_GIFT && it.name !in s.char.feats })
+            OutlinedButton({ gift = true }, Modifier.fillMaxWidth()) { Text("My DM gives me a Dark Gift") }
     }
     if (portentOpen) PortentDialog(s.portentDice, { portentOpen = false }) { onSave(s.char.setPortent(it)); portentOpen = false }
+    if (gift) GiftDialog(s, { gift = false }) { onSave(it); gift = false }
     arc?.let { a -> ArcaneRecoveryDialog(s, a, { arc = it }, { arc = null }) { onSave(s.char.recover(s, a)); arc = null } }
 }
 

@@ -149,7 +149,7 @@ class RestTest {
             for (s in c.subclasses.values) s.features.values.flatten().forEach { feature(s.name, it) }
         }
         for (x in r.races) x.traits.forEach { feature(x.name, it) }
-        for (f in r.feats) check("Feat", f.name, f.text, f.restPrompt)
+        for (f in r.feats) { check("Feat", f.name, f.text, f.restPrompt); f.benefits.forEach { feature(f.name, it) } }
         assertEquals(emptyList(), missing)
     }
 
@@ -188,7 +188,7 @@ class RestTest {
         assertTrue(all.missing(c, all.books.map { it.name }.toSet()).isEmpty())
         val m = all.missing(c, setOf("SRD5.5"))
         assertEquals(listOf("MP:MotM14"), m["Changeling"])
-        assertEquals(listOf("UA25"), m["Grave Domain (UA 2025)"])
+        assertEquals(listOf("R:HW"), m["Grave Domain"])
         assertEquals(listOf("PHB5.5"), m["Tough"])
         // and the sheet still opens
         info(c, all.onlyBooks(setOf("SRD5.5"))).features

@@ -79,7 +79,8 @@ fun <T> Map<Int, T>.atLevel(level: Int): T? = entries.filter { it.key <= level }
 
 /**
  * Dice a feature rolls (Divine Spark, Sear Undead). [dice] by class level, listing only the levels where it changes.
- * [timesAbility]: that many of the dice (WIS modifier d8s). [add]: "level" or an ability key to add to the total.
+ * [timesAbility]: that many of the dice (WIS modifier d8s). [add]: "level", "pb" or an ability key to add to the total,
+ * [addTimes] times. Without [dice] it is a flat number (Path to the Grave: your level).
  */
 @Serializable
 data class FeatureRoll(
@@ -87,6 +88,7 @@ data class FeatureRoll(
     val dice: Map<Int, String> = emptyMap(),
     val timesAbility: String? = null,
     val add: String? = null,
+    val addTimes: Int = 1,
     val type: String = "",
     val heal: Boolean = false,
     /** Ability key of the target's saving throw against your spell save DC. */
@@ -100,6 +102,14 @@ data class HealBonus(val flat: Int = 0, val perSlotLevel: Int = 0)
 /** Adds an ability modifier (at least [min]) to checks with [skills] (Thaumaturge). */
 @Serializable
 data class SkillBonus(val skills: List<String> = emptyList(), val ability: String, val min: Int = 0)
+
+/** A saving throw others make against a feature: [ability] to save with, DC 8 + your proficiency bonus + your [dc] modifier. */
+@Serializable
+data class FeatureSave(val ability: String, val dc: String)
+
+/** Dark Gift drawback: after a natural 1 on a D20 Test, save with [save] (DC 13 + proficiency bonus) or get [effect]. */
+@Serializable
+data class Drawback(val save: String, val effect: String)
 
 @Serializable
 data class Feature(
@@ -158,6 +168,16 @@ data class Feature(
     /** Healing dice always count as their maximum: "always" (Supreme Healing) or "atZero" (target at 0 HP). */
     val maxHealing: String? = null,
     val skillBonus: SkillBonus? = null,
+    /** Advantage on death saves (Escaped Death). */
+    val deathSaveAdv: Boolean = false,
+    val save: FeatureSave? = null,
+    val drawback: Drawback? = null,
+    /** A spell slot of at least this level gives back a use (Keeper of Souls: 6). 0 = no. */
+    val restoreSlot: Int = 0,
+    /** Spells you can also cast as a Bonus Action (Circle of Mortality: Spare the Dying). */
+    val bonusActionSpells: List<String> = emptyList(),
+    /** When you roll Initiative you may reroll a d20 that shows this or lower (Hypervigilance: 9). 0 = no. */
+    val initiativeReroll: Int = 0,
 ) : Defensive
 
 /** [spells]: always prepared from these class levels (Domain Spells). They need not be on the class list. */
@@ -295,16 +315,32 @@ data class Feat(
     val deathSaveAdv: Boolean = false,
     val restPrompt: List<RestPrompt> = emptyList(),
     val dropTo1: String? = null,
+    /** "Dark Gift": a group of feats a background can let you choose from. Offered with origin feats, if the DM allows. */
+    val category: String? = null,
+    /** Parts of the feat with their own uses, dice or drawback; each is listed separately on the sheet. */
+    val benefits: List<Feature> = emptyList(),
+    /** Proficiency and Expertise in these fixed skills (Aberrant Anatomy: Perception). */
+    val skills: List<String> = emptyList(),
+    val expertise: List<String> = emptyList(),
+    /** Expertise in one skill you are proficient in, changeable after a long rest. Stored in `Character.featureOptions`. */
+    val swapExpertise: Boolean = false,
     /** Books this is in (ids from `books`): shown when any of them is switched on. */
     val source: List<String> = emptyList(),
     val pack: String? = null,
 ) : Defensive
+
+const val DARK_GIFT = "Dark Gift"
+
+/** Everything the feat does, to read before choosing it. */
+val Feat.fullText: String get() = (listOf(text) + benefits.map { "${it.name}: ${it.text ?: ""}" }).filter { it.isNotBlank() }.joinToString("\n")
 
 @Serializable
 data class Background(
     val name: String,
     val abilities: List<String>,
     val feat: String,
+    /** Feat category ("Dark Gift") you can choose from instead of [feat]. [feat] is then the book's own pick or advice. */
+    val featFrom: String? = null,
     val skills: List<String>,
     val tool: String? = null,
     val equipment: String? = null,
@@ -410,7 +446,7 @@ class Rules(
             skills = skills,
             packs = packs,
             items = items.filter { ok(it.source, it.pack) },
-            effects = effects.filter { it.spell == null || ok(it.source, it.pack) },
+            effects = effects.filter { (it.spell == null && it.kind != DRAWBACK) || ok(it.source, it.pack) },
             books = books,
         )
     }
@@ -441,6 +477,9 @@ class Rules(
     fun spellsFor(cls: ClassDef): List<Spell> = spells.filter { cls.name in it.classes }
     fun race(name: String?): Race? = races.find { it.name == name }
     fun feat(name: String?): Feat? = feats.find { it.name == name }
+    /** Feats to choose from with a background: one, unless it has `featFrom`. Empty when its only feat isn't in the rules. */
+    fun backgroundFeats(bg: Background): List<Feat> =
+        (listOfNotNull(feat(bg.feat)) + (bg.featFrom?.let { c -> feats.filter { it.category == c } } ?: emptyList())).distinctBy { it.name }
     fun background(name: String?): Background? = backgrounds.find { it.name == name }
     val skillNames: List<String> get() = skills.map { it.name }
 

@@ -43,8 +43,8 @@ fun finalAbilities(pool: List<Int>, assignment: Map<String, Int>, bonus: Map<Str
 fun canCreate(name: String, pool: List<Int>, assignment: Map<String, Int>, threeWay: Boolean, plus2: String, plus1: String): Boolean =
     name.isNotBlank() && assignment.values.toSet().size == 6 && pool.all { it in 3..20 } && (threeWay || plus1 != plus2)
 
-fun newCharacter(id: String, name: String, race: String, cls: String, bg: Background, abilities: Map<String, Int>): Character =
+fun newCharacter(id: String, name: String, race: String, cls: String, bg: Background, abilities: Map<String, Int>, feat: String = bg.feat): Character =
     Character(
         id = id, name = name.trim(), race = race, cls = cls, background = bg.name, level = 0, abilities = abilities,
-        feats = listOf(bg.feat), skills = bg.skills,
+        feats = listOf(feat), skills = bg.skills,
     )

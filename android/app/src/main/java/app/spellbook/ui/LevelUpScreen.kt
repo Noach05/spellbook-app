@@ -23,6 +23,9 @@ import androidx.compose.ui.unit.dp
 import app.spellbook.core.ABILITIES
 import app.spellbook.core.ABILITY_NAME
 import app.spellbook.core.Character
+import app.spellbook.core.DARK_GIFT
+import app.spellbook.core.Feat
+import app.spellbook.core.fullText
 import app.spellbook.core.LevelUpDraft
 import app.spellbook.core.LevelUpInfo
 import app.spellbook.core.Rules
@@ -68,7 +71,7 @@ fun LevelUpScreen(rules: Rules, char: Character, onDone: (Character) -> Unit) {
 
                 Step.LINEAGE -> {
                     val t = info.lineageTrait!!
-                    Text("${t.name}: choose your lineage.")
+                    Text("${t.name}: choose one.")
                     t.text?.let { MutedText(it) }
                     for (l in t.lineage!!) ChoiceWithText(d.lineage == l.id, l.name,
                         listOf(l.text, l.spells.joinToString(" · ") { "${it.spell} (level ${it.level})" }).filter { it.isNotBlank() }.joinToString("\n")) {
@@ -78,8 +81,8 @@ fun LevelUpScreen(rules: Rules, char: Character, onDone: (Character) -> Unit) {
 
                 Step.RACE_FEAT -> {
                     Text("${info.raceFeatTrait!!.name}: choose an origin feat (${d.raceFeats.size}/${info.raceFeatCount}).")
-                    for (f in info.raceFeatOptions) ChoiceWithText(f.name in d.raceFeats, f.name, f.text) {
-                        d = d.copy(raceFeats = toggle(d.raceFeats, f.name, info.raceFeatCount), featSkills = emptyList())
+                    for (f in info.raceFeatOptions) ChoiceWithText(f.name in d.raceFeats, f.label, f.pickText) {
+                        d = d.copy(raceFeats = toggle(d.raceFeats, f.name, info.raceFeatCount), featSkills = emptyList(), featExpertise = null)
                     }
                 }
 
@@ -95,22 +98,26 @@ fun LevelUpScreen(rules: Rules, char: Character, onDone: (Character) -> Unit) {
                     }
                     if (info.featSkillsNeeded > 0) {
                         val need = info.featSkillsNeeded
-                        Text("Skilled feat: choose $need skills: ${d.featSkills.size}/$need")
+                        Text("${info.featSkillFeats.joinToString { it.name }}: choose $need skills: ${d.featSkills.size}/$need")
                         for (n in info.featSkillOptions) ChoiceButton(n in d.featSkills, n, { d = d.copy(featSkills = toggle(d.featSkills, n, need)) })
                     }
                 }
 
                 Step.EXPERTISE -> {
-                    val count = info.choice!!.count
-                    Text("${info.choiceFeature!!.name}: choose $count skill(s) for Expertise (double proficiency): ${d.expertise.size}/$count")
-                    if (info.expertiseOptions.isEmpty()) MutedText("You are not proficient in any of the listed skills.")
-                    for (n in info.expertiseOptions) ChoiceButton(n in d.expertise, n, { d = d.copy(expertise = toggle(d.expertise, n, count)) })
+                    info.expertiseFeat?.let { f ->
+                        SelectField("${f.name}: Expertise in", d.featExpertise, info.featExpertiseOptions, { it }, { d = d.copy(featExpertise = it) }, Modifier.fillMaxWidth())
+                        MutedText("You can change this skill after every long rest.")
+                    }
+                    val count = info.choice?.count ?: 0
+                    if (count > 0) Text("${info.choiceFeature!!.name}: choose $count skill(s) for Expertise (double proficiency): ${d.expertise.size}/$count")
+                    if (count > 0 && info.expertiseOptions.isEmpty()) MutedText("You are not proficient in any of the listed skills.")
+                    if (count > 0) for (n in info.expertiseOptions) ChoiceButton(n in d.expertise, n, { d = d.copy(expertise = toggle(d.expertise, n, count)) })
                 }
 
                 Step.FEAT -> {
                     Text("Choose a feat.")
-                    for (f in info.featOptions) ChoiceWithText(d.feat == f.name, f.name + (if (f.origin) " (origin)" else ""), (f.prerequisite?.let { "Prerequisite: $it\n" } ?: "") + f.text) {
-                        d = d.copy(feat = f.name, asi = emptyList(), featAbility = null, featSkills = emptyList(), featureSpells = emptyMap())
+                    for (f in info.featOptions) ChoiceWithText(d.feat == f.name, f.label + (if (f.origin) " (origin)" else ""), f.pickText) {
+                        d = d.copy(feat = f.name, asi = emptyList(), featAbility = null, featSkills = emptyList(), featExpertise = null, featureSpells = emptyMap())
                     }
                     if (info.feat?.asi == true) {
                         MutedText("Pick the same ability twice for +2, or two abilities for +1 each. Max 20.")
@@ -192,6 +199,11 @@ fun LevelUpScreen(rules: Rules, char: Character, onDone: (Character) -> Unit) {
     }
 }
 
+private val Feat.label: String get() = if (category == DARK_GIFT) "$name ($DARK_GIFT)" else name
+/** What to read before picking a feat. */
+private val Feat.pickText: String
+    get() = (prerequisite?.let { "Prerequisite: $it\n" } ?: "") + (if (category == DARK_GIFT) "Only with your DM's permission.\n" else "") + fullText
+
 @Composable
 private fun Summary(info: LevelUpInfo) {
     val d = info.d
@@ -208,6 +220,7 @@ private fun Summary(info: LevelUpInfo) {
         val newSkills = d.classSkills + d.raceSkills + d.featSkills
         if (newSkills.isNotEmpty()) InfoCard("New skill proficiencies", newSkills.joinToString(", "))
         if (d.expertise.isNotEmpty()) InfoCard("Expertise", d.expertise.joinToString(", "))
+        info.expertiseFeat?.let { f -> d.featExpertise?.let { InfoCard("${f.name}: Expertise", it) } }
         d.subclass?.let { InfoCard("Subclass", info.cls.subclasses[it]?.name ?: it) }
         for ((k, v) in d.options) InfoCard(k, v)
         if (info.newSubclassSpells.isNotEmpty()) InfoCard("${info.subclass?.name} spells", info.newSubclassSpells.joinToString(", ") + ". Always prepared, on top of your limit.")

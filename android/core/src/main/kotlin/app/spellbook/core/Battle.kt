@@ -72,7 +72,8 @@ fun SheetInfo.battleOptions(e: Economy): List<BattleOption> = buildList {
         add(BattleOption("Opportunity Attack", "When a creature you can see leaves your reach: one melee attack.", e))
         add(BattleOption("Readied action", "Take the action you readied when its trigger happens.", e))
     }
-    for (s in known) if (s.economy() == e) {
+    val asBonus = if (e == Economy.BONUS) allFeatures.flatMap { it.bonusActionSpells } else emptyList()
+    for (s in known) if (s.economy() == e || s.name in asBonus) {
         val how = s.roll()?.let { r -> listOfNotNull(if (r.attack) "attack ${signed(spellAttack)}" else null, r.save?.let { "DC $saveDc ${it.uppercase()}" }).joinToString(" · ") } ?: ""
         add(BattleOption(s.name, listOf(levelName(s.level), rangeText(s), how).filter { it.isNotEmpty() }.joinToString(" · "), e, spell = s))
     }

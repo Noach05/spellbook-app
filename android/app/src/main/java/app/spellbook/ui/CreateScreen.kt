@@ -26,6 +26,7 @@ import app.spellbook.core.ABILITIES
 import app.spellbook.core.ABILITY_NAME
 import app.spellbook.core.AbilityMethod
 import app.spellbook.core.Character
+import app.spellbook.core.DARK_GIFT
 import app.spellbook.core.DEFAULT_ASSIGNMENT
 import app.spellbook.core.Rules
 import app.spellbook.core.arrayAssignment
@@ -33,6 +34,7 @@ import app.spellbook.core.assignAbility
 import app.spellbook.core.backgroundBonus
 import app.spellbook.core.canCreate
 import app.spellbook.core.finalAbilities
+import app.spellbook.core.fullText
 import app.spellbook.core.initialPool
 import app.spellbook.core.newCharacter
 import java.util.UUID
@@ -63,11 +65,15 @@ fun CreateScreen(rules: Rules, onStart: (Character, Int) -> Unit) {
         pool = initialPool(m)
         if (m == AbilityMethod.MANUAL) for (i in 0..5) manual[i] = "10"
     }
-    fun pickBg(i: Int) { bgIndex = i; plus2 = bgs[i].abilities[0]; plus1 = bgs[i].abilities[1] }
+    // Feat picked for a background that offers a choice; otherwise the background's own
+    var feat by remember { mutableStateOf<String?>(null) }
+    fun pickBg(i: Int) { bgIndex = i; feat = null; plus2 = bgs[i].abilities[0]; plus1 = bgs[i].abilities[1] }
 
     if (bg == null) { Text("The rules have no backgrounds.", Modifier.padding(16.dp)); return }
     val bonus = backgroundBonus(bg, threeWay, plus2, plus1)
-    val ok = race.isNotEmpty() && canCreate(name, pool, assignment, threeWay, plus2, plus1)
+    val feats = rules.backgroundFeats(bg)
+    val chosenFeat = if (bg.featFrom == null) bg.feat else (feat ?: bg.feat).takeIf { n -> feats.any { it.name == n } }
+    val ok = race.isNotEmpty() && chosenFeat != null && canCreate(name, pool, assignment, threeWay, plus2, plus1)
     val ab = finalAbilities(pool, assignment, bonus)
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -108,7 +114,16 @@ fun CreateScreen(rules: Rules, onStart: (Character, Int) -> Unit) {
 
         Section("Background")
         SelectField("Background", bgIndex, bgs.indices.toList(), { bgs[it].name }, ::pickBg, Modifier.fillMaxWidth())
-        MutedText("Skills: ${bg.skills.joinToString(", ")} · Feat: ${bg.feat}")
+        MutedText("Skills: ${bg.skills.joinToString(", ")}" + (if (bg.featFrom == null) " · Feat: ${bg.feat}" else ""))
+        if (bg.featFrom != null) {
+            SelectField("Feat", chosenFeat, feats.map { it.name }, { it }, { feat = it }, Modifier.fillMaxWidth())
+            val f = rules.feat(chosenFeat)
+            if (f == null) MutedText("Choose a ${bg.featFrom}.")
+            else {
+                if (f.category == DARK_GIFT) MutedText("A $DARK_GIFT needs your DM's permission.")
+                MutedText(f.fullText)
+            }
+        }
         Segmented(listOf(false to "+2 / +1", true to "+1 / +1 / +1"), threeWay) { threeWay = it }
         if (!threeWay) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SelectField("+2 to", plus2, bg.abilities, { ABILITY_NAME.getValue(it) }, { plus2 = it }, Modifier.weight(1f))
@@ -117,7 +132,7 @@ fun CreateScreen(rules: Rules, onStart: (Character, Int) -> Unit) {
         Text("Final: " + ABILITIES.joinToString(" · ") { "${it.uppercase()} ${ab[it]}" }, style = MaterialTheme.typography.bodyMedium)
 
         Button(
-            onClick = { onStart(newCharacter(UUID.randomUUID().toString(), name, race, cls, bg, ab), lvl) },
+            onClick = { onStart(newCharacter(UUID.randomUUID().toString(), name, race, cls, bg, ab, chosenFeat!!), lvl) },
             enabled = ok, modifier = Modifier.fillMaxWidth(),
         ) { Text("Continue") }
     }

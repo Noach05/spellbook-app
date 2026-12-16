@@ -19,6 +19,11 @@ data class SheetFeature(
     val rolls: List<FeatureRoll> = emptyList(),
     /** Stay up instead of dropping to 0 HP: "one" (1 HP) or "half" (1 plus half your maximum). */
     val dropTo1: String? = null,
+    /** Saving throw against it; the DC is [SheetInfo.featureDc]. */
+    val save: FeatureSave? = null,
+    val drawback: Drawback? = null,
+    /** A spell slot of at least this level gives back a use. */
+    val restoreSlot: Int = 0,
 )
 
 /** How a spell picked by a spellChoice can be cast without a slot. */
@@ -64,6 +69,11 @@ class SheetInfo(val rules: Rules, val char: Character) {
     /** The option picked for a feature with `options` (Divine Order), or null. */
     private fun chosenOption(f: Feature): Feature? = f.options?.find { it.name == char.featureOptions[f.name] }
 
+    /** Parts of feats with their own uses (Survivor: Steel Yourself), with the feat's name. */
+    val featBenefits: List<Pair<String, Feature>> = feats.distinct().flatMap { f -> f.benefits.map { f.name to it } }
+    /** Everything written as a feature: race traits, class and subclass features, parts of feats. */
+    val allFeatures: List<Feature> = (race?.traits ?: emptyList()) + ownFeatures + featBenefits.map { it.second }
+
     // ---- Conditions and spell effects ----
 
     /** Active effect ids, including implied ones (Stunned brings Incapacitated). */
@@ -101,7 +111,7 @@ class SheetInfo(val rules: Rules, val char: Character) {
 
     private val defenceSources: List<Pair<String, Defensive>> =
         (race?.traits ?: emptyList()).map { char.race to it } + listOfNotNull(lineage?.let { it.name to it }) +
-            ownFeatures.map { it.name to it } + feats.map { it.name to it } + effects.map { it.name to it } + activeItems.map { it.name to it }
+            ownFeatures.map { it.name to it } + feats.map { it.name to it } + featBenefits.map { it.second.name to it.second } + effects.map { it.name to it } + activeItems.map { it.name to it }
     /** Resistance, Immunity and Vulnerability to [type] with their sources. Unknown ("") damage has none. */
     fun defence(type: String): Defence {
         if (type.isEmpty()) return Defence(emptyList(), emptyList(), emptyList())
@@ -156,8 +166,10 @@ class SheetInfo(val rules: Rules, val char: Character) {
     fun saveProficient(k: String) = k in cls.saveProficiencies || k in char.saveProficiencies
     fun saveBonus(k: String) = mod(char.ability(k)) + (if (saveProficient(k)) pb else 0) + itemSaveBonus + d20("save", k).flat
 
+    /** Expertise, with the changeable one of a feat (Echoing Soul). */
+    private val expertise: Set<String> = (char.expertise + feats.filter { it.swapExpertise }.mapNotNull { char.featureOptions[it.name] }).toSet()
     /** 0 none, 1 proficient, 2 expertise. */
-    fun skillRank(name: String) = when (name) { in char.expertise -> 2; in char.skills -> 1; else -> 0 }
+    fun skillRank(name: String) = when (name) { in expertise -> 2; in char.skills -> 1; else -> 0 }
     fun skillBonus(s: Skill) = mod(char.ability(s.ability)) + pb * skillRank(s.name) + d20("check", s.ability).flat +
         ownFeatures.mapNotNull { it.skillBonus }.filter { s.name in it.skills }.sumOf { maxOf(it.min, mod(char.ability(it.ability))) }
 
@@ -194,16 +206,20 @@ class SheetInfo(val rules: Rules, val char: Character) {
         name, text, uses, action, src, if (ownFeatures.any { it.shortRestFor == name }) "short" else limit,
         max = pool?.let { p -> ownFeatures.find { it.name == p }?.maxUses() } ?: maxUses(),
         pool = pool, shortRestRegain = shortRestRegain, rolls = rolls, dropTo1 = dropTo1,
+        save = save, drawback = drawback, restoreSlot = restoreSlot,
     )
     /** A feature with a picked option shows as "Divine Order: Protector" with the option's text. */
     private fun Feature.sheetChosen(src: String): SheetFeature =
         chosenOption(this)?.sheet(src)?.let { it.copy(name = "$name: ${it.name}") } ?: sheet(src)
 
+    /** The roll can be made at this level: it has dice by now, or it is a flat number. */
+    fun rollReady(r: FeatureRoll): Boolean = r.dice.isEmpty() || r.dice.atLevel(char.level) != null
     /** The dice of a feature roll at this level: "2d8 + 3". */
     fun rollExpr(r: FeatureRoll): DiceExpr {
         val dice = Dice.parse(r.dice.atLevel(char.level) ?: "0").let { d -> r.timesAbility?.let { d.times(maxOf(1, mod(char.ability(it)))) } ?: d }
-        return dice.plus(when (r.add) { null -> 0; "level" -> char.level; else -> mod(char.ability(r.add)) })
+        return dice.plus(r.addTimes * when (r.add) { null -> 0; "level" -> char.level; "pb" -> pb; else -> mod(char.ability(r.add)) })
     }
+    fun featureDc(s: FeatureSave): Int = 8 + pb + mod(char.ability(s.dc))
 
     val features: List<SheetFeature> =
         (race?.traits ?: emptyList()).map { t ->
@@ -217,11 +233,13 @@ class SheetInfo(val rules: Rules, val char: Character) {
         } +
             upTo(cls.features).map { it.sheetChosen(cls.name) } +
             (subclass?.let { s -> upTo(s.features).map { it.sheetChosen(s.name) } } ?: emptyList()) +
-            char.feats.distinct().map { n ->
+            char.feats.distinct().flatMap { n ->
                 val f = rules.feat(n)
                 val times = char.feats.count { it == n }
-                SheetFeature(if (times > 1) "$n ×$times" else n, f?.text, f?.uses, f?.action, "Feat", f?.limit,
-                    if (f?.limit != null) useCount(f.count, pb) { k -> mod(char.ability(k)) } else 0, dropTo1 = f?.dropTo1)
+                val uses = if (f?.swapExpertise == true) char.featureOptions[n]?.let { "Expertise: $it" } ?: "no Expertise chosen" else f?.uses
+                listOf(SheetFeature(if (times > 1) "$n ×$times" else n, f?.text, uses, f?.action, "Feat", f?.limit,
+                    if (f?.limit != null) useCount(f.count, pb) { k -> mod(char.ability(k)) } else 0, dropTo1 = f?.dropTo1)) +
+                    (f?.benefits?.map { it.sheet(n) } ?: emptyList())
             }
 
     fun spell(name: String): Spell? = rules.spells.find { it.name == name }
@@ -233,7 +251,7 @@ class SheetInfo(val rules: Rules, val char: Character) {
 
     /** Spells a feature or feat always gives (Spell Breaker, Fey-Touched's Misty Step), by source name, with its free-cast rest. */
     private val grantedSpells: List<Triple<String, String, String?>> =
-        ownFeatures.flatMap { f -> f.spells.map { Triple(it, f.name, f.spellsFree) } } +
+        allFeatures.flatMap { f -> f.spells.map { Triple(it, f.name, f.spellsFree) } } +
             feats.flatMap { f -> f.spells.map { Triple(it, f.name, f.spellsFree) } }
 
     /** Subclass spells gained so far (Domain Spells). */
@@ -470,6 +488,11 @@ fun Character.wardSpendSlot(info: SheetInfo, slotLevel: Int): Character {
     u[slotLevel - 1]++
     return setWard(info, info.wardHp + 2 * slotLevel).copy(slotsUsed = u)
 }
+
+/** Keeper of Souls: spend a slot of [slotLevel] (at least the feature's `restoreSlot`) to get a use back. */
+fun Character.restoreUse(info: SheetInfo, f: SheetFeature, slotLevel: Int): Character =
+    if (f.restoreSlot == 0 || slotLevel < f.restoreSlot || info.left(slotLevel - 1) <= 0 || info.usedCount(f) == 0) this
+    else spendUse(f, -1).adjustSlot(info, slotLevel - 1, 1)
 
 /** The Use/Undo buttons next to a slot row: [delta] is +1 (use) or -1 (undo). */
 fun Character.adjustSlot(info: SheetInfo, j: Int, delta: Int): Character {

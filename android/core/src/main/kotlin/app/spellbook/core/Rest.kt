@@ -24,9 +24,9 @@ val Character.stable: Boolean get() = hp.current == 0 && !dead && deathSaves.sta
 /** At 0 HP and not stable or dead: roll a death save at the start of each of your turns. */
 val Character.dying: Boolean get() = hp.current == 0 && hp.total > 0 && !dead && !deathSaves.stable
 
-/** Modifiers to death saves: those on every save (Bless, Exhaustion), Beacon of Hope, and Durable's Advantage. */
+/** Modifiers to death saves: those on every save (Bless, Exhaustion), Beacon of Hope, and Advantage from a feat or trait. */
 val SheetInfo.deathSaveMod: D20Mod
-    get() = d20("save", "death").let { m -> if (feats.any { it.deathSaveAdv }) m.copy(adv = true) else m }
+    get() = d20("save", "death").let { m -> if (feats.any { it.deathSaveAdv } || allFeatures.any { it.deathSaveAdv }) m.copy(adv = true) else m }
 
 /** A d20 lower than this counts as this (Periapt of Wound Closure: 10); 0 when nothing does that. */
 val SheetInfo.deathSaveMin: Int get() = activeItems.maxOfOrNull { it.deathSaveMin } ?: 0
@@ -95,7 +95,7 @@ val Character.canRest: Boolean get() = hp.current > 0
 data class RestPrompt(
     val rest: String,
     val text: String,
-    /** "arcaneRecovery", "prepareOne" (swap one prepared spell) or "cantrip" (swap one cantrip). */
+    /** "arcaneRecovery", "prepareOne" (swap one prepared spell), "cantrip" (swap one cantrip) or "expertise" (another skill for `swapExpertise`). */
     val action: String? = null,
     /** Dice of extra healing (Chef: 1d8). */
     val heal: String? = null,
@@ -106,11 +106,16 @@ data class RestPrompt(
 /** What to prompt after a [rest] ("short" or "long"), with the feature, feat or lineage it comes from. */
 fun SheetInfo.restPrompts(rest: String): List<Pair<String, RestPrompt>> =
     ((race?.traits ?: emptyList()).map { it.name to it.restPrompt } + listOfNotNull(lineage?.let { it.name to it.restPrompt }) +
-        ownFeatures.map { it.name to it.restPrompt } + feats.distinct().map { it.name to it.restPrompt })
+        ownFeatures.map { it.name to it.restPrompt } + feats.distinct().map { it.name to it.restPrompt } + featBenefits.map { it.second.name to it.second.restPrompt })
         .flatMap { (n, l) -> l.filter { it.rest == rest || it.rest == "any" }.map { n to it } }
         .filter { (_, p) -> p.action != "arcaneRecovery" || (!arcaneRecoveryUsed && anySpent) }
 
 fun SheetInfo.restTempHp(p: RestPrompt): Int = char.level + p.tempHp.maxOf { mod(char.ability(it)) }
+
+/** Skills that can have the changeable Expertise of [feat]: proficient, and no Expertise from anything else. */
+fun SheetInfo.swapExpertiseOptions(feat: String): List<String> =
+    rules.skillNames.filter { (it in char.skills && skillRank(it) < 2) || it == char.featureOptions[feat] }
+fun Character.setExpertise(feat: String, skill: String): Character = copy(featureOptions = featureOptions + (feat to skill))
 
 /** Class cantrips you could learn instead of one you have. */
 val SheetInfo.newCantrips: List<Spell>

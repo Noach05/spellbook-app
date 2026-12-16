@@ -75,7 +75,7 @@ class ClericTest {
             assertTrue(i.subclassSpells.size >= 10 && i.known.map { it.name }.containsAll(i.subclassSpells))
             assertTrue(i.interventionSpells.isNotEmpty() && i.interventionSpells.all { it.level <= 5 })
             for (e in Economy.entries) i.battleOptions(e)
-            for (f in i.features) for (r in f.rolls) assertTrue(i.rollExpr(r).terms.isNotEmpty(), "${f.name} ${r.label}")
+            for (f in i.features) for (r in f.rolls) assertTrue(i.rollExpr(r).let { !it.isEmpty }, "${f.name} ${r.label}")
         }
     }
 
@@ -140,11 +140,14 @@ class ClericTest {
     @Test fun `grave domain`() {
         assumeTrue(Fixtures.hasExpanded)
         val i = info(cleric(6, "grave"), all)
-        assertTrue(listOf("Chill Touch", "Bane", "Vampiric Touch").all { n -> i.known.any { it.name == n } })
+        assertTrue(listOf("Spare the Dying", "False Life", "Vampiric Touch").all { n -> i.known.any { it.name == n } })
         val cure = all.spells.first { it.name == "Cure Wounds" }
         assertEquals("19", i.spellDamage(cure, 1, targetAtZero = true).toString().removePrefix("+"))
         assertEquals("2d8 + 3", i.spellDamage(cure, 1).toString())
-        assertEquals("1d8 + 6", i.rollExpr(i.f("Path to the Grave").rolls[0]).toString())
+        assertEquals("6", i.rollExpr(i.f("Path to the Grave").rolls[0]).toString().removePrefix("+"))
+        assertEquals("1d4", i.rollExpr(i.f("Circle of Mortality").rolls[0]).toString())
+        assertEquals("1d6", info(cleric(11, "grave"), all).let { it.rollExpr(it.f("Circle of Mortality").rolls[0]) }.toString())
+        for (e in listOf(Economy.ACTION, Economy.BONUS)) assertTrue(i.battleOptions(e).any { it.name == "Spare the Dying" }, "$e")
         assertEquals(3, i.f("Sentinel at Death's Door").max)
         assertTrue(i.battleOptions(Economy.BONUS).any { it.name == "Path to the Grave" && it.feature?.pool == "Channel Divinity" })
         assertTrue(i.battleOptions(Economy.REACTION).any { it.name == "Sentinel at Death's Door" })

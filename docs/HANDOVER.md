@@ -1,4 +1,4 @@
-# Handover: D&D Wizard Companion (prototype v0.13)
+# Handover: D&D Wizard Companion (prototype v0.14)
 
 > The project was moved into this repository after v0.13: `backend/rules/` became `rules/`, `frontend/` became `pwa/`, and this file moved to `docs/`.
 > Notes for v0.13 and older use the old paths.
@@ -130,3 +130,12 @@ Replacement for D&D Beyond's character manager: simpler, PWA (web + phone), Java
 - **Source books** replace the "SRD only" switch: every record has `source`, and Settings has a switch per book. Only the SRD is on at first; the first non-free book asks about ownership, once. Characters that use a book that is off show a warning.
 - Besides the books Noah listed there are switches for FR:HoF, XGE14, TCE14 (imported cleric spells) and UA25 (the playtest Grave Domain). MM5.5 and R:HW are listed but empty.
 - Books are an Android feature; the PWA still shows every loaded pack.
+
+## v0.14 changes: Ravenloft: The Horrors Within, part 1
+Entered by hand from Noah's own copy, in the private pack, tagged `R:HW`. Only the pages received so far: Grave Domain, 4 backgrounds, 4 species, 2 origin feats, 3 Dark Gifts.
+- **Grave Domain** is now the printed version (same id `grave`); the playtest one is gone, so `UA25` is empty. Characters with it need the `R:HW` switch on.
+- **Dark Gifts** are feats with `category: "Dark Gift"`. Offered as a background's feat (`featFrom`), wherever an origin feat is, and with "My DM gives me a Dark Gift" on the Abilities tab (`gainFeat`).
+- **Drawbacks** (core `Drawback.kt`, UI `GiftControls.kt`): a natural 1 rolled in the app asks for the save in the dice dialog; for dice rolled at the table the drawback has an "I rolled a natural 1" button. Failing puts a timed effect on the sheet.
+- New data fields: see "Added in v0.14" in `rules/SCHEMA.md`.
+- Known gaps: the spellcasting ability chosen for a species or feat isn't stored (the class's is used); size, languages and tools are text only; Mist Wanderer recommends Mist Walker, which isn't in the data yet (the creator asks for another Dark Gift). The PWA shows the new content but not the new mechanics.
+- Still to come: the other Dark Gifts, and any other subclasses, spells and items in the book.

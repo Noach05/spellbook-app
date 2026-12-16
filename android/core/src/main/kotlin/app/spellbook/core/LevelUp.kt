@@ -23,6 +23,8 @@ data class LevelUpDraft(
     val featureSpells: Map<String, List<String>> = emptyMap(),
     /** Picked option per feature with `options` (Divine Order), by feature name. */
     val options: Map<String, String> = emptyMap(),
+    /** Skill for a new feat with `swapExpertise` (Echoing Soul). */
+    val featExpertise: String? = null,
 )
 
 enum class Step { HP, LINEAGE, RACE_FEAT, FEAT, SKILLS, EXPERTISE, SUBCLASS, OPTIONS, GRANT, SPELLS, SPELL_CHOICE, SUMMARY }
@@ -105,7 +107,13 @@ class LevelUpInfo(val rules: Rules, val char: Character, val d: LevelUpDraft) {
     /** A feat like Tough taken now also counts for the earlier levels. */
     val featHpRetro: Int = (listOfNotNull(d.feat) + d.raceFeats).mapNotNull(rules::feat).sumOf { it.hpPerLevel } * (lvl - 1)
     /** Skill picks granted by new feats like Skilled. */
-    val featSkillCount: Int = newFeats.filter { it.choice?.type == "skills" }.sumOf { it.choice!!.count }
+    val featSkillFeats: List<Feat> = newFeats.filter { it.choice?.type == "skills" }
+    val featSkillCount: Int = featSkillFeats.sumOf { it.choice!!.count }
+    /** Skills and Expertise new feats always give (Aberrant Anatomy: Perception). */
+    private val fixedSkills: List<String> = newFeats.flatMap { it.skills }
+    private val fixedExpertise: List<String> = newFeats.flatMap { it.expertise }
+    /** New feat with one Expertise to pick (Echoing Soul). */
+    val expertiseFeat: Feat? = newFeats.find { it.swapExpertise }
     val raceSkillTrait: Feature? = traits.find { it.skillGrant != null }
     val raceSkillCount: Int = raceSkillTrait?.skillGrant?.count ?: 0
     val classSkillCount: Int = cls.skillChoices?.count ?: 0
@@ -116,7 +124,7 @@ class LevelUpInfo(val rules: Rules, val char: Character, val d: LevelUpDraft) {
         if (lvl == 1 && raceFeatCount > 0) add(Step.RACE_FEAT)
         if (lvl in cls.asiLevels) add(Step.FEAT)
         if ((lvl == 1 && cls.skillChoices != null) || featSkillCount > 0) add(Step.SKILLS)
-        if (choice != null) add(Step.EXPERTISE)
+        if (choice != null || expertiseFeat != null) add(Step.EXPERTISE)
         if (lvl == cls.subclassLevel) add(Step.SUBCLASS)
         if (optionFeatures.isNotEmpty()) add(Step.OPTIONS)
         if (grantCount > 0) add(Step.GRANT)
@@ -130,15 +138,17 @@ class LevelUpInfo(val rules: Rules, val char: Character, val d: LevelUpDraft) {
 
     // Options per step
     private val allSkills = rules.skillNames
-    val raceFeatOptions: List<Feat> get() = rules.feats.filter { it.origin && it.name !in char.feats }
+    val raceFeatOptions: List<Feat> get() = rules.feats.filter { (it.origin || it.category == DARK_GIFT) && it.name !in char.feats }.sortedBy { !it.origin }
     val classSkillOptions: List<String> get() = (cls.skillChoices?.options(allSkills) ?: emptyList())
-        .filter { it !in char.skills && it !in d.raceSkills && it !in d.featSkills }
+        .filter { it !in char.skills && it !in fixedSkills && it !in d.raceSkills && it !in d.featSkills }
     val raceSkillOptions: List<String> get() = (raceSkillTrait?.skillGrant?.options(allSkills) ?: emptyList())
-        .filter { it !in char.skills && it !in d.classSkills && it !in d.featSkills }
+        .filter { it !in char.skills && it !in fixedSkills && it !in d.classSkills && it !in d.featSkills }
     val featSkillOptions: List<String> get() = allSkills
-        .filter { it !in char.skills && it !in d.classSkills && it !in d.raceSkills }
+        .filter { it !in char.skills && it !in fixedSkills && it !in d.classSkills && it !in d.raceSkills }
     val expertiseOptions: List<String> get() = (choice?.options(allSkills) ?: emptyList())
-        .filter { it in ownedSkills && it !in char.expertise }
+        .filter { it in ownedSkills && it !in char.expertise && it !in fixedExpertise && it != d.featExpertise }
+    val featExpertiseOptions: List<String> get() = allSkills
+        .filter { (it in ownedSkills || it in fixedSkills) && it !in char.expertise && it !in fixedExpertise && it !in d.expertise }
     /** Feats for the feat step: general feats of this level or lower and origin feats, each once unless repeatable. */
     val featOptions: List<Feat> get() = rules.feats.filter { (it.origin || it.minLevel <= lvl) && (it.repeatable || it.name !in char.feats) && it.meetsPrerequisite(char) }
     /** Abilities that can take the feat's `abilityIncrease` (not already at the maximum). */
@@ -153,6 +163,7 @@ class LevelUpInfo(val rules: Rules, val char: Character, val d: LevelUpDraft) {
     /** Cantrips a feature already gives (Improved Illusions: Minor Illusion). */
     private val featureCantrips: List<String> = (cls.features.filterKeys { it <= lvl }.values.flatten() +
         (subclass?.features?.filterKeys { it <= lvl }?.values?.flatten() ?: emptyList())).flatMap { it.spells } +
+        traits.flatMap { it.spells } + (char.feats.mapNotNull(rules::feat) + newFeats).flatMap { f -> f.spells + f.benefits.flatMap { it.spells } } +
         (subclass?.spells?.filterKeys { it <= lvl }?.values?.flatten() ?: emptyList())
     val cantripOptions: List<Spell> get() = all.filter { it.level == 0 && it.name !in char.cantrips && it.name !in lineageCantrips && it.name !in featureCantrips && char.featureSpells.values.none { v -> it.name in v } }
     val spellOptions: List<Spell> get() = all.filter { it.level in 1..maxSlotLevel && it.name !in char.spellbook && it.name !in d.grant }
@@ -185,7 +196,7 @@ class LevelUpInfo(val rules: Rules, val char: Character, val d: LevelUpDraft) {
         Step.LINEAGE -> lineage != null
         Step.RACE_FEAT -> d.raceFeats.size == raceFeatCount
         Step.SKILLS -> d.classSkills.size == classSkillsNeeded && d.raceSkills.size == raceSkillsNeeded && d.featSkills.size == featSkillsNeeded
-        Step.EXPERTISE -> d.expertise.size == (choice?.count ?: 0)
+        Step.EXPERTISE -> d.expertise.size == (choice?.count ?: 0) && (expertiseFeat == null || d.featExpertise in featExpertiseOptions)
         Step.FEAT -> d.feat != null &&
             (feat?.asi != true || (d.asi.size == 2 && asiAllowed(d.asi))) &&
             (feat?.abilityIncrease == null || featAbilityOptions.isEmpty() || d.featAbility in featAbilityOptions)
@@ -216,15 +227,16 @@ class LevelUpInfo(val rules: Rules, val char: Character, val d: LevelUpDraft) {
             abilities = abilities,
             subclass = subclassId,
             lineage = d.lineage ?: char.lineage,
-            skills = ownedSkills,
-            expertise = char.expertise + d.expertise,
+            skills = (ownedSkills + fixedSkills).distinct(),
+            expertise = (char.expertise + d.expertise + fixedExpertise).distinct(),
             feats = char.feats + listOfNotNull(d.feat) + d.raceFeats,
             hp = char.hp.copy(max = char.hp.max + gained, current = char.hp.current + gained),
-            featureOptions = char.featureOptions + d.options.filterKeys { k -> optionFeatures.any { it.name == k } },
+            featureOptions = char.featureOptions + d.options.filterKeys { k -> optionFeatures.any { it.name == k } } +
+                listOfNotNull(expertiseFeat?.let { f -> d.featExpertise?.let { f.name to it } }),
             cantrips = char.cantrips + d.cantrips,
             spellbook = char.spellbook + d.grant + d.spells,
-            // Spells you prepared yourself that the subclass now always prepares free their place
-            prepared = char.prepared - newSubclassSpells.toSet(),
+            // Spells you prepared yourself that the subclass or a feat now always prepares free their place
+            prepared = char.prepared - (newSubclassSpells + newFeats.flatMap { it.spells }).toSet(),
             slotsUsed = emptyList(),
             deathSaves = DeathSaves(),
             conditions = if (char.hp.current == 0) char.conditions - "unconscious" else char.conditions,
@@ -233,4 +245,19 @@ class LevelUpInfo(val rules: Rules, val char: Character, val d: LevelUpDraft) {
                 .associate { sc -> sc.key to sc.picks.flatMap { spellChoicePicked(sc, it) } },
         )
     }
+}
+
+/**
+ * A feat gained outside a level-up: a Dark Gift the DM bestows. [skills]: picks for the feat's skill `choice`;
+ * [expertise]: the skill for `swapExpertise`.
+ */
+fun Character.gainFeat(f: Feat, skills: List<String> = emptyList(), expertise: String? = null): Character {
+    if (f.name in feats && !f.repeatable) return this
+    return copy(
+        feats = feats + f.name,
+        skills = (this.skills + f.skills + skills).distinct(),
+        expertise = (this.expertise + f.expertise).distinct(),
+        featureOptions = if (f.swapExpertise && expertise != null) featureOptions + (f.name to expertise) else featureOptions,
+        prepared = prepared - f.spells.toSet(),
+    )
 }

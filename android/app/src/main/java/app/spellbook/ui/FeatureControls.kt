@@ -34,10 +34,11 @@ import app.spellbook.core.SheetInfo
 import app.spellbook.core.Spell
 import app.spellbook.core.attune
 import app.spellbook.core.baseName
+import app.spellbook.core.restoreUse
 import app.spellbook.core.spendUse
 
 /** The feature has uses to track or dice to roll. */
-val SheetFeature.hasControls: Boolean get() = limit != null || pool != null || rolls.isNotEmpty()
+val SheetFeature.hasControls: Boolean get() = limit != null || pool != null || rolls.isNotEmpty() || save != null || drawback != null
 
 /**
  * Uses and dice of a feature, on the Abilities and Battle tabs. Channel Divinity options share one pool of uses.
@@ -49,6 +50,7 @@ fun FeatureControls(s: SheetInfo, f: SheetFeature, onSave: (Character) -> Unit, 
     val roller = LocalRoller.current
     val limited = f.limit != null || f.pool != null
     val left = s.usesLeft(f)
+    var rolledOne by remember { mutableStateOf(false) }
     Gap(4)
     if (limited && (f.max > 1 || f.pool != null)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -62,11 +64,14 @@ fun FeatureControls(s: SheetInfo, f: SheetFeature, onSave: (Character) -> Unit, 
             val label = if (left <= 0) "Used up" else if (f.action == "divineIntervention") "Choose a spell" else "Use"
             SmallButton(label, onUse ?: { onSave(s.char.spendUse(f)) }, enabled = left > 0 && available)
             SmallButton("Undo", { onSave(s.char.spendUse(f, -1)) }, enabled = left < f.max, color = Ink)
+            // Keeper of Souls: a high slot brings a use back
+            if (f.restoreSlot > 0 && left < f.max) for (l in f.restoreSlot..s.slots.size) if (s.left(l - 1) > 0)
+                SmallButton("Back for a level $l slot", { onSave(s.char.restoreUse(s, f, l)) }, color = Ink)
         } else if (onUse != null) SmallButton("Use", onUse, enabled = available)
         for (r in f.rolls) {
             val always = r.heal && s.ownFeatures.any { it.maxHealing == "always" }
             val d = s.rollExpr(r)
-            if (d.terms.isEmpty()) continue // not gained yet (Sear Undead before level 5)
+            if (!s.rollReady(r)) continue // not gained yet (Sear Undead before level 5)
             val title = "${f.baseName}: ${r.label}${if (r.type.isNotEmpty()) " (${r.type})" else ""}"
             val shown = if (always) d.maximised() else d
             SmallButton("${r.label} $shown", { roller.damage(title, shown) }, color = Ink)
@@ -74,7 +79,17 @@ fun FeatureControls(s: SheetInfo, f: SheetFeature, onSave: (Character) -> Unit, 
                 SmallButton("${r.label} at 0 HP: ${d.maximised()}", { roller.damage(title, d.maximised()) }, color = Ink)
         }
     }
-    val saves = f.rolls.filter { s.rollExpr(it).terms.isNotEmpty() }.mapNotNull { it.save }.distinct()
+    if (f.drawback != null) {
+        SmallButton("I rolled a natural 1", { rolledOne = true }, color = Ink)
+        if (rolledOne) AlertDialog(
+            onDismissRequest = { rolledOne = false },
+            title = { Text("Natural 1") },
+            text = { DrawbackSave(s, f, onSave) },
+            confirmButton = { Button({ rolledOne = false }) { Text("Close") } },
+        )
+    }
+    f.save?.let { MutedText("${ABILITY_NAME[it.ability]} save, DC ${s.featureDc(it)}.") }
+    val saves = f.rolls.filter { s.rollReady(it) }.mapNotNull { it.save }.distinct()
     for (k in saves) MutedText("${ABILITY_NAME[k]} save, DC ${s.saveDc}.")
     if (f.limit != null) MutedText(
         if (f.shortRestRegain > 0) "A short rest gives ${f.shortRestRegain} back, a long rest all."

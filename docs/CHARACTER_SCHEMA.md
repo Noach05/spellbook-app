@@ -33,7 +33,7 @@ Not modelled yet: tool proficiencies, hit dice, multiclassing. `featureCounts["A
 
 Added in v0.12 (older characters get the defaults):
 - `hp.temp` (temporary HP, default 0) and `hp.bonus` (extra maximum HP until a long rest, default 0).
-- `featureOptions`: `{"Divine Order": "Protector"}`.
+- `featureOptions`: `{"Divine Order": "Protector"}`. Since v0.14 also the changeable Expertise of a feat: `{"Echoing Soul": "Arcana"}` (not in `expertise`).
 - `defences`: damage types set by hand, `{"Fire": "resist" | "immune" | "vulnerable"}`.
 - `featureCounts["Channel Divinity"]`: spent uses of the shared pool; features with a `pool` have no counter of their own.
 

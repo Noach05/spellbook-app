@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -68,19 +69,19 @@ class DiceRoller {
 
 val LocalRoller = staticCompositionLocalOf { DiceRoller() }
 
-/** Provides a [DiceRoller] to [content] and shows its dialog. */
+/** Provides a [DiceRoller] to [content] and shows its dialog. [after] adds what can follow the roll below the total. */
 @Composable
-fun WithDice(content: @Composable () -> Unit) {
+fun WithDice(after: @Composable (RollResult) -> Unit = {}, content: @Composable () -> Unit) {
     val roller = remember { DiceRoller() }
     CompositionLocalProvider(LocalRoller provides roller) {
         content()
-        roller.current?.let { RollDialog(it, roller.serial, roller::dismiss) }
+        roller.current?.let { RollDialog(it, roller.serial, roller::dismiss, after) }
     }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun RollDialog(r: RollResult, serial: Int, onDismiss: () -> Unit) {
+private fun RollDialog(r: RollResult, serial: Int, onDismiss: () -> Unit, after: @Composable (RollResult) -> Unit) {
     // Tumble: faces show random numbers while they spin, then settle on the real values.
     var settled by remember(serial) { mutableStateOf(false) }
     var tick by remember(serial) { mutableIntStateOf(0) }
@@ -108,6 +109,7 @@ private fun RollDialog(r: RollResult, serial: Int, onDismiss: () -> Unit) {
                         r.crit -> Text("Natural 20!", color = Gold, fontWeight = FontWeight.Bold)
                         r.fumble -> Text("Natural 1", color = Danger, fontWeight = FontWeight.Bold)
                     }
+                    key(serial) { after(r) }
                 } else Text("…", style = MaterialTheme.typography.displayMedium, color = Muted)
             }
         },
