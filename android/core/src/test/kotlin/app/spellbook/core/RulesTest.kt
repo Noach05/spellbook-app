@@ -49,9 +49,8 @@ class RulesTest {
         val books = listOf(Book("SRD5.5", "System"), Book("PHB5.5", "Handbook"), Book("XGE14", "Guide"))
         val r = Fixtures.srd.copyWith(books = books, races = listOf(
             Race("Elf", source = listOf("SRD5.5", "PHB5.5")), Race("Aasimar", source = listOf("PHB5.5")), Race("Mine", pack = HOMEBREW), Race("Old", pack = "srd")))
-        assertEquals(listOf("SRD5.5: Elf, Old", "PHB5.5: Elf, Aasimar", "Homebrew: Mine"),
+        assertEquals(listOf("SRD5.5: Elf, Old", "PHB5.5: Aasimar, Elf", "Homebrew: Mine"),
             r.speciesBooks.map { b -> b.name + ": " + b.species.joinToString { it.name } })
-        assertEquals("Handbook (PHB5.5)", r.speciesBooks[1].label)
         assertEquals(listOf("SRD5.5"), r.onlyBooks(setOf("SRD5.5")).speciesBooks.map { it.name })
     }
 

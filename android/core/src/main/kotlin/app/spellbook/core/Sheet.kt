@@ -112,10 +112,12 @@ class SheetInfo(val rules: Rules, val char: Character) {
     /** The option picked for a feature with `options` (Divine Order), or null. */
     private fun chosenOption(f: Feature): Feature? = f.options?.find { it.name == char.featureOptions[f.optionOf ?: f.name] }
 
+    /** Species traits, with what was picked for them (Shifting: Beasthide). */
+    val raceTraits: List<Feature> = (race?.traits ?: emptyList()).flatMap { f -> listOfNotNull(f, chosenOption(f)) }
     /** Parts of feats with their own uses (Survivor: Steel Yourself), with the feat's name. */
     val featBenefits: List<Pair<String, Feature>> = feats.distinct().flatMap { f -> f.benefits.map { f.name to it } }
     /** Everything written as a feature: race traits, class and subclass features, parts of feats. */
-    val allFeatures: List<Feature> = (race?.traits ?: emptyList()) + ownFeatures + featBenefits.map { it.second }
+    val allFeatures: List<Feature> = raceTraits + ownFeatures + featBenefits.map { it.second }
 
     /** Features with a pick that hasn't been made: a feat's, or on an imported character. */
     val openChoices: List<Feature> = allFeatures.filter { it.asksOption && chosenOption(it) == null }
@@ -161,7 +163,7 @@ class SheetInfo(val rules: Rules, val char: Character) {
     // ---- Damage defences ----
 
     private val defenceSources: List<Pair<String, Defensive>> =
-        (race?.traits ?: emptyList()).map { char.race to it } + listOfNotNull(lineage?.let { it.name to it }) +
+        raceTraits.map { char.race to it } + listOfNotNull(lineage?.let { it.name to it }) +
             ownFeatures.map { it.name to it } + feats.map { it.name to it } + featBenefits.map { it.second.name to it.second } + effects.map { it.name to it } + activeItems.map { it.name to it }
     /** Resistance, Immunity and Vulnerability to [type] with their sources. Unknown ("") damage has none. */
     fun defence(type: String): Defence {
@@ -182,8 +184,11 @@ class SheetInfo(val rules: Rules, val char: Character) {
         val dex = mod(ability("dex"))
         val body = bodyArmour
         val shield = wornArmour.any { it.shieldBonus != null }
-        val without = ((effects.mapNotNull { it.acBase } + 10) + allFeatures.mapNotNull { it.unarmored }.filter { it.shield || !shield }.map { 10 + mod(ability(it.ability)) }).maxOf { it } + dex
-        val base = if (body == null) without else bonuses.sumOf { it.armouredAc } + body.armorBase!! + when (val m = body.dexMax ?: 99) { 0 -> 0; else -> minOf(dex, m) }
+        fun own(u: Unarmored) = u.base + (u.ability?.let { mod(ability(it)) } ?: 0) + (if (u.dex) dex else 0)
+        val mine = allFeatures.mapNotNull { it.unarmored }.filter { it.shield || !shield }
+        val without = ((effects.mapNotNull { it.acBase } + 10).map { it + dex } + mine.map(::own)).max()
+        val base = if (body == null) without else maxOf(bonuses.sumOf { it.armouredAc } + body.armorBase!! + when (val m = body.dexMax ?: 99) { 0 -> 0; else -> minOf(dex, m) },
+            mine.filter { it.base > 10 }.maxOfOrNull(::own) ?: 0)
         val total = base + (wornArmour.mapNotNull { it.shieldBonus }.maxOrNull() ?: 0) + activeItems.sumOf { it.acBonus } + bonuses.sumOf { it.ac } + fromAbility("ac") + effects.sumOf { it.ac }
         maxOf(total, effects.mapNotNull { it.acMin }.maxOrNull() ?: 0)
     }
@@ -217,7 +222,7 @@ class SheetInfo(val rules: Rules, val char: Character) {
     val attackedWithDis: Boolean = effects.any { "attackedBy" in it.dis }
 
     /** DEX modifier, plus the proficiency bonus with Alert, minus Exhaustion. */
-    val initiative = mod(ability("dex")) + (if (feats.any { it.initiativeBonus == "pb" }) pb else 0) + bonuses.sumOf { it.initiative } + fromAbility("initiative") + d20("initiative").flat
+    val initiative = mod(ability("dex")) + (if (feats.any { it.initiativeBonus == "pb" } && bonuses.none { it.fromAbility["initiative"] == "pb" }) pb else 0) + bonuses.sumOf { it.initiative } + fromAbility("initiative") + d20("initiative").flat
     val saveDc = 8 + pb + spellMod + activeItems.sumOf { it.spellDcBonus } + bonuses.sumOf { it.spellDc }
     val spellAttack = pb + spellMod + activeItems.sumOf { it.spellAttackBonus } + bonuses.sumOf { it.spellAttack } + d20("spellAttack").flat
     val canLevelUp = char.level < cls.maxLevel
@@ -274,7 +279,7 @@ class SheetInfo(val rules: Rules, val char: Character) {
         pool = pool, shortRestRegain = shortRestRegain, rolls = rolls, dropTo1 = dropTo1,
         save = save, drawback = drawback, hitDie = hitDie, book = book,
         restoreSlot = if (restoreFor != null) 0 else maxOf(restoreSlot, ownFeatures.find { it.restoreFor == name }?.restoreSlot ?: 0),
-        cost = cost, effect = effect, tempHp = tempHp, refill = refill, restorePool = restorePool, restoreCost = restoreCost, spends = spends, gainSlot = gainSlot,
+        cost = cost, effect = effect?.takeIf { char.level >= effectFrom }, tempHp = tempHp, refill = refill, restorePool = restorePool, restoreCost = restoreCost, spends = spends, gainSlot = gainSlot,
     )
     /** A feature with a picked option shows as "Divine Order: Protector" with the option's text. */
     private fun Feature.sheetChosen(src: String, book: String): SheetFeature =
@@ -294,7 +299,7 @@ class SheetInfo(val rules: Rules, val char: Character) {
         (race?.traits ?: emptyList()).map { t ->
             val l = if (t.lineage != null) lineage else null
             val book = race?.bookTag ?: ""
-            if (l == null) t.sheet(char.race, book)
+            if (l == null) t.sheetChosen(char.race, book)
             else t.sheet(char.race, book).copy(
                 name = "${t.name}: ${l.name}",
                 text = listOf(l.text, l.spells.joinToString(" · ") { "${it.spell} (level ${it.level})" }, t.text ?: "")
@@ -317,7 +322,7 @@ class SheetInfo(val rules: Rules, val char: Character) {
 
     /** All spell choices the character has: Spell Mastery, Signature Spells, Magic Initiate... */
     val spellChoices: List<SpellChoiceSource> =
-        ownFeatures.mapNotNull { f -> f.spellChoice?.let { SpellChoiceSource(f.name, f.text, it) } } +
+        (raceTraits + ownFeatures).mapNotNull { f -> f.spellChoice?.let { SpellChoiceSource(f.name, f.text, it) } } +
             feats.mapNotNull { f -> f.spellChoice?.let { SpellChoiceSource(f.name, f.text, it) } }
 
     /** [s] is on the list, school and casting time that [sc] asks for (not counting its level). */
@@ -493,8 +498,11 @@ class SheetInfo(val rules: Rules, val char: Character) {
         extra.fold(weaponDice(w)[option].second.plus(weaponDamageMod(w))) { d, r -> d + rollExpr(r) }
     fun weaponDamageMod(w: Equipment): Int = mod(ability(weaponAbility(w))) + w.weaponBonus + bonuses.sumOf { it.weaponDamage }
     /** Unarmed Strike, for characters that are good at it. */
-    private val unarmed: Equipment? = if (ownFeatures.none { it.martialArts.isNotEmpty() || it.unarmedDie != null }) null
-        else Equipment(UNARMED, category = "Weapon", damage = "${martialDie ?: ownFeatures.firstNotNullOfOrNull { it.unarmedDie } ?: "1"} bludgeoning")
+    private val unarmed: Equipment? = if (allFeatures.none { it.martialArts.isNotEmpty() || it.unarmedDie != null }) null else {
+        val dice = listOfNotNull(martialDie) + allFeatures.mapNotNull { it.unarmedDie }
+        val best = dice.map { it.substringBefore(" ") }.maxByOrNull { Dice.parse(it).terms.first().sides } ?: "1"
+        Equipment(UNARMED, category = "Weapon", damage = "$best ${dice.firstOrNull { " " in it }?.substringAfter(" ") ?: "bludgeoning"}")
+    }
     /** Weapons in the inventory (premade items with damage), Unarmed Strikes and weapons from features. */
     val weapons: List<Equipment> = (char.inventory.mapNotNull { rules.item(it.name) }.filter { it.isWeapon && it.damage != null } + ownFeatures.flatMap { it.weapons } + listOfNotNull(unarmed)).distinctBy { it.name }
 

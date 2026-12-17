@@ -197,3 +197,9 @@ Amounts (`count`, `add`, `tempHp`, `refill.amount`) can be sums and products of 
 **`bonuses`:** `rangedAttack`, `armouredAc`, `fromAbility` (`{"saves": "cha"}`; for `saves`, `weaponAttack`, `initiative`, `ac`, `speed`). **Conditions:** `bonuses`, `d20Min`; tokens `spellAttack` and `weaponAttack`. **Items:** `mastery`, `ability`.
 
 **`options/options.json`:** FEATUREs with `type`, `minLevel`, `requires` (another option) and `classes`. **`masteries/masteries.json`:** `name` and `text`.
+
+## Added in v0.20 (species)
+- `unarmored`: `base` (natural armour, 13) and `dex: false` (a fixed AC). With a `base` above 10 it also counts when the worn armour gives less.
+- `unarmedDie` can have a damage type: `"1d6 slashing"`.
+- `effectFrom`: character level from which a species trait has its `effect`.
+- Species traits can have `options` (asked at level 1, on the sheet for an imported character), `skills`, `spellsAt` with `spellsFree`, and `bonuses`.

@@ -53,7 +53,7 @@ class RuleBook internal constructor(private val official: Rules, private val on:
 
     val classes: Array<Any?> = rules.classes.entries.arr { (id, c) -> obj("id" to id, "name" to c.name, "book" to c.bookTag) }
     /** Books with species in them: name, label and the names of the species. */
-    val speciesBooks: Array<Any?> = rules.speciesBooks.arr { b -> obj("name" to b.name, "label" to b.label, "species" to b.species.map { it.name }.arr()) }
+    val speciesBooks: Array<Any?> = rules.speciesBooks.arr { b -> obj("name" to b.name, "title" to b.title, "species" to b.species.map { it.name }.arr()) }
     val backgrounds: Array<Any?> = rules.backgrounds.arr { b ->
         obj("name" to b.name, "book" to b.bookTag, "abilities" to b.abilities.arr(), "skills" to b.skills.arr(), "feat" to b.feat, "featFrom" to b.featFrom,
             "feats" to rules.backgroundFeats(b).arr { obj("name" to it.name, "book" to it.bookTag, "text" to it.fullText, "gift" to (it.category == DARK_GIFT)) })

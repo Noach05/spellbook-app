@@ -163,9 +163,9 @@ fun SmallButton(text: String, onClick: () -> Unit, enabled: Boolean = true, colo
 
 /** Button that is filled when selected, as wide as it can be. */
 @Composable
-fun ChoiceButton(selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, content: @Composable () -> Unit) =
+fun ChoiceButton(selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, side: Dp = 14.dp, content: @Composable () -> Unit) =
     Plate(onClick, modifier.fillMaxWidth(), enabled, if (selected) Red else Paper, if (selected) Color(0xFFFFF8EC) else Ink,
-        if (selected) Gold else Divider, PaddingValues(horizontal = 14.dp, vertical = 9.dp), 40.dp, selected) { content() }
+        if (selected) Gold else Divider, PaddingValues(horizontal = side, vertical = 9.dp), 40.dp, selected) { content() }
 
 // ---- Marks ----
 

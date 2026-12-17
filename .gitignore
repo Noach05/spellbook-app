@@ -47,3 +47,6 @@ school-docs/
 
 # The rules logic built for the web version (npm run core)
 pwa/core/
+
+# Built apps: they can contain the private rules pack
+*.apk

@@ -16,14 +16,16 @@ android {
         applicationId = "app.spellbook"
         minSdk = 26
         targetSdk = 35
-        versionCode = 19
-        versionName = "0.19"
+        versionCode = 20
+        versionName = "0.20"
         buildConfigField("String", "RULES_PACKS", "\"${rulesPacks.joinToString(",")}\"")
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
+            // Signed with this computer's debug key, like the builds already on phones: they update without losing characters
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
     compileOptions {

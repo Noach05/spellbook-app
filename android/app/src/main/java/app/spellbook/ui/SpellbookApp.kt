@@ -205,7 +205,7 @@ private fun SettingsDialog(s: Settings, rules: Rules?, onDismiss: () -> Unit, on
 
                 Section("Table rules")
                 Row(Modifier.fillMaxWidth().clickable { components = !components }, verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
+                    Column(Modifier.weight(1f).padding(end = 12.dp)) {
                         Text("Material components", fontWeight = FontWeight.SemiBold)
                         Text("Casting needs a Component Pouch or focus, and materials with a price in your inventory. Consumed ones are used up.", style = MaterialTheme.typography.bodySmall, color = Muted)
                     }
@@ -219,7 +219,7 @@ private fun SettingsDialog(s: Settings, rules: Rules?, onDismiss: () -> Unit, on
                     val on = b.name in books
                     fun flip() { if (on) books = books - b.name else if (b.free || told) books = books + b.name else ask = b }
                     Row(Modifier.fillMaxWidth().clickable(enabled = n > 0 || on) { flip() }, verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
+                        Column(Modifier.weight(1f).padding(end = 12.dp)) {
                             Text(b.name, fontWeight = FontWeight.SemiBold, color = if (n > 0) Ink else Muted)
                             Text("${b.title} · ${if (n == 0) "nothing in the app yet" else "$n entries"}${if (b.free) " · free" else ""}",
                                 style = MaterialTheme.typography.bodySmall, color = Muted)

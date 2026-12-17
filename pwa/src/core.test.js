@@ -122,7 +122,7 @@ test('what the other classes bring', () => {
 test('everything says which book it is from', () => {
   const book = open()
   assert.equal(book.classes[0].book, 'SRD5.5')
-  assert.deepEqual([...book.speciesBooks.map(b => b.label)], ['System Reference Document 5.2 (SRD5.5)'])
+  assert.deepEqual([...book.speciesBooks.map(b => b.title)], ['System Reference Document 5.2'])
   assert.ok(book.speciesBooks[0].species.includes('Human'))
   const s = book.sheet(wizard(book, 3))
   assert.ok(s.features.every(f => f.book === 'SRD5.5'))

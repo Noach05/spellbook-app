@@ -48,7 +48,7 @@ export default function Create() {
         <Section title="Who you are" />
         <Text label="Character name" value={name} onChange={setName} autoFocus />
         <Select label="Class" value={cls} options={book.classes.map(c => [c.id, c.name, c.book])} onChange={pickClass} />
-        <Select label="Species from" value={from} options={book.speciesBooks.map(b => [b.name, b.label])}
+        <Select label="Species from" value={from} options={book.speciesBooks.map(b => [b.name, b.title, b.name])}
           onChange={n => { setFrom(n); const list = book.speciesBooks.find(b => b.name === n).species; if (!list.includes(race)) setRace(list[0]) }} />
         <Select label="Species" value={race} options={species} onChange={setRace} />
         <Segments options={[[1, 'Level 1'], [3, 'Level 3']]} value={goal} onChange={setGoal} />

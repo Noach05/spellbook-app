@@ -59,7 +59,7 @@ class LevelUpInfo(val rules: Rules, val char: Character, val d: LevelUpDraft) {
     val autoFeatures: List<Feature> = (cls.features[lvl] ?: emptyList()) + (subclass?.features?.get(lvl) ?: emptyList())
 
     /** Features gained now that ask to pick one option (Divine Order, Blessed Strikes). */
-    val optionFeatures: List<Feature> = autoFeatures.filter { it.asksOption }
+    val optionFeatures: List<Feature> = ((if (lvl == 1) rules.race(char.race)?.traits ?: emptyList() else emptyList()) + autoFeatures).filter { it.asksOption }
     private val pickedOptions: List<Feature> = optionFeatures.mapNotNull { f -> f.options!!.find { it.name == d.options[f.name] } }
 
     /** Class and subclass features up to and including this level. */
@@ -126,7 +126,9 @@ class LevelUpInfo(val rules: Rules, val char: Character, val d: LevelUpDraft) {
         .mapNotNull { (n, c) -> c?.takeIf { it.type == "skills" }?.let { n to it } }
     val featSkillCount: Int = skillSources.sumOf { it.second.count }
     /** Skills and Expertise new feats always give (Aberrant Anatomy: Perception). */
-    private val fixedSkills: List<String> = newFeats.flatMap { it.skills } + (autoFeatures + pickedOptions).flatMap { it.skills }
+    private val fixedSkills: List<String> = newFeats.flatMap { it.skills } + (autoFeatures + pickedOptions.filter { o -> traits.none { t -> t.options?.contains(o) == true } }).flatMap { it.skills }
+    /** Skills the species always gives. The sheet adds them by itself. */
+    private val traitSkills: List<String> = traits.flatMap { it.skills }
     private val fixedExpertise: List<String> = newFeats.flatMap { it.expertise }
     /** New feat with one Expertise to pick (Echoing Soul). */
     val expertiseFeat: Feat? = newFeats.find { it.swapExpertise }
@@ -159,16 +161,16 @@ class LevelUpInfo(val rules: Rules, val char: Character, val d: LevelUpDraft) {
     private val allSkills = rules.skillNames
     val raceFeatOptions: List<Feat> get() = rules.feats.filter { (it.origin || it.category == DARK_GIFT) && it.name !in char.feats }.sortedBy { !it.origin }
     val classSkillOptions: List<String> get() = (cls.skillChoices?.options(allSkills) ?: emptyList())
-        .filter { it !in char.skills && it !in fixedSkills && it !in d.raceSkills && it !in d.featSkills }
+        .filter { it !in char.skills && it !in traitSkills && it !in fixedSkills && it !in d.raceSkills && it !in d.featSkills }
     val raceSkillOptions: List<String> get() = (raceSkillTrait?.skillGrant?.options(allSkills) ?: emptyList())
-        .filter { it !in char.skills && it !in fixedSkills && it !in d.classSkills && it !in d.featSkills }
+        .filter { it !in char.skills && it !in traitSkills && it !in fixedSkills && it !in d.classSkills && it !in d.featSkills }
     val featSkillOptions: List<String> get() = allSkills.filter { n -> skillSources.any { (_, c) -> n in c.options(allSkills) } }
-        .filter { it !in char.skills && it !in fixedSkills && it !in d.classSkills && it !in d.raceSkills }
+        .filter { it !in char.skills && it !in traitSkills && it !in fixedSkills && it !in d.classSkills && it !in d.raceSkills }
     val expertiseOptions: List<String> get() = (choice?.options(allSkills) ?: emptyList())
-        .filter { it in ownedSkills && it !in char.expertise && it !in fixedExpertise && it != d.featExpertise }
+        .filter { (it in ownedSkills || it in traitSkills) && it !in char.expertise && it !in fixedExpertise && it != d.featExpertise }
     val expertiseNeeded: Int get() = minOf(choice?.count ?: 0, (d.expertise + expertiseOptions).distinct().size)
     val featExpertiseOptions: List<String> get() = allSkills
-        .filter { (it in ownedSkills || it in fixedSkills) && it !in char.expertise && it !in fixedExpertise && it !in d.expertise }
+        .filter { (it in ownedSkills || it in fixedSkills || it in traitSkills) && it !in char.expertise && it !in fixedExpertise && it !in d.expertise }
     /** Feats for the feat step: general feats of this level or lower and origin feats, each once unless repeatable. */
     val featOptions: List<Feat> get() = rules.feats.filter { (it.origin || it.minLevel <= lvl) && (it.repeatable || it.name !in char.feats) && it.meetsPrerequisite(char) }
     /** Abilities that can take the feat's `abilityIncrease` (not already at the maximum). */
@@ -188,7 +190,7 @@ class LevelUpInfo(val rules: Rules, val char: Character, val d: LevelUpDraft) {
     /** Cantrips a feature already gives (Improved Illusions: Minor Illusion). */
     private val featureCantrips: List<String> = (cls.features.filterKeys { it <= lvl }.values.flatten() +
         (subclass?.features?.filterKeys { it <= lvl }?.values?.flatten() ?: emptyList())).flatMap { it.spellsFor(lvl) } +
-        traits.flatMap { it.spells } + (char.feats.mapNotNull(rules::feat) + newFeats).flatMap { f -> f.spells + f.benefits.flatMap { it.spells } } +
+        traits.flatMap { it.spellsFor(lvl) } + (char.feats.mapNotNull(rules::feat) + newFeats).flatMap { f -> f.spells + f.benefits.flatMap { it.spells } } +
         (subclass?.spells?.filterKeys { it <= lvl }?.values?.flatten() ?: emptyList())
     val cantripOptions: List<Spell> get() = all.filter { it.level == 0 && it.name !in char.cantrips && it.name !in lineageCantrips && it.name !in featureCantrips && char.featureSpells.values.none { v -> it.name in v } }
     val spellOptions: List<Spell> get() = all.filter { it.level in 1..maxSlotLevel && it.name !in char.spellbook && it.name !in d.grant }
@@ -263,7 +265,7 @@ class LevelUpInfo(val rules: Rules, val char: Character, val d: LevelUpDraft) {
             cantrips = char.cantrips + d.cantrips,
             spellbook = char.spellbook + d.grant + d.spells,
             // Spells you prepared yourself that the subclass or a feat now always prepares free their place
-            prepared = char.prepared - (newSubclassSpells + newFeats.flatMap { it.spells } + (autoFeatures + pickedOptions + newPicks).flatMap { it.spellsFor(lvl) }).toSet(),
+            prepared = char.prepared - (newSubclassSpells + newFeats.flatMap { it.spells } + (traits + autoFeatures + pickedOptions + newPicks).flatMap { it.spellsFor(lvl) }).toSet(),
             slotsUsed = emptyList(),
             deathSaves = DeathSaves(),
             conditions = if (char.hp.current == 0) char.conditions - "unconscious" else char.conditions,

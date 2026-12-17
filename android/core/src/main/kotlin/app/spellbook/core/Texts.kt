@@ -104,7 +104,7 @@ fun LevelUpInfo.summary(): List<Pair<String, String>> = buildList {
     val racial = if (hpBonus > 0) ", racial +${hpBonus}" else ""
     card("Hit points", "+${hpGain} (${if (lvl == 1) "max die" else "roll ${d.roll}"}, CON ${signed(conMod)})$conBonus$racial")
     for (f in autoFeatures) card("${f.name} (automatic)", f.text)
-    if (slots.isNotEmpty()) card("Spell slots", slots.mapIndexed { j, n -> "L${j + 1}: $n" }.joinToString("  "))
+    if (slots.isNotEmpty()) card("Spell slots", slots.withIndex().filter { it.value > 0 }.joinToString("  ") { (j, n) -> "L${j + 1}: $n" })
     cls.prepared?.get(lvl)?.let { card("Prepared spells", "You can prepare $it. Do this on the Spells tab." + if (cls.prepareWhen == "level" && lvl > 1) " You can also change one spell you have for another." else "") }
     lineage?.let { l -> if (newLineageSpells.isNotEmpty()) card("${l.name} spells", newLineageSpells.joinToString(", ") + ". Always prepared; levelled ones free once per long rest.") }
     if (d.raceFeats.isNotEmpty()) card("Origin feat", d.raceFeats.joinToString(", "))

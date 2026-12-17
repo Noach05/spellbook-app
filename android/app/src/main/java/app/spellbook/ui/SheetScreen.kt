@@ -492,7 +492,7 @@ private fun SpellsTab(s: SheetInfo, onSave: (Character) -> Unit, onCast: (Spell)
                 SmallButton("Undo", { onSave(c.adjustSlot(s, j, -1)) }, enabled = s.left(j) < n, color = Ink)
             }
             Gap(4)
-            MutedText("Tap a red level to go to its spells. Filled dot = slot available. Casting uses a slot automatically. Long rest restores all.")
+            MutedText("Tap a red level to go to its spells. Filled dot = slot available. Casting uses a slot automatically. A ${if (s.cls.pact) "short or long" else "long"} rest restores all.")
         }
         if (!s.casts) MutedText(if (s.known.isEmpty()) "A ${s.cls.name} has no spells of its own. Spells from a species, feat or ability show up here." else "Your class has no spell slots. These spells come from something else.")
         if (s.casts || s.known.isNotEmpty() || c.concentration != null) Column {

@@ -24,7 +24,7 @@ docs/                     HANDOVER.md (version-by-version notes), API.md, CHARAC
 ```
 
 ## Commands
-- Android: `cd android`, then `./gradlew :core:test` (JDK 17+) and `./gradlew :app:assembleDebug` (Android SDK). The default APK contains the private pack; use `-PrulesPacks=srd` for one to share.
+- Android: `cd android`, then `./gradlew :core:test` (JDK 17+) and `./gradlew :app:assembleDebug` (Android SDK). `./gradlew :app:assembleRelease` makes the APK for the own group. Both contain the private pack: never publish them; use `-PrulesPacks=srd` for one that anyone can have.
 - Backend: `cd backend && mvn spring-boot:run` (serves :8080). Maven uses `JAVA_HOME`, not the `java` on PATH; `java.version` in `pom.xml` is 21.
 - PWA: `cd pwa && npm install && npm run core && npm run dev` (Vite proxies `/api` to :8080). `npm run core` needs a JDK; run it again after a change in `android/core` or `android/web-core`. `npm test` runs the tests. `npm run build:pages` builds the version without a backend for GitHub Pages (SRD only, characters in localStorage).
 - Import rules, in this order and each with `"<CLI folder>"`: `node tools/import.mjs`, `fix_spell_lists.mjs`, `import_classes.mjs`, `tag_sources.mjs`. Class and subclass files come from `tools/mechanics` (SRD) and `rules/expanded/mechanics` (private): change those, not the JSON.

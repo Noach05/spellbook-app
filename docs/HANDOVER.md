@@ -1,4 +1,4 @@
-# Handover: D&D Wizard Companion (prototype v0.19)
+# Handover: D&D Wizard Companion (prototype v0.20)
 
 > The project was moved into this repository after v0.13: `backend/rules/` became `rules/`, `frontend/` became `pwa/`, and this file moved to `docs/`.
 > Notes for v0.13 and older use the old paths.
@@ -193,6 +193,12 @@ The web version was clicked through for every class. The Android app builds and 
 - **Battle tab:** masteries with their text, the number of attacks, and one panel with extra damage on a hit (Sneak Attack, Rage) that is added to the damage buttons of all weapons.
 - **Spells:** Pact Magic slots, Mystic Arcanum as a free cast, spell slots from a subclass (Eldritch Knight), and prepared spells that change on a long rest (all or one) or only with a level (`prepareWhen`). `Rules.classOf` gives the class as it is for a character.
 - **Book of everything:** spells, classes, species, feats and items show the short name of their source book at the right of their box. Species are chosen by book first.
-- **Home button** with the word Characters; the icon is a spell tome with a red dragon (`docs/icon`, `tools/render_icon.mjs`).
+- **Home button** with a house and the word Home; the icon is a spell tome with a red dragon (`docs/icon`, `tools/render_icon.mjs`).
 - Simplified on purpose: no stat blocks for Wild Shape and companions; Wild Magic only rolls, without its table; an ability that replaces STR or DEX for attacks counts for all weapons; Agonizing Blast can be taken once; tools and languages are text only. Extra damage does not spend the use it costs, that is a tap on the feature.
 - Not there yet: ranger and artificer, multiclassing.
+
+## v0.20 changes: more species, an APK to share, tested on an emulator
+- **Species:** 29 from Monsters of the Multiverse, in the private pack (Genasi are four species). New in the core: natural armour, claws and bites as Unarmed Strikes, choices inside a species (`options` on a trait, asked at level 1), spells by level, and a trait whose effect only comes at a level.
+- **APK to share:** `./gradlew :app:assembleRelease` is signed with the debug key of the computer (`~/.android/debug.keystore`), so it installs over earlier builds and keeps the characters. **Keep a copy of that file:** an APK signed with another key can't update the app. It contains the private pack, so it is only for the own group; `*.apk` is git-ignored.
+- **Emulator:** the virtual phone "Spellbook" (Android 15). Start it with `emulator -avd Spellbook` from the SDK's `emulator` folder, then `adb install -r <apk>`. Seen running there: settings, creating a Tabaxi rogue and a Kobold warlock to level 3, battle, extra damage, abilities, spells, effects and a long rest.
+- Species are listed alphabetically per book; some small layout fixes.

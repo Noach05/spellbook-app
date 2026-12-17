@@ -184,7 +184,7 @@ fun NumberField(label: String, value: String, onChange: (String) -> Unit, modifi
 @Composable
 fun <T> Segmented(options: List<Pair<T, String>>, value: T, onChange: (T) -> Unit) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        for ((v, label) in options) ChoiceButton(v == value, { onChange(v) }, Modifier.weight(1f)) {
+        for ((v, label) in options) ChoiceButton(v == value, { onChange(v) }, Modifier.weight(1f), side = 6.dp) {
             Text(label, style = MaterialTheme.typography.labelMedium, maxLines = 2)
         }
     }

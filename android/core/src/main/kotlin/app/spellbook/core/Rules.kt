@@ -140,9 +140,12 @@ data class FeatureRoll(
     val always: Boolean = false,
 )
 
-/** Armour Class without armour: 10 + DEX + [ability]; [shield]: you can still use a shield (Barbarian). */
+/**
+ * Armour Class without armour: [base] + DEX (unless [dex] is off) + [ability]; [shield]: you can still use a shield
+ * (Barbarian). With a [base] above 10 it is natural armour, which also counts when the armour you wear is worse (Lizardfolk).
+ */
 @Serializable
-data class Unarmored(val ability: String, val shield: Boolean = true)
+data class Unarmored(val ability: String? = null, val shield: Boolean = true, val base: Int = 10, val dex: Boolean = true)
 
 /** Spells from a subclass of a class that has none (Eldritch Knight). */
 @Serializable
@@ -272,6 +275,8 @@ data class Feature(
     val picks: List<Picks> = emptyList(),
     /** Using it puts this effect on you (Rage), temporary HP ([amount]) and gives uses back ([refill]). */
     val effect: String? = null,
+    /** Character level from which a species trait has its [effect] (Blessing of the Raven Queen: 3). */
+    val effectFrom: Int = 1,
     val tempHp: String? = null,
     val refill: Refill? = null,
     /** Using it also costs uses of these features (Hand of Ultimate Mercy: 5 Focus Points), and gives back a spell slot of level [gainSlot]. */
@@ -291,7 +296,7 @@ data class Feature(
     val martialUnarmed: Boolean = false,
     /** Magic items you can attune to, when it is more than 3. */
     val attunement: Int = 0,
-    /** Die for Unarmed Strikes only (Unarmed Fighting). */
+    /** Die for Unarmed Strikes only (Unarmed Fighting), with another damage type if it has one ("1d6 slashing": claws). */
     val unarmedDie: String? = null,
     /** Weapons this feature gives (Psychic Blades). */
     val weapons: List<Equipment> = emptyList(),
@@ -584,9 +589,7 @@ data class Equipment(
 data class Book(val name: String, val title: String, val free: Boolean = false)
 
 /** The species of one book, or your homebrew. */
-data class SpeciesBook(val name: String, val title: String, val species: List<Race>) {
-    val label: String get() = "$title ($name)"
-}
+data class SpeciesBook(val name: String, val title: String, val species: List<Race>)
 
 @Serializable
 data class Skill(val name: String, val ability: String)
@@ -708,7 +711,7 @@ class Rules(
     val speciesBooks: List<SpeciesBook> by lazy {
         val known = books.filter { booksOn == null || it.name in booksOn }.map { b -> SpeciesBook(b.name, b.title, races.filter { r -> b.name in r.source || r.source.isEmpty() && r.bookTag == b.name }) }
         val rest = races.filter { r -> known.none { r in it.species } }.groupBy { it.bookTag }.map { (n, l) -> SpeciesBook(n, if (n == "Homebrew") "Your own species" else "Other species", l) }
-        (known + rest).filter { it.species.isNotEmpty() }
+        (known + rest).filter { it.species.isNotEmpty() }.map { b -> b.copy(species = b.species.sortedBy { it.name }) }
     }
     fun feat(name: String?): Feat? = feats.find { it.name == name }
     /** Feats to choose from with a background: one, unless it has `featFrom`. Empty when its only feat isn't in the rules. */

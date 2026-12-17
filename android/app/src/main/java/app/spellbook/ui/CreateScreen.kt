@@ -104,10 +104,10 @@ fun CreateScreen(rules: Rules, onStart: (Character, Int) -> Unit) {
         }, Modifier.fillMaxWidth(), book = { rules.classes.getValue(it).bookTag })
         // The book first, so the list of species stays short
         val from = rules.speciesBooks.getOrNull(speciesBook)
-        SelectField("Species from", from, rules.speciesBooks, { it.label }, { b ->
+        SelectField("Species from", from, rules.speciesBooks, { it.title }, { b ->
             speciesBook = rules.speciesBooks.indexOf(b)
             if (b.species.none { it.name == race }) race = b.species.first().name
-        }, Modifier.fillMaxWidth())
+        }, Modifier.fillMaxWidth(), book = { it.name })
         SelectField("Species", race, from?.species?.map { it.name } ?: emptyList(), { it }, { race = it }, Modifier.fillMaxWidth())
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             for (l in listOf(1, 3)) ChoiceButton(lvl == l, "Level $l", { lvl = l }, Modifier.weight(1f))

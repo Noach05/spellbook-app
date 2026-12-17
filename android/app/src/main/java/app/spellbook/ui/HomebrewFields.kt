@@ -79,7 +79,7 @@ fun Stepper(label: String, value: Int, range: IntRange, onChange: (Int) -> Unit,
 @Composable
 fun SwitchRow(title: String, caption: String?, on: Boolean, onChange: (Boolean) -> Unit) =
     Row(Modifier.fillMaxWidth().clickable { onChange(!on) }, verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
+        Column(Modifier.weight(1f).padding(end = 12.dp)) {
             Text(title, fontWeight = FontWeight.SemiBold)
             if (caption != null) MutedText(caption)
         }
