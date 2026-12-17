@@ -31,7 +31,15 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
       - name: Test the rules and build the app
         working-directory: android
-        run: ./gradlew :core:test :web-core:jsNodeTest :core:jacocoTestReport :app:assembleDebug -PrulesPacks=srd
+        run: |
+          set -o pipefail
+          ./gradlew :core:test :web-core:jsNodeTest :core:jacocoTestReport :app:assembleDebug -PrulesPacks=srd 2>&1 | tee gradle.log
+      - name: Show what went wrong in the summary of the run
+        if: failure()
+        working-directory: android
+        run: |
+          text=$(grep -E -A6 'FAILED|^e: |What went wrong|Error|Exception' gradle.log | head -60 | cut -c1-300 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+          echo "::error title=Android build::$text"
       - uses: actions/upload-artifact@v7
         with:
           name: android-coverage
