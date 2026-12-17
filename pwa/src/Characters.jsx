@@ -71,7 +71,7 @@ export function Portrait({ char, size }) {
   return <>
     <button type="button" className="portrait" style={{ width: size, height: size }} aria-label="Portrait" onClick={e => (picture ? setMenu(e.currentTarget) : input.current.click())}>
       <Face picture={picture} name={char.name} size={size} /></button>
-    <input ref={input} type="file" accept="image/*" hidden onChange={pick} />
+    <input ref={input} type="file" accept="image/*" hidden onChange={e => { pick(e) }} />
     <Menu open={!!menu} anchorEl={menu} onClose={() => setMenu(null)}>
       <MenuItem onClick={() => { setMenu(null); input.current.click() }}>Change portrait</MenuItem>
       <MenuItem onClick={() => { setMenu(null); setPortrait(char.id, null) }}>Remove portrait</MenuItem>
