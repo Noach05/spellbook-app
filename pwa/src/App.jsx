@@ -72,7 +72,7 @@ function Shell({ settings, setSettings }) {
   const unreadable = book ? saved.length - chars.length : 0
 
   /** Runs a save; a full or blocked storage gives a message instead of a crash. */
-  const keep = (what, f) => Promise.resolve().then(f).catch(e => setError(`${what} failed: ${e.message}`))
+  const keep = (what, f) => { Promise.resolve().then(f).catch(e => setError(`${what} failed: ${e.message}`)) }
   const save = c => { setSaved(list => [...list.filter(x => x.id !== c.id), c]); keep('Saving', () => api.save(c)) }
   const app = {
     book, chars, homebrew, settings, setSettings, portraits, go, newId, draft, pages, save,

@@ -58,7 +58,7 @@ function table(md) {
   }
   return out
 }
-const numbers = t => Object.fromEntries(Object.entries(t).map(([l, v]) => [l, parseInt(v.replace('—', '0').replace('+', '')) || 0]))
+const numbers = t => Object.fromEntries(Object.entries(t).map(([l, v]) => [l, Number.parseInt(v.replace('—', '0').replace('+', '')) || 0]))
 
 const SKIP = /^(Ability Score Improvement|Epic Boon|Subclass Feature|[A-Z]\w+ Subclass|Spellcasting|.* Spells|(Maneuver|Metamagic|Eldritch Invocation|Rune|Arcane Shot) Options)$/
 const TITLE_SMALL = new Set(['of', 'the', 'from', 'and', 'to', 'in', 'with', 'or', 'a', 'an', 'into', 'on'])
@@ -155,7 +155,7 @@ const upsert = (pack, rel, records, key) => {
 /** The page of an option: the 2024 book first. Fighting Styles are feats. */
 function option(type, name, mech) {
   const slug = name.toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-')
-  const f = ['xphb', 'xge', 'tce'].map(b => path.join(vault, type === 'fightingStyle' ? 'feats' : 'optional-features', `${slug}-${b}.md`)).find(fs.existsSync)
+  const f = ['xphb', 'xge', 'tce'].map(b => path.join(vault, type === 'fightingStyle' ? 'feats' : 'optional-features', `${slug}-${b}.md`)).find(f => fs.existsSync(f))
   if (!f) { console.warn(`No page for the option ${name}`); return null }
   const page = read(f), code = f.match(/-(\w+)\.md$/)[1]
   const pre = (page.match(/\*\*Prerequisite\*\*: (.+)/) || [, ''])[1]
@@ -178,7 +178,7 @@ for (const cls of only) {
     const t = table(page), col = n => t[n] && numbers(t[n])
     const pact = !!t['Slot Level']
     const slots = pact
-      ? Object.fromEntries(Object.entries(col('Spell Slots')).map(([l, n]) => [l, [...Array(parseInt(t['Slot Level'][l].match(/\d/)[0]) - 1).fill(0), n]]))
+      ? Object.fromEntries(Object.entries(col('Spell Slots')).map(([l, n]) => [l, [...Array(Number.parseInt(t['Slot Level'][l].match(/\d/)[0]) - 1).fill(0), n]]))
       : t['1st'] ? Object.fromEntries(Array.from({ length: 20 }, (_, i) => i + 1).map(l => [l, ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th'].map(h => t[h] ? numbers(t[h])[l] : 0).filter(Boolean)]).filter(([, s]) => s.length)) : {}
     const skills = field('Skill Proficiencies'), armor = field('Armor Training').toLowerCase()
     const start = clean(page.match(/\*\*Starting Equipment:\*\* (.+)/)[1]).replace(/\*/g, '')

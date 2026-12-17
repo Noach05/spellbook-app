@@ -87,7 +87,7 @@ function FeatureDialog({ start, levels, onClose, onSave }) {
     training: f.skills.length + f.expertise.length + f.saves.length + f.hpPerLevel > 0 || !!f.proficiencies,
   })
   const part = (key, title, caption, off, on) => <SwitchRow title={title} caption={caption} on={open[key]} onChange={x => { setOpen({ ...open, [key]: x }); set(x ? on ?? {} : off) }} />
-  const fixed = f.count == null || !isNaN(Number(f.count))
+  const fixed = f.count == null || !Number.isNaN(Number(f.count))
   const p = f.proficiencies ?? { weapons: [], armor: [] }
   const train = n => set({ proficiencies: n.weapons.length + n.armor.length ? n : null })
   const rest = f.restPrompt[0]

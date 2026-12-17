@@ -144,7 +144,7 @@ function AddShared({ onClose }) {
     <div className="row even"><Btn onClick={() => file.current.click()}>Open a file or picture</Btn>
       {navigator.mediaDevices && <Btn onClick={() => { setError(null); setCamera(!camera) }}>{camera ? 'Stop the camera' : 'Scan a QR code'}</Btn>}</div>
     <Muted>A .spellbook file, or a picture of a QR code.</Muted>
-    <input ref={file} type="file" hidden onChange={e => { open(e) }} />
+    <input ref={file} type="file" hidden onChange={e => { open(e).catch(() => setError('This file could not be opened.')) }} />
     {camera && <Camera onText={read} onError={t => { setCamera(false); setError(t) }} />}
     {error && <p className="bad" role="alert">{error}</p>}
   </Dlg>
