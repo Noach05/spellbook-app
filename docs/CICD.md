@@ -61,5 +61,6 @@ Checked on 2026-12-16 on the providers' own pages.
 - **SonarQube Cloud** instead of an own SonarQube server, because that would need hosting too.
 - **GitHub Pages** for the website, because it is free, needs no server and no login. The site goes online automatically (continuous deployment). The Docker image is only delivered: nothing installs it on a server.
 - The website only waits for the web app step, not for SonarQube. To make it wait, change `needs: pwa` to `needs: quality` in the `pages` job.
-- 27 of the 189 `core` tests need the private rules and are skipped on GitHub. Run `gradlew :core:test` on your own computer before a release.
+- 30 or so of the 247 `core` tests need the private rules and are skipped on GitHub. Run `gradlew :core:test` on your own computer before a release.
 - The screens (`android/app`, the `.jsx` files) and the scripts in `tools/` have no automated tests. They are scanned, but left out of the coverage number.
+- The quality gate asks for 80% coverage on new code and an A for reliability. Coverage of the rules logic comes from the Kotlin tests on the JVM (JaCoCo); tests that only run in the web version don't count for it, so give new logic in `android/core` a Kotlin test.

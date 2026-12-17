@@ -22,6 +22,8 @@ dependencies {
     testImplementation(libs.junit)
 }
 
+jacoco { toolVersion = "0.8.14" } // newer than the one of Gradle: leaves out code that the Kotlin compiler makes itself
+
 // Coverage for SonarQube: gradlew :core:jacocoTestReport
 tasks.jacocoTestReport {
     dependsOn(tasks.test)

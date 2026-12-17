@@ -22,7 +22,7 @@ for (const pack of ['srd', 'expanded']) for (let l = 0; l < 10; l++) {
   const spells = JSON.parse(fs.readFileSync(f, 'utf8'))
   for (const s of spells) {
     const before = s.classes ?? []
-    s.classes = [...new Set([...before.filter(c => !lists[c] || lists[c].has(s.name)), ...Object.keys(lists).filter(c => lists[c].has(s.name))])].sort()
+    s.classes = [...new Set([...before.filter(c => !lists[c] || lists[c].has(s.name)), ...Object.keys(lists).filter(c => lists[c].has(s.name))])].sort((a, b) => (a < b ? -1 : 1))
     for (const c of before) if (!s.classes.includes(c)) (changes[`${c} loses`] ??= []).push(s.name)
     for (const c of s.classes) if (!before.includes(c)) (changes[`${c} gains`] ??= []).push(s.name)
   }

@@ -328,7 +328,7 @@ function SubclassSpells({ h: { subclass: s }, part }) {
       {/* Skips levels that have a row already */}
       <Stepper label="From level" value={l} min={1} max={20} onChange={n => { const free = n > l ? levels.find(x => x >= n && !taken(x)) : levels.findLast(x => x <= n && !taken(x)); if (free) put(k, [free, names]) }} />
       <SpellList label="Choose spells" names={names} onChange={n => put(k, [l, n])} /><Small kind="danger" onClick={() => set(Object.fromEntries(rows.toSpliced(k, 1)))}>Remove this level</Small></div></Panel>)}
-    {next && <div><Btn kind="filled" onClick={() => set({ ...s.spells, [next]: [] })}>Add spells at a level</Btn></div>}</>
+    {next !== undefined && <div><Btn kind="filled" onClick={() => set({ ...s.spells, [next]: [] })}>Add spells at a level</Btn></div>}</>
 }
 
 function FeaturesStep({ h, set }) {

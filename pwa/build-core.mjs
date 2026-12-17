@@ -14,6 +14,6 @@ fs.rmSync(out, { recursive: true, force: true })
 fs.mkdirSync(out)
 const built = android + 'web-core/build/dist/js/productionLibrary/'
 for (const f of fs.readdirSync(built).filter(f => f.endsWith('.mjs'))) {
-  fs.writeFileSync(out + f, fs.readFileSync(built + f, 'utf8').replace(/\n?\/\/# sourceMappingURL=.*\s*$/, '\n'))
+  fs.writeFileSync(out + f, fs.readFileSync(built + f, 'utf8').split('\n').filter(l => !l.startsWith('//# sourceMappingURL=')).join('\n'))
 }
 console.log('pwa/core is up to date')

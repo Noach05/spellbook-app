@@ -66,7 +66,7 @@ export const Select = ({ label, value, options, onChange, error, disabled }) => 
 /** Text field for a number; what is typed stays text until it is used. */
 export const Num = ({ label, value, onChange, decimal, max = 6, width, error, autoFocus }) =>
   <TextField label={label} value={value} error={error} autoFocus={autoFocus} style={width ? { width } : undefined} slotProps={{ htmlInput: { inputMode: decimal ? 'decimal' : 'numeric' } }}
-    onChange={e => { const t = e.target.value.replace(',', '.'); if ((decimal ? /^\d*\.?\d*$/ : /^\d*$/).test(t) && t.length <= max) onChange(t) }} />
+    onChange={e => { const t = e.target.value.replace(',', '.'); if ((decimal ? /^\d*(\.\d*)?$/ : /^\d*$/).test(t) && t.length <= max) onChange(t) }} />
 /** A number that is always valid; empty counts as 0. */
 export function NumberInput({ label, value, onChange, decimal, max }) {
   const [text, setText] = useState(value ? String(value) : '')

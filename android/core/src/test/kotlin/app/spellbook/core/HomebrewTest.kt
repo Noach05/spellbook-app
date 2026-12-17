@@ -51,6 +51,13 @@ class HomebrewTest {
         for (h in mine) assertEquals(emptyList(), h.kind.steps.mapNotNull { h.problem(it, rules, mine) }, h.name)
     }
 
+    @Test fun `homebrew leaves the rest of the rules alone`() {
+        val on = rules.onlyBooks(setOf("SRD5.5"))
+        val r = on.withHomebrew(mine)
+        assertTrue(r.options.isNotEmpty() && r.masteries.isNotEmpty())
+        assertEquals(listOf(on.options, on.masteries, on.skills, on.packs, on.books, on.booksOn), listOf(r.options, r.masteries, r.skills, r.packs, r.books, r.booksOn))
+    }
+
     @Test fun `spellcasting tables are those of the books`() {
         val cleric = rules.classes.getValue("cleric")
         val full = ClassDef(name = "x", hitDie = 8, casting = Casting(CAST_FULL, 3)).withTables()

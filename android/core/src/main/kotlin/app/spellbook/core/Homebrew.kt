@@ -129,6 +129,9 @@ fun Rules.withHomebrew(list: List<Homebrew>): Rules {
         items = merge(items, list.mapNotNull { it.item?.copy(pack = HOMEBREW, source = none) }) { it.name },
         effects = effects.filter { it.spell !in replaced } + fx,
         books = books,
+        booksOn = booksOn,
+        options = options,
+        masteries = masteries,
     )
 }
 

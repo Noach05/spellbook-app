@@ -28,7 +28,7 @@ const ABIL = { Strength: 'str', Dexterity: 'dex', Constitution: 'con', Intellige
 const read = f => fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n')
 const isSrd = s => /Available in the [^*\n]*SRD/.test(s)
 const clean = t => t
-  .replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/\^\[[^\n]*?\]"/g, '"').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/<[^>]+>/g, '').replace(/`/g, '')
+  .replace(/!\[[^\][]*\]\([^()]*\)/g, '').replace(/\^\[[^\n"^]*\]"/g, '"').replace(/\[([^\][]+)\]\([^()]*\)/g, '$1').replace(/<[^<>]+>/g, '').replace(/`/g, '')
   .replace(/^> ?/gm, '').replace(/^\[![^\]]*\][-+]? ?/gm, '').replace(/^#{2,6} (.+)$/gm, '**$1.**').replace(/^\^[\w-]+$/gm, '')
   .split('\n').filter(l => !/^\|[-| :]+\|$/.test(l.trim()))
   .map(l => l.trim().startsWith('|') ? l.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim()).filter(Boolean).reduce((a, c, i) => (i === 0 ? c + ':' : a + (i === 1 ? ' ' : ' / ') + c), '') : l.trimEnd())
@@ -49,7 +49,7 @@ function features(md) {
 }
 /** Columns of the class table: name -> { level: value }, only where it changes. */
 function table(md) {
-  const heads = [...md.matchAll(/<th class="(?:value|spellSlot)">(.*?)<\/th>/g)].map(m => m[1].replace(/<[^>]+>/g, ""))
+  const heads = [...md.matchAll(/<th class="(?:value|spellSlot)">(.*?)<\/th>/g)].map(m => m[1].replace(/<[^<>]+>/g, ""))
   const out = Object.fromEntries(heads.map(h => [h, {}]))
   let level = 0
   for (const row of md.matchAll(/<tr class="class-progression"><td class"level">.*/g)) {
@@ -124,7 +124,7 @@ function build(list, mech, used, add = {}, at) {
     put(level ?? f.level, { name: f.name, text: text ?? f.text, ...rest })
   }
   for (const [level, fs_] of Object.entries(add)) for (const f of fs_) put(+level, f)
-  return Object.fromEntries(Object.entries(out).sort((a, b) => a[0] - b[0]))
+  return Object.fromEntries(Object.entries(out).sort((a, b) => Number(a[0]) - Number(b[0])))
 }
 
 /** The mechanics of both folders together; `options` by type and then by name. */
@@ -181,7 +181,7 @@ for (const cls of only) {
       ? Object.fromEntries(Object.entries(col('Spell Slots')).map(([l, n]) => [l, [...Array(parseInt(t['Slot Level'][l].match(/\d/)[0]) - 1).fill(0), n]]))
       : t['1st'] ? Object.fromEntries(Array.from({ length: 20 }, (_, i) => i + 1).map(l => [l, ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th'].map(h => t[h] ? numbers(t[h])[l] : 0).filter(Boolean)]).filter(([, s]) => s.length)) : {}
     const skills = field('Skill Proficiencies'), armor = field('Armor Training').toLowerCase()
-    const start = clean(page.match(/\*\*Starting Equipment:\*\* (.+)/)[1]).replace(/\*/g, '').replace(/(\d+ )?Quiver/, '$&')
+    const start = clean(page.match(/\*\*Starting Equipment:\*\* (.+)/)[1]).replace(/\*/g, '')
     const feats = features(page), used = new Set()
     const at = re => feats.filter(f => re.test(f.name)).map(f => f.level)
     const { features: fm = {}, add, ...rest } = mech.class

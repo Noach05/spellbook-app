@@ -39,7 +39,7 @@ for (const pack of ['srd', 'expanded']) for (const kind of fs.existsSync(path.jo
 }
 const spellSource = {}, missing = [], out = Object.fromEntries(books.map(b => [b, {}]))
 // spells first: an effect has the source of the spell that causes it
-for (const [file, json, pack, kind] of all.sort((a, b) => (b[3] === 'spells') - (a[3] === 'spells'))) {
+for (const [file, json, pack, kind] of all.sort((a, b) => Number(b[3] === 'spells') - Number(a[3] === 'spells'))) {
   const tag = r => {
     const own = Array.isArray(r.source) ? r.source.filter(b => b !== 'SRD5.5') : null
     let b = kind === 'conditions' && r.spell ? spellSource[r.spell]?.filter(x => x !== 'SRD5.5') : fromVault(kind, r.name)
@@ -56,10 +56,11 @@ for (const [file, json, pack, kind] of all.sort((a, b) => (b[3] === 'spells') - 
 }
 if (missing.length) { console.error('No source for:\n' + missing.join('\n') + '\nAdd "source": ["<book id>"] to these records by hand. Nothing was written.'); process.exit(1) }
 for (const [file, , , , text] of all) fs.writeFileSync(file, text)
+const order = (a, b) => (a < b ? -1 : a > b ? 1 : 0)
 let md = '# Rules by source book\n\nMade by `tools/tag_sources.mjs`. Private: it lists content from books you own.\n'
 for (const b of books) {
   const n = Object.values(out[b]).reduce((a, x) => a + x.length, 0)
-  md += `\n## ${b} (${n})\n` + Object.entries(out[b]).sort().map(([k, v]) => `\n**${k}** (${v.length}): ${v.sort().join(', ')}\n`).join('')
+  md += `\n## ${b} (${n})\n` + Object.entries(out[b]).sort(([x], [y]) => order(x, y)).map(([k, v]) => `\n**${k}** (${v.length}): ${v.sort(order).join(', ')}\n`).join('')
   console.log(b.padEnd(10), n, Object.entries(out[b]).map(([k, v]) => `${k} ${v.length}`).join(', '))
 }
 fs.writeFileSync(path.join(RULES, 'expanded', 'INDEX.md'), md)

@@ -202,3 +202,8 @@ The web version was clicked through for every class. The Android app builds and 
 - **APK to share:** `./gradlew :app:assembleRelease` is signed with the debug key of the computer (`~/.android/debug.keystore`), so it installs over earlier builds and keeps the characters. **Keep a copy of that file:** an APK signed with another key can't update the app. It contains the private pack, so it is only for the own group; `*.apk` is git-ignored.
 - **Emulator:** the virtual phone "Spellbook" (Android 15). Start it with `emulator -avd Spellbook` from the SDK's `emulator` folder, then `adb install -r <apk>`. Seen running there: settings, creating a Tabaxi rogue and a Kobold warlock to level 3, battle, extra damage, abilities, spells, effects and a long rest.
 - Species are listed alphabetically per book; some small layout fixes.
+
+## v0.20.1 changes: a homebrew bug and the quality gate
+- **Fixed:** with any homebrew in the app, invocations, metamagic, fighting styles and weapon masteries disappeared (`withHomebrew` did not pass them on).
+- **Tests:** `TextsTest` and `RulesDetailsTest` cover the short texts and the corners of the sheet without the private pack. JaCoCo 0.8.14 leaves out code made by the Kotlin compiler.
+- Simpler regular expressions and explicit sorting in the tools and the web version, for SonarQube's reliability rating.
